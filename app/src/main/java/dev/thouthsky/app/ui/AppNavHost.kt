@@ -66,6 +66,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             val state by notesViewModel.state.collectAsStateWithLifecycle()
             NotesScreen(
                 state,
+                onSelect = notesViewModel::select,
+                onToggleTag = notesViewModel::toggleExpanded,
+                onOpenTrash = {}, // the trash screen arrives in T17
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
             )

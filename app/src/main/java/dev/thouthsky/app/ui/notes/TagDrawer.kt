@@ -1,0 +1,175 @@
+package dev.thouthsky.app.ui.notes
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.ListSelection
+import dev.thouthsky.app.domain.TagNode
+import dev.thouthsky.app.ui.theme.ThouthskyIcons
+import dev.thouthsky.app.ui.theme.ThouthskyTheme
+
+const val DRAWER_ALL_TAG = "drawer:all"
+const val DRAWER_UNTAGGED_TAG = "drawer:untagged"
+const val DRAWER_TRASH_TAG = "drawer:trash"
+
+/** Test tag of the drawer row of a tag path. */
+fun drawerTagTestTag(path: String) = "drawer:tag:$path"
+
+/** Side drawer: "Notas", "Sem tag", the tag tree with counts and "Lixeira". */
+@Composable
+fun TagDrawer(
+    state: NotesUiState,
+    onSelect: (ListSelection) -> Unit,
+    onToggleTag: (path: String) -> Unit,
+    onOpenTrash: () -> Unit,
+) {
+    val colors = ThouthskyTheme.colors
+    Column(
+        Modifier
+            .width(312.dp)
+            .fillMaxHeight()
+            .background(colors.drawer)
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+    ) {
+        Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(ThouthskyIcons.Cloud, contentDescription = null, tint = colors.accent, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Thouthsky", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.text)
+        }
+        Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            DrawerRow(
+                ThouthskyIcons.Notes, ALL_NOTES_TITLE,
+                selected = state.selection == ListSelection.All,
+                onClick = { onSelect(ListSelection.All) },
+                modifier = Modifier.testTag(DRAWER_ALL_TAG),
+            )
+            DrawerRow(
+                ThouthskyIcons.Untagged, UNTAGGED_TITLE,
+                selected = state.selection == ListSelection.Untagged,
+                onClick = { onSelect(ListSelection.Untagged) },
+                modifier = Modifier.testTag(DRAWER_UNTAGGED_TAG),
+            )
+        }
+        if (state.tagTree.isNotEmpty()) {
+            HorizontalDivider(Modifier.padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 10.dp), color = colors.divider)
+            Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                state.tagTree.forEach { TagRows(it, depth = 0, state, onSelect, onToggleTag) }
+            }
+        }
+        HorizontalDivider(Modifier.padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 10.dp), color = colors.divider)
+        Column(Modifier.padding(horizontal = 12.dp)) {
+            DrawerRow(
+                ThouthskyIcons.Trash, "Lixeira",
+                selected = false,
+                onClick = onOpenTrash,
+                modifier = Modifier.testTag(DRAWER_TRASH_TAG),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TagRows(
+    node: TagNode,
+    depth: Int,
+    state: NotesUiState,
+    onSelect: (ListSelection) -> Unit,
+    onToggleTag: (String) -> Unit,
+) {
+    val expanded = node.path in state.expandedTags
+    DrawerRow(
+        icon = ThouthskyIcons.Hash,
+        label = node.name,
+        selected = (state.selection as? ListSelection.Tag)?.path.equals(node.path, ignoreCase = true),
+        onClick = { onSelect(ListSelection.Tag(node.path)) },
+        modifier = Modifier.testTag(drawerTagTestTag(node.path)),
+        indent = 16.dp * depth,
+        count = node.count,
+        trailing = if (node.children.isEmpty()) null else {
+            {
+                IconButton(onClick = { onToggleTag(node.path) }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        if (expanded) ThouthskyIcons.ChevronDown else ThouthskyIcons.ChevronRight,
+                        contentDescription = (if (expanded) "Recolher " else "Expandir ") + node.name,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        },
+    )
+    if (expanded) node.children.forEach { TagRows(it, depth + 1, state, onSelect, onToggleTag) }
+}
+
+@Composable
+private fun DrawerRow(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    indent: Dp = 0.dp,
+    count: Int? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val colors = ThouthskyTheme.colors
+    val content = if (selected) colors.onSelected else colors.text
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(46.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) colors.selected else colors.drawer)
+            .clickable(onClick = onClick)
+            .padding(start = 14.dp + indent, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Text(
+            label,
+            fontSize = 15.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = content,
+            modifier = Modifier.weight(1f),
+        )
+        if (count != null) {
+            Text(count.toString(), fontSize = 13.sp, color = if (selected) content else colors.secondary)
+        }
+        if (trailing != null) {
+            CompositionLocalProvider(LocalContentColor provides if (selected) content else colors.secondary) { trailing() }
+        } else {
+            Spacer(Modifier.width(8.dp))
+        }
+    }
+}

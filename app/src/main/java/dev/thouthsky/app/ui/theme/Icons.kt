@@ -13,6 +13,12 @@ object ThouthskyIcons {
     val Cloud = lineIcon(1.8f, "M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z")
     val Pen = lineIcon(2f, "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z")
     val Hash = lineIcon(1.9f, "M6 19l3-14M15 19l3-14M4 9h16M3 15h16")
+    val Menu = lineIcon(1.8f, "M4 7h16M4 12h16M4 17h10")
+    val Notes = lineIcon(1.7f, "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5M9 13h6M9 17h4")
+    val Untagged = lineIcon(1.7f, "M4 13l3-8h10l3 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z", "M4 13h5l1 2h4l1-2h5")
+    val Trash = lineIcon(1.8f, "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3")
+    val ChevronDown = lineIcon(2f, "M6 9l6 6 6-6")
+    val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")
 }
 
 /** Builds a stroked icon from SVG path data on a 24×24 viewport. */

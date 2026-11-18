@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertTextEquals
+import dev.thouthsky.app.ui.notes.TOP_TITLE_TAG
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.AppContainer
@@ -80,7 +83,7 @@ class PermissionScreenTest {
         permission.granted = true
         leaveAndComeBack()
         assertTrue(File(root, ".lixeira").isDirectory)
-        rule.onNodeWithText("Notas").assertIsDisplayed()
+        rule.onNodeWithTag(TOP_TITLE_TAG).assertIsDisplayed().assertTextEquals("Notas")
         assertEquals(0, rule.onAllNodesWithTextCount("Permitir acesso às notas"))
     }
 

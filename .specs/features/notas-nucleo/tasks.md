@@ -448,12 +448,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: itens e contagens visíveis; tocar tag filtra e muda o título; seta expande/recolhe subtags; "Sem tag" filtra
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: itens e contagens visíveis; tocar tag filtra e muda o título; seta expande/recolhe subtags; "Sem tag" filtra
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): gaveta de tags`
+
+**Status**: ✅ Complete
 
 ---
 
