@@ -2,6 +2,10 @@ package dev.thouthsky.app.ui
 
 import android.content.Intent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.navigation.NavHostController
@@ -34,11 +38,13 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
         File(trashDir, name).apply { writeText(text) }.setLastModified(modified)
     }
 
-    fun launch() {
+    /** [keyboard], when given, replaces the software keyboard controller seen by the app. */
+    fun launch(keyboard: SoftwareKeyboardController? = null) {
         val container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined)
         rule.setContent {
             navController = rememberNavController()
-            ThouthskyTheme { AppNavHost(container, navController) }
+            val content = @Composable { ThouthskyTheme { AppNavHost(container, navController) } }
+            if (keyboard == null) content() else CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard, content)
         }
         rule.waitForIdle()
     }

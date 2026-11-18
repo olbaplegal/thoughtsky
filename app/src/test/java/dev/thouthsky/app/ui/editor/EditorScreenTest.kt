@@ -2,6 +2,10 @@ package dev.thouthsky.app.ui.editor
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -10,6 +14,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -68,6 +73,23 @@ class EditorScreenTest {
     fun newNoteOpensEmptyWithFocusOnTheText() {
         openNewNote()
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertIsDisplayed().assertIsFocused().assertTextEquals("")
+    }
+
+    /** Records the keyboard requests the editor makes. */
+    private class FakeKeyboard : SoftwareKeyboardController {
+        var shows = 0
+        override fun show() { shows++ }
+        override fun hide() {}
+    }
+
+    // NOTA-01 AC 1: nova nota pede o teclado aberto
+    @Test
+    fun newNoteOpensTheKeyboard() {
+        val keyboard = FakeKeyboard()
+        app.launch(keyboard)
+        rule.onNodeWithContentDescription("Nova nota").performClick()
+        rule.waitForIdle()
+        assertEquals(1, keyboard.shows)
     }
 
     // NOTA-02 AC 3 + AC 8: sair (voltar) grava o texto exato no arquivo
@@ -190,6 +212,30 @@ class EditorScreenTest {
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertIsDisplayed()
+    }
+
+    /** Sends window insets with the IME [visible] or hidden to the app's views. */
+    private fun setIme(visible: Boolean) {
+        rule.runOnUiThread {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (visible) 150 else 0))
+                .setVisible(WindowInsetsCompat.Type.ime(), visible)
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(rule.activity.findViewById(android.R.id.content), insets)
+        }
+        rule.waitForIdle()
+    }
+
+    // EDIT-02 AC 8: o teclado fecha → o campo perde o foco e a barra some
+    @Test
+    fun toolbarHidesWhenKeyboardCloses() {
+        openNewNote()
+        setIme(visible = true)
+        rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertIsDisplayed()
+
+        setIme(visible = false)
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertIsNotFocused()
+        rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()
     }
 
     // EDIT-02 AC 9: Negrito envolve a seleção em ** e isso vai para o arquivo

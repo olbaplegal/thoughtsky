@@ -95,7 +95,8 @@ const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
  *
  * SPEC_DEVIATION: the design gates the bar on `WindowInsets.isImeVisible`; it is gated on focus.
  * Reason: the IME is not real in the Robolectric UI tests. Dropping the focus when the keyboard
- * closes keeps EDIT-02 AC 8 ("enquanto o teclado está aberto") on a device.
+ * closes keeps EDIT-02 AC 8 ("enquanto o teclado está aberto") on a device. That bridge is
+ * tested with simulated IME insets (EditorScreenTest.toolbarHidesWhenKeyboardCloses).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
