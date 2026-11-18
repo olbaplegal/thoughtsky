@@ -318,12 +318,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: filtro por tag inclui subtags, "Sem tag", título da seleção, expandir/recolher, trash + undo devolvem a nota, refresh relê
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: filtro por tag inclui subtags, "Sem tag", título da seleção, expandir/recolher, trash + undo devolvem a nota, refresh relê
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(ui): ViewModel da lista e da gaveta`
+
+**Status**: ✅ Complete
 
 ---
 
