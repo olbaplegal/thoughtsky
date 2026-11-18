@@ -206,7 +206,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | NOTA-01 | P1: Escrever e reabrir — criar nota (AC 1) | Design | Pending |
 | NOTA-02 | P1: Escrever e reabrir — salvamento automático e ao sair (AC 2, 3, 8) | Design | Implementing |
 | NOTA-03 | P1: Escrever e reabrir — nome do arquivo, renomear, duplicatas, caracteres (AC 4, 5, 6) | Design | Implementing |
-| NOTA-04 | P1: Escrever e reabrir — nota vazia descartada (AC 7) | Design | Pending |
+| NOTA-04 | P1: Escrever e reabrir — nota vazia descartada (AC 7) | Design | Implementing |
 | NOTA-05 | P1: Escrever e reabrir — lista, prévia, ordem, abrir, reler, vazio (AC 9–13) | Design | Implementing |
 | PASTA-01 | P1: Permissão e pasta — tela de permissão e criação da pasta (AC 1–3) | Design | Implementing |
 | PASTA-02 | P1: Permissão e pasta — falha de gravação e arquivos não .md (AC 4, 5) | Design | Implementing |

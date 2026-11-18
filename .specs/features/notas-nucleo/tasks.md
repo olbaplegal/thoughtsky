@@ -266,12 +266,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: nova nota cria `<título>.md`; mudar título renomeia; colisão vira ` 2`; texto em branco apaga arquivo atual e retorna null; duas gravações concorrentes → um arquivo final; gravação idêntica não altera `lastModified`; lista ordenada por data desc; `IOException` propagada
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: nova nota cria `<título>.md`; mudar título renomeia; colisão vira ` 2`; texto em branco apaga arquivo atual e retorna null; duas gravações concorrentes → um arquivo final; gravação idêntica não altera `lastModified`; lista ordenada por data desc; `IOException` propagada
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): repositório de notas com salvamento`
+
+**Status**: ✅ Complete
 
 ---
 

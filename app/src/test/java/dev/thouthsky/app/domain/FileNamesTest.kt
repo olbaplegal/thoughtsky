@@ -45,6 +45,12 @@ class FileNamesTest {
         assertEquals("Fim", baseFileName("Fim. . "))
     }
 
+    @Test
+    fun titleMadeOnlyOfDotsAndSpacesFallsBackToUntitled() {
+        assertEquals("Sem título", baseFileName("..."))
+        assertEquals("Sem título", baseFileName(". . "))
+    }
+
     // uniqueFileName
 
     @Test

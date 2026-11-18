@@ -11,11 +11,12 @@ fun titleOf(text: String): String {
     return line.trimStart('#', ' ', '\t').trimEnd().ifEmpty { UNTITLED }
 }
 
-/** File-system-safe name (without extension) for a [title]. */
+/** File-system-safe name (without extension) for a [title]; [UNTITLED] if nothing is left. */
 fun baseFileName(title: String): String =
     title.replace(FORBIDDEN_CHARS, "-")
         .take(MAX_NAME_LENGTH)
         .trimEnd(' ', '.')
+        .ifEmpty { UNTITLED }
 
 /**
  * `base.md`, or `base 2.md`, `base 3.md`… when the name is in [taken].
