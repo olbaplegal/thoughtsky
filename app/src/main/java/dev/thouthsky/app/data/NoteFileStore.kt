@@ -1,0 +1,87 @@
+package dev.thouthsky.app.data
+
+import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.uniqueFileName
+import java.io.File
+import java.io.IOException
+
+private const val EXTENSION = ".md"
+private const val TRASH_DIR = ".lixeira"
+
+/** Blocking file I/O for the notes folder [root] and its `.lixeira/` trash. Only `*.md` files are touched. */
+class NoteFileStore(private val root: File) {
+
+    private val trashDir = File(root, TRASH_DIR)
+
+    /** Creates the notes folder and the trash folder when missing. */
+    fun ensureRoot() {
+        trashDir.mkdirs()
+        if (!trashDir.isDirectory) throw IOException("Could not create $trashDir")
+    }
+
+    fun listNotes(): List<Note> = notesIn(root)
+
+    fun listTrash(): List<Note> = notesIn(trashDir)
+
+    /** Names of the `.md` files in the notes folder. */
+    fun noteNames(): Set<String> = mdFiles(root).map { it.name }.toSet()
+
+    /** Text of a note, or null when the file does not exist. Invalid UTF-8 bytes become `�`. */
+    fun read(fileName: String): String? = File(root, fileName).takeIf { it.isFile }?.let(::readUtf8)
+
+    /** Writes [text] as UTF-8 to a `.tmp` file, then renames it over [fileName] (atomic replace). */
+    fun write(fileName: String, text: String) {
+        val tmp = File(root, "$fileName.tmp")
+        try {
+            tmp.writeBytes(text.toByteArray(Charsets.UTF_8))
+            move(tmp, File(root, fileName))
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    fun rename(from: String, to: String) = move(File(root, from), File(root, to))
+
+    fun delete(fileName: String) = deleteFile(File(root, fileName))
+
+    /** Moves a note to the trash and returns its name there (` 2`, ` 3`… on collision). */
+    fun moveToTrash(fileName: String): String {
+        ensureRoot()
+        val target = uniqueFileName(baseOf(fileName), mdFiles(trashDir).map { it.name }.toSet(), null)
+        move(File(root, fileName), File(trashDir, target))
+        return target
+    }
+
+    /**
+     * Moves a note from the trash back to the notes folder as [asName] (default: same name),
+     * returning the final name (` 2`, ` 3`… on collision).
+     */
+    fun restore(fileName: String, asName: String = fileName): String {
+        val target = uniqueFileName(baseOf(asName), noteNames(), null)
+        move(File(trashDir, fileName), File(root, target))
+        return target
+    }
+
+    fun deleteFromTrash(fileName: String) = deleteFile(File(trashDir, fileName))
+
+    /** Deletes every `.md` file in the trash; other files stay. */
+    fun emptyTrash() = mdFiles(trashDir).forEach(::deleteFile)
+
+    private fun notesIn(dir: File): List<Note> =
+        mdFiles(dir).map { Note(it.name, readUtf8(it), it.lastModified()) }
+
+    private fun mdFiles(dir: File): List<File> =
+        dir.listFiles()?.filter { it.isFile && it.name.endsWith(EXTENSION) }.orEmpty()
+
+    private fun readUtf8(file: File): String = String(file.readBytes(), Charsets.UTF_8)
+
+    private fun baseOf(fileName: String) = fileName.removeSuffix(EXTENSION)
+
+    private fun move(from: File, to: File) {
+        if (!from.renameTo(to)) throw IOException("Could not move $from to $to")
+    }
+
+    private fun deleteFile(file: File) {
+        if (file.exists() && !file.delete()) throw IOException("Could not delete $file")
+    }
+}

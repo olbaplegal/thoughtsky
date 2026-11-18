@@ -204,17 +204,17 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | NOTA-01 | P1: Escrever e reabrir — criar nota (AC 1) | Design | Pending |
-| NOTA-02 | P1: Escrever e reabrir — salvamento automático e ao sair (AC 2, 3, 8) | Design | Pending |
+| NOTA-02 | P1: Escrever e reabrir — salvamento automático e ao sair (AC 2, 3, 8) | Design | Implementing |
 | NOTA-03 | P1: Escrever e reabrir — nome do arquivo, renomear, duplicatas, caracteres (AC 4, 5, 6) | Design | Implementing |
 | NOTA-04 | P1: Escrever e reabrir — nota vazia descartada (AC 7) | Design | Pending |
 | NOTA-05 | P1: Escrever e reabrir — lista, prévia, ordem, abrir, reler, vazio (AC 9–13) | Design | Implementing |
-| PASTA-01 | P1: Permissão e pasta — tela de permissão e criação da pasta (AC 1–3) | Design | Pending |
-| PASTA-02 | P1: Permissão e pasta — falha de gravação e arquivos não .md (AC 4, 5) | Design | Pending |
+| PASTA-01 | P1: Permissão e pasta — tela de permissão e criação da pasta (AC 1–3) | Design | Implementing |
+| PASTA-02 | P1: Permissão e pasta — falha de gravação e arquivos não .md (AC 4, 5) | Design | Implementing |
 | TAG-01 | P1: Tags — reconhecimento de tags (AC 1, 2, 7) | Design | Implementing |
 | TAG-02 | P1: Tags — gaveta com árvore e contagens (AC 3, 4, 8) | Design | Implementing |
 | TAG-03 | P1: Tags — filtrar lista por tag e Sem tag (AC 5, 6) | Design | Implementing |
-| LIX-01 | P1: Lixeira — mover e desfazer (AC 1–3) | Design | Pending |
-| LIX-02 | P1: Lixeira — listar, restaurar, apagar, esvaziar, vazio (AC 4–10) | Design | Pending |
+| LIX-01 | P1: Lixeira — mover e desfazer (AC 1–3) | Design | Implementing |
+| LIX-02 | P1: Lixeira — listar, restaurar, apagar, esvaziar, vazio (AC 4–10) | Design | Implementing |
 | EDIT-01 | P2: Editor — realce de markdown e tags (AC 1–7) | Design | Pending |
 | EDIT-02 | P2: Editor — barra de formatação (AC 8–13) | Design | Pending |
 | EDIT-03 | P2: Editor — continuação de listas (AC 14, 15) | Design | Pending |

@@ -240,12 +240,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes (pasta temporária) cobrem: `ensureRoot` cria pasta e `.lixeira`; lista só `.md`; UTF-8 inválido lido com `�`; gravação exata em UTF-8 sem `.tmp` sobrando; rename; mover para lixeira e restaurar com colisão; apagar; esvaziar só `.md` da lixeira; recria arquivo apagado por fora
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes (pasta temporária) cobrem: `ensureRoot` cria pasta e `.lixeira`; lista só `.md`; UTF-8 inválido lido com `�`; gravação exata em UTF-8 sem `.tmp` sobrando; rename; mover para lixeira e restaurar com colisão; apagar; esvaziar só `.md` da lixeira; recria arquivo apagado por fora
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): armazenamento de notas em arquivos .md`
+
+**Status**: ✅ Complete
 
 ---
 

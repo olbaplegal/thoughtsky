@@ -1,0 +1,201 @@
+package dev.thouthsky.app.data
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class NoteFileStoreTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private lateinit var root: File
+    private lateinit var trash: File
+    private lateinit var store: NoteFileStore
+
+    @Before
+    fun setUp() {
+        root = File(tmp.root, "Documents/Thouthsky")
+        trash = File(root, ".lixeira")
+        store = NoteFileStore(root)
+    }
+
+    private fun namesIn(dir: File) = dir.listFiles()!!.map { it.name }.sorted()
+
+    // PASTA-01 AC 3
+    @Test
+    fun ensureRootCreatesFolderAndTrash() {
+        assertFalse(root.exists())
+        store.ensureRoot()
+        assertTrue(root.isDirectory)
+        assertTrue(trash.isDirectory)
+    }
+
+    // PASTA-02 AC 5
+    @Test
+    fun listsOnlyMdFiles() {
+        store.ensureRoot()
+        File(root, "Nota.md").writeText("Nota")
+        File(root, "foto.jpg").writeText("x")
+        File(root, "leia.txt").writeText("x")
+        File(root, "pasta.md").mkdir()
+        File(trash, "Velha.md").writeText("Velha")
+
+        assertEquals(listOf("Nota.md"), store.listNotes().map { it.fileName })
+        assertEquals(setOf("Nota.md"), store.noteNames())
+    }
+
+    // Edge case: arquivo .md vazio → "Sem título"
+    @Test
+    fun emptyMdFileIsListedAsUntitled() {
+        store.ensureRoot()
+        File(root, "vazio.md").writeText("")
+        val note = store.listNotes().single()
+        assertEquals("", note.text)
+        assertEquals("Sem título", note.title)
+    }
+
+    @Test
+    fun listedNoteCarriesTextAndModificationDate() {
+        store.ensureRoot()
+        val file = File(root, "Nota.md").apply { writeText("# Nota\ncorpo") }
+        file.setLastModified(1_700_000_000_000L)
+        val note = store.listNotes().single()
+        assertEquals("# Nota\ncorpo", note.text)
+        assertEquals(file.lastModified(), note.modifiedAt)
+    }
+
+    // Edge case: UTF-8 inválido lido com �
+    @Test
+    fun invalidUtf8IsReadWithReplacementCharacter() {
+        store.ensureRoot()
+        File(root, "Ruim.md").writeBytes(byteArrayOf('a'.code.toByte(), 0xFF.toByte(), 'b'.code.toByte()))
+        assertEquals("a�b", store.listNotes().single().text)
+        assertEquals("a�b", store.read("Ruim.md"))
+    }
+
+    @Test
+    fun readMissingFileReturnsNull() {
+        store.ensureRoot()
+        assertNull(store.read("Nada.md"))
+    }
+
+    // NOTA-02 AC 8: exatamente o texto, UTF-8, sem metadados; gravação atômica sem .tmp
+    @Test
+    fun writeStoresExactUtf8TextWithoutLeftoverTmp() {
+        store.ensureRoot()
+        val text = "# Reunião de sexta\nAção: café ☕ #ideias\n"
+        store.write("Reunião de sexta.md", text)
+
+        assertArrayEquals(text.toByteArray(Charsets.UTF_8), File(root, "Reunião de sexta.md").readBytes())
+        assertEquals(listOf(".lixeira", "Reunião de sexta.md"), namesIn(root))
+    }
+
+    @Test
+    fun writeReplacesExistingContent() {
+        store.ensureRoot()
+        store.write("Nota.md", "primeira versão longa")
+        store.write("Nota.md", "curta")
+        assertEquals("curta", File(root, "Nota.md").readText())
+        assertEquals(listOf(".lixeira", "Nota.md"), namesIn(root))
+    }
+
+    // Edge case: arquivo some da pasta enquanto aberto → recriado na próxima gravação
+    @Test
+    fun writeRecreatesFileDeletedOutside() {
+        store.ensureRoot()
+        store.write("Nota.md", "v1")
+        File(root, "Nota.md").delete()
+        store.write("Nota.md", "v2")
+        assertEquals("v2", File(root, "Nota.md").readText())
+    }
+
+    @Test
+    fun renameMovesFileToNewName() {
+        store.ensureRoot()
+        store.write("Velho.md", "texto")
+        store.rename("Velho.md", "Novo.md")
+        assertEquals(listOf(".lixeira", "Novo.md"), namesIn(root))
+        assertEquals("texto", File(root, "Novo.md").readText())
+    }
+
+    @Test
+    fun deleteRemovesFile() {
+        store.ensureRoot()
+        store.write("Nota.md", "x")
+        store.delete("Nota.md")
+        assertFalse(File(root, "Nota.md").exists())
+    }
+
+    // LIX-01 AC 1
+    @Test
+    fun moveToTrashMovesFileIntoLixeira() {
+        store.ensureRoot()
+        store.write("Nota.md", "texto")
+        assertEquals("Nota.md", store.moveToTrash("Nota.md"))
+        assertFalse(File(root, "Nota.md").exists())
+        assertEquals("texto", File(trash, "Nota.md").readText())
+        assertEquals(listOf("Nota.md"), store.listTrash().map { it.fileName })
+        assertEquals(emptyList<String>(), store.listNotes().map { it.fileName })
+    }
+
+    @Test
+    fun moveToTrashResolvesCollisionInTrash() {
+        store.ensureRoot()
+        File(trash, "Nota.md").writeText("antiga")
+        store.write("Nota.md", "nova")
+        assertEquals("Nota 2.md", store.moveToTrash("Nota.md"))
+        assertEquals("nova", File(trash, "Nota 2.md").readText())
+        assertEquals("antiga", File(trash, "Nota.md").readText())
+    }
+
+    // LIX-01 AC 3: desfazer devolve com o mesmo nome
+    @Test
+    fun restoreAsOriginalNameReturnsFileWithSameName() {
+        store.ensureRoot()
+        File(trash, "Nota 2.md").writeText("texto")
+        assertEquals("Nota.md", store.restore("Nota 2.md", asName = "Nota.md"))
+        assertEquals("texto", File(root, "Nota.md").readText())
+        assertFalse(File(trash, "Nota 2.md").exists())
+    }
+
+    // LIX-02 AC 6
+    @Test
+    fun restoreUsesNextFreeNumberWhenNameIsTaken() {
+        store.ensureRoot()
+        store.write("Nota.md", "outra")
+        File(trash, "Nota.md").writeText("restaurada")
+        assertEquals("Nota 2.md", store.restore("Nota.md"))
+        assertEquals("restaurada", File(root, "Nota 2.md").readText())
+        assertEquals("outra", File(root, "Nota.md").readText())
+        assertEquals(emptyList<String>(), namesIn(trash))
+    }
+
+    // LIX-02 AC 7
+    @Test
+    fun deleteFromTrashRemovesTheFile() {
+        store.ensureRoot()
+        File(trash, "Nota.md").writeText("x")
+        File(trash, "Outra.md").writeText("y")
+        store.deleteFromTrash("Nota.md")
+        assertEquals(listOf("Outra.md"), namesIn(trash))
+    }
+
+    // LIX-02 AC 8: esvaziar exclui só os .md
+    @Test
+    fun emptyTrashDeletesOnlyMdFiles() {
+        store.ensureRoot()
+        File(trash, "A.md").writeText("a")
+        File(trash, "B.md").writeText("b")
+        File(trash, "foto.jpg").writeText("x")
+        store.emptyTrash()
+        assertEquals(listOf("foto.jpg"), namesIn(trash))
+    }
+}
