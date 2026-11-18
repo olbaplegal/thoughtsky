@@ -110,12 +110,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: título com `#`, linhas vazias antes, texto vazio → "Sem título", cada caractere proibido → `-`, corte em 100, colisão → ` 2`/` 3`, arquivo atual não conta como ocupado, colisão sem diferenciar maiúsculas
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: título com `#`, linhas vazias antes, texto vazio → "Sem título", cada caractere proibido → `-`, corte em 100, colisão → ` 2`/` 3`, arquivo atual não conta como ocupado, colisão sem diferenciar maiúsculas
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): título e nome de arquivo das notas`
+
+**Status**: ✅ Complete
 
 ---
 
