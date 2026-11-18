@@ -1,0 +1,15 @@
+package dev.thouthsky.app.domain
+
+private const val MAX_PREVIEW_LENGTH = 200
+private val LINE_MARKER = Regex("""^(?:#{1,6} |> |- \[[ xX]] |- )""")
+private val INLINE_MARKER = Regex("""\*\*|[*_`]""")
+
+/** Text after the title, without empty lines or markdown markers, joined by spaces (max 200 chars). */
+fun previewOf(text: String): String {
+    val lines = text.lines().dropWhile { it.isBlank() }.drop(1)
+    return lines
+        .map { it.trim().replace(LINE_MARKER, "").replace(INLINE_MARKER, "").trim() }
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+        .take(MAX_PREVIEW_LENGTH)
+}

@@ -162,12 +162,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: remove título, remove cada marcador markdown, ignora linhas vazias, limite de 200, nota só com título → prévia vazia
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: remove título, remove cada marcador markdown, ignora linhas vazias, limite de 200, nota só com título → prévia vazia
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): prévia da nota sem markdown`
+
+**Status**: ✅ Complete
 
 ---
 
