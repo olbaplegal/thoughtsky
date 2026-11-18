@@ -1,14 +1,10 @@
 package dev.thouthsky.app.ui
 
 import android.net.Uri
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +16,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.ui.editor.EditorScreen
+import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
 import dev.thouthsky.app.ui.trash.TrashNoteScreen
@@ -110,13 +108,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             Routes.EDITOR,
             arguments = listOf(navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { entry ->
-            EditorPlaceholder(entry.arguments?.getString("file"))
+            val fileName = entry.arguments?.getString("file")
+            val editorViewModel: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName) }
+            EditorScreen(editorViewModel, focusOnOpen = fileName == null, onBack = { navController.popBackStack() })
         }
     }
-}
-
-// TEMPORARY: replaced by EditorScreen in T19.
-@Composable
-private fun EditorPlaceholder(fileName: String?) {
-    Text("Editor: ${fileName ?: "nova nota"}", Modifier.fillMaxSize().systemBarsPadding())
 }

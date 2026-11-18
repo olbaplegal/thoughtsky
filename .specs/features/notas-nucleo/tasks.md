@@ -552,12 +552,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: nova nota abre com foco no campo; digitar e voltar grava o arquivo; abrir nota mostra o texto; falha mostra "Não foi possível salvar. Tentaremos de novo."
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: nova nota abre com foco no campo; digitar e voltar grava o arquivo; abrir nota mostra o texto; falha mostra "Não foi possível salvar. Tentaremos de novo."
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): editor de notas`
+
+**Status**: ✅ Complete
 
 ---
 
