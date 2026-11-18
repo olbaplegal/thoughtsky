@@ -139,6 +139,19 @@ class NotesViewModelTest {
         assertEquals(emptyList<String>(), vm.state.value.trash.map { it.fileName })
     }
 
+    // LIX-02 AC 8
+    @Test
+    fun emptyTrashDeletesTrashedNotes() = runTest {
+        val vm = loadedViewModel()
+        vm.trash("Ideia.md")
+        advanceUntilIdle()
+        vm.emptyTrash()
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), vm.state.value.trash.map { it.fileName })
+        assertFalse(File(root, ".lixeira/Ideia.md").exists())
+        assertEquals(listOf("App.md", "Livro.md", "Solta.md"), vm.names())
+    }
+
     // NOTA-05 AC 12
     @Test
     fun refreshRereadsFolder() = runTest {

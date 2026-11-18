@@ -74,6 +74,11 @@ class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
         viewModelScope.launch { repository.undoTrash(trashedName, originalName) }
     }
 
+    /** Deletes every note in the trash. */
+    fun emptyTrash() {
+        viewModelScope.launch { repository.emptyTrash() }
+    }
+
     private fun titleOf(selection: ListSelection) = when (selection) {
         ListSelection.All -> ALL_NOTES_TITLE
         ListSelection.Untagged -> UNTAGGED_TITLE

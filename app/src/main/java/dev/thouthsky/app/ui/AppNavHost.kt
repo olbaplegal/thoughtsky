@@ -22,12 +22,14 @@ import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
+import dev.thouthsky.app.ui.trash.TrashScreen
 import kotlinx.coroutines.launch
 
 object Routes {
     const val PERMISSION = "permission"
     const val NOTES = "notes"
     const val EDITOR = "editor?file={file}"
+    const val TRASH = "trash"
 
     /** Editor of [fileName], or of a new note when null. */
     fun editor(fileName: String? = null) = if (fileName == null) "editor" else "editor?file=${Uri.encode(fileName)}"
@@ -68,11 +70,20 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 state,
                 onSelect = notesViewModel::select,
                 onToggleTag = notesViewModel::toggleExpanded,
-                onOpenTrash = {}, // the trash screen arrives in T17
+                onOpenTrash = { navController.navigate(Routes.TRASH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
                 onTrash = notesViewModel::trash,
                 onUndoTrash = notesViewModel::undoTrash,
+            )
+        }
+        composable(Routes.TRASH) {
+            val state by notesViewModel.state.collectAsStateWithLifecycle()
+            TrashScreen(
+                state.trash,
+                onBack = { navController.popBackStack() },
+                onOpenNote = {}, // the trash note screen arrives in T18
+                onEmptyTrash = notesViewModel::emptyTrash,
             )
         }
         composable(

@@ -19,6 +19,7 @@ object ThouthskyIcons {
     val Trash = lineIcon(1.8f, "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3")
     val ChevronDown = lineIcon(2f, "M6 9l6 6 6-6")
     val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")
+    val Back = lineIcon(2f, "M15 6l-6 6 6 6")
 }
 
 /** Builds a stroked icon from SVG path data on a 24×24 viewport. */

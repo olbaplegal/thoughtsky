@@ -225,8 +225,9 @@ private fun SwipeToTrash(onTrash: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
+/** Row of a note: title, preview in up to 2 lines and the relative date. */
 @Composable
-private fun NoteItem(note: Note, now: Long, onClick: () -> Unit) {
+internal fun NoteItem(note: Note, now: Long, onClick: () -> Unit) {
     val colors = ThouthskyTheme.colors
     Column(
         Modifier

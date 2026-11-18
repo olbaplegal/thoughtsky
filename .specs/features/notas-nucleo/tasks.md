@@ -500,12 +500,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: lista as notas da lixeira; esvaziar pede confirmação e esvazia; vazio mostra "Céu limpo por aqui" e "A lixeira está vazia."
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: lista as notas da lixeira; esvaziar pede confirmação e esvazia; vazio mostra "Céu limpo por aqui" e "A lixeira está vazia."
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): tela da lixeira`
+
+**Status**: ✅ Complete
 
 ---
 
