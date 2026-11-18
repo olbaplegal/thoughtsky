@@ -396,12 +396,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: sem permissão mostra "Permitir acesso às notas"; tocar "Permitir" dispara o intent de acesso a todos os arquivos; com permissão mostra a lista; retomar o app relê a pasta
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: sem permissão mostra "Permitir acesso às notas"; tocar "Permitir" dispara o intent de acesso a todos os arquivos; com permissão mostra a lista; retomar o app relê a pasta
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): tela de permissão e navegação`
+
+**Status**: ✅ Complete
 
 ---
 

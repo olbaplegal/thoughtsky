@@ -1,0 +1,82 @@
+package dev.thouthsky.app.ui
+
+import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.ui.notes.NotesScreen
+import dev.thouthsky.app.ui.notes.NotesViewModel
+import kotlinx.coroutines.launch
+
+object Routes {
+    const val PERMISSION = "permission"
+    const val NOTES = "notes"
+    const val EDITOR = "editor?file={file}"
+
+    /** Editor of [fileName], or of a new note when null. */
+    fun editor(fileName: String? = null) = if (fileName == null) "editor" else "editor?file=${Uri.encode(fileName)}"
+}
+
+/**
+ * App navigation. Every time the app is resumed it checks the permission: without it the
+ * permission screen is shown; with it the notes folder is created if needed and re-read.
+ */
+@Composable
+fun AppNavHost(container: AppContainer, navController: NavHostController = rememberNavController()) {
+    val permission = container.permission
+    val startDestination = remember { if (permission.isGranted()) Routes.NOTES else Routes.PERMISSION }
+    val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    LifecycleResumeEffect(Unit) {
+        val onPermissionScreen = navController.currentDestination?.route.let { it == null || it == Routes.PERMISSION }
+        if (permission.isGranted()) {
+            scope.launch { container.openFolder() }
+            if (onPermissionScreen && navController.currentDestination != null) {
+                navController.navigate(Routes.NOTES) { popUpTo(Routes.PERMISSION) { inclusive = true } }
+            }
+        } else if (!onPermissionScreen) {
+            navController.navigate(Routes.PERMISSION) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+        onPauseOrDispose { }
+    }
+
+    NavHost(navController, startDestination = startDestination) {
+        composable(Routes.PERMISSION) {
+            PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
+        }
+        composable(Routes.NOTES) {
+            val state by notesViewModel.state.collectAsStateWithLifecycle()
+            NotesScreen(state)
+        }
+        composable(
+            Routes.EDITOR,
+            arguments = listOf(navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) { entry ->
+            EditorPlaceholder(entry.arguments?.getString("file"))
+        }
+    }
+}
+
+// TEMPORARY: replaced by EditorScreen in T19.
+@Composable
+private fun EditorPlaceholder(fileName: String?) {
+    Text("Editor: ${fileName ?: "nova nota"}", Modifier.fillMaxSize().systemBarsPadding())
+}
