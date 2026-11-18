@@ -217,7 +217,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | LIX-02 | P1: Lixeira — listar, restaurar, apagar, esvaziar, vazio (AC 4–10) | Design | Implementing |
 | EDIT-01 | P2: Editor — realce de markdown e tags (AC 1–7) | Design | Implementing |
 | EDIT-02 | P2: Editor — barra de formatação (AC 8–13) | Design | Implementing |
-| EDIT-03 | P2: Editor — continuação de listas (AC 14, 15) | Design | Pending |
+| EDIT-03 | P2: Editor — continuação de listas (AC 14, 15) | Design | Implementing |
 | TEMA-01 | P2: Tema do sistema (AC 1–4) | Design | Implementing |
 
 **Coverage:** 16 total, 0 mapped to tasks, 16 unmapped ⚠️

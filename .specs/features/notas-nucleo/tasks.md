@@ -630,12 +630,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: continua `- ` e `- [ ] ` (também após `- [x] `), linha só com marcador remove o marcador, Enter no meio do texto e fora de lista não mexe
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: continua `- ` e `- [x] ` (também após `- [x] `), linha só com marcador remove o marcador, Enter no meio do texto e fora de lista não mexe
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): continuação automática de listas`
+
+**Status**: ✅ Complete
 
 ---
 
