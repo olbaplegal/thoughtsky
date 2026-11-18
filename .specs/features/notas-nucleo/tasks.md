@@ -188,12 +188,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: arquivo vazio → título "Sem título"; propriedades derivadas batem com as funções
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: arquivo vazio → título "Sem título"; propriedades derivadas batem com as funções
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): modelo Note`
+
+**Status**: ✅ Complete
 
 ---
 
