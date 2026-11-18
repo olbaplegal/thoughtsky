@@ -160,6 +160,15 @@ class MarkdownHighlighterTest {
         text.indices.forEach { assertEquals(Color.Unspecified, h.styleAt(it).background) }
     }
 
+    // EDIT-01 AC 7 + TAG-01 AC 2: "#codigo" após espaço dentro de crases não tem estilo de tag; "#fora" tem
+    @Test
+    fun tagAfterSpaceInsideInlineCodeHasNoTagStyle() {
+        val text = "`x #codigo` #fora"
+        val h = highlight(text, colors)
+        (0..10).forEach { assertEquals(Color.Unspecified, h.styleAt(it).background) }
+        (12..16).forEach { assertEquals(colors.tagBackground, h.styleAt(it).background) }
+    }
+
     // Done-when: comprimento do texto transformado == original, mapeamento identidade
     @Test
     fun transformationKeepsLengthAndIdentityMapping() {

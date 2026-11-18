@@ -40,6 +40,12 @@ class TagParserTest {
         assertEquals(listOf("fora"), tagsOf("use `#dentro` e #fora"))
     }
 
+    // TAG-01 AC 2: # precedido de espaço, mas dentro de crases, não é tag
+    @Test
+    fun tagAfterSpaceInsideInlineCodeIsIgnored() {
+        assertEquals(listOf("fora"), tagsOf("use `a #dentro` e #fora"))
+    }
+
     @Test
     fun tagInsideFencedBlockIsIgnored() {
         val text = "antes\n```\n#dentro\ncodigo #tambem\n```\n#depois"
@@ -63,6 +69,14 @@ class TagParserTest {
         assertEquals(listOf(4..14, 23..26), tagRanges(text))
         assertEquals("#ideias/app", text.substring(4..14))
         assertEquals("#fim", text.substring(23..26))
+    }
+
+    // TAG-01 AC 2: só "#fora" (18..22) tem posição; "#dentro" está em código inline
+    @Test
+    fun rangesSkipTagAfterSpaceInsideInlineCode() {
+        val text = "use `a #dentro` e #fora"
+        assertEquals(listOf(18..22), tagRanges(text))
+        assertEquals("#fora", text.substring(18..22))
     }
 
     @Test
