@@ -56,6 +56,26 @@ class NoteRepository(
         target
     }
 
+    /** Moves a note to `.lixeira/` and returns its name there (needed by [undoTrash]). */
+    suspend fun trash(fileName: String): String = locked { store.moveToTrash(fileName).also { reload() } }
+
+    /** Puts a just-trashed note back under its [originalName]. Returns the final name. */
+    suspend fun undoTrash(trashedName: String, originalName: String): String =
+        locked { store.restore(trashedName, asName = originalName).also { reload() } }
+
+    /** Moves a note from the trash back to the folder (` 2`, ` 3`… if the name is taken). */
+    suspend fun restore(fileName: String): String = locked { store.restore(fileName).also { reload() } }
+
+    suspend fun deleteForever(fileName: String) = locked {
+        store.deleteFromTrash(fileName)
+        reload()
+    }
+
+    suspend fun emptyTrash() = locked {
+        store.emptyTrash()
+        reload()
+    }
+
     private suspend fun <T> locked(block: () -> T): T =
         mutex.withLock { withContext(ioDispatcher) { block() } }
 

@@ -292,12 +292,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem cada operação, colisão ao restaurar, notas da lixeira fora de `notes`
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem cada operação, colisão ao restaurar, notas da lixeira fora de `notes`
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): operações de lixeira no repositório`
+
+**Status**: ✅ Complete
 
 ---
 

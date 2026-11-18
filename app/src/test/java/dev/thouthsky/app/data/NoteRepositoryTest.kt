@@ -177,4 +177,86 @@ class NoteRepositoryTest {
         }
         assertEquals(emptyList<String>(), mdNames())
     }
+
+    // Lixeira (T9)
+
+    private val trashDir get() = File(root, ".lixeira")
+
+    private fun trashNames() = trashDir.listFiles()!!.map { it.name }.sorted()
+
+    // LIX-01 AC 1 + LIX-02 AC 10: vai para .lixeira e sai de notes
+    @Test
+    fun trashMovesNoteOutOfNotesIntoTrash() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        val name = repo.save(null, "Nota\n#ideias")!!
+        repo.save(null, "Outra\ntexto")
+        assertEquals("Nota.md", repo.trash(name))
+        assertEquals(listOf("Outra.md"), mdNames())
+        assertEquals(listOf("Nota.md"), trashNames())
+        assertEquals(listOf("Outra.md"), repo.notes.value.map { it.fileName })
+        assertEquals(listOf("Nota.md"), repo.trash.value.map { it.fileName })
+    }
+
+    // LIX-01 AC 3: desfazer devolve com o mesmo nome
+    @Test
+    fun undoTrashReturnsNoteWithSameName() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "Nota.md").writeText("antiga na lixeira")
+        val name = repo.save(null, "Nota\ntexto")!!
+        val trashed = repo.trash(name)
+        assertEquals("Nota 2.md", trashed)
+        assertEquals("Nota.md", repo.undoTrash(trashed, name))
+        assertEquals("Nota\ntexto", fileText("Nota.md"))
+        assertEquals(listOf("Nota.md"), trashNames())
+        assertEquals(listOf("Nota.md"), repo.notes.value.map { it.fileName })
+        assertEquals(listOf("Nota.md"), repo.trash.value.map { it.fileName })
+    }
+
+    // LIX-02 AC 6
+    @Test
+    fun restoreMovesNoteBackToFolder() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "Velha.md").writeText("Velha\ntexto")
+        repo.refresh()
+        assertEquals("Velha.md", repo.restore("Velha.md"))
+        assertEquals("Velha\ntexto", fileText("Velha.md"))
+        assertEquals(listOf("Velha.md"), repo.notes.value.map { it.fileName })
+        assertEquals(emptyList<String>(), repo.trash.value)
+    }
+
+    @Test
+    fun restoreUsesNextFreeNumberWhenNameIsTaken() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\natual")
+        File(trashDir, "Nota.md").writeText("Nota\nrestaurada")
+        assertEquals("Nota 2.md", repo.restore("Nota.md"))
+        assertEquals("Nota\natual", fileText("Nota.md"))
+        assertEquals("Nota\nrestaurada", fileText("Nota 2.md"))
+        assertEquals(setOf("Nota.md", "Nota 2.md"), repo.notes.value.map { it.fileName }.toSet())
+    }
+
+    // LIX-02 AC 7
+    @Test
+    fun deleteForeverRemovesFileFromTrash() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "A.md").writeText("A")
+        File(trashDir, "B.md").writeText("B")
+        repo.refresh()
+        repo.deleteForever("A.md")
+        assertEquals(listOf("B.md"), trashNames())
+        assertEquals(listOf("B.md"), repo.trash.value.map { it.fileName })
+    }
+
+    // LIX-02 AC 8
+    @Test
+    fun emptyTrashDeletesAllMdFilesInTrash() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "A.md").writeText("A")
+        File(trashDir, "B.md").writeText("B")
+        File(trashDir, "foto.jpg").writeText("x")
+        repo.refresh()
+        repo.emptyTrash()
+        assertEquals(listOf("foto.jpg"), trashNames())
+        assertEquals(emptyList<String>(), repo.trash.value)
+    }
 }
