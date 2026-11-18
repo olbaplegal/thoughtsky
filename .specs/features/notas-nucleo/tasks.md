@@ -578,12 +578,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem cada AC de EDIT-01 (estilos e cor de sintaxe nos ranges certos), comprimento do texto transformado == original, `[x]` riscado
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem cada AC de EDIT-01 (estilos e cor de sintaxe nos ranges certos), comprimento do texto transformado == original, `[x]` riscado
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): realce discreto de markdown`
+
+**Status**: ✅ Complete
 
 ---
 

@@ -1,0 +1,172 @@
+package dev.thouthsky.app.editor
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+class MarkdownHighlighterTest {
+
+    private val colors = EditorColors(
+        text = Color(0xFF111111),
+        secondary = Color(0xFF666666),
+        syntax = Color(0xFFBBBBBB),
+        accent = Color(0xFF3F5BD9),
+        tagBackground = Color(0x143F5BD9),
+    )
+
+    /** The style that applies at [index], later spans overriding earlier ones. */
+    private fun AnnotatedString.styleAt(index: Int): SpanStyle =
+        spanStyles.filter { index >= it.start && index < it.end }.fold(SpanStyle()) { acc, r -> acc.merge(r.item) }
+
+    private fun styles(text: String, range: IntRange) = highlight(text, colors).let { h -> range.map { h.styleAt(it) } }
+
+    // EDIT-01 AC 1: #, ## e ### seguidos de espaço viram título 1, 2 e 3; os # na cor apagada
+    @Test
+    fun headingLevelsWithFadedHashes() {
+        val text = "# Um\n## Dois\n### Três"
+        val h = highlight(text, colors)
+
+        assertEquals(colors.syntax, h.styleAt(0).color)
+        assertEquals(24.sp, h.styleAt(2).fontSize)
+        assertEquals(FontWeight.Bold, h.styleAt(2).fontWeight)
+        assertNotEquals(colors.syntax, h.styleAt(2).color)
+
+        val dois = text.indexOf("##")
+        assertEquals(listOf(colors.syntax, colors.syntax), listOf(h.styleAt(dois).color, h.styleAt(dois + 1).color))
+        assertEquals(20.sp, h.styleAt(text.indexOf("Dois")).fontSize)
+
+        val tres = text.indexOf("###")
+        assertEquals(colors.syntax, h.styleAt(tres + 2).color)
+        assertEquals(18.sp, h.styleAt(text.indexOf("Três")).fontSize)
+        // the heading style does not leak into the next line
+        assertEquals(20.sp, h.styleAt(text.indexOf("Dois") + 3).fontSize)
+        assertNotEquals(20.sp, h.styleAt(tres).fontSize)
+    }
+
+    // EDIT-01 AC 1: sem espaço, com 4 # ou fora do início da linha não é título
+    @Test
+    fun notHeadings() {
+        listOf("#tag", "#### Quatro", "a # b").forEach { text ->
+            val h = highlight(text, colors)
+            text.indices.forEach { assertEquals("$text @$it", TextUnit.Unspecified, h.styleAt(it).fontSize) }
+        }
+    }
+
+    // EDIT-01 AC 2: trecho entre ** em negrito, ** na cor apagada
+    @Test
+    fun boldWithFadedMarkers() {
+        val text = "a **forte** b"
+        val h = highlight(text, colors)
+        styles(text, 2..3).forEach { assertEquals(colors.syntax, it.color) }
+        styles(text, 9..10).forEach { assertEquals(colors.syntax, it.color) }
+        styles(text, 4..8).forEach {
+            assertEquals(FontWeight.Bold, it.fontWeight)
+            assertNotEquals(colors.syntax, it.color)
+        }
+        assertNull(h.styleAt(0).fontWeight)
+        assertNull(h.styleAt(12).fontWeight)
+        // bold is not mistaken for italic
+        styles(text, 4..8).forEach { assertNotEquals(FontStyle.Italic, it.fontStyle) }
+    }
+
+    // EDIT-01 AC 3: trecho entre _ ou * simples em itálico, símbolos na cor apagada
+    @Test
+    fun italicWithUnderscoreOrStar() {
+        listOf("x _leve_ y", "x *leve* y").forEach { text ->
+            val h = highlight(text, colors)
+            assertEquals(text, colors.syntax, h.styleAt(2).color)
+            assertEquals(text, colors.syntax, h.styleAt(7).color)
+            (3..6).forEach { assertEquals(text, FontStyle.Italic, h.styleAt(it).fontStyle) }
+            assertNull(text, h.styleAt(0).fontStyle)
+            assertNull(text, h.styleAt(9).fontStyle)
+        }
+    }
+
+    // EDIT-01 AC 3: _ dentro de palavra e * de lista não são itálico
+    @Test
+    fun notItalic() {
+        listOf("nome_de_arquivo", "* item", "2 * 3 * 4").forEach { text ->
+            val h = highlight(text, colors)
+            text.indices.forEach { assertNull("$text @$it", h.styleAt(it).fontStyle) }
+        }
+    }
+
+    // EDIT-01 AC 4: - [ ] e - [x] no início da linha viram caixa, marcada para [x]
+    @Test
+    fun taskBoxesReplaceTheMarker() {
+        val text = "- [ ] comprar pão\n- [x] lavar"
+        val h = highlight(text, colors)
+        assertEquals("- ☐   comprar pão\n- ☑   lavar", h.text)
+        assertEquals(colors.secondary, h.styleAt(2).color)
+        val checked = text.indexOf("- [x]")
+        assertEquals(colors.accent, h.styleAt(checked + 2).color)
+        // the rest of the marker stays in the text but is not shown
+        listOf(0, 1, 3, 4, checked, checked + 1, checked + 3, checked + 4).forEach {
+            assertEquals(Color.Transparent, h.styleAt(it).color)
+        }
+    }
+
+    // EDIT-01 AC 4: a caixa só aparece no início da linha e com o espaço depois
+    @Test
+    fun notTasks() {
+        listOf("texto - [ ] meio", "- [ ]sem espaço", "- [y] outro").forEach { text ->
+            assertEquals(text, highlight(text, colors).text)
+        }
+    }
+
+    // EDIT-01 AC 6: [x] deixa o resto da linha riscado e na cor secundária
+    @Test
+    fun checkedTaskIsStruckThroughInSecondaryColor() {
+        val text = "- [x] feito\n- [ ] aberto"
+        val h = highlight(text, colors)
+        (6..10).forEach {
+            assertEquals(TextDecoration.LineThrough, h.styleAt(it).textDecoration)
+            assertEquals(colors.secondary, h.styleAt(it).color)
+        }
+        (text.indexOf("aberto") until text.length).forEach {
+            assertNull(h.styleAt(it).textDecoration)
+        }
+    }
+
+    // EDIT-01 AC 7: tags com fundo de etiqueta e na cor de destaque
+    @Test
+    fun tagsHaveLabelBackgroundAndAccentColor() {
+        val text = "ver #ideias/app hoje"
+        val h = highlight(text, colors)
+        (4..14).forEach {
+            assertEquals(colors.accent, h.styleAt(it).color)
+            assertEquals(colors.tagBackground, h.styleAt(it).background)
+        }
+        assertEquals(Color.Unspecified, h.styleAt(3).background)
+        assertEquals(Color.Unspecified, h.styleAt(15).background)
+    }
+
+    // EDIT-01 AC 7 + TAG-01 AC 2: título e código não recebem estilo de tag
+    @Test
+    fun headingAndCodeAreNotTags() {
+        val text = "# Título\n`#codigo`"
+        val h = highlight(text, colors)
+        text.indices.forEach { assertEquals(Color.Unspecified, h.styleAt(it).background) }
+    }
+
+    // Done-when: comprimento do texto transformado == original, mapeamento identidade
+    @Test
+    fun transformationKeepsLengthAndIdentityMapping() {
+        val text = "# Título\n**a** _b_ *c*\n- [ ] t\n- [x] u #tag\n"
+        val transformed = MarkdownVisualTransformation(colors).filter(AnnotatedString(text))
+        assertEquals(text.length, transformed.text.length)
+        assertEquals(text.replace("[ ]", "☐  ").replace("[x]", "☑  "), transformed.text.text)
+        assertSame(OffsetMapping.Identity, transformed.offsetMapping)
+    }
+}
