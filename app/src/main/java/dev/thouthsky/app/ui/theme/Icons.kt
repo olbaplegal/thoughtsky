@@ -20,6 +20,8 @@ object ThouthskyIcons {
     val ChevronDown = lineIcon(2f, "M6 9l6 6 6-6")
     val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")
     val Back = lineIcon(2f, "M15 6l-6 6 6 6")
+    val Bullets = lineIcon(1.8f, "M9 6h11M9 12h11M9 18h11", circle(4.5f, 6f, 0.6f), circle(4.5f, 12f, 0.6f), circle(4.5f, 18f, 0.6f))
+    val Task = lineIcon(1.8f, "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "M8.5 12l2.5 2.5 4.5-5")
 }
 
 /** Builds a stroked icon from SVG path data on a 24×24 viewport. */

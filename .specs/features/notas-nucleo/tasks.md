@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/notas-nucleo/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -656,12 +656,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: barra visível com o campo focado; tocar Negrito envolve a seleção; tocar na caixa de tarefa grava `[x]` no arquivo; Enter em linha de lista continua o marcador
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: barra visível com o campo focado; tocar Negrito envolve a seleção; tocar na caixa de tarefa grava `[x]` no arquivo; Enter em linha de lista continua o marcador
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
 **Commit**: `feat(editor): barra de formatação e tarefas clicáveis`
+
+**Status**: ✅ Complete
 
 ---
 

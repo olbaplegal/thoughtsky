@@ -2,7 +2,13 @@ package dev.thouthsky.app.ui.editor
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
@@ -144,5 +150,131 @@ class EditorScreenTest {
         app.root.setWritable(true)
         pressBack()
         assertEquals("Falha\ntexto", File(app.root, "Falha.md").readText())
+    }
+
+    private fun fieldLayout(): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        return results.single()
+    }
+
+    private val toolbarButtons = listOf("Título", "Negrito", "Itálico", "Lista", "Tarefa", "Tag")
+
+    // EDIT-02 AC 8: a barra aparece com o campo focado (teclado aberto), com os 6 botões
+    @Test
+    fun toolbarShowsWhileFieldIsFocused() {
+        openNewNote()
+        rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertIsDisplayed()
+        toolbarButtons.forEach { rule.onNodeWithContentDescription(it).assertIsDisplayed() }
+    }
+
+    // EDIT-02 AC 8: sem foco (teclado fechado) a barra não aparece; tocar no texto a mostra
+    @Test
+    fun toolbarHiddenUntilFieldIsFocused() {
+        app.note("Livro.md", "Livro\nler")
+        app.launch()
+        rule.onNode(hasText("Livro")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()
+
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertIsDisplayed()
+    }
+
+    // EDIT-02 AC 9: Negrito envolve a seleção em ** e isso vai para o arquivo
+    @Test
+    fun boldButtonWrapsSelectionAndIsSaved() {
+        openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Ideia\numa forte")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange(10, 15))
+        rule.onNodeWithContentDescription("Negrito").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Ideia\numa **forte**")
+        pressBack()
+        assertEquals("Ideia\numa **forte**", File(app.root, "Ideia.md").readText())
+    }
+
+    // EDIT-02 AC 11–13: os outros botões aplicam a ação na linha/cursor atual
+    @Test
+    fun otherToolbarButtonsEditTheText() {
+        openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Plano")
+        rule.onNodeWithContentDescription("Título").performClick()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\nfazer")
+        rule.onNodeWithContentDescription("Tarefa").performClick()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(" ")
+        rule.onNodeWithContentDescription("Tag").performClick()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("casa\nver")
+        rule.onNodeWithContentDescription("Lista").performClick()
+        rule.waitForIdle()
+
+        // the field shows the task box in place of "[ ]"; the file keeps the markdown
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("# Plano\n- ☐   fazer #casa\n- ver")
+        pressBack()
+        assertEquals("# Plano\n- [ ] fazer #casa\n- ver", File(app.root, "Plano.md").readText())
+    }
+
+    // EDIT-01 AC 4 + AC 5: a linha de tarefa aparece como caixa; tocar nela grava [x] no arquivo
+    @Test
+    fun tappingTaskBoxChecksItAndSavesTheFile() {
+        val text = "Tarefas\n- [ ] ligar"
+        app.note("Tarefas.md", text)
+        app.launch()
+        rule.onNode(hasText("Tarefas")).performClick()
+        rule.waitForIdle()
+
+        val layout = fieldLayout()
+        assertEquals("Tarefas\n- ☐   ligar", layout.layoutInput.text.text)
+        val box = layout.getBoundingBox(text.indexOf("[ ]")).center
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(box) }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☑   ligar")
+        pressBack()
+        assertEquals("Tarefas\n- [x] ligar", File(app.root, "Tarefas.md").readText())
+    }
+
+    // EDIT-01 AC 5: tocar de novo desmarca; tocar no texto da tarefa não muda nada
+    @Test
+    fun tappingBoxAgainUnchecksAndTappingTextDoesNot() {
+        val text = "Tarefas\n- [x] ligar para a escola"
+        app.note("Tarefas.md", text)
+        app.launch()
+        rule.onNode(hasText("Tarefas")).performClick()
+        rule.waitForIdle()
+
+        val layout = fieldLayout()
+        val words = layout.getBoundingBox(text.indexOf("escola")).center
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(words) }
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☑   ligar para a escola")
+
+        val box = layout.getBoundingBox(text.indexOf("[x]")).center
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(box) }
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☐   ligar para a escola")
+        pressBack()
+        assertEquals("Tarefas\n- [ ] ligar para a escola", File(app.root, "Tarefas.md").readText())
+    }
+
+    // EDIT-03 AC 14 + AC 15: Enter numa linha de lista continua o marcador; Enter na linha vazia o remove
+    @Test
+    fun enterOnListLineContinuesMarker() {
+        openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Compras\n- pão")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\n")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Compras\n- pão\n- ")
+
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("leite")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\n")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Compras\n- pão\n- leite\n- ")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\n")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Compras\n- pão\n- leite\n")
+
+        pressBack()
+        assertEquals("Compras\n- pão\n- leite\n", File(app.root, "Compras.md").readText())
     }
 }
