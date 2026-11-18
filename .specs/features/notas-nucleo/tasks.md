@@ -604,12 +604,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem cada AC de EDIT-02 com e sem seleção, ciclo de títulos completo, `toggleTask` nos dois sentidos
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem cada AC de EDIT-02 com e sem seleção, ciclo de títulos completo, `toggleTask` nos dois sentidos
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): ações da barra de formatação`
+
+**Status**: ✅ Complete
 
 ---
 
