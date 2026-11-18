@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performClick
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import dev.thouthsky.app.ui.theme.LiterataFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,6 +66,15 @@ class TrashNoteScreenTest {
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
         rule.onNodeWithText("Restaurar").assertIsDisplayed()
         rule.onNodeWithText("Apagar para sempre").assertIsDisplayed()
+    }
+
+    // TEMA-01 AC 4: o texto da nota na lixeira também usa Literata
+    @Test
+    fun trashedNoteTextUsesLiterata() {
+        openTrashedNote()
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals(LiterataFamily, layouts.single().layoutInput.style.fontFamily)
     }
 
     // LIX-02 AC 6: restaurar devolve o arquivo e a nota aparece na lista

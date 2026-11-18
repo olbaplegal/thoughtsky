@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
+import dev.thouthsky.app.ui.theme.InterFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -69,6 +70,18 @@ class NotesScreenTest {
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertEquals(2, layouts.single().lineCount)
         assertTrue(layouts.single().hasVisualOverflow)
+    }
+
+    // TEMA-01 AC 4: a interface (título do topo e título da nota na lista) usa Inter
+    @Test
+    fun interfaceTextUsesInter() {
+        app.note("Ideia.md", "Ideia\ntexto")
+        app.launch()
+        listOf(rule.onNodeWithTag(TOP_TITLE_TAG), rule.onNodeWithText("Ideia", useUnmergedTree = true)).forEach { node ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(InterFamily, layouts.single().layoutInput.style.fontFamily)
+        }
     }
 
     // NOTA-05 AC 13

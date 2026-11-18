@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import org.junit.After
+import dev.thouthsky.app.ui.theme.LiterataFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -157,6 +158,14 @@ class EditorScreenTest {
         rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
         return results.single()
+    }
+
+    // TEMA-01 AC 4: o texto da nota usa Literata
+    @Test
+    fun noteTextUsesLiterata() {
+        openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Ideia\ntexto")
+        assertEquals(LiterataFamily, fieldLayout().layoutInput.style.fontFamily)
     }
 
     private val toolbarButtons = listOf("Título", "Negrito", "Itálico", "Lista", "Tarefa", "Tag")
