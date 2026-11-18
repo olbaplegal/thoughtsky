@@ -344,12 +344,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes (tempo virtual) cobrem: nada salvo antes de 1 s; salva após 1 s parado; digitação contínua reinicia o prazo; `saveNow` salva imediatamente; vazio não deixa arquivo; falha mantém texto e marca `saveFailed`, próxima gravação tenta de novo e limpa a flag; abrir nota existente carrega o texto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes (tempo virtual) cobrem: nada salvo antes de 1 s; salva após 1 s parado; digitação contínua reinicia o prazo; `saveNow` salva imediatamente; vazio não deixa arquivo; falha mantém texto e marca `saveFailed`, próxima gravação tenta de novo e limpa a flag; abrir nota existente carrega o texto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(ui): ViewModel do editor com salvamento automático`
+
+**Status**: ✅ Complete
 
 ---
 

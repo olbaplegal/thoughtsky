@@ -203,7 +203,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NOTA-01 | P1: Escrever e reabrir — criar nota (AC 1) | Design | Pending |
+| NOTA-01 | P1: Escrever e reabrir — criar nota (AC 1) | Design | Implementing |
 | NOTA-02 | P1: Escrever e reabrir — salvamento automático e ao sair (AC 2, 3, 8) | Design | Implementing |
 | NOTA-03 | P1: Escrever e reabrir — nome do arquivo, renomear, duplicatas, caracteres (AC 4, 5, 6) | Design | Implementing |
 | NOTA-04 | P1: Escrever e reabrir — nota vazia descartada (AC 7) | Design | Implementing |
