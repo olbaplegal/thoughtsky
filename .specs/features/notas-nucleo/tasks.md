@@ -422,12 +422,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: itens na ordem e com título/prévia; estado vazio; FAB navega para editor novo; toque abre a nota
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: itens na ordem e com título/prévia; estado vazio; FAB navega para editor novo; toque abre a nota
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): lista de notas`
+
+**Status**: ✅ Complete
 
 ---
 

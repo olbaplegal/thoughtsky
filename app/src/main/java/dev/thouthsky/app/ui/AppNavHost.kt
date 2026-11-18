@@ -64,7 +64,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         }
         composable(Routes.NOTES) {
             val state by notesViewModel.state.collectAsStateWithLifecycle()
-            NotesScreen(state)
+            NotesScreen(
+                state,
+                onOpenNote = { navController.navigate(Routes.editor(it)) },
+                onNewNote = { navController.navigate(Routes.editor()) },
+            )
         }
         composable(
             Routes.EDITOR,
