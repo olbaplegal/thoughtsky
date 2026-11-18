@@ -136,12 +136,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: tag simples, aninhada, acentuada, `# ` título não é tag, `#` colado em palavra não é tag, dentro de crases e de bloco ``` ignorada, `/` final descartada, duplicadas sem diferenciar maiúsculas, ranges corretos
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: tag simples, aninhada, acentuada, `# ` título não é tag, `#` colado em palavra não é tag, dentro de crases e de bloco ``` ignorada, `/` final descartada, duplicadas sem diferenciar maiúsculas, ranges corretos
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): reconhecimento de #tags`
+
+**Status**: ✅ Complete
 
 ---
 

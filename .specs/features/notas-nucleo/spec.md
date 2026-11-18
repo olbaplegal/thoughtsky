@@ -210,7 +210,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | NOTA-05 | P1: Escrever e reabrir — lista, prévia, ordem, abrir, reler, vazio (AC 9–13) | Design | Pending |
 | PASTA-01 | P1: Permissão e pasta — tela de permissão e criação da pasta (AC 1–3) | Design | Pending |
 | PASTA-02 | P1: Permissão e pasta — falha de gravação e arquivos não .md (AC 4, 5) | Design | Pending |
-| TAG-01 | P1: Tags — reconhecimento de tags (AC 1, 2, 7) | Design | Pending |
+| TAG-01 | P1: Tags — reconhecimento de tags (AC 1, 2, 7) | Design | Implementing |
 | TAG-02 | P1: Tags — gaveta com árvore e contagens (AC 3, 4, 8) | Design | Pending |
 | TAG-03 | P1: Tags — filtrar lista por tag e Sem tag (AC 5, 6) | Design | Pending |
 | LIX-01 | P1: Lixeira — mover e desfazer (AC 1–3) | Design | Pending |
