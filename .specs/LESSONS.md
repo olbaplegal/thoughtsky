@@ -1,0 +1,63 @@
+# LESSONS - auto-maintained by scripts/lessons.py
+
+> Machine-owned. Do NOT hand-edit. Changes are overwritten on the next `lessons.py` write.
+> Canonical state lives in `.specs/lessons.json`. Edit lessons only via the script.
+> promote_threshold=2 distinct features · window_days=45 · quarantine_threshold=2
+
+## Confirmed (load these at Specify/Design)
+
+Corroborated across multiple features. Safe to apply as guidance.
+
+_none_
+
+## Candidates (under observation - do NOT load as guidance yet)
+
+Seen once or not yet corroborated. Tracked, not trusted.
+
+### L-001 - Test each exclusion rule with an input that would match if that rule alone were removed, not one already rejected by another rule
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `domain` · harmful: 0
+- features: notas-nucleo
+- evidence: M11 app/src/main/java/dev/thouthsky/app/domain/TagParser.kt:22 (domain)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-002 - Cover state-survives-configuration-change criteria with an activity recreate test that asserts the preserved state
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: notas-nucleo
+- evidence: TEMA-01 AC3 (ui)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-003 - Assert every part of a conjunctive criterion; evidence for one half does not cover the other
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: notas-nucleo
+- evidence: TEMA-01 AC4 app/src/test/java/dev/thouthsky/app/ui/theme/ThemeTest.kt:43 (ui)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-004 - When a criterion requires the soft keyboard, inject a fake keyboard controller and assert show or hide was requested
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: notas-nucleo
+- evidence: NOTA-01 AC1 app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:134 (ui)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-005 - Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: notas-nucleo
+- evidence: NOTA-05 AC9 (spec)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-006 - When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: notas-nucleo
+- evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)
+- last seen: 2026-11-18T20:43:39Z
+
+### L-007 - Check that components named in the design match the interaction the spec criterion describes before writing tasks
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `design` · harmful: 0
+- features: notas-nucleo
+- evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:186 (design)
+- last seen: 2026-11-18T20:43:39Z
+
+## Quarantined (failed when applied - ignore)
+
+A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
+
+_none_

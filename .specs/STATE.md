@@ -28,3 +28,11 @@
 
 ## Handoff
 
+- **Feature**: notas-nucleo (`.specs/features/notas-nucleo/`)
+- **Phase / Task**: concluída. T1–T23 e as correções F1–F5 foram verificadas (PASS na iteração 2)
+- **Completed**: T1–T23, F1–F5
+- **In-progress** (file:line): none
+- **Next step**: testar no celular (barra some ao fechar o teclado; trocar para o modo escuro com uma nota aberta); depois especificar a busca
+- **Blockers**: none
+- **Uncommitted files**: none
+- **Branch**: main

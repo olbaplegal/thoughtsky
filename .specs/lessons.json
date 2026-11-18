@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 8,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "surviving_mutant::test each exclusion rule with an input that would match if that rule alone were removed not one already rejected by another rule",
+      "text": "Test each exclusion rule with an input that would match if that rule alone were removed, not one already rejected by another rule",
+      "signal": "surviving_mutant",
+      "scope": "domain",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 app/src/main/java/dev/thouthsky/app/domain/TagParser.kt:22 (domain)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::cover state survives configuration change criteria with an activity recreate test that asserts the preserved state",
+      "text": "Cover state-survives-configuration-change criteria with an activity recreate test that asserts the preserved state",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TEMA-01 AC3 (ui)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::assert every part of a conjunctive criterion evidence for one half does not cover the other",
+      "text": "Assert every part of a conjunctive criterion; evidence for one half does not cover the other",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "TEMA-01 AC4 app/src/test/java/dev/thouthsky/app/ui/theme/ThemeTest.kt:43 (ui)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::when a criterion requires the soft keyboard inject a fake keyboard controller and assert show or hide was requested",
+      "text": "When a criterion requires the soft keyboard, inject a fake keyboard controller and assert show or hide was requested",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "NOTA-01 AC1 app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:134 (ui)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-005",
+      "key": "spec_precision_gap::define user visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer",
+      "text": "Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "NOTA-05 AC9 (spec)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-006",
+      "key": "spec_deviation::when a criterion depends on ime visibility name a testable proxy in the design and plan device uat for the real signal",
+      "text": "When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal",
+      "signal": "spec_deviation",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-007",
+      "key": "spec_deviation::check that components named in the design match the interaction the spec criterion describes before writing tasks",
+      "text": "Check that components named in the design match the interaction the spec criterion describes before writing tasks",
+      "signal": "spec_deviation",
+      "scope": "design",
+      "status": "candidate",
+      "features": [
+        "notas-nucleo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:186 (design)"
+      ],
+      "created": "2026-11-18T20:43:39Z",
+      "last_seen": "2026-11-18T20:43:39Z"
+    }
+  ]
+}
