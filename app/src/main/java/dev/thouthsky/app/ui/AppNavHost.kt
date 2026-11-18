@@ -71,6 +71,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenTrash = {}, // the trash screen arrives in T17
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
+                onTrash = notesViewModel::trash,
+                onUndoTrash = notesViewModel::undoTrash,
             )
         }
         composable(

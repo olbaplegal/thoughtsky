@@ -1,5 +1,23 @@
 package dev.thouthsky.app.ui.notes
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +63,11 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val NOTE_LIST_TAG = "note_list"
 const val TOP_TITLE_TAG = "top_title"
 
+/** How long "Desfazer" stays available after a note goes to the trash. */
+const val UNDO_MILLIS = 4_000L
+
+private val TRASH_ACTION_WIDTH = 74.dp
+
 /** Note list of the current selection, newest first, with the tag drawer and the new note button. */
 @Composable
 fun NotesScreen(
@@ -54,11 +77,24 @@ fun NotesScreen(
     onOpenTrash: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
+    onTrash: (fileName: String) -> Unit,
+    onUndoTrash: () -> Unit,
     now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    fun trash(fileName: String) {
+        onTrash(fileName)
+        snackbarHostState.currentSnackbarData?.dismiss()
+        scope.launch {
+            val result = withTimeoutOrNull(UNDO_MILLIS) {
+                snackbarHostState.showSnackbar("Nota movida para a lixeira", "Desfazer", duration = SnackbarDuration.Indefinite)
+            }
+            if (result == SnackbarResult.ActionPerformed) onUndoTrash()
+        }
+    }
     fun closeDrawerAnd(action: () -> Unit) {
         action()
         scope.launch { drawerState.close() }
@@ -77,6 +113,7 @@ fun NotesScreen(
         Scaffold(
             containerColor = colors.background,
             topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }) },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = onNewNote,
@@ -94,7 +131,9 @@ fun NotesScreen(
             } else {
                 LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(NOTE_LIST_TAG)) {
                     items(state.notes, key = { it.fileName }) { note ->
-                        NoteItem(note, now, onClick = { onOpenNote(note.fileName) })
+                        SwipeToTrash(onTrash = { trash(note.fileName) }) {
+                            NoteItem(note, now, onClick = { onOpenNote(note.fileName) })
+                        }
                     }
                 }
             }
@@ -139,6 +178,50 @@ fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit
         colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surface, contentColor = colors.text),
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * Swiping the item to the left reveals the trash button; releasing past half of it keeps it open.
+ * SPEC_DEVIATION: the design names SwipeToDismissBox; a reveal (swipe, then tap the trash) is used instead.
+ * Reason: LIX-01 AC 1 asks for "desliza … e toca em lixeira", and the approved design shows a revealed button.
+ */
+@Composable
+private fun SwipeToTrash(onTrash: () -> Unit, content: @Composable () -> Unit) {
+    val colors = ThouthskyTheme.colors
+    val revealPx = with(LocalDensity.current) { TRASH_ACTION_WIDTH.toPx() }
+    val offset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    Box {
+        if (offset.value < 0f) {
+            Box(
+                Modifier.matchParentSize(),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                IconButton(
+                    onClick = onTrash,
+                    shape = RectangleShape,
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = colors.danger, contentColor = Color.White),
+                    modifier = Modifier.width(TRASH_ACTION_WIDTH).fillMaxHeight(),
+                ) {
+                    Icon(ThouthskyIcons.Trash, contentDescription = "Mover para lixeira", modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        Box(
+            Modifier
+                .offset { IntOffset(offset.value.roundToInt(), 0) }
+                .draggable(
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { delta ->
+                        scope.launch { offset.snapTo((offset.value + delta).coerceIn(-revealPx, 0f)) }
+                    },
+                    onDragStopped = { velocity ->
+                        val open = offset.value < -revealPx / 2 || velocity < -1_000f
+                        offset.animateTo(if (open) -revealPx else 0f)
+                    },
+                ),
+        ) { content() }
     }
 }
 

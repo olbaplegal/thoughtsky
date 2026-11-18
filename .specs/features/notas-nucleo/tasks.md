@@ -474,12 +474,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: deslizar + lixeira remove da lista e mostra snackbar; "Desfazer" devolve a nota
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: deslizar + lixeira remove da lista e mostra snackbar; "Desfazer" devolve a nota
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): mover nota para a lixeira deslizando`
+
+**Status**: ✅ Complete
 
 ---
 
