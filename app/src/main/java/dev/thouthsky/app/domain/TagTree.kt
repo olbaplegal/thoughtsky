@@ -1,0 +1,56 @@
+package dev.thouthsky.app.domain
+
+data class TagNode(
+    val name: String,
+    val path: String,
+    val count: Int,
+    val children: List<TagNode>,
+)
+
+sealed interface ListSelection {
+    data object All : ListSelection
+    data object Untagged : ListSelection
+    data class Tag(val path: String) : ListSelection
+}
+
+private class MutableTagNode(val name: String, val path: String) {
+    val noteIndexes = mutableSetOf<Int>()
+    val children = linkedMapOf<String, MutableTagNode>()
+
+    fun toTagNode(): TagNode = TagNode(name, path, noteIndexes.size, sorted(children.values))
+}
+
+private fun sorted(nodes: Collection<MutableTagNode>): List<TagNode> =
+    nodes.sortedBy { it.name.lowercase() }.map { it.toTagNode() }
+
+/**
+ * Tag tree for the drawer. Each node counts the notes that have its tag or any subtag.
+ * Tags differing only in case are merged; the first spelling seen is shown.
+ */
+fun buildTagTree(notes: List<Note>): List<TagNode> {
+    val roots = linkedMapOf<String, MutableTagNode>()
+    notes.forEachIndexed { index, note ->
+        for (tag in note.tags) {
+            var level = roots
+            var path = ""
+            for (segment in tag.split('/')) {
+                val node = level.getOrPut(segment.lowercase()) {
+                    MutableTagNode(segment, if (path.isEmpty()) segment else "$path/$segment")
+                }
+                node.noteIndexes += index
+                path = node.path
+                level = node.children
+            }
+        }
+    }
+    return sorted(roots.values)
+}
+
+/** True when [note] has the tag [path] or a subtag of it (ignoring case). */
+fun matchesTag(note: Note, path: String): Boolean {
+    val wanted = path.lowercase()
+    return note.tags.any {
+        val tag = it.lowercase()
+        tag == wanted || tag.startsWith("$wanted/")
+    }
+}

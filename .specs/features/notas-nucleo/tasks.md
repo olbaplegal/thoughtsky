@@ -214,12 +214,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes cobrem: aninhamento `ideias/app` sob `ideias`, contagem inclui subtags sem contar a mesma nota 2 vezes, ordem alfabética, maiúsculas unificadas com grafia da 1ª ocorrência, `matchesTag` para tag pai/filha/não-relacionada, nota sem tag
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes cobrem: aninhamento `ideias/app` sob `ideias`, contagem inclui subtags sem contar a mesma nota 2 vezes, ordem alfabética, maiúsculas unificadas com grafia da 1ª ocorrência, `matchesTag` para tag pai/filha/não-relacionada, nota sem tag
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(domain): árvore de tags com contagens`
+
+**Status**: ✅ Complete
 
 ---
 
