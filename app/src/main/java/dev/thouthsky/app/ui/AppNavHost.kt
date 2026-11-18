@@ -22,6 +22,7 @@ import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
+import dev.thouthsky.app.ui.trash.TrashNoteScreen
 import dev.thouthsky.app.ui.trash.TrashScreen
 import kotlinx.coroutines.launch
 
@@ -30,6 +31,9 @@ object Routes {
     const val NOTES = "notes"
     const val EDITOR = "editor?file={file}"
     const val TRASH = "trash"
+    const val TRASH_NOTE = "trash/{file}"
+
+    fun trashNote(fileName: String) = "trash/${Uri.encode(fileName)}"
 
     /** Editor of [fileName], or of a new note when null. */
     fun editor(fileName: String? = null) = if (fileName == null) "editor" else "editor?file=${Uri.encode(fileName)}"
@@ -82,8 +86,24 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             TrashScreen(
                 state.trash,
                 onBack = { navController.popBackStack() },
-                onOpenNote = {}, // the trash note screen arrives in T18
+                onOpenNote = { navController.navigate(Routes.trashNote(it)) },
                 onEmptyTrash = notesViewModel::emptyTrash,
+            )
+        }
+        composable(Routes.TRASH_NOTE) { entry ->
+            val fileName = entry.arguments?.getString("file").orEmpty()
+            val state by notesViewModel.state.collectAsStateWithLifecycle()
+            TrashNoteScreen(
+                note = state.trash.find { it.fileName == fileName },
+                onBack = { navController.popBackStack() },
+                onRestore = {
+                    notesViewModel.restore(fileName)
+                    navController.popBackStack(Routes.NOTES, inclusive = false)
+                },
+                onDeleteForever = {
+                    notesViewModel.deleteForever(fileName)
+                    navController.popBackStack()
+                },
             )
         }
         composable(

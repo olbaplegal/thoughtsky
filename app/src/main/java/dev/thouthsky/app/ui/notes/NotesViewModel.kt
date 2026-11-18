@@ -74,6 +74,16 @@ class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
         viewModelScope.launch { repository.undoTrash(trashedName, originalName) }
     }
 
+    /** Moves a note from the trash back to the folder (` 2`, ` 3`… if the name is taken). */
+    fun restore(fileName: String) {
+        viewModelScope.launch { repository.restore(fileName) }
+    }
+
+    /** Deletes one note of the trash. */
+    fun deleteForever(fileName: String) {
+        viewModelScope.launch { repository.deleteForever(fileName) }
+    }
+
     /** Deletes every note in the trash. */
     fun emptyTrash() {
         viewModelScope.launch { repository.emptyTrash() }

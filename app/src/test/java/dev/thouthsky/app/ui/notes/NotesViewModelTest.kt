@@ -139,6 +139,34 @@ class NotesViewModelTest {
         assertEquals(emptyList<String>(), vm.state.value.trash.map { it.fileName })
     }
 
+    // LIX-02 AC 6: restaurar devolve à pasta, com ` 2` se o nome estiver ocupado
+    @Test
+    fun restoreMovesNoteBackUsingFreeName() = runTest {
+        val vm = loadedViewModel()
+        vm.trash("Ideia.md")
+        advanceUntilIdle()
+        note("Ideia.md", "Ideia\noutra nota", 5_000_000L)
+        vm.refresh()
+        advanceUntilIdle()
+        vm.restore("Ideia.md")
+        advanceUntilIdle()
+        assertEquals("Ideia\n#Ideias", File(root, "Ideia 2.md").readText())
+        assertTrue("Ideia 2.md" in vm.names())
+        assertEquals(emptyList<String>(), vm.state.value.trash.map { it.fileName })
+    }
+
+    // LIX-02 AC 7
+    @Test
+    fun deleteForeverRemovesTheTrashedFile() = runTest {
+        val vm = loadedViewModel()
+        vm.trash("Ideia.md")
+        advanceUntilIdle()
+        vm.deleteForever("Ideia.md")
+        advanceUntilIdle()
+        assertFalse(File(root, ".lixeira/Ideia.md").exists())
+        assertEquals(emptyList<String>(), vm.state.value.trash.map { it.fileName })
+    }
+
     // LIX-02 AC 8
     @Test
     fun emptyTrashDeletesTrashedNotes() = runTest {

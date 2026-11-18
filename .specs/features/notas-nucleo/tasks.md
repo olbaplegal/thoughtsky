@@ -526,12 +526,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Testes de UI: texto não editável; restaurar volta a nota para a lista; apagar pede confirmação e remove o arquivo
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de UI: texto não editável; restaurar volta a nota para a lista; apagar pede confirmação e remove o arquivo
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
 **Commit**: `feat(ui): restaurar ou apagar nota da lixeira`
+
+**Status**: ✅ Complete
 
 ---
 
