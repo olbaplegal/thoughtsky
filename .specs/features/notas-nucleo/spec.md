@@ -46,6 +46,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | Comparação de tags | Sem diferenciar maiúsculas; exibe a grafia da primeira ocorrência | Evita `#Ideias` e `#ideias` duplicadas | n |
 | Ordem da lista | Data de modificação do arquivo, mais recente primeiro | Padrão do Bear | n |
 | Prévia na lista | Até 2 linhas do texto depois do título, sem símbolos markdown | Igual ao design | n |
+| Data relativa na lista | Pela diferença até agora: menos de 1 min → "Agora"; de 1 a 59 min → "N min atrás"; 60 min ou mais no mesmo dia → "N h atrás" (horas inteiras); dia anterior → "Ontem"; de 2 a 6 dias → "N dias atrás"; 7 dias ou mais → dia e mês abreviado ("15 nov"), com o ano se for outro ano ("15 dez 2025"). Os minutos valem antes do dia: 23:50 visto às 00:10 é "20 min atrás" | Curto como no Bear; dias contados pelo calendário local | n |
 | Mudanças externas (Syncthing) | A lista relê a pasta ao voltar para o app; ao gravar, a última escrita vence | Simples e previsível; conflitos raros em uso pessoal | n |
 | Arquivos que não são `.md` | Ignorados (não aparecem nem são alterados) | A pasta pode ter outros arquivos | n |
 | Nome do app e pacote | "Thouthsky", `dev.thouthsky.app` | Nome dado pelo usuário | n |
@@ -72,7 +73,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 6. IF o título contém `/ \ : * ? " < > |` THEN o app SHALL trocar cada um por `-` no nome do arquivo.
 7. IF o usuário sai do editor com a nota sem nenhum texto THEN o app SHALL não deixar arquivo dessa nota na pasta.
 8. The app SHALL gravar no arquivo exatamente o texto digitado, em UTF-8, sem cabeçalho nem metadados.
-9. WHEN a lista é exibida THEN o app SHALL mostrar cada nota com título, até 2 linhas de prévia sem símbolos markdown e a data relativa da modificação.
+9. WHEN a lista é exibida THEN o app SHALL mostrar cada nota com título, até 2 linhas de prévia sem símbolos markdown e a data relativa da modificação (formato em "Data relativa na lista", acima).
 10. The app SHALL ordenar a lista pela data de modificação, mais recente primeiro.
 11. WHEN o usuário toca numa nota da lista THEN o app SHALL abrir o editor com o texto do arquivo.
 12. WHEN o app volta ao primeiro plano THEN o app SHALL reler a pasta e atualizar a lista.
