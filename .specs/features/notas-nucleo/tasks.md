@@ -370,12 +370,14 @@ T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Teste de UI: em modo claro o fundo é `#FBFAF7` e o destaque `#3F5BD9`; em modo escuro `#1C1D21` e `#8FA2FF`
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Teste de UI: em modo claro o fundo é `#FBFAF7` e o destaque `#3F5BD9`; em modo escuro `#1C1D21` e `#8FA2FF`
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): tema Papel/Noite seguindo o sistema`
+
+**Status**: ✅ Complete
 
 ---
 
