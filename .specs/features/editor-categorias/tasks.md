@@ -94,12 +94,14 @@ T17 → T18 → T19 → T20
 **Requirement**: META-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (pasta temporária): ida e volta preserva os conjuntos; formato `{"version":1,"pinned":[…],"locked":[…]}`; arquivo ausente → vazio; JSON inválido → vazio sem exceção; sem `.tmp` sobrando
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes (pasta temporária): ida e volta preserva os conjuntos; formato `{"version":1,"pinned":[…],"locked":[…]}`; arquivo ausente → vazio; JSON inválido → vazio sem exceção; sem `.tmp` sobrando
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): arquivo .thouthsky.json de metadados`
+
+**Status**: ✅ Complete
 
 ---
 
