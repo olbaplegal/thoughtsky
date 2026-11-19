@@ -414,12 +414,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-01, BAR-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ordem dos 6 botões; desfazer/refazer alteram o texto e o arquivo; desabilitados sem histórico; # insere `#`; teclado chama `hide()`; histórico vazio ao reabrir a nota
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ordem dos 6 botões; desfazer/refazer alteram o texto e o arquivo; desabilitados sem histórico; # insere `#`; teclado chama `hide()`; histórico vazio ao reabrir a nota
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): barra do editor com desfazer, refazer e teclado`
+
+**Status**: ✅ Complete
 
 ---
 

@@ -2,11 +2,9 @@ package dev.thouthsky.app.ui.editor
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,17 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -41,44 +36,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.thouthsky.app.editor.EditHistory
 import dev.thouthsky.app.editor.EditorColors
 import dev.thouthsky.app.editor.MarkdownVisualTransformation
 import dev.thouthsky.app.editor.TASK
 import dev.thouthsky.app.editor.continueList
-import dev.thouthsky.app.editor.cycleHeading
-import dev.thouthsky.app.editor.insertBullet
 import dev.thouthsky.app.editor.insertTag
-import dev.thouthsky.app.editor.insertTask
 import dev.thouthsky.app.editor.lineStartOf
-import dev.thouthsky.app.editor.toggleBold
-import dev.thouthsky.app.editor.toggleItalic
 import dev.thouthsky.app.editor.toggleTask
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
@@ -87,11 +70,9 @@ import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.theme.LiterataFamily
 import dev.thouthsky.app.ui.theme.NoiteColors
 import dev.thouthsky.app.ui.theme.ThouthskyColors
-import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val EDITOR_FIELD_TAG = "editor_field"
-const val FORMAT_TOOLBAR_TAG = "format_toolbar"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
 
 /**
@@ -128,7 +109,11 @@ fun EditorScreen(
     }
     var focused by remember { mutableStateOf(false) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var blocksOpen by remember { mutableStateOf(false) }
+    var panel by remember { mutableStateOf<EditorPanel?>(null) }
+    // A new history per opening: undo starts empty every time the note is (re)opened.
+    val history = remember { EditHistory() }
+    var canUndo by remember { mutableStateOf(false) }
+    var canRedo by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -140,10 +125,26 @@ fun EditorScreen(
         scope.launch { snackbarHostState.showSnackbar(COMING_SOON_MESSAGE) }
     }
 
-    fun update(new: TextFieldValue) {
+    fun show(new: TextFieldValue) {
         val changed = new.text != value.text
         value = new
+        canUndo = history.canUndo
+        canRedo = history.canRedo
         if (changed) viewModel.onTextChange(new.text)
+    }
+
+    /** Applies [new] as an edit; [action] marks a bar or panel action, which is its own undo step. */
+    fun update(new: TextFieldValue, action: Boolean = false) {
+        history.record(value, new, action)
+        show(new)
+    }
+
+    fun undo() {
+        history.undo(value)?.let(::show)
+    }
+
+    fun redo() {
+        history.redo(value)?.let(::show)
     }
 
     /** Leaving a note locks every locked note again. */
@@ -201,8 +202,15 @@ fun EditorScreen(
         },
         bottomBar = {
             if (focused) {
-                FormatToolbar(
-                    onAction = { action -> update(action(value)) },
+                EditorToolbar(
+                    canUndo = canUndo,
+                    canRedo = canRedo,
+                    onUndo = ::undo,
+                    onRedo = ::redo,
+                    onTag = { update(insertTag(value), action = true) },
+                    onHideKeyboard = { keyboard?.hide() },
+                    onBlocks = { panel = if (panel == EditorPanel.BLOCKS) null else EditorPanel.BLOCKS },
+                    onStyles = { panel = if (panel == EditorPanel.STYLES) null else EditorPanel.STYLES },
                     modifier = Modifier.navigationBarsPadding().imePadding(),
                 )
             }
@@ -230,7 +238,10 @@ fun EditorScreen(
                         modifier = Modifier
                             .weight(1f)
                             .focusRequester(focusRequester)
-                            .onFocusChanged { focused = it.isFocused }
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (!it.isFocused) panel = null
+                            }
                             .pointerInput(Unit) {
                                 val slop = 12.dp.toPx()
                                 awaitEachGesture {
@@ -239,7 +250,7 @@ fun EditorScreen(
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
                                     up.consume()
-                                    update(toggleTask(value, line))
+                                    update(toggleTask(value, line), action = true)
                                 }
                             }
                             .testTag(EDITOR_FIELD_TAG),
@@ -247,7 +258,7 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (focused && textLayout != null) {
-                    LineIndicator(value.text, value.selection.start, textLayout, onClick = { blocksOpen = true })
+                    LineIndicator(value.text, value.selection.start, textLayout, onClick = { panel = EditorPanel.BLOCKS })
                 }
             }
         }
@@ -271,58 +282,3 @@ private fun ThouthskyColors.toEditorColors() = EditorColors(
     accent = accent,
     tagBackground = accent.copy(alpha = if (this == NoiteColors) 0.12f else 0.08f),
 )
-
-/** Pill bar above the keyboard: Título, Negrito, Itálico, Lista, Tarefa and Tag. */
-@Composable
-private fun FormatToolbar(onAction: ((TextFieldValue) -> TextFieldValue) -> Unit, modifier: Modifier = Modifier) {
-    val colors = ThouthskyTheme.colors
-    val icon = colors.secondary
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp)
-            .height(52.dp)
-            .background(colors.surface, RoundedCornerShape(26.dp))
-            .border(1.dp, colors.divider, RoundedCornerShape(26.dp))
-            .padding(horizontal = 6.dp)
-            .testTag(FORMAT_TOOLBAR_TAG),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextToolButton("Título", "H", FontWeight.Bold, FontStyle.Normal, icon) { onAction(::cycleHeading) }
-        TextToolButton("Negrito", "B", FontWeight.Bold, FontStyle.Normal, icon) { onAction(::toggleBold) }
-        TextToolButton("Itálico", "I", FontWeight.Normal, FontStyle.Italic, icon) { onAction(::toggleItalic) }
-        IconToolButton("Lista", ThouthskyIcons.Bullets, icon) { onAction(::insertBullet) }
-        IconToolButton("Tarefa", ThouthskyIcons.Task, icon) { onAction(::insertTask) }
-        IconToolButton("Tag", ThouthskyIcons.Hash, colors.accent) { onAction(::insertTag) }
-    }
-}
-
-@Composable
-private fun IconToolButton(description: String, image: ImageVector, tint: Color, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
-        Icon(image, contentDescription = description, tint = tint, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-private fun TextToolButton(
-    description: String,
-    label: String,
-    weight: FontWeight,
-    style: FontStyle,
-    tint: Color,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick, modifier = Modifier.size(44.dp).semantics { contentDescription = description }) {
-        Text(
-            label,
-            color = tint,
-            fontSize = 17.sp,
-            fontWeight = weight,
-            fontStyle = style,
-            fontFamily = if (style == FontStyle.Italic) LiterataFamily else null,
-            modifier = Modifier.clearAndSetSemantics { },
-        )
-    }
-}

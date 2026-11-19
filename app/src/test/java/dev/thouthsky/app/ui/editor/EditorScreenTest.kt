@@ -193,9 +193,9 @@ class EditorScreenTest {
         assertEquals(LiterataFamily, fieldLayout().layoutInput.style.fontFamily)
     }
 
-    private val toolbarButtons = listOf("Título", "Negrito", "Itálico", "Lista", "Tarefa", "Tag")
+    private val toolbarButtons = TOOLBAR_BUTTONS
 
-    // EDIT-02 AC 8: a barra aparece com o campo focado (teclado aberto), com os 6 botões
+    // EDIT-02 AC 8 + BAR-02 AC 1: a barra aparece com o campo focado (teclado aberto), com os 6 botões
     @Test
     fun toolbarShowsWhileFieldIsFocused() {
         openNewNote()
@@ -239,40 +239,6 @@ class EditorScreenTest {
         setIme(visible = false)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertIsNotFocused()
         rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()
-    }
-
-    // EDIT-02 AC 9: Negrito envolve a seleção em ** e isso vai para o arquivo
-    @Test
-    fun boldButtonWrapsSelectionAndIsSaved() {
-        openNewNote()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Ideia\numa forte")
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange(10, 15))
-        rule.onNodeWithContentDescription("Negrito").performClick()
-        rule.waitForIdle()
-
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Ideia\numa **forte**")
-        pressBack()
-        assertEquals("Ideia\numa **forte**", File(app.root, "Ideia.md").readText())
-    }
-
-    // EDIT-02 AC 11–13: os outros botões aplicam a ação na linha/cursor atual
-    @Test
-    fun otherToolbarButtonsEditTheText() {
-        openNewNote()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Plano")
-        rule.onNodeWithContentDescription("Título").performClick()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\nfazer")
-        rule.onNodeWithContentDescription("Tarefa").performClick()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(" ")
-        rule.onNodeWithContentDescription("Tag").performClick()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("casa\nver")
-        rule.onNodeWithContentDescription("Lista").performClick()
-        rule.waitForIdle()
-
-        // the field shows the task box in place of "[ ]"; the file keeps the markdown
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("# Plano\n- ☐   fazer #casa\n- ver")
-        pressBack()
-        assertEquals("# Plano\n- [ ] fazer #casa\n- ver", File(app.root, "Plano.md").readText())
     }
 
     // EDIT-01 AC 4 + AC 5: a linha de tarefa aparece como caixa; tocar nela grava [x] no arquivo
