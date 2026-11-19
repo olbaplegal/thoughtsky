@@ -434,12 +434,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-03, EDTOP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: abre pelos dois caminhos; lista os 10 itens; escolher Título 2 grava `## ` no arquivo e fecha o painel; indicador passa a "≡2"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: abre pelos dois caminhos; lista os 10 itens; escolher Título 2 grava `## ` no arquivo e fecha o painel; indicador passa a "≡2"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): painel de blocos do editor`
+
+**Status**: ✅ Complete
 
 ---
 

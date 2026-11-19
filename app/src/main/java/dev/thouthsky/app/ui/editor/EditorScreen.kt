@@ -56,6 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thouthsky.app.editor.EditHistory
+import dev.thouthsky.app.editor.applyBlock
 import dev.thouthsky.app.editor.EditorColors
 import dev.thouthsky.app.editor.MarkdownVisualTransformation
 import dev.thouthsky.app.editor.TASK
@@ -201,7 +202,13 @@ fun EditorScreen(
             EditorTopBar(onBack = ::leave, onInfo = ::comingSoon, onMore = ::comingSoon)
         },
         bottomBar = {
-            if (focused) {
+            if (focused) Column(Modifier.navigationBarsPadding().imePadding()) {
+                if (panel == EditorPanel.BLOCKS) {
+                    BlockPanel { block ->
+                        update(applyBlock(value, block), action = true)
+                        panel = null
+                    }
+                }
                 EditorToolbar(
                     canUndo = canUndo,
                     canRedo = canRedo,
@@ -211,7 +218,6 @@ fun EditorScreen(
                     onHideKeyboard = { keyboard?.hide() },
                     onBlocks = { panel = if (panel == EditorPanel.BLOCKS) null else EditorPanel.BLOCKS },
                     onStyles = { panel = if (panel == EditorPanel.STYLES) null else EditorPanel.STYLES },
-                    modifier = Modifier.navigationBarsPadding().imePadding(),
                 )
             }
         },
