@@ -79,6 +79,11 @@ class LockSession {
 
     fun isUnlocked(fileName: String) = fileName in unlocked
 
+    /** A note unlocked under [from] stays unlocked under [to] (its title, and so its file name, changed). */
+    fun renamed(from: String, to: String) {
+        if (unlocked.remove(from)) unlocked += to
+    }
+
     fun lockAll() {
         unlocked.clear()
     }

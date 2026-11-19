@@ -20,6 +20,18 @@ class LockSessionTest {
         assertFalse(session.isUnlocked("Outra.md"))
     }
 
+    // Edge case: a nota desbloqueada que muda de nome segue desbloqueada só sob o novo nome
+    @Test
+    fun renamedKeepsUnlockUnderNewName() {
+        session.unlock("Segredo.md")
+        session.renamed("Segredo.md", "Cofre.md")
+        assertTrue(session.isUnlocked("Cofre.md"))
+        assertFalse(session.isUnlocked("Segredo.md"))
+
+        session.renamed("Outra.md", "Nova.md")
+        assertFalse(session.isUnlocked("Nova.md"))
+    }
+
     // LOCK-02 AC 6: sair da nota bloqueia tudo de novo
     @Test
     fun lockAllLocksEveryNote() {

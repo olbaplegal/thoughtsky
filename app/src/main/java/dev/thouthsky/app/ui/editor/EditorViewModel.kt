@@ -29,6 +29,8 @@ data class EditorUiState(
 class EditorViewModel(
     private val repository: NoteRepository,
     fileName: String?,
+    /** Called when a save gives the note a new file name (its title changed). */
+    private val onRenamed: (from: String, to: String) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -65,6 +67,7 @@ class EditorViewModel(
         try {
             val name = repository.save(current.fileName, current.text)
             savedText = current.text
+            if (current.fileName != null && name != null && name != current.fileName) onRenamed(current.fileName, name)
             _state.update { it.copy(fileName = name, saveFailed = false) }
         } catch (e: IOException) {
             _state.update { it.copy(saveFailed = true) }

@@ -143,7 +143,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             arguments = listOf(navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { entry ->
             val fileName = entry.arguments?.getString("file")
-            val editorViewModel: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName) }
+            val editorViewModel: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName, container.lockSession::renamed) }
             EditorScreen(
                 editorViewModel,
                 focusOnOpen = fileName == null,

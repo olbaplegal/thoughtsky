@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
@@ -120,6 +121,27 @@ class RelockEditorTest {
 
         assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(secret)
+    }
+
+    // Edge case: renomear a nota aberta (o arquivo muda de nome) e a tela parar e voltar não pede de novo
+    @Test
+    fun renamingOpenNoteKeepsItUnlockedUnderNewName() {
+        openSecretFromList()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextReplacement("Cofre\nsenha do cofre")
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+
+        assertTrue(File(app.root, "Cofre.md").exists())
+        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertTrue(app.container.lockSession.isUnlocked("Cofre.md"))
+        assertEquals(Routes.EDITOR, app.route)
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Cofre\nsenha do cofre")
+
+        // sair da nota bloqueia o novo nome também
+        rule.onNodeWithContentDescription("Voltar").performClick()
+        rule.waitForIdle()
+        assertFalse(app.container.lockSession.isUnlocked("Cofre.md"))
     }
 
     // LOCK-02 AC 4 (defesa no editor): a rota direta para uma nota bloqueada, sem sessão, não mostra o texto
