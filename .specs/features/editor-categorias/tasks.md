@@ -234,12 +234,14 @@ T17 → T18 → T19 → T20
 **Requirement**: EDTOP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: cursor em `# `, `## `, `### `, parágrafo, linha vazia, `#tag` (parágrafo), `####` (parágrafo), cursor no fim do texto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: cursor em `# `, `## `, `### `, parágrafo, linha vazia, `#tag` (parágrafo), `####` (parágrafo), cursor no fim do texto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): indicador do tipo de linha`
+
+**Status**: ✅ Complete
 
 ---
 
