@@ -4,10 +4,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 
 /** Wraps the selection in `**`, or inserts `****` with the cursor in the middle. */
-fun toggleBold(value: TextFieldValue): TextFieldValue = wrap(value, "**")
+fun toggleBold(value: TextFieldValue): TextFieldValue = applyStyle(value, Style.BOLD)
 
 /** Wraps the selection in `_`, or inserts `__` with the cursor in the middle. */
-fun toggleItalic(value: TextFieldValue): TextFieldValue = wrap(value, "_")
+fun toggleItalic(value: TextFieldValue): TextFieldValue = applyStyle(value, Style.ITALIC)
 
 /** Cycles the start of the cursor's line: nothing → `# ` → `## ` → `### ` → nothing. */
 fun cycleHeading(value: TextFieldValue): TextFieldValue {
@@ -44,13 +44,6 @@ fun toggleTask(value: TextFieldValue, lineIndex: Int): TextFieldValue {
 private val HEADING_PREFIX = Regex("""^#{1,3} """)
 
 internal fun lineStartOf(text: String, offset: Int) = text.lastIndexOf('\n', offset - 1) + 1
-
-private fun wrap(value: TextFieldValue, marker: String): TextFieldValue {
-    val sel = value.selection
-    val text = value.text.substring(0, sel.min) + marker + value.text.substring(sel.min, sel.max) + marker +
-        value.text.substring(sel.max)
-    return TextFieldValue(text, TextRange(sel.min + marker.length, sel.max + marker.length))
-}
 
 private fun insertAtLineStart(value: TextFieldValue, prefix: String): TextFieldValue {
     val start = lineStartOf(value.text, value.selection.min)

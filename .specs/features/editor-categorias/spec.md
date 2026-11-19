@@ -199,7 +199,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Implementing |
 | BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Pending |
 | BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Implementing |
-| BAR-04 | P1: Barra — painel de estilos e realce (AC 9–12) | Design | Pending |
+| BAR-04 | P1: Barra — painel de estilos e realce (AC 9–12) | Design | Implementing |
 
 **Coverage:** 13 total, 0 mapped to tasks, 13 unmapped ⚠️
 

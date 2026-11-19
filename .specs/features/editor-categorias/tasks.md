@@ -214,12 +214,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de cada estilo com e sem seleção (texto e cursor exatos); testes existentes de `FormatActions` continuam passando
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de cada estilo com e sem seleção (texto e cursor exatos); testes existentes de `FormatActions` continuam passando
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): ações do painel de estilos`
+
+**Status**: ✅ Complete
 
 ---
 
