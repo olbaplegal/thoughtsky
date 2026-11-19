@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
@@ -22,6 +23,8 @@ data class EditorColors(
     val accent: Color,
     /** Label background behind tags. */
     val tagBackground: Color,
+    /** Background of `==highlighted==` text. */
+    val highlight: Color = Color(0x59FFD54F),
 )
 
 const val UNCHECKED_BOX = '☐'
@@ -31,6 +34,10 @@ private val HEADING = Regex("""^(#{1,3}) """, RegexOption.MULTILINE)
 private val BOLD = Regex("""\*\*(?=\S)(.+?)(?<=\S)\*\*""")
 private val ITALIC_STAR = Regex("""(?<![*\w])\*(?![*\s])(.+?)(?<![*\s])\*(?![*\w])""")
 private val ITALIC_UNDERSCORE = Regex("""(?<!\w)_(?![_\s])(.+?)(?<![_\s])_(?!\w)""")
+private val STRIKE = Regex("""~~(?=\S)(.+?)(?<=\S)~~""")
+private val UNDERLINE = Regex("""<u>(.+?)</u>""")
+private val CODE = Regex("""`([^`\n]+)`""")
+private val HIGHLIGHT = Regex("""==(?=\S)(.+?)(?<=\S)==""")
 
 /** `- [ ] ` or `- [x] ` at line start; group 1 is the box state. */
 internal val TASK = Regex("""^- \[([ x])] """, RegexOption.MULTILINE)
@@ -45,9 +52,10 @@ private val headingStyles = listOf(
 private val hidden = SpanStyle(color = Color.Transparent, fontSize = 1.sp)
 
 /**
- * Paints [text] as quiet markdown: headings, `**bold**`, `_italic_`/`*italic*`, task boxes and
- * #tags, with the markdown symbols in [EditorColors.syntax]. The result has the same length as
- * [text]: a task marker `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph.
+ * Paints [text] as quiet markdown: headings, `**bold**`, `_italic_`/`*italic*`, `~~strike~~`,
+ * `<u>underline</u>`, `` `code` ``, `==highlight==`, task boxes and #tags, with the markdown
+ * symbols in [EditorColors.syntax]. The result has the same length as [text]: a task marker
+ * `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph.
  */
 fun highlight(text: String, colors: EditorColors): AnnotatedString {
     val syntax = SpanStyle(color = colors.syntax, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal)
@@ -79,6 +87,20 @@ fun highlight(text: String, colors: EditorColors): AnnotatedString {
             addStyle(SpanStyle(fontStyle = FontStyle.Italic), inner.first, inner.last + 1)
             addStyle(syntax, match.range.first, inner.first)
             addStyle(syntax, inner.last + 1, match.range.last + 1)
+        }
+        val inline = listOf(
+            STRIKE to SpanStyle(textDecoration = TextDecoration.LineThrough),
+            UNDERLINE to SpanStyle(textDecoration = TextDecoration.Underline),
+            CODE to SpanStyle(fontFamily = FontFamily.Monospace),
+            HIGHLIGHT to SpanStyle(background = colors.highlight),
+        )
+        inline.forEach { (regex, style) ->
+            regex.findAll(text).forEach { match ->
+                val inner = match.groups[1]!!.range
+                addStyle(style, inner.first, inner.last + 1)
+                addStyle(syntax, match.range.first, inner.first)
+                addStyle(syntax, inner.last + 1, match.range.last + 1)
+            }
         }
         tasks.forEach { task ->
             val start = task.range.first

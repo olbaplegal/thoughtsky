@@ -3,6 +3,7 @@ package dev.thouthsky.app.editor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
@@ -10,9 +11,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownHighlighterTest {
@@ -176,6 +179,80 @@ class MarkdownHighlighterTest {
         val transformed = MarkdownVisualTransformation(colors).filter(AnnotatedString(text))
         assertEquals(text.length, transformed.text.length)
         assertEquals(text.replace("[ ]", "☐  ").replace("[x]", "☑  "), transformed.text.text)
+        assertSame(OffsetMapping.Identity, transformed.offsetMapping)
+    }
+
+    /** Asserts markers at [markers] are in the syntax color and [inner] has [check], nothing outside does. */
+    private fun assertInline(
+        text: String,
+        markers: List<IntRange>,
+        inner: IntRange,
+        check: (SpanStyle) -> Boolean,
+    ) {
+        val h = highlight(text, colors)
+        markers.flatten().forEach { assertEquals("$text @$it", colors.syntax, h.styleAt(it).color) }
+        inner.forEach {
+            assertTrue("$text @$it", check(h.styleAt(it)))
+            assertNotEquals("$text @$it", colors.syntax, h.styleAt(it).color)
+        }
+        (text.indices - inner).forEach { assertFalse("$text @$it", check(h.styleAt(it))) }
+        assertEquals(text.length, h.length)
+    }
+
+    // Barra AC 12: ~~riscado~~ riscado, ~~ na cor de sintaxe
+    @Test
+    fun strikeWithFadedMarkers() {
+        assertInline("a ~~velho~~ b", listOf(2..3, 9..10), 4..8) { it.textDecoration == TextDecoration.LineThrough }
+    }
+
+    // Barra AC 12: <u>sublinhado</u> sublinhado, <u> e </u> na cor de sintaxe
+    @Test
+    fun underlineWithFadedTags() {
+        assertInline("a <u>sub</u> b", listOf(2..4, 8..11), 5..7) { it.textDecoration == TextDecoration.Underline }
+    }
+
+    // Barra AC 12: `código` em fonte monoespaçada, crases na cor de sintaxe
+    @Test
+    fun inlineCodeWithFadedBackticks() {
+        assertInline("a `x = 1` b", listOf(2..2, 8..8), 3..7) { it.fontFamily == FontFamily.Monospace }
+    }
+
+    // Barra AC 12: ==marca-texto== com fundo de marca-texto, == na cor de sintaxe
+    @Test
+    fun highlightWithFadedMarkers() {
+        assertInline("a ==nota== b", listOf(2..3, 8..9), 4..7) { it.background == colors.highlight }
+    }
+
+    // Barra AC 12: marcadores soltos, vazios ou com espaço junto não são realçados
+    @Test
+    fun notInlineStyles() {
+        listOf("~~ x ~~", "a ~~ b", "== x ==", "a == b", "<u>sem fim", "``", "a ` b", "~~~~", "====").forEach { text ->
+            val h = highlight(text, colors)
+            text.indices.forEach {
+                val style = h.styleAt(it)
+                assertNull("$text @$it", style.textDecoration)
+                assertNull("$text @$it", style.fontFamily)
+                assertEquals("$text @$it", Color.Unspecified, style.background)
+                assertNotEquals("$text @$it", colors.syntax, style.color)
+            }
+        }
+    }
+
+    // Barra AC 12: estilos novos não atravessam a quebra de linha
+    @Test
+    fun inlineStylesStayOnOneLine() {
+        listOf("~~a\nb~~", "<u>a\nb</u>", "`a\nb`", "==a\nb==").forEach { text ->
+            val h = highlight(text, colors)
+            text.indices.forEach { assertNotEquals("$text @$it", colors.syntax, h.styleAt(it).color) }
+        }
+    }
+
+    // Done-when T10: comprimento preservado e mapeamento identidade com os estilos novos
+    @Test
+    fun newStylesKeepLengthAndIdentityMapping() {
+        val text = "~~a~~ <u>b</u> `c` ==d==\n- [ ] t"
+        val transformed = MarkdownVisualTransformation(colors).filter(AnnotatedString(text))
+        assertEquals(text.replace("[ ]", "☐  "), transformed.text.text)
         assertSame(OffsetMapping.Identity, transformed.offsetMapping)
     }
 }

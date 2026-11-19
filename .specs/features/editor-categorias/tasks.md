@@ -254,12 +254,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: estilo e cor de sintaxe nos ranges exatos de cada caso; comprimento preservado; testes existentes passam
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: estilo e cor de sintaxe nos ranges exatos de cada caso; comprimento preservado; testes existentes passam
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(editor): realce de riscado, sublinhado, código e marca-texto`
+
+**Status**: ✅ Complete
 
 ---
 
