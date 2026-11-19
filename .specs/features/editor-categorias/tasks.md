@@ -354,12 +354,14 @@ T17 → T18 → T19 → T20
 **Requirement**: LOCK-01, LOCK-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI (FakeAuthenticator): menu com as 3 opções e rótulos corretos; Bloquear mostra "Nota bloqueada" sem prévia e não altera o `.md`; abrir com sucesso navega e mostra o texto; cancelar fica na lista; Desbloquear exige autenticação; sem credencial mostra "Configure um bloqueio de tela no Android para bloquear notas." e não bloqueia
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI (FakeAuthenticator): menu com as 3 opções e rótulos corretos; Bloquear mostra "Nota bloqueada" sem prévia e não altera o `.md`; abrir com sucesso navega e mostra o texto; cancelar fica na lista; Desbloquear exige autenticação; sem credencial mostra "Configure um bloqueio de tela no Android para bloquear notas." e não bloqueia
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): menu da nota e bloqueio com biometria`
+
+**Status**: ✅ Complete
 
 ---
 

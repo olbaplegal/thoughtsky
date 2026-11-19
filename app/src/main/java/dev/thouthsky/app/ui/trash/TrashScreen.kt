@@ -83,7 +83,7 @@ fun TrashScreen(
                 }
                 LazyColumn(Modifier.fillMaxSize().testTag(TRASH_LIST_TAG)) {
                     items(trash, key = { it.fileName }) { note ->
-                        NoteItem(note, now, pinned = false, onClick = { onOpenNote(note.fileName) })
+                        NoteItem(note, now, onClick = { onOpenNote(note.fileName) })
                     }
                 }
             }

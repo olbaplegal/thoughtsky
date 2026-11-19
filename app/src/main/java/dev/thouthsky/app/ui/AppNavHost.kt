@@ -86,7 +86,10 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onTrash = notesViewModel::trash,
                 onUndoTrash = notesViewModel::undoTrash,
                 onTogglePin = notesViewModel::togglePin,
+                onToggleLock = notesViewModel::toggleLock,
                 onMessageShown = notesViewModel::messageShown,
+                authenticator = container.authenticator,
+                lockSession = container.lockSession,
             )
         }
         composable(Routes.TRASH) {

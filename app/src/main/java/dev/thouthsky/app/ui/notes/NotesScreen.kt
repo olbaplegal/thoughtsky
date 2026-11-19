@@ -11,7 +11,13 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.LockSession
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -87,7 +93,10 @@ fun NotesScreen(
     onTrash: (fileName: String) -> Unit,
     onUndoTrash: () -> Unit,
     onTogglePin: (fileName: String) -> Unit,
+    onToggleLock: (fileName: String) -> Unit,
     onMessageShown: () -> Unit,
+    authenticator: Authenticator,
+    lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
@@ -108,6 +117,35 @@ fun NotesScreen(
         val message = state.message ?: return@LaunchedEffect
         scope.launch { snackbarHostState.showSnackbar(message) }
         onMessageShown()
+    }
+    fun show(message: String) {
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+    /** Asks for biometrics/PIN; without any credential on the phone, explains how to set one up. */
+    suspend fun authenticate(): Boolean {
+        if (!authenticator.canAuthenticate()) {
+            show(NO_CREDENTIAL_MESSAGE)
+            return false
+        }
+        return authenticator.authenticate(UNLOCK_PROMPT_TITLE)
+    }
+    fun open(fileName: String) {
+        if (!state.meta.isLocked(fileName)) return onOpenNote(fileName)
+        scope.launch {
+            if (authenticate()) {
+                lockSession.unlock(fileName)
+                onOpenNote(fileName)
+            }
+        }
+    }
+    fun toggleLock(fileName: String) {
+        if (state.meta.isLocked(fileName)) {
+            scope.launch { if (authenticate()) onToggleLock(fileName) }
+        } else if (authenticator.canAuthenticate()) {
+            onToggleLock(fileName)
+        } else {
+            show(NO_CREDENTIAL_MESSAGE)
+        }
     }
     fun closeDrawerAnd(action: () -> Unit) {
         action()
@@ -147,8 +185,25 @@ fun NotesScreen(
                 LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(NOTE_LIST_TAG)) {
                     items(state.notes, key = { it.fileName }) { note ->
                         val pinned = state.meta.isPinned(note.fileName)
-                        SwipeActions(pinned, onPin = { onTogglePin(note.fileName) }, onTrash = { trash(note.fileName) }) {
-                            NoteItem(note, now, pinned, onClick = { onOpenNote(note.fileName) })
+                        val locked = state.meta.isLocked(note.fileName)
+                        var menuOpen by remember { mutableStateOf(false) }
+                        Box {
+                            SwipeActions(pinned, onPin = { onTogglePin(note.fileName) }, onTrash = { trash(note.fileName) }) {
+                                NoteItem(
+                                    note, now, pinned, locked,
+                                    onClick = { open(note.fileName) },
+                                    onLongClick = { menuOpen = true },
+                                )
+                            }
+                            NoteActionsMenu(
+                                expanded = menuOpen,
+                                pinned = pinned,
+                                locked = locked,
+                                onDismiss = { menuOpen = false },
+                                onTogglePin = { onTogglePin(note.fileName) },
+                                onToggleLock = { toggleLock(note.fileName) },
+                                onTrash = { trash(note.fileName) },
+                            )
                         }
                     }
                 }
@@ -265,32 +320,49 @@ private fun SwipeAction(
     }
 }
 
-/** Row of a note: title, preview in up to 2 lines and the relative date (with a pin when pinned). */
+/**
+ * Row of a note: title, preview in up to 2 lines and the relative date (with a pin when pinned).
+ * A locked note shows a lock beside the title and "Nota bloqueada" instead of the preview.
+ */
 @Composable
-internal fun NoteItem(note: Note, now: Long, pinned: Boolean, onClick: () -> Unit) {
+internal fun NoteItem(
+    note: Note,
+    now: Long,
+    pinned: Boolean = false,
+    locked: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     val colors = ThouthskyTheme.colors
     Column(
         Modifier
             .fillMaxWidth()
             .background(colors.background)
-            .clickable(onClick = onClick)
+            .combinedClickable(onLongClick = onLongClick, onClick = onClick)
             .padding(start = 24.dp),
     ) {
         Column(
             Modifier.padding(top = 16.dp, bottom = 16.dp, end = 24.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                note.title,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (note.preview.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (locked) {
+                    Icon(ThouthskyIcons.Lock, contentDescription = LOCKED_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
-                    note.preview,
+                    note.title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val preview = if (locked) LOCKED_PREVIEW else note.preview
+            if (preview.isNotEmpty()) {
+                Text(
+                    preview,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = colors.secondary,
