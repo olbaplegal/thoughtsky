@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import dev.thouthsky.app.ui.editor.SAVE_FAILED_MESSAGE
+import java.io.IOException
 import java.time.Clock
 
 const val ALL_NOTES_TITLE = "Notas"
@@ -41,6 +43,8 @@ data class NotesUiState(
     /** Paths of the tags whose subtags are visible in the drawer. */
     val expandedTags: Set<String> = emptySet(),
     val trash: List<Note> = emptyList(),
+    /** One-off message for the snackbar (a failed write); cleared by [NotesViewModel.messageShown]. */
+    val message: String? = null,
 )
 
 /** State of the note list and the tag drawer. */
@@ -53,13 +57,14 @@ class NotesViewModel(
     private val selection = MutableStateFlow<ListSelection>(ListSelection.All)
     private val expandedTags = MutableStateFlow<Set<String>>(emptySet())
     private val notesExpanded = MutableStateFlow(true)
-    private val drawer = combine(expandedTags, notesExpanded) { tags, notes -> tags to notes }
+    private val message = MutableStateFlow<String?>(null)
+    private val ui = combine(expandedTags, notesExpanded, message, ::Triple)
 
     /** Trashed name and original name of the last note sent to the trash, for [undoTrash]. */
     private var lastTrashed: Pair<String, String>? = null
 
     val state: StateFlow<NotesUiState> =
-        combine(repository.notes, repository.trash, repository.meta, selection, drawer) { notes, trash, meta, sel, (expanded, notesOpen) ->
+        combine(repository.notes, repository.trash, repository.meta, selection, ui) { notes, trash, meta, sel, (expanded, notesOpen, msg) ->
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
@@ -69,6 +74,7 @@ class NotesViewModel(
                 tagTree = buildTagTree(notes),
                 expandedTags = expanded,
                 trash = trash,
+                message = msg,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, NotesUiState())
 
@@ -87,12 +93,28 @@ class NotesViewModel(
 
     /** Pins the note, or unpins it when already pinned. */
     fun togglePin(fileName: String) {
-        viewModelScope.launch { repository.setPinned(fileName, !repository.meta.value.isPinned(fileName)) }
+        writeMeta { repository.setPinned(fileName, !repository.meta.value.isPinned(fileName)) }
     }
 
     /** Locks the note, or unlocks it when already locked. Authentication is up to the caller. */
     fun toggleLock(fileName: String) {
-        viewModelScope.launch { repository.setLocked(fileName, !repository.meta.value.isLocked(fileName)) }
+        writeMeta { repository.setLocked(fileName, !repository.meta.value.isLocked(fileName)) }
+    }
+
+    /** The snackbar showed [NotesUiState.message]. */
+    fun messageShown() {
+        message.value = null
+    }
+
+    /** Runs a `.thouthsky.json` write; a failure becomes the "could not save" message. */
+    private fun writeMeta(write: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                write()
+            } catch (e: IOException) {
+                message.value = SAVE_FAILED_MESSAGE
+            }
+        }
     }
 
     fun refresh() {

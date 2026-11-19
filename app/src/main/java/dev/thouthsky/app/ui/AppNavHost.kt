@@ -85,6 +85,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onNewNote = { navController.navigate(Routes.editor()) },
                 onTrash = notesViewModel::trash,
                 onUndoTrash = notesViewModel::undoTrash,
+                onTogglePin = notesViewModel::togglePin,
+                onMessageShown = notesViewModel::messageShown,
             )
         }
         composable(Routes.TRASH) {

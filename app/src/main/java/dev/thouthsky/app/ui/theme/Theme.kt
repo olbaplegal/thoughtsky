@@ -39,6 +39,8 @@ data class ThouthskyColors(
     val divider: Color,
     /** Background of the trash swipe action. */
     val danger: Color,
+    /** Background of the pin swipe action (dark blue). */
+    val pinAction: Color,
 )
 
 val PapelColors = ThouthskyColors(
@@ -54,6 +56,7 @@ val PapelColors = ThouthskyColors(
     onSelected = Color(0xFF3F5BD9),
     divider = Color(0xFFECE9E2),
     danger = Color(0xFFB5473F),
+    pinAction = Color(0xFF2C3E8C),
 )
 
 val NoiteColors = ThouthskyColors(
@@ -69,6 +72,7 @@ val NoiteColors = ThouthskyColors(
     onSelected = Color.White,
     divider = Color(0xFF2A2C31),
     danger = Color(0xFFB5473F),
+    pinAction = Color(0xFF34479E),
 )
 
 @OptIn(ExperimentalTextApi::class)

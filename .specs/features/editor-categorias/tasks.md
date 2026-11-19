@@ -334,12 +334,14 @@ T17 → T18 → T19 → T20
 **Requirement**: PIN-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: deslizar mostra os dois botões; Fixar move a nota ao topo com alfinete e grava em `.thouthsky.json`; Desafixar devolve à ordem por data
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: deslizar mostra os dois botões; Fixar move a nota ao topo com alfinete e grava em `.thouthsky.json`; Desafixar devolve à ordem por data
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): fixar nota deslizando na lista`
+
+**Status**: ✅ Complete
 
 ---
 

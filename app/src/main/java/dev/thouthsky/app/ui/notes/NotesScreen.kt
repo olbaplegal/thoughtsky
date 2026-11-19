@@ -11,7 +11,10 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
@@ -63,10 +66,13 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val NOTE_LIST_TAG = "note_list"
 const val TOP_TITLE_TAG = "top_title"
 
+/** Content description of the pin shown beside the date of a pinned note. */
+const val PINNED_DESCRIPTION = "Fixada"
+
 /** How long "Desfazer" stays available after a note goes to the trash. */
 const val UNDO_MILLIS = 4_000L
 
-private val TRASH_ACTION_WIDTH = 74.dp
+private val SWIPE_ACTION_WIDTH = 74.dp
 
 /** Note list of the current selection, newest first, with the tag drawer and the new note button. */
 @Composable
@@ -80,6 +86,8 @@ fun NotesScreen(
     onNewNote: () -> Unit,
     onTrash: (fileName: String) -> Unit,
     onUndoTrash: () -> Unit,
+    onTogglePin: (fileName: String) -> Unit,
+    onMessageShown: () -> Unit,
     now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
@@ -95,6 +103,11 @@ fun NotesScreen(
             }
             if (result == SnackbarResult.ActionPerformed) onUndoTrash()
         }
+    }
+    LaunchedEffect(state.message) {
+        val message = state.message ?: return@LaunchedEffect
+        scope.launch { snackbarHostState.showSnackbar(message) }
+        onMessageShown()
     }
     fun closeDrawerAnd(action: () -> Unit) {
         action()
@@ -133,8 +146,9 @@ fun NotesScreen(
             } else {
                 LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(NOTE_LIST_TAG)) {
                     items(state.notes, key = { it.fileName }) { note ->
-                        SwipeToTrash(onTrash = { trash(note.fileName) }) {
-                            NoteItem(note, now, onClick = { onOpenNote(note.fileName) })
+                        val pinned = state.meta.isPinned(note.fileName)
+                        SwipeActions(pinned, onPin = { onTogglePin(note.fileName) }, onTrash = { trash(note.fileName) }) {
+                            NoteItem(note, now, pinned, onClick = { onOpenNote(note.fileName) })
                         }
                     }
                 }
@@ -184,30 +198,30 @@ fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit
 }
 
 /**
- * Swiping the item to the left reveals the trash button; releasing past half of it keeps it open.
+ * Swiping the item to the left reveals [Fixar | Lixeira]; releasing past half of them keeps them
+ * open. "Fixar" reads "Desafixar" on a pinned note; tapping it closes the row again.
  * SPEC_DEVIATION: the design names SwipeToDismissBox; a reveal (swipe, then tap the trash) is used instead.
  * Reason: LIX-01 AC 1 asks for "desliza … e toca em lixeira", and the approved design shows a revealed button.
  */
 @Composable
-private fun SwipeToTrash(onTrash: () -> Unit, content: @Composable () -> Unit) {
+private fun SwipeActions(pinned: Boolean, onPin: () -> Unit, onTrash: () -> Unit, content: @Composable () -> Unit) {
     val colors = ThouthskyTheme.colors
-    val revealPx = with(LocalDensity.current) { TRASH_ACTION_WIDTH.toPx() }
+    val revealPx = with(LocalDensity.current) { (SWIPE_ACTION_WIDTH * 2).toPx() }
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     Box {
         if (offset.value < 0f) {
-            Box(
-                Modifier.matchParentSize(),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                IconButton(
-                    onClick = onTrash,
-                    shape = RectangleShape,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = colors.danger, contentColor = Color.White),
-                    modifier = Modifier.width(TRASH_ACTION_WIDTH).fillMaxHeight(),
-                ) {
-                    Icon(ThouthskyIcons.Trash, contentDescription = "Mover para lixeira", modifier = Modifier.size(20.dp))
-                }
+            Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.End) {
+                SwipeAction(
+                    icon = if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin,
+                    label = if (pinned) "Desafixar" else "Fixar",
+                    background = colors.pinAction,
+                    onClick = {
+                        onPin()
+                        scope.launch { offset.animateTo(0f) }
+                    },
+                )
+                SwipeAction(ThouthskyIcons.Trash, "Lixeira", colors.danger, onTrash, description = "Mover para lixeira")
             }
         }
         Box(
@@ -227,9 +241,33 @@ private fun SwipeToTrash(onTrash: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
-/** Row of a note: title, preview in up to 2 lines and the relative date. */
+/** One revealed button: icon over a short label, on a full-height colored block. */
 @Composable
-internal fun NoteItem(note: Note, now: Long, onClick: () -> Unit) {
+private fun SwipeAction(
+    icon: ImageVector,
+    label: String,
+    background: Color,
+    onClick: () -> Unit,
+    description: String? = null,
+) {
+    Column(
+        Modifier
+            .width(SWIPE_ACTION_WIDTH)
+            .fillMaxHeight()
+            .background(background)
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { if (description != null) contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text(label, fontSize = 12.sp, color = Color.White, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/** Row of a note: title, preview in up to 2 lines and the relative date (with a pin when pinned). */
+@Composable
+internal fun NoteItem(note: Note, now: Long, pinned: Boolean, onClick: () -> Unit) {
     val colors = ThouthskyTheme.colors
     Column(
         Modifier
@@ -260,12 +298,13 @@ internal fun NoteItem(note: Note, now: Long, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                relativeDate(note.modifiedAt, now),
-                fontSize = 12.sp,
-                color = colors.secondary,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (pinned) {
+                    Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(relativeDate(note.modifiedAt, now), fontSize = 12.sp, color = colors.secondary)
+            }
         }
         HorizontalDivider(color = colors.divider)
     }
