@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/editor-categorias/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -454,12 +454,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: abre pelo BIU; lista os 6; Riscado com seleção grava `~~…~~` no arquivo; sem seleção insere o par com cursor no meio
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: abre pelo BIU; lista os 6; Riscado com seleção grava `~~…~~` no arquivo; sem seleção insere o par com cursor no meio
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
 **Commit**: `feat(ui): painel de estilos do editor`
+
+**Status**: ✅ Complete
 
 ---
 

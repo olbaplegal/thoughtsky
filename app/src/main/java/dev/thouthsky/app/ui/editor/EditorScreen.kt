@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thouthsky.app.editor.EditHistory
 import dev.thouthsky.app.editor.applyBlock
+import dev.thouthsky.app.editor.applyStyle
 import dev.thouthsky.app.editor.EditorColors
 import dev.thouthsky.app.editor.MarkdownVisualTransformation
 import dev.thouthsky.app.editor.TASK
@@ -206,6 +207,12 @@ fun EditorScreen(
                 if (panel == EditorPanel.BLOCKS) {
                     BlockPanel { block ->
                         update(applyBlock(value, block), action = true)
+                        panel = null
+                    }
+                }
+                if (panel == EditorPanel.STYLES) {
+                    StylePanel { style ->
+                        update(applyStyle(value, style), action = true)
                         panel = null
                     }
                 }
