@@ -1,5 +1,6 @@
 package dev.thouthsky.app.data
 
+import dev.thouthsky.app.domain.NoteMeta
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -258,5 +259,193 @@ class NoteRepositoryTest {
         repo.emptyTrash()
         assertEquals(listOf("foto.jpg"), trashNames())
         assertEquals(emptyList<String>(), repo.trash.value)
+    }
+
+    // Metadados (editor-categorias T3)
+
+    private val metaFile get() = File(root, ".thouthsky.json")
+
+    private fun metaJson() = metaFile.readText()
+
+    // Fixar AC 2 + META-01: fixar grava em .thouthsky.json e aparece em meta
+    @Test
+    fun setPinnedWritesMetaFile() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\ntexto")
+        repo.setPinned("Nota.md", true)
+        assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value)
+    }
+
+    // Fixar AC 4: desafixar remove de .thouthsky.json
+    @Test
+    fun unpinRemovesFromMetaFile() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\ntexto")
+        repo.setPinned("Nota.md", true)
+        repo.setPinned("Nota.md", false)
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(), repo.meta.value)
+    }
+
+    // Bloquear AC 2, 7, 9: bloquear e desbloquear gravam no JSON e não mudam o .md
+    @Test
+    fun setLockedWritesMetaFileAndLeavesMdUntouched() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Segredo\ntexto")
+        val md = File(root, "Segredo.md")
+        md.setLastModified(1_000_000L)
+        val bytesBefore = md.readBytes()
+
+        repo.setLocked("Segredo.md", true)
+        assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaJson())
+        assertEquals(NoteMeta(locked = setOf("Segredo.md")), repo.meta.value)
+        assertTrue(bytesBefore.contentEquals(md.readBytes()))
+        assertEquals(1_000_000L, md.lastModified())
+
+        repo.setLocked("Segredo.md", false)
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
+        assertTrue(bytesBefore.contentEquals(md.readBytes()))
+        assertEquals(1_000_000L, md.lastModified())
+    }
+
+    // Fixar AC 5: renomear pelo título mantém fixada (e bloqueada) sob o novo nome
+    @Test
+    fun renamingByTitleKeepsMarksUnderNewName() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        val first = repo.save(null, "Rascunho\ntexto")!!
+        repo.setPinned(first, true)
+        repo.setLocked(first, true)
+        assertEquals("Plano.md", repo.save(first, "Plano\ntexto"))
+        assertEquals("""{"version":1,"pinned":["Plano.md"],"locked":["Plano.md"]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("Plano.md"), locked = setOf("Plano.md")), repo.meta.value)
+    }
+
+    // Edge case: fixada vai para a lixeira e é restaurada → continua fixada (com colisão " 2")
+    @Test
+    fun trashAndRestoreWithCollisionKeepsPinned() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\nfixada")
+        repo.setPinned("Nota.md", true)
+
+        assertEquals("Nota.md", repo.trash("Nota.md"))
+        assertEquals("""{"version":1,"pinned":[".lixeira/Nota.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf(".lixeira/Nota.md")), repo.meta.value)
+
+        repo.save(null, "Nota\noutra")
+        assertEquals("Nota 2.md", repo.restore("Nota.md"))
+        assertEquals("""{"version":1,"pinned":["Nota 2.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("Nota 2.md")), repo.meta.value)
+        assertEquals("Nota\nfixada", fileText("Nota 2.md"))
+    }
+
+    // Edge case lixeira: na lixeira com colisão (" 2") e desfazer volta ao nome original, ainda fixada
+    @Test
+    fun trashWithCollisionAndUndoKeepsPinned() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "Nota.md").writeText("antiga na lixeira")
+        repo.save(null, "Nota\ntexto")
+        repo.setPinned("Nota.md", true)
+
+        val trashed = repo.trash("Nota.md")
+        assertEquals("Nota 2.md", trashed)
+        assertEquals("""{"version":1,"pinned":[".lixeira/Nota 2.md"],"locked":[]}""", metaJson())
+
+        assertEquals("Nota.md", repo.undoTrash(trashed, "Nota.md"))
+        assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value)
+    }
+
+    // Edge case: apagar para sempre remove o registro
+    @Test
+    fun deleteForeverRemovesMetaRecord() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "A\ntexto")
+        repo.save(null, "B\ntexto")
+        repo.setPinned("A.md", true)
+        repo.setLocked("A.md", true)
+        repo.setPinned("B.md", true)
+        repo.trash("A.md")
+        repo.deleteForever("A.md")
+        assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+    }
+
+    // Edge case: esvaziar a lixeira remove os registros das notas da lixeira
+    @Test
+    fun emptyTrashRemovesTrashMetaRecords() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "A\ntexto")
+        repo.save(null, "B\ntexto")
+        repo.save(null, "Viva\ntexto")
+        repo.setPinned("A.md", true)
+        repo.setLocked("B.md", true)
+        repo.setPinned("Viva.md", true)
+        repo.trash("A.md")
+        repo.trash("B.md")
+        repo.emptyTrash()
+        assertEquals("""{"version":1,"pinned":["Viva.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("Viva.md")), repo.meta.value)
+    }
+
+    // Edge case: registro de nota que não existe é ignorado (mas mantido no arquivo, conforme o design)
+    @Test
+    fun recordOfMissingNoteIsIgnoredButKeptInFile() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(root, "Real.md").writeText("Real")
+        metaFile.writeText("""{"version":1,"pinned":["Fantasma.md","Real.md"],"locked":[".lixeira/Sumiu.md"]}""")
+        repo.refresh()
+        assertEquals(NoteMeta(pinned = setOf("Real.md")), repo.meta.value)
+
+        repo.setLocked("Real.md", true)
+        assertEquals(
+            """{"version":1,"pinned":["Fantasma.md","Real.md"],"locked":[".lixeira/Sumiu.md","Real.md"]}""",
+            metaJson(),
+        )
+        assertEquals(NoteMeta(pinned = setOf("Real.md"), locked = setOf("Real.md")), repo.meta.value)
+    }
+
+    // Fixar AC 6 + assumption: JSON inválido → nada fixado, sem erro; reescrito na próxima mudança
+    @Test
+    fun invalidMetaFileMeansNothingPinnedAndIsRewrittenOnNextChange() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(root, "Nota.md").writeText("Nota")
+        metaFile.writeText("{quebrado")
+        repo.refresh()
+        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(listOf("Nota.md"), repo.notes.value.map { it.fileName })
+
+        repo.setPinned("Nota.md", true)
+        assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[]}""", metaJson())
+    }
+
+    // Design: refresh relê o meta (mudança vinda de fora, ex.: Syncthing)
+    @Test
+    fun refreshRereadsMetaFile() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(root, "Nota.md").writeText("Nota")
+        repo.refresh()
+        assertEquals(NoteMeta(), repo.meta.value)
+        metaFile.writeText("""{"version":1,"pinned":["Nota.md"],"locked":["Nota.md"]}""")
+        repo.refresh()
+        assertEquals(NoteMeta(pinned = setOf("Nota.md"), locked = setOf("Nota.md")), repo.meta.value)
+    }
+
+    // Design (Error Handling): falha ao gravar o .thouthsky.json propaga IOException
+    @Test
+    fun metaWriteFailurePropagatesIOException() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\ntexto")
+        root.setWritable(false)
+        try {
+            repo.setPinned("Nota.md", true)
+            fail("expected IOException")
+        } catch (expected: IOException) {
+            // ok
+        } finally {
+            root.setWritable(true)
+        }
+        assertEquals(false, metaFile.exists())
+        assertEquals(NoteMeta(), repo.meta.value)
     }
 }

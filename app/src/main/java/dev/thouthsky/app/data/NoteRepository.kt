@@ -1,6 +1,8 @@
 package dev.thouthsky.app.data
 
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.NoteMeta
+import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.baseFileName
 import dev.thouthsky.app.domain.titleOf
 import dev.thouthsky.app.domain.uniqueFileName
@@ -16,10 +18,12 @@ import kotlinx.coroutines.withContext
 /**
  * In-memory view of the notes folder. The files are the source of truth: every write goes
  * through here, serialized by a [Mutex], and the lists are re-read right after.
+ * Pinned/locked marks live in `.thouthsky.json` ([MetaStore]) and follow renames, trash and restore.
  */
 class NoteRepository(
     private val store: NoteFileStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val metaStore: MetaStore = MetaStore(store.root),
 ) {
     private val mutex = Mutex()
 
@@ -30,6 +34,13 @@ class NoteRepository(
     private val _trash = MutableStateFlow<List<Note>>(emptyList())
     /** Notes in `.lixeira/`, most recently modified first. */
     val trash: StateFlow<List<Note>> = _trash.asStateFlow()
+
+    private val _meta = MutableStateFlow(NoteMeta())
+    /**
+     * Pinned and locked notes (trashed ones as `.lixeira/<name>`). Records of notes that do not
+     * exist are left out here but kept in the file.
+     */
+    val meta: StateFlow<NoteMeta> = _meta.asStateFlow()
 
     suspend fun refresh() = locked { reload() }
 
@@ -52,35 +63,89 @@ class NoteRepository(
             store.rename(currentFileName, target)
         }
         store.write(target, text)
+        if (currentFileName != null && target != currentFileName) {
+            updateMeta { it.renamed(currentFileName, target) }
+        }
         reload()
         target
     }
 
+    /**
+     * Pins or unpins a note in `.thouthsky.json`.
+     * @throws java.io.IOException when the file cannot be written.
+     */
+    suspend fun setPinned(fileName: String, on: Boolean) = locked {
+        updateMeta { it.withPinned(fileName, on) }
+        reload()
+    }
+
+    /**
+     * Locks or unlocks a note in `.thouthsky.json`; the `.md` is not touched.
+     * @throws java.io.IOException when the file cannot be written.
+     */
+    suspend fun setLocked(fileName: String, on: Boolean) = locked {
+        updateMeta { it.withLocked(fileName, on) }
+        reload()
+    }
+
     /** Moves a note to `.lixeira/` and returns its name there (needed by [undoTrash]). */
-    suspend fun trash(fileName: String): String = locked { store.moveToTrash(fileName).also { reload() } }
+    suspend fun trash(fileName: String): String = locked {
+        store.moveToTrash(fileName).also { trashed ->
+            updateMeta { it.renamed(fileName, TRASH_PREFIX + trashed) }
+            reload()
+        }
+    }
 
     /** Puts a just-trashed note back under its [originalName]. Returns the final name. */
-    suspend fun undoTrash(trashedName: String, originalName: String): String =
-        locked { store.restore(trashedName, asName = originalName).also { reload() } }
+    suspend fun undoTrash(trashedName: String, originalName: String): String = locked {
+        store.restore(trashedName, asName = originalName).also { restored ->
+            updateMeta { it.renamed(TRASH_PREFIX + trashedName, restored) }
+            reload()
+        }
+    }
 
     /** Moves a note from the trash back to the folder (` 2`, ` 3`… if the name is taken). */
-    suspend fun restore(fileName: String): String = locked { store.restore(fileName).also { reload() } }
+    suspend fun restore(fileName: String): String = locked {
+        store.restore(fileName).also { restored ->
+            updateMeta { it.renamed(TRASH_PREFIX + fileName, restored) }
+            reload()
+        }
+    }
 
     suspend fun deleteForever(fileName: String) = locked {
         store.deleteFromTrash(fileName)
+        updateMeta { it.removed(TRASH_PREFIX + fileName) }
         reload()
     }
 
     suspend fun emptyTrash() = locked {
         store.emptyTrash()
+        updateMeta { meta ->
+            NoteMeta(
+                pinned = meta.pinned.filterNot { it.startsWith(TRASH_PREFIX) }.toSet(),
+                locked = meta.locked.filterNot { it.startsWith(TRASH_PREFIX) }.toSet(),
+            )
+        }
         reload()
     }
 
     private suspend fun <T> locked(block: () -> T): T =
         mutex.withLock { withContext(ioDispatcher) { block() } }
 
+    /** Applies [change] to the stored marks and writes them only when something changed. */
+    private fun updateMeta(change: (NoteMeta) -> NoteMeta) {
+        val current = metaStore.read()
+        val next = change(current)
+        if (next != current) metaStore.write(next)
+    }
+
     private fun reload() {
-        _notes.value = store.listNotes().sortedByDescending { it.modifiedAt }
-        _trash.value = store.listTrash().sortedByDescending { it.modifiedAt }
+        val notes = store.listNotes().sortedByDescending { it.modifiedAt }
+        val trash = store.listTrash().sortedByDescending { it.modifiedAt }
+        val existing = notes.map { it.fileName }.toSet() + trash.map { TRASH_PREFIX + it.fileName }
+        val stored = metaStore.read()
+        _notes.value = notes
+        _trash.value = trash
+        _meta.value = NoteMeta(pinned = stored.pinned intersect existing, locked = stored.locked intersect existing)
     }
 }

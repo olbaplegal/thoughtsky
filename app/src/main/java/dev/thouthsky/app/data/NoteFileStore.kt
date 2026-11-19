@@ -9,7 +9,7 @@ private const val EXTENSION = ".md"
 private const val TRASH_DIR = ".lixeira"
 
 /** Blocking file I/O for the notes folder [root] and its `.lixeira/` trash. Only `*.md` files are touched. */
-class NoteFileStore(private val root: File) {
+class NoteFileStore(val root: File) {
 
     private val trashDir = File(root, TRASH_DIR)
 

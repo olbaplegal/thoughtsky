@@ -114,12 +114,14 @@ T17 → T18 → T19 → T20
 **Requirement**: META-01, PIN-01, LOCK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: fixar grava no arquivo; renomear título mantém fixada sob o novo nome; lixeira + restaurar (inclusive com colisão ` 2`) mantém fixada; apagar para sempre e esvaziar removem o registro; registro de nota inexistente é ignorado; falha de gravação propaga `IOException`; `.md` não muda ao bloquear
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: fixar grava no arquivo; renomear título mantém fixada sob o novo nome; lixeira + restaurar (inclusive com colisão ` 2`) mantém fixada; apagar para sempre e esvaziar removem o registro; registro de nota inexistente é ignorado; falha de gravação propaga `IOException`; `.md` não muda ao bloquear
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): repositório mantém fixar e bloquear em dia`
+
+**Status**: ✅ Complete
 
 ---
 
