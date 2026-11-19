@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,7 +79,11 @@ import dev.thouthsky.app.editor.lineStartOf
 import dev.thouthsky.app.editor.toggleBold
 import dev.thouthsky.app.editor.toggleItalic
 import dev.thouthsky.app.editor.toggleTask
+import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.CircleIconButton
+import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
+import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.theme.LiterataFamily
 import dev.thouthsky.app.ui.theme.NoiteColors
 import dev.thouthsky.app.ui.theme.ThouthskyColors
@@ -100,9 +106,23 @@ const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(viewModel: EditorViewModel, focusOnOpen: Boolean, onBack: () -> Unit) {
+fun EditorScreen(
+    viewModel: EditorViewModel,
+    focusOnOpen: Boolean,
+    onBack: () -> Unit,
+    lockSession: LockSession,
+    authenticator: Authenticator,
+    /** Whether the note of this file name is locked (in `.thouthsky.json`). */
+    isLocked: (fileName: String) -> Boolean,
+) {
     val colors = ThouthskyTheme.colors
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    /** True while this is a locked note that the current session has not unlocked. */
+    fun needsAuthentication() = viewModel.state.value.fileName?.let { isLocked(it) && !lockSession.isUnlocked(it) } ?: false
+    // A locked note opened without authentication (e.g. a direct route) is never shown.
+    val refused = remember { needsAuthentication() }
+    var hidden by remember { mutableStateOf(refused) }
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(viewModel.state.value.text))
     }
@@ -120,12 +140,33 @@ fun EditorScreen(viewModel: EditorViewModel, focusOnOpen: Boolean, onBack: () ->
         if (changed) viewModel.onTextChange(new.text)
     }
 
+    /** Leaving a note locks every locked note again. */
     fun leave() {
         viewModel.saveNow()
+        lockSession.lockAll()
         onBack()
     }
     BackHandler(onBack = ::leave)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNow() }
+    LaunchedEffect(Unit) { if (refused) leave() }
+    // Back from the background (which locked everything): a locked note asks again before showing.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (refused || !needsAuthentication()) return@LifecycleEventEffect
+        hidden = true
+        scope.launch {
+            val name = viewModel.state.value.fileName
+            if (name != null && authenticator.canAuthenticate() && authenticator.authenticate(UNLOCK_PROMPT_TITLE)) {
+                lockSession.unlock(name)
+                hidden = false
+            } else {
+                leave()
+            }
+        }
+    }
+    if (hidden) {
+        Box(Modifier.fillMaxSize().background(colors.background))
+        return
+    }
     LaunchedEffect(state.saveFailed) {
         if (state.saveFailed) snackbarHostState.showSnackbar(SAVE_FAILED_MESSAGE)
     }

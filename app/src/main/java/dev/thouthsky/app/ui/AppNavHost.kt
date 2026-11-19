@@ -123,7 +123,14 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         ) { entry ->
             val fileName = entry.arguments?.getString("file")
             val editorViewModel: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName) }
-            EditorScreen(editorViewModel, focusOnOpen = fileName == null, onBack = { navController.popBackStack() })
+            EditorScreen(
+                editorViewModel,
+                focusOnOpen = fileName == null,
+                onBack = { navController.popBackStack() },
+                lockSession = container.lockSession,
+                authenticator = container.authenticator,
+                isLocked = { container.repository.meta.value.isLocked(it) },
+            )
         }
     }
 }

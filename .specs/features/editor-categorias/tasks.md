@@ -374,12 +374,14 @@ T17 → T18 → T19 → T20
 **Requirement**: LOCK-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: abrir, voltar e reabrir pede autenticação de novo; ON_STOP com nota aberta → ao voltar, pede autenticação; rota direta para nota bloqueada sem sessão não mostra o texto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de UI: abrir, voltar e reabrir pede autenticação de novo; ON_STOP com nota aberta → ao voltar, pede autenticação; rota direta para nota bloqueada sem sessão não mostra o texto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
 **Commit**: `feat(ui): rebloquear nota ao sair`
+
+**Status**: ✅ Complete
 
 ---
 
