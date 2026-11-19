@@ -165,6 +165,38 @@ class LockedTrashTest {
         assertEquals(0, secretShown())
     }
 
+    // Voltar do segundo plano pede de novo; a tela do PIN (atividade e app param e voltam)
+    // não abre um segundo pedido nem rebloqueia, e a nota da lixeira segue aberta depois do PIN
+    @Test
+    fun pinScreenDuringReauthenticationDoesNotAskTwice() {
+        openTrash()
+        tapSecret()
+        rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertTextEquals(secret)
+
+        // o app vai para segundo plano e volta: pede de novo, e a pessoa escolhe o PIN
+        app.authenticator.hold = true
+        leaveAndReturn()
+        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+
+        // a tela do PIN cobre o app inteiro enquanto o pedido está aberto
+        leaveAndReturn()
+        app.authenticator.finish(true)
+        rule.waitForIdle()
+
+        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(Routes.TRASH_NOTE, app.route)
+        assertTrue(app.container.lockSession.isUnlocked(trashKey))
+        rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertTextEquals(secret)
+    }
+
+    private fun leaveAndReturn() {
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        app.goToBackground()
+        app.comeBack()
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+    }
+
     // Restaurar uma nota bloqueada da lixeira a mantém bloqueada
     @Test
     fun restoreKeepsNoteLocked() {
