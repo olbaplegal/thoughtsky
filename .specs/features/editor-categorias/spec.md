@@ -180,6 +180,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 - WHEN uma nota é apagada para sempre THEN o app SHALL remover o registro dela de `.thouthsky.json`.
 - IF o `.thouthsky.json` lista uma nota que não existe mais THEN o app SHALL ignorar esse registro.
 - WHEN uma nota é apagada por ficar sem texto ao sair do editor THEN o app SHALL remover o registro dela de `.thouthsky.json`.
+- WHILE uma nota bloqueada está na lixeira a lista da lixeira SHALL mostrar o cadeado e "Nota bloqueada" no lugar da prévia, e abri-la SHALL exigir a mesma autenticação.
 
 ---
 

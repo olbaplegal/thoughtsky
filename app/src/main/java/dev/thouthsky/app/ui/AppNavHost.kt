@@ -1,6 +1,7 @@
 package dev.thouthsky.app.ui
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.NotesScreen
@@ -96,26 +98,45 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             val state by notesViewModel.state.collectAsStateWithLifecycle()
             TrashScreen(
                 state.trash,
+                state.meta,
                 onBack = { navController.popBackStack() },
                 onOpenNote = { navController.navigate(Routes.trashNote(it)) },
                 onEmptyTrash = notesViewModel::emptyTrash,
+                authenticator = container.authenticator,
+                lockSession = container.lockSession,
             )
         }
         composable(Routes.TRASH_NOTE) { entry ->
             val fileName = entry.arguments?.getString("file").orEmpty()
             val state by notesViewModel.state.collectAsStateWithLifecycle()
-            TrashNoteScreen(
-                note = state.trash.find { it.fileName == fileName },
-                onBack = { navController.popBackStack() },
-                onRestore = {
-                    notesViewModel.restore(fileName)
-                    navController.popBackStack(Routes.NOTES, inclusive = false)
-                },
-                onDeleteForever = {
-                    notesViewModel.deleteForever(fileName)
-                    navController.popBackStack()
-                },
-            )
+            // Leaving a trashed note locks every locked note again, as leaving the editor does.
+            fun leave() {
+                container.lockSession.lockAll()
+                navController.popBackStack()
+            }
+            BackHandler(onBack = ::leave)
+            LockedNoteGate(
+                key = TRASH_PREFIX + fileName,
+                isLocked = { container.repository.meta.value.isLocked(it) },
+                lockSession = container.lockSession,
+                authenticator = container.authenticator,
+                onRefused = ::leave,
+            ) {
+                TrashNoteScreen(
+                    note = state.trash.find { it.fileName == fileName },
+                    onBack = ::leave,
+                    onRestore = {
+                        container.lockSession.lockAll()
+                        notesViewModel.restore(fileName)
+                        navController.popBackStack(Routes.NOTES, inclusive = false)
+                    },
+                    onDeleteForever = {
+                        container.lockSession.lockAll()
+                        notesViewModel.deleteForever(fileName)
+                        navController.popBackStack()
+                    },
+                )
+            }
         }
         composable(
             Routes.EDITOR,

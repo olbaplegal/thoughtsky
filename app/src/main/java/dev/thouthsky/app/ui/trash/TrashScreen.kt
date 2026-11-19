@@ -14,11 +14,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,26 +32,55 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.NoteMeta
+import dev.thouthsky.app.domain.TRASH_PREFIX
+import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.CircleIconButton
+import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
 import dev.thouthsky.app.ui.notes.NoteItem
+import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
+import kotlinx.coroutines.launch
 
 const val TRASH_LIST_TAG = "trash_list"
 
-/** Notes in `.lixeira/`, with "Esvaziar lixeira" (confirmed) and the night sky when empty. */
+/**
+ * Notes in `.lixeira/`, with "Esvaziar lixeira" (confirmed) and the night sky when empty.
+ * A locked note (keyed `.lixeira/<name>` in [meta]) shows the lock and "Nota bloqueada", and
+ * opens only after biometrics/PIN, which unlocks it in [lockSession].
+ */
 @Composable
 fun TrashScreen(
     trash: List<Note>,
+    meta: NoteMeta,
     onBack: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onEmptyTrash: () -> Unit,
+    authenticator: Authenticator,
+    lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
     var confirming by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    fun open(fileName: String) {
+        val key = TRASH_PREFIX + fileName
+        if (!meta.isLocked(key)) return onOpenNote(fileName)
+        scope.launch {
+            if (!authenticator.canAuthenticate()) {
+                snackbarHostState.showSnackbar(NO_CREDENTIAL_MESSAGE)
+            } else if (authenticator.authenticate(UNLOCK_PROMPT_TITLE)) {
+                lockSession.unlock(key)
+                onOpenNote(fileName)
+            }
+        }
+    }
     Scaffold(
         containerColor = colors.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
@@ -83,7 +116,7 @@ fun TrashScreen(
                 }
                 LazyColumn(Modifier.fillMaxSize().testTag(TRASH_LIST_TAG)) {
                     items(trash, key = { it.fileName }) { note ->
-                        NoteItem(note, now, onClick = { onOpenNote(note.fileName) })
+                        NoteItem(note, now, locked = meta.isLocked(TRASH_PREFIX + note.fileName), onClick = { open(note.fileName) })
                     }
                 }
             }
