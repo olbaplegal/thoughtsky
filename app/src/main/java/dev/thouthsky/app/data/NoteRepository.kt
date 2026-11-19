@@ -47,12 +47,16 @@ class NoteRepository(
     /**
      * Writes [text] to the file named after its title, renaming [currentFileName] when the title
      * changed. Returns the final file name, or null when [text] is blank (then [currentFileName]
-     * is deleted). Skips the write when name and content are unchanged.
+     * is deleted along with its pinned/locked record). Skips the write when name and content are
+     * unchanged.
      * @throws java.io.IOException when the file cannot be written.
      */
     suspend fun save(currentFileName: String?, text: String): String? = locked {
         if (text.isBlank()) {
-            currentFileName?.let(store::delete)
+            currentFileName?.let { name ->
+                store.delete(name)
+                updateMeta { it.removed(name) }
+            }
             reload()
             return@locked null
         }

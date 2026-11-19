@@ -371,6 +371,26 @@ class NoteRepositoryTest {
         assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
     }
 
+    // Edge case: nota apagada por ficar sem texto ao sair do editor → registro sai do .thouthsky.json
+    @Test
+    fun blankSaveRemovesMetaRecord() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "A\ntexto")
+        repo.save(null, "B\ntexto")
+        repo.setPinned("A.md", true)
+        repo.setLocked("A.md", true)
+        repo.setPinned("B.md", true)
+
+        assertNull(repo.save("A.md", "  \n"))
+        assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+
+        // a later note with the same name starts neither pinned nor locked
+        assertEquals("A.md", repo.save(null, "A\nnova"))
+        assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+    }
+
     // Edge case: esvaziar a lixeira remove os registros das notas da lixeira
     @Test
     fun emptyTrashRemovesTrashMetaRecords() = runTest {

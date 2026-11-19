@@ -179,6 +179,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 - IF uma nota fixada vai para a lixeira e é restaurada THEN o app SHALL mantê-la fixada.
 - WHEN uma nota é apagada para sempre THEN o app SHALL remover o registro dela de `.thouthsky.json`.
 - IF o `.thouthsky.json` lista uma nota que não existe mais THEN o app SHALL ignorar esse registro.
+- WHEN uma nota é apagada por ficar sem texto ao sair do editor THEN o app SHALL remover o registro dela de `.thouthsky.json`.
 
 ---
 
