@@ -134,12 +134,14 @@ T17 → T18 → T19 → T20
 **Requirement**: CAT-02, CAT-03, PIN-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: tarefa aberta conta, só `[x]` não conta, `- [ ]` dentro de bloco de código conta conforme regra do design (linha casando o padrão); `isToday` nos limites 00:00/23:59 com fuso explícito; fixadas primeiro e cada grupo por data desc
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: tarefa aberta conta, só `[x]` não conta, `- [x]` dentro de bloco de código conta conforme regra do design (linha casando o padrão); `isToday` nos limites 00:00/23:59 com fuso explícito; fixadas primeiro e cada grupo por data desc
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): filtros de tarefas, hoje, fixadas e bloqueadas`
+
+**Status**: ✅ Complete
 
 ---
 

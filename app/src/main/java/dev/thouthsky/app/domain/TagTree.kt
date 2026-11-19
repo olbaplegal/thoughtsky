@@ -10,6 +10,12 @@ data class TagNode(
 sealed interface ListSelection {
     data object All : ListSelection
     data object Untagged : ListSelection
+    /** Notes with at least one open task (`- [ ] `). */
+    data object Tasks : ListSelection
+    /** Notes modified today. */
+    data object Today : ListSelection
+    data object Locked : ListSelection
+    data object Pinned : ListSelection
     data class Tag(val path: String) : ListSelection
 }
 

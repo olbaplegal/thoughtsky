@@ -188,8 +188,8 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | -------------- | ----- | ----- | ------ |
 | NAV-01 | P1: Transições deslizantes (AC 1–3) | Design | Pending |
 | CAT-01 | P1: Categorias — gaveta, ordem, ícones, recolher (AC 1, 2, 7) | Design | Pending |
-| CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Pending |
-| CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Pending |
+| CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Implementing |
+| CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Implementing |
 | META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Implementing |
 | PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Implementing |
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Implementing |

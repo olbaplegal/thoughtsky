@@ -93,11 +93,15 @@ class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
         ListSelection.All -> ALL_NOTES_TITLE
         ListSelection.Untagged -> UNTAGGED_TITLE
         is ListSelection.Tag -> selection.path
+        ListSelection.Tasks, ListSelection.Today, ListSelection.Locked, ListSelection.Pinned ->
+            TODO("editor-categorias T5")
     }
 
     private fun Note.belongsTo(selection: ListSelection) = when (selection) {
         ListSelection.All -> true
         ListSelection.Untagged -> tags.isEmpty()
         is ListSelection.Tag -> matchesTag(this, selection.path)
+        ListSelection.Tasks, ListSelection.Today, ListSelection.Locked, ListSelection.Pinned ->
+            TODO("editor-categorias T5")
     }
 }
