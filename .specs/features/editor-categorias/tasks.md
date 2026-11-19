@@ -274,12 +274,14 @@ T17 → T18 → T19 → T20
 **Requirement**: NAV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Teste de UI com relógio pausado no meio da transição ao abrir e ao voltar: a tela nova está deslocada horizontalmente e não há alpha < 1; ao fim (300 ms) está em x=0
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Teste de UI com relógio pausado no meio da transição ao abrir e ao voltar: a tela nova está deslocada horizontalmente e não há alpha < 1; ao fim (300 ms) está em x=0
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): transições deslizantes entre telas`
+
+**Status**: ✅ Complete
 
 ---
 

@@ -62,7 +62,14 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         onPauseOrDispose { }
     }
 
-    NavHost(navController, startDestination = startDestination) {
+    NavHost(
+        navController,
+        startDestination = startDestination,
+        enterTransition = AppTransitions.enter,
+        exitTransition = AppTransitions.exit,
+        popEnterTransition = AppTransitions.popEnter,
+        popExitTransition = AppTransitions.popExit,
+    ) {
         composable(Routes.PERMISSION) {
             PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
         }
