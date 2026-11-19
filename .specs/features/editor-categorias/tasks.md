@@ -174,12 +174,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: desfazer volta o estado anterior; refazer reaplica; nova edição após desfazer limpa o refazer; agrupamento por palavra (espaço/quebra/apagar/ação começam passo novo); 101 passos → o mais antigo some; histórico novo vazio
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: desfazer volta o estado anterior; refazer reaplica; nova edição após desfazer limpa o refazer; agrupamento por palavra (espaço/quebra/apagar/ação começam passo novo); 101 passos → o mais antigo some; histórico novo vazio
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): histórico de desfazer e refazer`
+
+**Status**: ✅ Complete
 
 ---
 

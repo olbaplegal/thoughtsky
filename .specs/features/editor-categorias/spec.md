@@ -196,7 +196,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Implementing |
 | LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Pending |
 | EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Pending |
-| BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Pending |
+| BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Implementing |
 | BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Pending |
 | BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Pending |
 | BAR-04 | P1: Barra — painel de estilos e realce (AC 9–12) | Design | Pending |
