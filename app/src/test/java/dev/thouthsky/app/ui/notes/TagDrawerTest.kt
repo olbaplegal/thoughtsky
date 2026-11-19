@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.thouthsky.app.ui.TestApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,8 +60,8 @@ class TagDrawerTest {
         rule.onNodeWithTag(DRAWER_ALL_TAG).assertIsDisplayed().assert(hasText("Notas"))
         rule.onNodeWithTag(DRAWER_UNTAGGED_TAG).assertIsDisplayed().assert(hasText("Sem tag"))
         rule.onNodeWithTag(DRAWER_TRASH_TAG).assertIsDisplayed().assert(hasText("Lixeira"))
-        tagRow("ideias").assertIsDisplayed().assert(hasText("ideias")).assert(hasText("2"))
-        tagRow("leituras").assertIsDisplayed().assert(hasText("leituras")).assert(hasText("1"))
+        tagRow("ideias").performScrollTo().assertIsDisplayed().assert(hasText("ideias")).assert(hasText("2"))
+        tagRow("leituras").performScrollTo().assertIsDisplayed().assert(hasText("leituras")).assert(hasText("1"))
         assertTrue(tagRow("ideias").getBoundsInRoot().top < tagRow("leituras").getBoundsInRoot().top)
     }
 
@@ -79,7 +80,7 @@ class TagDrawerTest {
         assertEquals(0, app.count("app"))
         rule.onNodeWithContentDescription("Expandir ideias").performClick()
         rule.waitForIdle()
-        tagRow("ideias/app").assertIsDisplayed().assert(hasText("app")).assert(hasText("1"))
+        tagRow("ideias/app").performScrollTo().assertIsDisplayed().assert(hasText("app")).assert(hasText("1"))
         // subnível: o nome da subtag fica recuado em relação ao da tag pai
         assertTrue(
             rule.onNodeWithText("app", useUnmergedTree = true).getBoundsInRoot().left >

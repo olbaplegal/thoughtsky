@@ -21,6 +21,12 @@ object ThouthskyIcons {
     val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")
     val Back = lineIcon(2f, "M15 6l-6 6 6 6")
     val Bullets = lineIcon(1.8f, "M9 6h11M9 12h11M9 18h11", circle(4.5f, 6f, 0.6f), circle(4.5f, 12f, 0.6f), circle(4.5f, 18f, 0.6f))
+    val Square = lineIcon(1.7f, "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z")
+    val Calendar = lineIcon(1.7f, "M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M4 10h16M8 3v4M16 3v4M7.5 14h2v2h-2z")
+    val Lock = lineIcon(1.7f, "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V7.5a4 4 0 0 1 8 0V11")
+    val Unlock = lineIcon(1.7f, "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V7.5a4 4 0 0 1 7.7-1.5")
+    val Pin = lineIcon(1.7f, "M14.5 3.5l6 6M16 5l-4.5 4.5-4-.5L5 11.5l7.5 7.5 2.5-2.5-.5-4L19 8M8.75 15.25L4 20")
+    val Unpin = lineIcon(1.7f, "M14.5 3.5l6 6M16 5l-4.5 4.5-4-.5L5 11.5l7.5 7.5 2.5-2.5-.5-4L19 8M8.75 15.25L4 20M3 3l18 18")
     val Task = lineIcon(1.8f, "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "M8.5 12l2.5 2.5 4.5-5")
 }
 

@@ -39,17 +39,36 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val DRAWER_ALL_TAG = "drawer:all"
 const val DRAWER_UNTAGGED_TAG = "drawer:untagged"
+const val DRAWER_TASKS_TAG = "drawer:tasks"
+const val DRAWER_TODAY_TAG = "drawer:today"
+const val DRAWER_LOCKED_TAG = "drawer:locked"
+const val DRAWER_PINNED_TAG = "drawer:pinned"
 const val DRAWER_TRASH_TAG = "drawer:trash"
 
 /** Test tag of the drawer row of a tag path. */
 fun drawerTagTestTag(path: String) = "drawer:tag:$path"
 
-/** Side drawer: "Notas", "Sem tag", the tag tree with counts and "Lixeira". */
+/** The 5 categories inside "Notas", in drawer order. */
+private val NOTE_CATEGORIES = listOf(
+    Category(ListSelection.Untagged, UNTAGGED_TITLE, ThouthskyIcons.Untagged, DRAWER_UNTAGGED_TAG),
+    Category(ListSelection.Tasks, TASKS_TITLE, ThouthskyIcons.Square, DRAWER_TASKS_TAG),
+    Category(ListSelection.Today, TODAY_TITLE, ThouthskyIcons.Calendar, DRAWER_TODAY_TAG),
+    Category(ListSelection.Locked, LOCKED_TITLE, ThouthskyIcons.Lock, DRAWER_LOCKED_TAG),
+    Category(ListSelection.Pinned, PINNED_TITLE, ThouthskyIcons.Pin, DRAWER_PINNED_TAG),
+)
+
+private data class Category(val selection: ListSelection, val title: String, val icon: ImageVector, val testTag: String)
+
+/**
+ * Side drawer: "Notas" with its collapsible categories (Sem tag, Tarefas, Hoje, Bloqueadas,
+ * Fixado), then "Lixeira", then the tag tree with counts.
+ */
 @Composable
 fun TagDrawer(
     state: NotesUiState,
     onSelect: (ListSelection) -> Unit,
     onToggleTag: (path: String) -> Unit,
+    onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
@@ -73,12 +92,24 @@ fun TagDrawer(
                 selected = state.selection == ListSelection.All,
                 onClick = { onSelect(ListSelection.All) },
                 modifier = Modifier.testTag(DRAWER_ALL_TAG),
+                trailing = { ExpandButton(state.notesExpanded, ALL_NOTES_TITLE, onToggleNotes) },
             )
+            if (state.notesExpanded) {
+                NOTE_CATEGORIES.forEach { category ->
+                    DrawerRow(
+                        category.icon, category.title,
+                        selected = state.selection == category.selection,
+                        onClick = { onSelect(category.selection) },
+                        modifier = Modifier.testTag(category.testTag),
+                        indent = 16.dp,
+                    )
+                }
+            }
             DrawerRow(
-                ThouthskyIcons.Untagged, UNTAGGED_TITLE,
-                selected = state.selection == ListSelection.Untagged,
-                onClick = { onSelect(ListSelection.Untagged) },
-                modifier = Modifier.testTag(DRAWER_UNTAGGED_TAG),
+                ThouthskyIcons.Trash, "Lixeira",
+                selected = false,
+                onClick = onOpenTrash,
+                modifier = Modifier.testTag(DRAWER_TRASH_TAG),
             )
         }
         if (state.tagTree.isNotEmpty()) {
@@ -87,15 +118,18 @@ fun TagDrawer(
                 state.tagTree.forEach { TagRows(it, depth = 0, state, onSelect, onToggleTag) }
             }
         }
-        HorizontalDivider(Modifier.padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 10.dp), color = colors.divider)
-        Column(Modifier.padding(horizontal = 12.dp)) {
-            DrawerRow(
-                ThouthskyIcons.Trash, "Lixeira",
-                selected = false,
-                onClick = onOpenTrash,
-                modifier = Modifier.testTag(DRAWER_TRASH_TAG),
-            )
-        }
+    }
+}
+
+/** Arrow that collapses or expands what is under a drawer row. */
+@Composable
+private fun ExpandButton(expanded: Boolean, name: String, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle, modifier = Modifier.size(36.dp)) {
+        Icon(
+            if (expanded) ThouthskyIcons.ChevronDown else ThouthskyIcons.ChevronRight,
+            contentDescription = (if (expanded) "Recolher " else "Expandir ") + name,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 
@@ -117,15 +151,7 @@ private fun TagRows(
         indent = 16.dp * depth,
         count = node.count,
         trailing = if (node.children.isEmpty()) null else {
-            {
-                IconButton(onClick = { onToggleTag(node.path) }, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        if (expanded) ThouthskyIcons.ChevronDown else ThouthskyIcons.ChevronRight,
-                        contentDescription = (if (expanded) "Recolher " else "Expandir ") + node.name,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-            }
+            { ExpandButton(expanded, node.name) { onToggleTag(node.path) } }
         },
     )
     if (expanded) node.children.forEach { TagRows(it, depth + 1, state, onSelect, onToggleTag) }

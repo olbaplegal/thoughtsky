@@ -294,12 +294,14 @@ T17 → T18 → T19 → T20
 **Requirement**: CAT-01, CAT-02, CAT-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ordem exata dos itens; seta recolhe/expande as 5; tocar em cada categoria filtra a lista e muda o título
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ordem exata dos itens; seta recolhe/expande as 5; tocar em cada categoria filtra a lista e muda o título
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): gaveta com tarefas, hoje, bloqueadas e fixado`
+
+**Status**: ✅ Complete
 
 ---
 

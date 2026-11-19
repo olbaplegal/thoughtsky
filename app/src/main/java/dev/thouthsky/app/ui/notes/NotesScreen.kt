@@ -74,6 +74,7 @@ fun NotesScreen(
     state: NotesUiState,
     onSelect: (ListSelection) -> Unit,
     onToggleTag: (path: String) -> Unit,
+    onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
@@ -106,6 +107,7 @@ fun NotesScreen(
                 state,
                 onSelect = { closeDrawerAnd { onSelect(it) } },
                 onToggleTag = onToggleTag,
+                onToggleNotes = onToggleNotes,
                 onOpenTrash = { closeDrawerAnd(onOpenTrash) },
             )
         },

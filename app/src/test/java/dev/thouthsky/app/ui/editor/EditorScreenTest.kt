@@ -16,7 +16,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -278,7 +281,7 @@ class EditorScreenTest {
         val text = "Tarefas\n- [ ] ligar"
         app.note("Tarefas.md", text)
         app.launch()
-        rule.onNode(hasText("Tarefas")).performClick()
+        rule.onNode(hasText("Tarefas") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performClick()
         rule.waitForIdle()
 
         val layout = fieldLayout()
@@ -298,7 +301,7 @@ class EditorScreenTest {
         val text = "Tarefas\n- [x] ligar para a escola"
         app.note("Tarefas.md", text)
         app.launch()
-        rule.onNode(hasText("Tarefas")).performClick()
+        rule.onNode(hasText("Tarefas") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performClick()
         rule.waitForIdle()
 
         val layout = fieldLayout()

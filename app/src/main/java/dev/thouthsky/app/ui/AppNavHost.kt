@@ -79,6 +79,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 state,
                 onSelect = notesViewModel::select,
                 onToggleTag = notesViewModel::toggleExpanded,
+                onToggleNotes = notesViewModel::toggleNotesExpanded,
                 onOpenTrash = { navController.navigate(Routes.TRASH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
