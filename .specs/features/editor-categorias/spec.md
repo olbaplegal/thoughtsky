@@ -190,21 +190,21 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NAV-01 | P1: Transições deslizantes (AC 1–3) | Design | Implementing |
-| CAT-01 | P1: Categorias — gaveta, ordem, ícones, recolher (AC 1, 2, 7) | Design | Implementing |
-| CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Implementing |
-| CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Implementing |
-| META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Implementing |
-| PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Implementing |
-| LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Implementing |
-| LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Implementing |
-| EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Implementing |
-| BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Implementing |
-| BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Implementing |
-| BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Implementing |
-| BAR-04 | P1: Barra — painel de estilos e realce (AC 9–12) | Design | Implementing |
+| NAV-01 | P1: Transições deslizantes (AC 1–3) | Design | Verified |
+| CAT-01 | P1: Categorias — gaveta, ordem, ícones, recolher (AC 1, 2, 7) | Design | Verified |
+| CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Verified |
+| CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Verified |
+| META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Verified |
+| PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Verified |
+| LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Verified |
+| LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Verified |
+| EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Verified |
+| BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Verified |
+| BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Verified |
+| BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Verified |
+| BAR-04 | P1: Barra — painel de estilos e realce (AC 9–12) | Design | Verified |
 
-**Coverage:** 13 total, 0 mapped to tasks, 13 unmapped ⚠️
+**Coverage:** 13 total, 13 mapped to tasks, 0 unmapped
 
 ---
 

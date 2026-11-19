@@ -56,6 +56,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:186 (design)
 - last seen: 2026-11-18T20:43:39Z
 
+### L-008 - When a per-note protection follows the note into another state, enforce and test it on every screen that lists or opens notes in that state
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: editor-categorias
+- evidence: LOCK-02 AC3/AC4; app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt:90 (ui)
+- last seen: 2026-11-19T14:29:41Z
+
+### L-009 - Give decorative icons named in a criterion a test-visible identity or list them as an explicit UAT item
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: editor-categorias
+- evidence: CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)
+- last seen: 2026-11-19T14:29:41Z
+
+### L-010 - State in the spec any extra markup an insertion adds to stay valid markdown, such as a blank line before a divider
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: editor-categorias
+- evidence: BAR-03 AC8 DIVIDER; editor/BlockActionsTest.kt:91 (spec)
+- last seen: 2026-11-19T14:29:41Z
+
+### L-011 - When a guard is duplicated into a second component, test the guard in every copy, not only the first
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: editor-categorias
+- evidence: validation.md S11 app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:43 (ui)
+- last seen: 2026-11-19T14:58:49Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

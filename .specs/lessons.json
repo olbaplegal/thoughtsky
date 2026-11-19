@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 8,
+  "next_id": 12,
   "lessons": [
     {
       "id": "L-001",
@@ -130,6 +130,78 @@
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-18T20:43:39Z"
+    },
+    {
+      "id": "L-008",
+      "key": "ac_gap::when a per note protection follows the note into another state enforce and test it on every screen that lists or opens notes in that state",
+      "text": "When a per-note protection follows the note into another state, enforce and test it on every screen that lists or opens notes in that state",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "editor-categorias"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "LOCK-02 AC3/AC4; app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt:90 (ui)"
+      ],
+      "created": "2026-11-19T14:29:41Z",
+      "last_seen": "2026-11-19T14:29:41Z"
+    },
+    {
+      "id": "L-009",
+      "key": "ac_gap::give decorative icons named in a criterion a test visible identity or list them as an explicit uat item",
+      "text": "Give decorative icons named in a criterion a test-visible identity or list them as an explicit UAT item",
+      "signal": "ac_gap",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "editor-categorias"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)"
+      ],
+      "created": "2026-11-19T14:29:41Z",
+      "last_seen": "2026-11-19T14:29:41Z"
+    },
+    {
+      "id": "L-010",
+      "key": "spec_precision_gap::state in the spec any extra markup an insertion adds to stay valid markdown such as a blank line before a divider",
+      "text": "State in the spec any extra markup an insertion adds to stay valid markdown, such as a blank line before a divider",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "editor-categorias"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "BAR-03 AC8 DIVIDER; editor/BlockActionsTest.kt:91 (spec)"
+      ],
+      "created": "2026-11-19T14:29:41Z",
+      "last_seen": "2026-11-19T14:29:41Z"
+    },
+    {
+      "id": "L-011",
+      "key": "surviving_mutant::when a guard is duplicated into a second component test the guard in every copy not only the first",
+      "text": "When a guard is duplicated into a second component, test the guard in every copy, not only the first",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "editor-categorias"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md S11 app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:43 (ui)"
+      ],
+      "created": "2026-11-19T14:58:49Z",
+      "last_seen": "2026-11-19T14:58:49Z"
     }
   ]
 }

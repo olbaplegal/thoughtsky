@@ -36,11 +36,11 @@
 
 ## Handoff
 
-- **Feature**: notas-nucleo (`.specs/features/notas-nucleo/`)
-- **Phase / Task**: concluída. T1–T23 e as correções F1–F5 foram verificadas (PASS na iteração 2)
-- **Completed**: T1–T23, F1–F5
+- **Feature**: editor-categorias (v1.1) (`.specs/features/editor-categorias/`)
+- **Phase / Task**: concluída. T1–T20 e as correções (F0–F5 e o teste S11) foram verificadas (PASS na iteração 3)
+- **Completed**: T1–T20 e todas as correções
 - **In-progress** (file:line): none
-- **Next step**: testar no celular (barra some ao fechar o teclado; trocar para o modo escuro com uma nota aberta); depois especificar a busca
+- **Next step**: o usuário testa no celular: biometria/PIN (sem loop), rebloqueio em segundo plano, ícones da gaveta comparados com a foto 5, formas e realces
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
