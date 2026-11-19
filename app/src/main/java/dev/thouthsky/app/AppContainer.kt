@@ -30,8 +30,11 @@ class AppContainer(
     /** Locked notes unlocked right now. */
     val lockSession = LockSession().apply { lockAllOnStop(processLifecycle) }
 
-    /** Biometric/PIN prompt; set by the activity that can show it. */
+    /** Biometric/PIN prompt; set by the activity that can show it (guarded by [lockSession]). */
     var authenticator: Authenticator = NoAuthenticator
+        set(value) {
+            field = lockSession.guarding(value)
+        }
 
     /** Creates the notes folder when missing and re-reads it. Call only with the permission granted. */
     suspend fun openFolder() {

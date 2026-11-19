@@ -39,7 +39,8 @@ fun LockedNoteGate(
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { if (refused) onRefused() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        if (refused || !needsAuthentication()) return@LifecycleEventEffect
+        // Coming back from the PIN screen of a prompt still open is not a new opening.
+        if (refused || lockSession.isAuthenticating || !needsAuthentication()) return@LifecycleEventEffect
         hidden = true
         scope.launch {
             if (authenticator.canAuthenticate() && authenticator.authenticate(UNLOCK_PROMPT_TITLE)) {

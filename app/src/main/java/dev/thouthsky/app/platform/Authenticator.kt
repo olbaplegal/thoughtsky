@@ -60,9 +60,18 @@ class BiometricAuthenticator(activity: FragmentActivity) : Authenticator {
     }
 }
 
-/** Locked notes opened in this session (in memory only). Everything locks again on [lockAll]. */
+/**
+ * Locked notes opened in this session (in memory only). Everything locks again on [lockAll].
+ * While a prompt from [guarding] is open the app going to the background does not lock (the PIN
+ * screen covers the app); that lock is applied afterwards if the prompt fails.
+ */
 class LockSession {
     private val unlocked = mutableSetOf<String>()
+    private var prompts = 0
+    private var stoppedWhilePrompting = false
+
+    /** True while a biometric/PIN prompt is open. */
+    val isAuthenticating get() = prompts > 0
 
     fun unlock(fileName: String) {
         unlocked += fileName
@@ -76,6 +85,30 @@ class LockSession {
 
     /** Locks everything whenever [lifecycle] stops (for the process: the app went to the background). */
     fun lockAllOnStop(lifecycle: Lifecycle) {
-        lifecycle.addObserver(LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) lockAll() })
+        lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                if (event != Lifecycle.Event.ON_STOP) return@LifecycleEventObserver
+                if (isAuthenticating) stoppedWhilePrompting = true else lockAll()
+            },
+        )
+    }
+
+    /** [authenticator] whose prompts mark this session as authenticating while they are open. */
+    fun guarding(authenticator: Authenticator): Authenticator = object : Authenticator {
+        override fun canAuthenticate() = authenticator.canAuthenticate()
+
+        override suspend fun authenticate(title: String): Boolean {
+            prompts++
+            val ok = try {
+                authenticator.authenticate(title)
+            } finally {
+                prompts--
+            }
+            if (!isAuthenticating && stoppedWhilePrompting) {
+                stoppedWhilePrompting = false
+                if (!ok) lockAll()
+            }
+            return ok
+        }
     }
 }
