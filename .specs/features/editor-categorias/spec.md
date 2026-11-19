@@ -190,7 +190,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | CAT-01 | P1: Categorias — gaveta, ordem, ícones, recolher (AC 1, 2, 7) | Design | Pending |
 | CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Pending |
 | CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Pending |
-| META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Pending |
+| META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Implementing |
 | PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Pending |
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Pending |
 | LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Pending |

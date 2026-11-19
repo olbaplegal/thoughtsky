@@ -74,12 +74,14 @@ T17 → T18 → T19 → T20
 **Requirement**: META-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes cobrem: marcar/desmarcar, renomear leva as duas marcas, remover, nomes com prefixo `.lixeira/`
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes cobrem: marcar/desmarcar, renomear leva as duas marcas, remover, nomes com prefixo `.lixeira/`
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): metadados de nota fixada e bloqueada`
+
+**Status**: ✅ Complete
 
 ---
 
