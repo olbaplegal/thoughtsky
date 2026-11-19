@@ -20,7 +20,8 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,7 +82,6 @@ import dev.thouthsky.app.editor.toggleItalic
 import dev.thouthsky.app.editor.toggleTask
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
-import dev.thouthsky.app.ui.notes.CircleIconButton
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.theme.LiterataFamily
@@ -128,11 +128,17 @@ fun EditorScreen(
     }
     var focused by remember { mutableStateOf(false) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var blocksOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val transformation = remember(colors) { MarkdownVisualTransformation(colors.toEditorColors()) }
+
+    /** (i) and ⋮ are visual only in this round. */
+    fun comingSoon() {
+        scope.launch { snackbarHostState.showSnackbar(COMING_SOON_MESSAGE) }
+    }
 
     fun update(new: TextFieldValue) {
         val changed = new.text != value.text
@@ -191,9 +197,7 @@ fun EditorScreen(
         containerColor = colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp)) {
-                CircleIconButton(ThouthskyIcons.Back, "Voltar", ::leave)
-            }
+            EditorTopBar(onBack = ::leave, onInfo = ::comingSoon, onMore = ::comingSoon)
         },
         bottomBar = {
             if (focused) {
@@ -211,32 +215,41 @@ fun EditorScreen(
                 .imePadding()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 26.dp, vertical = 6.dp),
+                .padding(start = 12.dp, end = 26.dp, top = 6.dp, bottom = 6.dp),
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = { new -> update(continueList(value, new)) },
-                textStyle = TextStyle(fontFamily = LiterataFamily, fontSize = 17.sp, lineHeight = 28.sp, color = colors.text),
-                cursorBrush = SolidColor(colors.accent),
-                visualTransformation = transformation,
-                onTextLayout = { layout = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { focused = it.isFocused }
-                    .pointerInput(Unit) {
-                        val slop = 12.dp.toPx()
-                        awaitEachGesture {
-                            val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                            val line = taskLineAt(down.position, value.text, layout, slop) ?: return@awaitEachGesture
-                            down.consume()
-                            val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
-                            up.consume()
-                            update(toggleTask(value, line))
-                        }
-                    }
-                    .testTag(EDITOR_FIELD_TAG),
-            )
+            Box {
+                Row(Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.width(INDICATOR_GUTTER))
+                    BasicTextField(
+                        value = value,
+                        onValueChange = { new -> update(continueList(value, new)) },
+                        textStyle = TextStyle(fontFamily = LiterataFamily, fontSize = 17.sp, lineHeight = 28.sp, color = colors.text),
+                        cursorBrush = SolidColor(colors.accent),
+                        visualTransformation = transformation,
+                        onTextLayout = { layout = it },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { focused = it.isFocused }
+                            .pointerInput(Unit) {
+                                val slop = 12.dp.toPx()
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                                    val line = taskLineAt(down.position, value.text, layout, slop) ?: return@awaitEachGesture
+                                    down.consume()
+                                    val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
+                                    up.consume()
+                                    update(toggleTask(value, line))
+                                }
+                            }
+                            .testTag(EDITOR_FIELD_TAG),
+                    )
+                }
+                val textLayout = layout
+                if (focused && textLayout != null) {
+                    LineIndicator(value.text, value.selection.start, textLayout, onClick = { blocksOpen = true })
+                }
+            }
         }
     }
 }

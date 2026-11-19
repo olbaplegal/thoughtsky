@@ -28,6 +28,8 @@ object ThouthskyIcons {
     val Pin = lineIcon(1.7f, "M14.5 3.5l6 6M16 5l-4.5 4.5-4-.5L5 11.5l7.5 7.5 2.5-2.5-.5-4L19 8M8.75 15.25L4 20")
     val Unpin = lineIcon(1.7f, "M14.5 3.5l6 6M16 5l-4.5 4.5-4-.5L5 11.5l7.5 7.5 2.5-2.5-.5-4L19 8M8.75 15.25L4 20M3 3l18 18")
     val Task = lineIcon(1.8f, "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "M8.5 12l2.5 2.5 4.5-5")
+    val Info = lineIcon(1.7f, circle(12f, 12f, 9f), "M12 11v6", circle(12f, 7.6f, 0.4f))
+    val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 
 /** Builds a stroked icon from SVG path data on a 24×24 viewport. */

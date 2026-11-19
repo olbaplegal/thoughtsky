@@ -394,12 +394,14 @@ T17 → T18 → T19 → T20
 **Requirement**: EDTOP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: botões presentes com contentDescription; tocar (i)/⋮ mostra "Em breve"; indicador muda entre "≡1"/"≡2"/"≡3"/"≡" ao mover o cursor; posição vertical acompanha a linha do cursor (inclusive linha que quebra)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: botões presentes com contentDescription; tocar (i)/⋮ mostra "Em breve"; indicador muda entre "≡1"/"≡2"/"≡3"/"≡" ao mover o cursor; posição vertical acompanha a linha do cursor (inclusive linha que quebra)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): topo do editor e indicador de linha`
+
+**Status**: ✅ Complete
 
 ---
 
