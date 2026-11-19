@@ -154,12 +154,14 @@ T17 → T18 → T19 → T20
 **Requirement**: CAT-01, CAT-02, CAT-03, PIN-01, LOCK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de cada seleção (conteúdo e título), ordem com fixadas, togglePin/toggleLock refletem no estado e no repositório, recolher/expandir "Notas"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de cada seleção (conteúdo e título), ordem com fixadas, togglePin/toggleLock refletem no estado e no repositório, recolher/expandir "Notas"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(ui): categorias e ações de fixar/bloquear no viewmodel da lista`
+
+**Status**: ✅ Complete
 
 ---
 

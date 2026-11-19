@@ -3,6 +3,7 @@ package dev.thouthsky.app.ui.notes
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.ListSelection
+import dev.thouthsky.app.domain.NoteMeta
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
@@ -20,6 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotesViewModelTest {
@@ -189,5 +194,122 @@ class NotesViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals(listOf("Nova.md", "App.md", "Ideia.md", "Solta.md"), vm.names())
+    }
+
+    // Categorias e ações (editor-categorias T5)
+
+    private val metaFile get() = File(root, ".thouthsky.json")
+
+    // CAT-02 / Categorias AC 3: "Tarefas" lista só notas com `- [ ] `
+    @Test
+    fun selectingTasksShowsOnlyNotesWithOpenTask() = runTest {
+        note("Compras.md", "Compras\n- [ ] leite", 3_000_000L)
+        note("Feito.md", "Feito\n- [x] pão", 2_000_000L)
+        note("Texto.md", "Texto\nsem tarefa", 1_000_000L)
+        note("Misto.md", "Misto\n- [x] a\n- [ ] b", 500_000L)
+        repository.refresh()
+        val vm = NotesViewModel(repository)
+        vm.select(ListSelection.Tasks)
+        assertEquals("Tarefas", vm.state.value.title)
+        assertEquals(listOf("Compras.md", "Misto.md"), vm.names())
+    }
+
+    // CAT-02 / Categorias AC 4: "Hoje" lista só notas modificadas no dia atual (fuso do relógio)
+    @Test
+    fun selectingTodayShowsOnlyNotesModifiedToday() = runTest {
+        val zone = ZoneId.of("America/Sao_Paulo")
+        fun at(text: String) = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+        note("Cedo.md", "Cedo", at("2026-11-19T00:00:00"))
+        note("Agora.md", "Agora", at("2026-11-19T11:00:00"))
+        note("Ontem.md", "Ontem", at("2026-11-18T23:59:00"))
+        repository.refresh()
+        val clock = Clock.fixed(Instant.ofEpochMilli(at("2026-11-19T12:00:00")), zone)
+        val vm = NotesViewModel(repository, clock)
+        vm.select(ListSelection.Today)
+        assertEquals("Hoje", vm.state.value.title)
+        assertEquals(listOf("Agora.md", "Cedo.md"), vm.names())
+    }
+
+    // CAT-03 / Categorias AC 5: "Bloqueadas" lista só notas bloqueadas
+    @Test
+    fun selectingLockedShowsOnlyLockedNotes() = runTest {
+        val vm = loadedViewModel()
+        repository.setLocked("Livro.md", true)
+        repository.setLocked("App.md", true)
+        vm.select(ListSelection.Locked)
+        assertEquals("Bloqueadas", vm.state.value.title)
+        assertEquals(listOf("App.md", "Livro.md"), vm.names())
+    }
+
+    // CAT-03 / Categorias AC 6: "Fixado" lista só notas fixadas
+    @Test
+    fun selectingPinnedShowsOnlyPinnedNotes() = runTest {
+        val vm = loadedViewModel()
+        repository.setPinned("Solta.md", true)
+        repository.setPinned("Ideia.md", true)
+        vm.select(ListSelection.Pinned)
+        assertEquals("Fixado", vm.state.value.title)
+        assertEquals(listOf("Ideia.md", "Solta.md"), vm.names())
+    }
+
+    // PIN-01 / Fixar AC 3: fixadas acima das não fixadas, cada grupo por data (também numa tag)
+    @Test
+    fun pinnedNotesComeFirstInAnyList() = runTest {
+        val vm = loadedViewModel()
+        repository.setPinned("Solta.md", true)
+        repository.setPinned("Livro.md", true)
+        assertEquals(listOf("Livro.md", "Solta.md", "App.md", "Ideia.md"), vm.names())
+
+        repository.setPinned("Ideia.md", true)
+        vm.select(ListSelection.Tag("ideias"))
+        assertEquals(listOf("Ideia.md", "App.md"), vm.names())
+    }
+
+    // PIN-01 / Fixar AC 2, 3, 4: togglePin fixa (estado + .thouthsky.json) e desafixar volta à ordem por data
+    @Test
+    fun togglePinPinsAndUnpins() = runTest {
+        val vm = loadedViewModel()
+        vm.togglePin("Solta.md")
+        advanceUntilIdle()
+        assertEquals(NoteMeta(pinned = setOf("Solta.md")), vm.state.value.meta)
+        assertEquals("""{"version":1,"pinned":["Solta.md"],"locked":[]}""", metaFile.readText())
+        assertEquals(listOf("Solta.md", "App.md", "Ideia.md", "Livro.md"), vm.names())
+
+        vm.togglePin("Solta.md")
+        advanceUntilIdle()
+        assertEquals(NoteMeta(), vm.state.value.meta)
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals(listOf("App.md", "Ideia.md", "Livro.md", "Solta.md"), vm.names())
+    }
+
+    // LOCK-01 / Bloquear AC 2, 7, 9: toggleLock bloqueia e desbloqueia no estado e no .thouthsky.json, sem mudar o .md
+    @Test
+    fun toggleLockLocksAndUnlocks() = runTest {
+        val vm = loadedViewModel()
+        val md = File(root, "Livro.md")
+        val before = md.readText()
+        vm.toggleLock("Livro.md")
+        advanceUntilIdle()
+        assertEquals(NoteMeta(locked = setOf("Livro.md")), vm.state.value.meta)
+        assertEquals("""{"version":1,"pinned":[],"locked":["Livro.md"]}""", metaFile.readText())
+        assertEquals(before, md.readText())
+        assertEquals(2_000_000L, md.lastModified())
+
+        vm.toggleLock("Livro.md")
+        advanceUntilIdle()
+        assertEquals(NoteMeta(), vm.state.value.meta)
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals(before, md.readText())
+    }
+
+    // CAT-01 / Categorias AC 2: a seta de "Notas" recolhe e expande as subcategorias
+    @Test
+    fun toggleNotesExpandedCollapsesAndExpands() = runTest {
+        val vm = loadedViewModel()
+        assertTrue(vm.state.value.notesExpanded)
+        vm.toggleNotesExpanded()
+        assertFalse(vm.state.value.notesExpanded)
+        vm.toggleNotesExpanded()
+        assertTrue(vm.state.value.notesExpanded)
     }
 }

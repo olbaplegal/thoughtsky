@@ -5,25 +5,38 @@ import androidx.lifecycle.viewModelScope
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.TagNode
 import dev.thouthsky.app.domain.buildTagTree
+import dev.thouthsky.app.domain.hasOpenTask
+import dev.thouthsky.app.domain.isToday
 import dev.thouthsky.app.domain.matchesTag
+import dev.thouthsky.app.domain.sortForList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
 
 const val ALL_NOTES_TITLE = "Notas"
 const val UNTAGGED_TITLE = "Sem tag"
+const val TASKS_TITLE = "Tarefas"
+const val TODAY_TITLE = "Hoje"
+const val LOCKED_TITLE = "Bloqueadas"
+const val PINNED_TITLE = "Fixado"
 
 data class NotesUiState(
     val selection: ListSelection = ListSelection.All,
-    /** Shown in the top bar: "Notas", "Sem tag" or the tag path. */
+    /** Shown in the top bar: "Notas", "Sem tag", "Tarefas", "Hoje", "Bloqueadas", "Fixado" or the tag path. */
     val title: String = ALL_NOTES_TITLE,
-    /** Notes of the current selection, most recent first. */
+    /** Notes of the current selection: pinned first, then each group most recent first. */
     val notes: List<Note> = emptyList(),
+    /** Pinned and locked notes (only notes that exist). */
+    val meta: NoteMeta = NoteMeta(),
+    /** Whether the 5 subcategories under "Notas" are visible in the drawer. */
+    val notesExpanded: Boolean = true,
     val tagTree: List<TagNode> = emptyList(),
     /** Paths of the tags whose subtags are visible in the drawer. */
     val expandedTags: Set<String> = emptySet(),
@@ -31,20 +44,28 @@ data class NotesUiState(
 )
 
 /** State of the note list and the tag drawer. */
-class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
+class NotesViewModel(
+    private val repository: NoteRepository,
+    /** Decides what "Hoje" is (current instant and the phone's time zone). */
+    private val clock: Clock = Clock.systemDefaultZone(),
+) : ViewModel() {
 
     private val selection = MutableStateFlow<ListSelection>(ListSelection.All)
     private val expandedTags = MutableStateFlow<Set<String>>(emptySet())
+    private val notesExpanded = MutableStateFlow(true)
+    private val drawer = combine(expandedTags, notesExpanded) { tags, notes -> tags to notes }
 
     /** Trashed name and original name of the last note sent to the trash, for [undoTrash]. */
     private var lastTrashed: Pair<String, String>? = null
 
     val state: StateFlow<NotesUiState> =
-        combine(repository.notes, repository.trash, selection, expandedTags) { notes, trash, sel, expanded ->
+        combine(repository.notes, repository.trash, repository.meta, selection, drawer) { notes, trash, meta, sel, (expanded, notesOpen) ->
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
-                notes = notes.filter { it.belongsTo(sel) },
+                notes = sortForList(notes.filter { it.belongsTo(sel, meta) }, meta),
+                meta = meta,
+                notesExpanded = notesOpen,
                 tagTree = buildTagTree(notes),
                 expandedTags = expanded,
                 trash = trash,
@@ -57,6 +78,21 @@ class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
 
     fun toggleExpanded(path: String) {
         expandedTags.value = expandedTags.value.let { if (path in it) it - path else it + path }
+    }
+
+    /** Collapses or expands the 5 subcategories under "Notas". */
+    fun toggleNotesExpanded() {
+        notesExpanded.value = !notesExpanded.value
+    }
+
+    /** Pins the note, or unpins it when already pinned. */
+    fun togglePin(fileName: String) {
+        viewModelScope.launch { repository.setPinned(fileName, !repository.meta.value.isPinned(fileName)) }
+    }
+
+    /** Locks the note, or unlocks it when already locked. Authentication is up to the caller. */
+    fun toggleLock(fileName: String) {
+        viewModelScope.launch { repository.setLocked(fileName, !repository.meta.value.isLocked(fileName)) }
     }
 
     fun refresh() {
@@ -93,15 +129,19 @@ class NotesViewModel(private val repository: NoteRepository) : ViewModel() {
         ListSelection.All -> ALL_NOTES_TITLE
         ListSelection.Untagged -> UNTAGGED_TITLE
         is ListSelection.Tag -> selection.path
-        ListSelection.Tasks, ListSelection.Today, ListSelection.Locked, ListSelection.Pinned ->
-            TODO("editor-categorias T5")
+        ListSelection.Tasks -> TASKS_TITLE
+        ListSelection.Today -> TODAY_TITLE
+        ListSelection.Locked -> LOCKED_TITLE
+        ListSelection.Pinned -> PINNED_TITLE
     }
 
-    private fun Note.belongsTo(selection: ListSelection) = when (selection) {
+    private fun Note.belongsTo(selection: ListSelection, meta: NoteMeta) = when (selection) {
         ListSelection.All -> true
         ListSelection.Untagged -> tags.isEmpty()
         is ListSelection.Tag -> matchesTag(this, selection.path)
-        ListSelection.Tasks, ListSelection.Today, ListSelection.Locked, ListSelection.Pinned ->
-            TODO("editor-categorias T5")
+        ListSelection.Tasks -> hasOpenTask(text)
+        ListSelection.Today -> isToday(modifiedAt, clock.millis(), clock.zone)
+        ListSelection.Locked -> meta.isLocked(fileName)
+        ListSelection.Pinned -> meta.isPinned(fileName)
     }
 }
