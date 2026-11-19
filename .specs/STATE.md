@@ -26,6 +26,14 @@
 - **Date**: 2026-11-18
 - **Status**: active
 
+### AD-004
+- **Decision**: Metadados das notas (fixada, bloqueada) ficam em `Documents/Thouthsky/.thouthsky.json`, chaveados pelo nome do arquivo (`.lixeira/<nome>` para notas na lixeira); os `.md` nunca recebem metadados.
+- **Reason**: Decisão do usuário; mantém os `.md` limpos para o Obsidian e o Syncthing sincroniza o JSON junto.
+- **Trade-off**: Renomear um `.md` fora do app (ex.: no Obsidian) perde a marca dessa nota; o bloqueio não criptografa o conteúdo.
+- **Scope**: Toda funcionalidade que guarda estado por nota (fixar, bloquear e futuras como arquivar).
+- **Date**: 2026-11-19
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: notas-nucleo (`.specs/features/notas-nucleo/`)
