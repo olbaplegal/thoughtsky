@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -44,6 +46,9 @@ const val DRAWER_TODAY_TAG = "drawer:today"
 const val DRAWER_LOCKED_TAG = "drawer:locked"
 const val DRAWER_PINNED_TAG = "drawer:pinned"
 const val DRAWER_TRASH_TAG = "drawer:trash"
+
+/** Icon drawn at the start of a drawer row, exposed to tests (it has no content description). */
+val DrawerIconKey = SemanticsPropertyKey<ImageVector>("DrawerIcon")
 
 /** Test tag of the drawer row of a tag path. */
 fun drawerTagTestTag(path: String) = "drawer:tag:$path"
@@ -181,7 +186,7 @@ private fun DrawerRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp).semantics { this[DrawerIconKey] = icon })
         Text(
             label,
             fontSize = 15.sp,

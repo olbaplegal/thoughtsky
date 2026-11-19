@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import dev.thouthsky.app.ui.TestApp
+import androidx.compose.ui.test.SemanticsMatcher
+import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -96,6 +98,22 @@ class DrawerCategoriesTest {
     /** Left edge of the text [label] inside the drawer row tagged [rowTag]. */
     private fun labelLeft(rowTag: String, label: String) =
         rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(rowTag)), useUnmergedTree = true).getBoundsInRoot().left
+
+    // CAT-01 AC 7: ícones da foto 5 — bandeja, quadrado, calendário, cadeado e alfinete
+    @Test
+    fun categoriesUseTheIconsOfPhotoFive() {
+        listOf(
+            DRAWER_UNTAGGED_TAG to ThouthskyIcons.Untagged,
+            DRAWER_TASKS_TAG to ThouthskyIcons.Square,
+            DRAWER_TODAY_TAG to ThouthskyIcons.Calendar,
+            DRAWER_LOCKED_TAG to ThouthskyIcons.Lock,
+            DRAWER_PINNED_TAG to ThouthskyIcons.Pin,
+        ).forEach { (tag, icon) ->
+            val icons = rule.onAllNodes(SemanticsMatcher.keyIsDefined(DrawerIconKey) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+                .fetchSemanticsNodes().map { it.config[DrawerIconKey] }
+            assertEquals(tag, listOf(icon), icons)
+        }
+    }
 
     // CAT-01 AC 2: a seta de "Notas" recolhe e expande as 5 subcategorias
     @Test
