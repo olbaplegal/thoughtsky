@@ -1,17 +1,20 @@
 package dev.thouthsky.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.fragment.app.FragmentActivity
+import dev.thouthsky.app.platform.BiometricAuthenticator
 import dev.thouthsky.app.ui.AppNavHost
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-class MainActivity : ComponentActivity() {
+/** A [FragmentActivity] because BiometricPrompt needs one. */
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as ThouthskyApplication).container
+        container.authenticator = BiometricAuthenticator(this)
         setContent {
             ThouthskyTheme {
                 AppNavHost(container)

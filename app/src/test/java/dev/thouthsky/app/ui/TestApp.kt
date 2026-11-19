@@ -8,9 +8,13 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.platform.FakeAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +28,23 @@ private object GrantedPermission : StoragePermission {
 /** The whole app UI over a real temporary notes folder, with the permission granted. */
 class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, val root: File) {
     lateinit var navController: NavHostController
+    lateinit var container: AppContainer
+
+    /** Biometric/PIN prompt seen by the app; configure it before or after [launch]. */
+    val authenticator = FakeAuthenticator()
+
+    /**
+     * Stand-in for the whole app's lifecycle (ProcessLifecycleOwner is not started by Robolectric).
+     * Drive it with [goToBackground] and [comeBack].
+     */
+    private val process = object : LifecycleOwner {
+        val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+        override val lifecycle: Lifecycle get() = registry
+    }
+
+    fun goToBackground() = process.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+
+    fun comeBack() = process.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
     val trashDir get() = File(root, ".lixeira")
 
     init {
@@ -40,7 +61,8 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** [keyboard], when given, replaces the software keyboard controller seen by the app. */
     fun launch(keyboard: SoftwareKeyboardController? = null) {
-        val container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined)
+        container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle)
+        container.authenticator = authenticator
         rule.setContent {
             navController = rememberNavController()
             val content = @Composable { ThouthskyTheme { AppNavHost(container, navController) } }

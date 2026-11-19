@@ -314,12 +314,14 @@ T17 → T18 → T19 → T20
 **Requirement**: LOCK-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `LockSession` unlock/isUnlocked/lockAll; app em segundo plano (ON_STOP) bloqueia tudo; smoke test e ThemeChangeTest continuam passando com `FragmentActivity`
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: `LockSession` unlock/isUnlocked/lockAll; app em segundo plano (ON_STOP) bloqueia tudo; smoke test e ThemeChangeTest continuam passando com `FragmentActivity`
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(platform): autenticação por biometria e sessão de desbloqueio`
+
+**Status**: ✅ Complete
 
 ---
 

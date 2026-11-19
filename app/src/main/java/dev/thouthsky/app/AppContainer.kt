@@ -4,7 +4,12 @@ import android.app.Application
 import android.os.Environment
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import dev.thouthsky.app.platform.AndroidStoragePermission
+import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.LockSession
+import dev.thouthsky.app.platform.NoAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -16,9 +21,17 @@ class AppContainer(
     root: File,
     val permission: StoragePermission,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** Lifecycle whose ON_STOP locks every note again (the whole app going to the background). */
+    processLifecycle: Lifecycle = ProcessLifecycleOwner.get().lifecycle,
 ) {
     private val store = NoteFileStore(root)
     val repository = NoteRepository(store, ioDispatcher)
+
+    /** Locked notes unlocked right now. */
+    val lockSession = LockSession().apply { lockAllOnStop(processLifecycle) }
+
+    /** Biometric/PIN prompt; set by the activity that can show it. */
+    var authenticator: Authenticator = NoAuthenticator
 
     /** Creates the notes folder when missing and re-reads it. Call only with the permission granted. */
     suspend fun openFolder() {
