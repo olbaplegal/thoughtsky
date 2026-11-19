@@ -58,7 +58,7 @@ private fun insertAtLineStart(value: TextFieldValue, prefix: String): TextFieldV
 }
 
 /** Replaces [start, end) with [with], keeping the selection on the same characters. */
-private fun replace(value: TextFieldValue, start: Int, end: Int, with: String): TextFieldValue {
+internal fun replace(value: TextFieldValue, start: Int, end: Int, with: String): TextFieldValue {
     val text = value.text.replaceRange(start, end, with)
     fun shift(offset: Int) = when {
         offset >= end -> offset + with.length - (end - start)

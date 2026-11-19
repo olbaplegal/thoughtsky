@@ -194,12 +194,14 @@ T17 → T18 → T19 → T20
 **Requirement**: BAR-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes por bloco (texto e cursor resultantes exatos), troca de marcador existente (`# ` → `## `, `- ` → `- [ ] `), CODE envolve a linha em ```` ``` ````, DIVIDER insere `---` em linha nova, LINK insere `[texto](url)` com `texto` selecionado
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes por bloco (texto e cursor resultantes exatos), troca de marcador existente (`# ` → `## `, `- ` → `- [x] `), CODE envolve a linha em ```` ``` ````, DIVIDER insere `---` em linha nova, LINK insere `[texto](url)` com `texto` selecionado
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(editor): ações do painel de blocos`
+
+**Status**: ✅ Complete
 
 ---
 
