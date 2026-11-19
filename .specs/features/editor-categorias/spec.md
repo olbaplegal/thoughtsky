@@ -39,7 +39,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | Hoje | Notas modificadas no dia atual (fuso do celular) | Igual ao Bear | n |
 | Fixadas na lista | Aparecem no topo de qualquer lista, com o ícone de alfinete, ordenadas por data entre si | Igual ao Bear | n |
 | Indicador "≡N" | Aparece à esquerda da linha onde está o cursor: "≡1", "≡2" ou "≡3" em título 1–3 e "≡" em parágrafo; tocar abre o painel de blocos | Lê-se assim na foto 9 | n |
-| Painel de blocos | Título 1, Título 2, Título 3, Lista, Lista numerada, Tarefa, Citação, Bloco de código, Linha divisória, Link | Formatações de bloco do markdown | n |
+| Painel de blocos | Título 1, Título 2, Título 3, Lista, Lista numerada, Tarefa, Citação, Bloco de código, Linha divisória, Link. "Linha divisória" põe uma linha em branco antes de `---` quando a linha anterior tem texto; "Link" com seleção usa a seleção como texto do link e seleciona `url` | Formatações de bloco do markdown; sem a linha em branco o Obsidian leria o texto acima de `---` como título (setext) | n |
 | Painel de estilos (BIU) | Negrito `**`, Itálico `_`, Sublinhado `<u></u>`, Riscado `~~`, Código `` ` ``, Marca-texto `==` | O sublinhado e o marca-texto usam a sintaxe que o Obsidian exibe | n |
 | Desfazer/refazer | Histórico da edição da nota aberta, até 100 passos; zera ao fechar a nota | O padrão de editores | n |
 | Transição | Abrir uma tela desliza da direita (300 ms) e voltar desliza para a direita; a gaveta não muda | "Deslizamento ou pop, nada de fade" | n |
@@ -162,7 +162,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 5. WHEN o usuário toca em # THEN o editor SHALL inserir `#` no cursor.
 6. WHEN o usuário toca em Esconder teclado THEN o editor SHALL fechar o teclado.
 7. WHEN o usuário toca em Formatação THEN o editor SHALL abrir o painel de blocos com Título 1, Título 2, Título 3, Lista, Lista numerada, Tarefa, Citação, Bloco de código, Linha divisória e Link.
-8. WHEN o usuário escolhe um item do painel de blocos THEN o editor SHALL aplicar o marcador na linha atual (`# `, `## `, `### `, `- `, `1. `, `- [ ] `, `> `), envolver a linha em ```` ``` ````, inserir `---` numa linha nova ou inserir `[texto](url)` com o cursor em `texto`, e fechar o painel.
+8. WHEN o usuário escolhe um item do painel de blocos THEN o editor SHALL aplicar o marcador na linha atual (`# `, `## `, `### `, `- `, `1. `, `- [ ] `, `> `), envolver a linha em ```` ``` ````, inserir `---` numa linha nova (com uma linha em branco antes quando a linha anterior tem texto, para o Obsidian não tornar esse texto um título) ou inserir `[texto](url)` com `texto` selecionado (com uma seleção, ela vira o texto do link e `url` fica selecionado), e fechar o painel.
 9. WHEN o usuário toca em BIU THEN o editor SHALL abrir o painel de estilos com Negrito, Itálico, Sublinhado, Riscado, Código e Marca-texto.
 10. WHEN o usuário escolhe um estilo com texto selecionado THEN o editor SHALL envolver a seleção com `**`, `_`, `<u>`/`</u>`, `~~`, `` ` `` ou `==`.
 11. WHEN o usuário escolhe um estilo sem seleção THEN o editor SHALL inserir o par de marcadores com o cursor no meio.

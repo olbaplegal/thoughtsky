@@ -84,7 +84,7 @@ class BlockActionsTest {
         assertValue("```\nabc\n```\nd", TextRange(5, 13), applyBlock(value("abc\nd", 1, 5), Block.CODE))
     }
 
-    // Barra AC 8: Linha divisória insere --- numa linha nova, com o cursor na linha seguinte
+    // Barra AC 8: Linha divisória insere --- numa linha nova (linha em branco antes se a anterior tem texto)
     @Test
     fun dividerGoesOnNewLine() {
         // under text, a blank line keeps "abc" from becoming a heading
@@ -102,7 +102,7 @@ class BlockActionsTest {
         assertValue("[texto](url)", TextRange(1, 6), applyBlock(value("", 0), Block.LINK))
     }
 
-    // Design: Link com seleção usa a seleção como texto e seleciona "url"
+    // Barra AC 8: Link com seleção usa a seleção como texto e seleciona "url"
     @Test
     fun linkWithSelectionUsesItAsText() {
         assertValue("ver [site](url)", TextRange(11, 14), applyBlock(value("ver site", 4, 8), Block.LINK))
