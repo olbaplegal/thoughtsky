@@ -1,0 +1,122 @@
+package dev.thouthsky.app.ui.search
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.SearchHit
+import dev.thouthsky.app.ui.notes.PINNED_DESCRIPTION
+import dev.thouthsky.app.ui.notes.relativeDate
+import dev.thouthsky.app.ui.theme.ThouthskyIcons
+import dev.thouthsky.app.ui.theme.ThouthskyTheme
+
+const val SEARCH_RESULTS_TAG = "search_results"
+const val NO_RESULTS_MESSAGE = "Nenhuma nota encontrada"
+
+/** Alpha of the accent behind each found word. */
+const val HIGHLIGHT_ALPHA = 0.35f
+
+/** "1 nota" or "N notas". */
+fun resultCount(count: Int) = if (count == 1) "1 nota" else "$count notas"
+
+/** [text] with the accent fill behind each of [ranges]. */
+fun highlighted(text: String, ranges: List<IntRange>, fill: Color): AnnotatedString = buildAnnotatedString {
+    append(text)
+    for (range in ranges) addStyle(SpanStyle(background = fill), range.first, range.last + 1)
+}
+
+/** The count, then one row per hit; "Nenhuma nota encontrada" when nothing matched. */
+@Composable
+internal fun SearchResults(
+    hits: List<SearchHit>,
+    pinned: (fileName: String) -> Boolean,
+    now: Long,
+    onOpen: (SearchHit) -> Unit,
+) {
+    val colors = ThouthskyTheme.colors
+    if (hits.isEmpty()) return CenteredMessage(NO_RESULTS_MESSAGE)
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            resultCount(hits.size),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = colors.secondary,
+            modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 4.dp),
+        )
+        LazyColumn(Modifier.fillMaxSize().testTag(SEARCH_RESULTS_TAG)) {
+            items(hits, key = { it.note.fileName }) { hit ->
+                ResultItem(hit, pinned(hit.note.fileName), now, onClick = { onOpen(hit) })
+            }
+        }
+    }
+}
+
+/** Like the list's NoteItem, with the found words highlighted in the title and the snippet. */
+@Composable
+private fun ResultItem(hit: SearchHit, pinned: Boolean, now: Long, onClick: () -> Unit) {
+    val colors = ThouthskyTheme.colors
+    val fill = colors.accent.copy(alpha = HIGHLIGHT_ALPHA)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.background)
+            .clickable(onClick = onClick)
+            .padding(start = 24.dp),
+    ) {
+        Column(
+            Modifier.padding(top = 14.dp, bottom = 14.dp, end = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                highlighted(hit.note.title, hit.titleRanges, fill),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (hit.snippet.isNotEmpty()) {
+                Text(
+                    highlighted(hit.snippet, hit.snippetRanges, fill),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = colors.secondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (pinned) {
+                    Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(relativeDate(hit.note.modifiedAt, now), fontSize = 12.sp, color = colors.secondary)
+            }
+        }
+        HorizontalDivider(color = colors.divider)
+    }
+}

@@ -193,12 +193,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-02, SRCH-03, SRCH-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: contagem singular/plural; destaque presente nas ocorrências (span de fundo no AnnotatedString exibido); sem resultado mostra a mensagem; tocar abre a nota certa; nota da lixeira não aparece
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: contagem singular/plural; destaque presente nas ocorrências (span de fundo no AnnotatedString exibido); sem resultado mostra a mensagem; tocar abre a nota certa; nota da lixeira não aparece
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): resultados da busca com destaque`
+**Status**: ✅ Complete
 
 ---
 

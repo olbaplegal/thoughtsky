@@ -28,6 +28,8 @@ data class SearchUiState(
     val query: String = "",
     val filter: SearchFilter = SearchFilter.ALL,
     val hits: List<SearchHit> = emptyList(),
+    /** Pinned and locked notes. */
+    val meta: NoteMeta = NoteMeta(),
     /** Every tag path (subtags included), for the `#` suggestions. */
     val tags: List<String> = emptyList(),
 )
@@ -55,6 +57,7 @@ class SearchViewModel(
                         query = input.text,
                         filter = input.filter,
                         hits = search(input.notes, input.meta, parseQuery(input.text), input.filter, clock.millis(), clock.zone),
+                        meta = input.meta,
                         tags = tagPaths(buildTagTree(input.notes)),
                     )
                 }

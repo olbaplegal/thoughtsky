@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,16 +48,20 @@ const val EMPTY_SEARCH_MESSAGE = "Busque no título e no texto das notas"
 
 /**
  * Search over every note outside the trash: a rounded field (focused, keyboard open) with
- * "Cancelar" at its right. The text lives only here, so leaving and coming back starts empty.
+ * "Cancelar" at its right, then the results. The text belongs to this opening of the search, so
+ * leaving and coming back starts empty.
  */
 @Composable
 fun SearchScreen(
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
     onCancel: () -> Unit,
+    onOpenNote: (fileName: String) -> Unit,
+    now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
-    var value by remember { mutableStateOf(TextFieldValue()) }
+    // Kept while a result is open in the editor; a new opening of the search starts empty.
+    var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     fun change(new: TextFieldValue) {
@@ -84,6 +89,8 @@ fun SearchScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (state.query.isBlank()) {
                 CenteredMessage(EMPTY_SEARCH_MESSAGE)
+            } else {
+                SearchResults(state.hits, state.meta::isPinned, now, onOpen = { onOpenNote(it.note.fileName) })
             }
         }
     }
