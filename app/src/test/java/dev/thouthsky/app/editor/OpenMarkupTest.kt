@@ -113,7 +113,7 @@ class OpenMarkupTest {
     // Os símbolos sem texto depois, dentro de palavra ou com espaço não abrem marcação
     @Test
     fun notOpenings() {
-        listOf("a **", "a ** b", "nome_de_arquivo", "* item", "2 * 3", "a ~~ b", "~~~~", "a == b", "====", "a ` b", "``")
+        listOf("a **", "a ** b", "nome_de_arquivo", "* item", "2 * 3", "a ~~ b", "~~~~", "a == b", "====", "a ` b", "``", "a <u>", "a <u> b")
             .forEach { text ->
                 val h = highlight(text, colors)
                 text.indices.forEach {

@@ -45,7 +45,7 @@ private val BOLD_OPEN = Regex("""\*\*(?=[^*\s])""")
 private val ITALIC_STAR_OPEN = Regex("""(?<![*\w])\*(?![*\s])""")
 private val ITALIC_UNDERSCORE_OPEN = Regex("""(?<!\w)_(?![_\s])""")
 private val STRIKE_OPEN = Regex("""~~(?=[^~\s])""")
-private val UNDERLINE_OPEN = Regex("""<u>(?=[^\n])""")
+private val UNDERLINE_OPEN = Regex("""<u>(?=\S)""")
 private val CODE_OPEN = Regex("""`(?=[^`\s])""")
 private val HIGHLIGHT_OPEN = Regex("""==(?=[^=\s])""")
 
