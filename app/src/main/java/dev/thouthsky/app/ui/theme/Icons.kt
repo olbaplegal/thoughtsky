@@ -16,6 +16,8 @@ object ThouthskyIcons {
     val Menu = lineIcon(1.8f, "M4 7h16M4 12h16M4 17h10")
     val Notes = lineIcon(1.7f, "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5M9 13h6M9 17h4")
     val Untagged = lineIcon(1.7f, "M4 13l3-8h10l3 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z", "M4 13h5l1 2h4l1-2h5")
+    /** Archive box (drawer "Arquivo", "Arquivar"): a lid over a box with a handle. */
+    val Archive = lineIcon(1.7f, "M4 4h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8", "M10 12h4")
     val Trash = lineIcon(1.8f, "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3")
     val ChevronDown = lineIcon(2f, "M6 9l6 6 6-6")
     val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")

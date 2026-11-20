@@ -100,6 +100,11 @@ class NotesViewModel(
         writeMeta { repository.setLocked(fileName, !repository.meta.value.isLocked(fileName)) }
     }
 
+    /** Archives the note, or unarchives it when already archived; the `.md` is not touched. */
+    fun toggleArchive(fileName: String) {
+        writeMeta { repository.setArchived(fileName, !repository.meta.value.isArchived(fileName)) }
+    }
+
     /** The snackbar showed [NotesUiState.message]. */
     fun messageShown() {
         message.value = null

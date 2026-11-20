@@ -48,6 +48,7 @@ const val DRAWER_TASKS_TAG = "drawer:tasks"
 const val DRAWER_TODAY_TAG = "drawer:today"
 const val DRAWER_LOCKED_TAG = "drawer:locked"
 const val DRAWER_PINNED_TAG = "drawer:pinned"
+const val DRAWER_ARCHIVE_TAG = "drawer:archive"
 const val DRAWER_TRASH_TAG = "drawer:trash"
 const val DRAWER_TAG = "drawer"
 const val SETTINGS_DESCRIPTION = "Configurações"
@@ -71,7 +72,7 @@ private data class Category(val selection: ListSelection, val title: String, val
 
 /**
  * Side drawer: "Notas" with its collapsible categories (Sem tag, Tarefas, Hoje, Bloqueadas,
- * Fixado), then "Lixeira", then the tag tree with counts; the settings button in the footer, on the right.
+ * Fixado), then "Arquivo" and "Lixeira", then the tag tree with counts; the settings button in the footer, on the right.
  */
 @Composable
 fun TagDrawer(
@@ -137,6 +138,12 @@ private fun DrawerItems(
                     )
                 }
             }
+            DrawerRow(
+                ThouthskyIcons.Archive, ARCHIVED_TITLE,
+                selected = state.selection == ListSelection.Archived,
+                onClick = { onSelect(ListSelection.Archived) },
+                modifier = Modifier.testTag(DRAWER_ARCHIVE_TAG),
+            )
             DrawerRow(
                 ThouthskyIcons.Trash, "Lixeira",
                 selected = false,

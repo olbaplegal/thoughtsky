@@ -155,12 +155,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: ARQ-01, ARQ-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: "Arquivo" logo acima de "Lixeira" com ícone identificável (L-009); arquivar pelo toque longo some de Notas/tag/contagem e aparece em Arquivo; desarquivar volta
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: "Arquivo" logo acima de "Lixeira" com ícone identificável (L-009); arquivar pelo toque longo some de Notas/tag/contagem e aparece em Arquivo; desarquivar volta
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): categoria arquivo e arquivar pela lista`
+**Status**: ✅ Complete
 
 ---
 

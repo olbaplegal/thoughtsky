@@ -104,6 +104,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onUndoTrash = notesViewModel::undoTrash,
                 onTogglePin = notesViewModel::togglePin,
                 onToggleLock = notesViewModel::toggleLock,
+                onToggleArchive = notesViewModel::toggleArchive,
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,

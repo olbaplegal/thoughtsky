@@ -25,14 +25,16 @@ const val NO_CREDENTIAL_MESSAGE = "Configure um bloqueio de tela no Android para
 /** Title of the system prompt that opens or unlocks a locked note. */
 const val UNLOCK_PROMPT_TITLE = "Desbloquear nota"
 
-/** Long-press menu of a note: Fixar/Desafixar, Bloquear/Desbloquear and Mover para lixeira. */
+/** Long-press menu of a note: Fixar/Desafixar, Arquivar/Desarquivar, Bloquear/Desbloquear and Mover para lixeira. */
 @Composable
 internal fun NoteActionsMenu(
     expanded: Boolean,
     pinned: Boolean,
     locked: Boolean,
+    archived: Boolean,
     onDismiss: () -> Unit,
     onTogglePin: () -> Unit,
+    onToggleArchive: () -> Unit,
     onToggleLock: () -> Unit,
     onTrash: () -> Unit,
 ) {
@@ -43,6 +45,7 @@ internal fun NoteActionsMenu(
             action()
         }
         MenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) "Desafixar" else "Fixar") { pick(onTogglePin) }
+        MenuItem(ThouthskyIcons.Archive, if (archived) "Desarquivar" else "Arquivar") { pick(onToggleArchive) }
         MenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) "Desbloquear" else "Bloquear") { pick(onToggleLock) }
         MenuItem(ThouthskyIcons.Trash, "Mover para lixeira") { pick(onTrash) }
     }

@@ -68,7 +68,7 @@ class TagDrawerTest {
     // TAG-03 AC 5: tocar na tag filtra (com subtags) e mostra o nome no topo
     @Test
     fun tappingTagFiltersListAndShowsTagAsTitle() {
-        tagRow("ideias").performClick()
+        tagRow("ideias").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(TOP_TITLE_TAG).assertTextEquals("ideias")
         assertEquals(listOf("App", "Ideia"), listedTitles())
@@ -78,7 +78,7 @@ class TagDrawerTest {
     @Test
     fun arrowExpandsAndCollapsesSubtags() {
         assertEquals(0, app.count("app"))
-        rule.onNodeWithContentDescription("Expandir ideias").performClick()
+        rule.onNodeWithContentDescription("Expandir ideias").performScrollTo().performClick()
         rule.waitForIdle()
         tagRow("ideias/app").performScrollTo().assertIsDisplayed().assert(hasText("app")).assert(hasText("1"))
         // subnível: o nome da subtag fica recuado em relação ao da tag pai

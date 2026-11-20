@@ -102,6 +102,7 @@ fun NotesScreen(
     onUndoTrash: () -> Unit,
     onTogglePin: (fileName: String) -> Unit,
     onToggleLock: (fileName: String) -> Unit,
+    onToggleArchive: (fileName: String) -> Unit,
     onMessageShown: () -> Unit,
     authenticator: Authenticator,
     lockSession: LockSession,
@@ -196,8 +197,10 @@ fun NotesScreen(
                                 expanded = menuOpen,
                                 pinned = pinned,
                                 locked = locked,
+                                archived = state.meta.isArchived(note.fileName),
                                 onDismiss = { menuOpen = false },
                                 onTogglePin = { onTogglePin(note.fileName) },
+                                onToggleArchive = { onToggleArchive(note.fileName) },
                                 onToggleLock = { toggleLock(note.fileName) },
                                 onTrash = { trash(note.fileName) },
                             )
