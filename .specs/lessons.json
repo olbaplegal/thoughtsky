@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 17,
+  "next_id": 19,
   "lessons": [
     {
       "id": "L-001",
@@ -298,6 +298,42 @@
       ],
       "created": "2026-11-20T14:06:51Z",
       "last_seen": "2026-11-20T14:06:51Z"
+    },
+    {
+      "id": "L-017",
+      "key": "surviving_mutant::when a screen passes state to a renderer only under a ui condition such as focus test the screen with that condition false not only the renderer with a null input",
+      "text": "When a screen passes state to a renderer only under a UI condition such as focus, test the screen with that condition false, not only the renderer with a null input",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "markdown-vivo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M13 EditorScreen.kt:171 (ui)"
+      ],
+      "created": "2026-11-20T15:06:46Z",
+      "last_seen": "2026-11-20T15:06:46Z"
+    },
+    {
+      "id": "L-018",
+      "key": "spec_precision_gap::when a spec changes a setting default state whether installs that already stored the old value keep it or migrate",
+      "text": "When a spec changes a setting default, state whether installs that already stored the old value keep it or migrate",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "markdown-vivo"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md Fix 2 SettingsStore.kt:44-51 (spec)"
+      ],
+      "created": "2026-11-20T15:06:46Z",
+      "last_seen": "2026-11-20T15:06:46Z"
     }
   ]
 }

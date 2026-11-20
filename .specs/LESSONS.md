@@ -108,6 +108,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md note 1 (SHARE-01 AC4, INFO-01 AC2) (spec)
 - last seen: 2026-11-20T14:06:51Z
 
+### L-017 - When a screen passes state to a renderer only under a UI condition such as focus, test the screen with that condition false, not only the renderer with a null input
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: markdown-vivo
+- evidence: validation.md M13 EditorScreen.kt:171 (ui)
+- last seen: 2026-11-20T15:06:46Z
+
+### L-018 - When a spec changes a setting default, state whether installs that already stored the old value keep it or migrate
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: markdown-vivo
+- evidence: validation.md Fix 2 SettingsStore.kt:44-51 (spec)
+- last seen: 2026-11-20T15:06:46Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
