@@ -5,6 +5,9 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +22,7 @@ import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TextFont
+import dev.thouthsky.app.domain.ThemeId
 import dev.thouthsky.app.domain.TitleIconChoice
 import dev.thouthsky.app.ui.editor.TitleIconStyle
 import org.junit.Assert.assertEquals
@@ -97,6 +101,23 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Tipografia")
         rule.onNodeWithText("Inter").performScrollTo().assertIsSelected()
         rule.onNodeWithTag(adjustmentValueTag(Adjustment.FONT_SIZE)).performScrollTo().assertTextEquals("18")
+        assertEquals(expected, stored)
+    }
+
+    // CFG-02 AC 6 + TEMA-02: o tema escolhido continua marcado depois de recriar a activity
+    @Test
+    fun themeChoiceSurvivesRecreation() {
+        open(SettingsSection.THEMES)
+        val moon = hasContentDescription(USE_IN_DARK_MODE)
+        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().performClick()
+        val expected = Settings(darkTheme = ThemeId.ARDOSIA)
+        assertStored(expected)
+
+        recreate()
+
+        rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Temas")
+        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().assertIsSelected()
+        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.NOITE)))).performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 }

@@ -28,6 +28,7 @@ import dev.thouthsky.app.ui.settings.GeneralSettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsScaffold
 import dev.thouthsky.app.ui.settings.SettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsSection
+import dev.thouthsky.app.ui.settings.ThemesScreen
 import dev.thouthsky.app.ui.settings.TypographyScreen
 import dev.thouthsky.app.ui.search.SearchViewModel
 import dev.thouthsky.app.ui.trash.TrashNoteScreen
@@ -123,7 +124,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 when (section) {
                     SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.TYPOGRAPHY -> TypographyScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.THEMES, SettingsSection.PRIVACY ->
+                    SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
+                    SettingsSection.PRIVACY ->
                         SettingsScaffold(section.title, onBack, onClose) {}
                 }
             }

@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -9,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -19,6 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.view.WindowCompat
 import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
@@ -196,6 +202,7 @@ fun ThouthskyTheme(
     content: @Composable () -> Unit,
 ) {
     val colors = (if (darkTheme) dark else light).colors()
+    SystemBarsFollow(colors)
     CompositionLocalProvider(LocalThouthskyColors provides colors) {
         MaterialTheme(
             // The Material base follows the palette (a dark palette can be used in light mode).
@@ -204,4 +211,28 @@ fun ThouthskyTheme(
             content = content,
         )
     }
+}
+
+/**
+ * Status and navigation bar icons follow the palette, not the system mode: dark icons on a light
+ * palette, light icons on a dark one.
+ */
+@Composable
+private fun SystemBarsFollow(colors: ThouthskyColors) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    val lightBars = colors.background.luminance() >= 0.5f
+    SideEffect {
+        val window = view.context.findActivity()?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

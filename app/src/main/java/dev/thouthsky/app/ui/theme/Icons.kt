@@ -50,6 +50,8 @@ object ThouthskyIcons {
     val Check = lineIcon(2f, "M5 12.5l4.5 4.5L19 7.5")
     val Minus = lineIcon(2f, "M6 12h12")
     val Plus = lineIcon(2f, "M12 6v12M6 12h12")
+    val Sun = lineIcon(1.8f, circle(12f, 12f, 4f), "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4")
+    val Moon = lineIcon(1.8f, "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z")
     val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 

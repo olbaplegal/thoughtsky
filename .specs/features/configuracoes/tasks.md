@@ -256,11 +256,12 @@ T13 → T14 → T15 → T16
 **Requirement**: TEMA-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: 4 cartões na ordem; Papel ☀ e Noite ☾ marcados por padrão; tocar ☾ em Ardósia grava e marca; app inteiro muda de tema sem reiniciar
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: 4 cartões na ordem; Papel ☀ e Noite ☾ marcados por padrão; tocar ☾ em Ardósia grava e marca; app inteiro muda de tema sem reiniciar
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): escolha de temas`
 
 ---
