@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/menu-nota/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -252,12 +252,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: INFO-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: rótulos na ordem; valores exatos para a nota do spec; datas no formato; tags ou "Nenhuma"; nota nova mostra "—"; editar com o painel aberto atualiza; nenhum "Em breve" restante no editor
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: rótulos na ordem; valores exatos para a nota do spec; datas no formato; tags ou "Nenhuma"; nota nova mostra "—"; editar com o painel aberto atualiza; nenhum "Em breve" restante no editor
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
 **Commit**: `feat(editor): painel de informações da nota`
+**Status**: ✅ Complete
 
 ---
 

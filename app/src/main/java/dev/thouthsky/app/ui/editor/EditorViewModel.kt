@@ -47,6 +47,9 @@ class EditorViewModel(
     /** Every note in the folder, for the tag suggestions. */
     val notes: StateFlow<List<Note>> = repository.notes
 
+    /** When the note's file was created, or null when there is no such file. */
+    suspend fun createdAt(fileName: String): Long? = repository.createdAt(fileName)
+
     /** Pinned, locked and archived marks, for the ⋮ menu. */
     val meta: StateFlow<NoteMeta> = repository.meta
 

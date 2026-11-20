@@ -14,6 +14,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.data.fileCreationTime
 import dev.thouthsky.app.platform.FakeAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
@@ -32,6 +33,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** Milliseconds of the lock session's clock; advance it to let the "lock notes after" time pass. */
     var clock = 1_000_000L
+
+    /** Creation time the file system reports for a note file; set it before [launch]. */
+    var creationTimeOf: (File) -> Long? = ::fileCreationTime
 
     /** Biometric/PIN prompt seen by the app; configure it before or after [launch]. */
     val authenticator = FakeAuthenticator()
@@ -71,6 +75,7 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
             settingsFile = settingsFile,
             clock = { clock },
+            creationTimeOf = creationTimeOf,
         )
         container.authenticator = authenticator
         rule.setContent {

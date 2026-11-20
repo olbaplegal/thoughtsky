@@ -6,6 +6,7 @@ import android.os.Environment
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.data.SettingsStore
+import dev.thouthsky.app.data.fileCreationTime
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -39,8 +40,10 @@ class AppContainer(
     settingsFile: File,
     /** Monotonic clock (ms) that counts the time to lock notes again. */
     clock: () -> Long = SystemClock::elapsedRealtime,
+    /** Reads a file's creation time (for "Criada em"). */
+    creationTimeOf: (File) -> Long? = ::fileCreationTime,
 ) {
-    private val store = NoteFileStore(root)
+    private val store = NoteFileStore(root, creationTimeOf)
     val repository = NoteRepository(store, ioDispatcher)
 
     /** The user's preferences; read once here so the first frame already uses them. */

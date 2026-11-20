@@ -80,13 +80,14 @@ class EditorTopBarTest {
         assertTrue(info.right <= more.left)
     }
 
-    // EDTOP-01 AC 2: tocar em (i) mostra "Em breve"
+    // EDTOP-01 AC 2, replaced by INFO-01 AC 1 + AC 7: tocar em (i) abre o painel da nota, sem "Em breve"
     @Test
-    fun infoShowsComingSoon() {
+    fun infoOpensTheInfoSheetWithoutComingSoon() {
         openNewNote()
         rule.onNodeWithContentDescription("Informações").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Em breve").assertIsDisplayed()
+        rule.onNodeWithText("Palavras").assertIsDisplayed()
+        assertEquals(0, app.count("Em breve"))
     }
 
     // EDTOP-01 AC 2, replaced by MENU-01 AC 1 + AC 6: tocar em ⋮ abre o menu da nota, sem "Em breve"

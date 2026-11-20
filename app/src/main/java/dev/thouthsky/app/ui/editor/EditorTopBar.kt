@@ -30,7 +30,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val LINE_INDICATOR_TAG = "line_indicator"
-const val COMING_SOON_MESSAGE = "Em breve"
 
 /** Width of the gutter left of the text, where the title icon sits. */
 val INDICATOR_GUTTER = 34.dp

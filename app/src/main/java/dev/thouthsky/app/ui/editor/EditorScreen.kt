@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -137,6 +138,7 @@ fun EditorScreen(
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val meta by viewModel.meta.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
+    var infoOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val moveDoneTasks by rememberUpdatedState(settings.moveDoneTasks)
     val scope = rememberCoroutineScope()
@@ -169,11 +171,6 @@ fun EditorScreen(
     val shownSyntax = if (settings.hideMarkdown) cursorLines(value.text, value.selection) else null
     val transformation = remember(colors, gutterSp, shownSyntax) {
         TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), shownSyntax), gutterSp)
-    }
-
-    /** (i) is visual only in this round. */
-    fun comingSoon() {
-        scope.launch { snackbarHostState.showSnackbar(COMING_SOON_MESSAGE) }
     }
 
     fun notify(message: String) {
@@ -304,7 +301,7 @@ fun EditorScreen(
         containerColor = colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            EditorTopBar(onBack = ::leave, onInfo = ::comingSoon, onMore = { menuOpen = true }) {
+            EditorTopBar(onBack = ::leave, onInfo = { infoOpen = true }, onMore = { menuOpen = true }) {
                 val name = state.fileName
                 EditorMenu(
                     expanded = menuOpen,
@@ -355,6 +352,17 @@ fun EditorScreen(
             }
         },
     ) { padding ->
+        if (infoOpen) {
+            val name = state.fileName
+            val createdAt by produceState<Long?>(null, name) { this.value = name?.let { viewModel.createdAt(it) } }
+            NoteInfoSheet(
+                text = value.text,
+                fileName = name,
+                createdAt = createdAt,
+                modifiedAt = notes.find { it.fileName == name }?.modifiedAt,
+                onDismiss = { infoOpen = false },
+            )
+        }
         Column(
             Modifier
                 .padding(padding)

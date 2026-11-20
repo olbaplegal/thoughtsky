@@ -45,6 +45,9 @@ class NoteRepository(
 
     suspend fun refresh() = locked { reload() }
 
+    /** When the note was created ([NoteFileStore.createdAt]); null when the file does not exist. */
+    suspend fun createdAt(fileName: String): Long? = withContext(ioDispatcher) { store.createdAt(fileName) }
+
     /**
      * Writes [text] to the file named after its title, renaming [currentFileName] when the title
      * changed. Returns the final file name, or null when [text] is blank ([isBlankNote]: then [currentFileName]
