@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import dev.thouthsky.app.R
+import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
 
 /** The app palette. By default Papel follows the light system mode and Noite the dark one. */
@@ -135,6 +136,15 @@ val LiterataFamily = FontFamily(
     weights.map { variable(R.font.literata, it) } +
         weights.map { variable(R.font.literata_italic, it, FontStyle.Italic) },
 )
+
+/** The font family of the note text [TextFont]. */
+fun TextFont.family(): FontFamily = when (this) {
+    TextFont.LITERATA -> LiterataFamily
+    TextFont.INTER -> InterFamily
+    TextFont.SYSTEM_SANS -> FontFamily.SansSerif
+    TextFont.SYSTEM_SERIF -> FontFamily.Serif
+    TextFont.SYSTEM_MONO -> FontFamily.Monospace
+}
 
 private fun TextStyle.inter() = copy(fontFamily = InterFamily)
 

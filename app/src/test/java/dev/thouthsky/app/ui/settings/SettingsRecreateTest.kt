@@ -15,8 +15,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import dev.thouthsky.app.MainActivity
 import dev.thouthsky.app.ThouthskyApplication
+import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
+import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.TitleIconChoice
 import dev.thouthsky.app.ui.editor.TitleIconStyle
 import org.junit.Assert.assertEquals
@@ -78,6 +80,23 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.THIN_BARS)).performScrollTo().assertIsNotSelected()
         rule.onNodeWithText("Título 1").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOn()
+        assertEquals(expected, stored)
+    }
+
+    // CFG-02 AC 6 + TIP-01: fonte e tamanho continuam depois de recriar a activity
+    @Test
+    fun typographyChoicesSurviveRecreation() {
+        open(SettingsSection.TYPOGRAPHY)
+        rule.onNodeWithText("Inter").performScrollTo().performClick()
+        rule.onNodeWithContentDescription(increaseDescription(Adjustment.FONT_SIZE)).performScrollTo().performClick()
+        val expected = Settings(font = TextFont.INTER, fontSize = 18)
+        assertStored(expected)
+
+        recreate()
+
+        rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Tipografia")
+        rule.onNodeWithText("Inter").performScrollTo().assertIsSelected()
+        rule.onNodeWithTag(adjustmentValueTag(Adjustment.FONT_SIZE)).performScrollTo().assertTextEquals("18")
         assertEquals(expected, stored)
     }
 }

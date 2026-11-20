@@ -237,11 +237,12 @@ T13 → T14 → T15 → T16
 **Requirement**: TIP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: valores exibidos; + e − mudam e desabilitam nos limites; prévia muda tamanho/fonte; Restaurar volta aos padrões
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: valores exibidos; + e − mudam e desabilitam nos limites; prévia muda tamanho/fonte; Restaurar volta aos padrões
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): configurações de tipografia`
 
 ---
