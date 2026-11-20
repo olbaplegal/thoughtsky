@@ -6,7 +6,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 
 ## Goals
 
-- [ ] O editor reproduz a estrutura da foto 9: topo com voltar e a pílula (i) ⋮, o indicador "≡1" na linha atual e a barra com desfazer, refazer, #, teclado, formatação e BIU.
+- [ ] O editor reproduz a estrutura da foto 9: topo com voltar e a pílula (i) ⋮, o ícone de título fixo na primeira linha e a barra com desfazer, refazer, #, teclado, formatação e BIU.
 - [ ] Toda navegação entre telas desliza; nenhuma tela entra ou sai com fade.
 - [ ] A gaveta mostra Notas, Sem tag, Tarefas, Hoje, Bloqueadas, Fixado e Lixeira, todas funcionando.
 
@@ -38,7 +38,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | Tarefas | Notas com ao menos uma tarefa aberta (`- [ ] `) | Igual ao Bear | n |
 | Hoje | Notas modificadas no dia atual (fuso do celular) | Igual ao Bear | n |
 | Fixadas na lista | Aparecem no topo de qualquer lista, com o ícone de alfinete, ordenadas por data entre si | Igual ao Bear | n |
-| Indicador "≡N" | Aparece à esquerda da linha onde está o cursor: "≡1", "≡2" ou "≡3" em título 1–3 e "≡" em parágrafo; tocar abre o painel de blocos | Lê-se assim na foto 9 | n |
+| Ícone de título | Fixo à esquerda da primeira linha da nota (o título), sempre visível, igual ao da foto 9: uma barra longa em cima, duas barras curtas embaixo e o número "1" ao lado, em cinza; não aparece nas outras linhas; tocar abre o painel de blocos | Decisão do usuário (2026-11-19), com a imagem do ícone recortada da foto 9 | y |
 | Painel de blocos | Título 1, Título 2, Título 3, Lista, Lista numerada, Tarefa, Citação, Bloco de código, Linha divisória, Link. "Linha divisória" põe uma linha em branco antes de `---` quando a linha anterior tem texto; "Link" com seleção usa a seleção como texto do link e seleciona `url` | Formatações de bloco do markdown; sem a linha em branco o Obsidian leria o texto acima de `---` como título (setext) | n |
 | Painel de estilos (BIU) | Negrito `**`, Itálico `_`, Sublinhado `<u></u>`, Riscado `~~`, Código `` ` ``, Marca-texto `==` | O sublinhado e o marca-texto usam a sintaxe que o Obsidian exibe | n |
 | Desfazer/refazer | Histórico da edição da nota aberta, até 100 passos; zera ao fechar a nota | O padrão de editores | n |
@@ -139,11 +139,11 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 
 1. The editor SHALL mostrar no topo, à esquerda, um botão circular de voltar e, à direita, uma pílula com os botões (i) e ⋮.
 2. WHEN o usuário toca em (i) ou ⋮ THEN o app SHALL mostrar a mensagem "Em breve".
-3. WHILE o cursor está numa linha de título 1, 2 ou 3 o editor SHALL mostrar "≡1", "≡2" ou "≡3" à esquerda dessa linha.
-4. WHILE o cursor está numa linha de parágrafo o editor SHALL mostrar "≡" sem número à esquerda dessa linha.
-5. WHEN o usuário toca no indicador THEN o editor SHALL abrir o painel de blocos.
+3. The editor SHALL mostrar o ícone de título (barra longa em cima, duas barras curtas embaixo e "1" ao lado) fixo à esquerda da primeira linha da nota, em qualquer posição do cursor.
+4. The editor SHALL não mostrar o ícone de título ao lado de nenhuma outra linha.
+5. WHEN o usuário toca no ícone de título THEN o editor SHALL abrir o painel de blocos.
 
-**Independent Test**: Escrever `# Título` e um parágrafo; mover o cursor entre as linhas e ver o indicador mudar.
+**Independent Test**: Escrever um título e alguns parágrafos; mover o cursor entre as linhas e ver o ícone de título parado na primeira linha.
 
 ---
 
@@ -198,7 +198,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Verified |
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Verified |
 | LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Verified |
-| EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Verified |
+| EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Implementing |
 | BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Verified |
 | BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Verified |
 | BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Verified |

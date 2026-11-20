@@ -2,9 +2,12 @@ package dev.thouthsky.app.ui.editor
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -24,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** EDTOP-01: the editor top (back, (i) ⋮) and the "≡N" indicator on the cursor's line. */
+/** EDTOP-01: the editor top (back, (i) ⋮) and the title icon fixed on the first line. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EditorTopBarTest {
@@ -55,14 +58,14 @@ class EditorTopBarTest {
         rule.waitForIdle()
     }
 
-    /** Asserts the indicator reads [expected] and sits at the top of the visual line of [offset]. */
-    private fun assertIndicator(expected: String, offset: Int) {
-        val indicator = rule.onNodeWithTag(LINE_INDICATOR_TAG)
-        indicator.assertIsDisplayed().assertTextEquals(expected)
+    /** Asserts there is exactly one title icon, showing "1", at the top of the note's first line. */
+    private fun assertTitleIconOnFirstLine() {
+        rule.onAllNodesWithTag(LINE_INDICATOR_TAG).assertCountEquals(1)
+        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG)
+        icon.assertIsDisplayed().assertTextEquals("1").assertContentDescriptionEquals("Título")
         val layout = fieldLayout()
         val fieldTop = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().boundsInRoot.top
-        val lineTop = layout.getLineTop(layout.getLineForOffset(offset))
-        assertEquals(fieldTop + lineTop, indicator.fetchSemanticsNode().boundsInRoot.top, 1f)
+        assertEquals(fieldTop + layout.getLineTop(0), icon.fetchSemanticsNode().boundsInRoot.top, 1f)
     }
 
     // EDTOP-01 AC 1: voltar à esquerda e a pílula (i) ⋮ à direita
@@ -94,34 +97,29 @@ class EditorTopBarTest {
         rule.onNodeWithText("Em breve").assertIsDisplayed()
     }
 
-    // EDTOP-01 AC 3 + AC 4: o indicador acompanha o tipo e a posição da linha do cursor
+    // EDTOP-01 AC 3 + AC 4: o ícone de título fica fixo na primeira linha, onde quer que esteja o cursor
     @Test
-    fun indicatorFollowsTheCursorLine() {
+    fun titleIconStaysOnTheFirstLineWhereverTheCursorIs() {
         openNewNote()
-        val text = "# Um\n## Dois\n### Três\nparágrafo"
+        val text = "Reunião\n## Pauta\nparágrafo\n" + "palavra ".repeat(12).trim()
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(text)
 
-        moveCursor(text.indexOf("Um"))
-        assertIndicator("≡1", text.indexOf("Um"))
-        moveCursor(text.indexOf("Dois"))
-        assertIndicator("≡2", text.indexOf("Dois"))
-        moveCursor(text.indexOf("Três"))
-        assertIndicator("≡3", text.indexOf("Três"))
+        moveCursor(0)
+        assertTitleIconOnFirstLine()
+        moveCursor(text.indexOf("Pauta"))
+        assertTitleIconOnFirstLine()
         moveCursor(text.indexOf("parágrafo") + 3)
-        assertIndicator("≡", text.indexOf("parágrafo") + 3)
+        assertTitleIconOnFirstLine()
+        moveCursor(text.length)
+        val layout = fieldLayout()
+        assertTrue("the last line must wrap", layout.getLineForOffset(text.length) > layout.getLineForOffset(text.indexOf("palavra")))
+        assertTitleIconOnFirstLine()
     }
 
-    // EDTOP-01 AC 4: numa linha que quebra, o indicador fica na linha visual do cursor
+    // EDTOP-01 AC 3: o ícone aparece já na nota vazia, na primeira linha
     @Test
-    fun indicatorFollowsTheVisualLineOfAWrappedLine() {
+    fun titleIconShowsOnAnEmptyNote() {
         openNewNote()
-        val text = "Nota\n" + "palavra ".repeat(12).trim()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(text)
-        moveCursor(text.length)
-
-        val layout = fieldLayout()
-        val cursorLine = layout.getLineForOffset(text.length)
-        assertTrue("the last line must wrap", cursorLine > layout.getLineForOffset(text.indexOf("palavra")))
-        assertIndicator("≡", text.length)
+        assertTitleIconOnFirstLine()
     }
 }

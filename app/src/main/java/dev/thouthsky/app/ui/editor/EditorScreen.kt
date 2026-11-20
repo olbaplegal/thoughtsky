@@ -271,8 +271,8 @@ fun EditorScreen(
                     )
                 }
                 val textLayout = layout
-                if (focused && textLayout != null) {
-                    LineIndicator(value.text, value.selection.start, textLayout, onClick = { panel = EditorPanel.BLOCKS })
+                if (textLayout != null) {
+                    TitleIndicator(textLayout, onClick = { panel = EditorPanel.BLOCKS })
                 }
             }
         }

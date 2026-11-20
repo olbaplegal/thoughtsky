@@ -25,7 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.time.Duration
 
-/** BAR-03 and EDTOP-01 AC 5: the blocks panel, opened by Formatação or by the line indicator. */
+/** BAR-03 and EDTOP-01 AC 5: the blocks panel, opened by Formatação or by the title icon. */
 @RunWith(RobolectricTestRunner::class)
 class BlockPanelTest {
 
@@ -85,7 +85,7 @@ class BlockPanelTest {
         field.assertIsFocused()
     }
 
-    // EDTOP-01 AC 5: tocar no indicador abre o painel de blocos
+    // EDTOP-01 AC 5: tocar no ícone de título abre o painel de blocos
     @Test
     fun indicatorOpensThePanel() {
         openNewNote()
@@ -96,19 +96,17 @@ class BlockPanelTest {
         field.assertIsFocused()
     }
 
-    // BAR-03 AC 8: Título 2 grava `## ` no arquivo, fecha o painel e o indicador passa a "≡2"
+    // BAR-03 AC 8: Título 2 grava `## ` no arquivo, e fecha o painel
     @Test
     fun choosingHeading2WritesTheMarkerAndClosesThePanel() {
         openNewNote()
         field.performTextInput("Plano\nfazer")
-        rule.onNodeWithTag(LINE_INDICATOR_TAG).assertTextEquals("≡")
         tap("Formatação")
         choose("Título 2")
 
         rule.onNodeWithTag(BLOCK_PANEL_TAG).assertDoesNotExist()
         field.assertTextEquals("Plano\n## fazer")
         field.assertIsFocused()
-        rule.onNodeWithTag(LINE_INDICATOR_TAG).assertTextEquals("≡2")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         assertEquals("Plano\n## fazer", File(app.root, "Plano.md").readText())
 
