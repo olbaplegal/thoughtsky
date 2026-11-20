@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/busca/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -250,12 +250,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-07, SRCH-08
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: botões inserem `#`/`@`; com `#id` aparecem as tags e tocar completa e filtra; com `@fix` aparece `@fixadas` e tocar filtra; `#tag` inexistente → "Nenhuma nota encontrada"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: botões inserem `#`/`@`; com `#id` aparecem as tags e tocar completa e filtra; com `@fix` aparece `@fixadas` e tocar filtra; `#tag` inexistente → "Nenhuma nota encontrada"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
 **Commit**: `feat(ui): atalhos # e @ na busca`
+**Status**: ✅ Complete
 
 ---
 

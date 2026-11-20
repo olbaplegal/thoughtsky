@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -41,6 +44,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.SearchFilter
+import dev.thouthsky.app.domain.suggestionsAt
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
@@ -57,8 +61,12 @@ const val EMPTY_SEARCH_MESSAGE = "Busque no título e no texto das notas"
 
 /**
  * Search over every note outside the trash: a rounded field (focused, keyboard open) with
- * "Cancelar" at its right, the filter chips, then the results. The text belongs to this opening of the search, so
- * leaving and coming back starts empty.
+ * "Cancelar" at its right, the filter chips, then the results. The text belongs to this opening of
+ * the search, so leaving and coming back starts empty. While the field is focused the "# @" bar
+ * with the suggestions sits above the keyboard.
+ *
+ * SPEC_DEVIATION: SRCH-08 AC 4 shows the bar "enquanto o teclado está aberto"; it is gated on the
+ * field's focus, as the editor's bar is. Reason: the IME is not real in the Robolectric UI tests.
  */
 @Composable
 fun SearchScreen(
@@ -87,6 +95,7 @@ fun SearchScreen(
     }
     // Kept while a result is open in the editor; a new opening of the search starts empty.
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    var focused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     fun change(new: TextFieldValue) {
@@ -100,10 +109,22 @@ fun SearchScreen(
     Scaffold(
         containerColor = colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (focused) {
+                val selection = value.selection
+                val suggestions = if (selection.collapsed) suggestionsAt(value.text, selection.start, state.tags) else null
+                SearchToolbar(
+                    suggestions,
+                    onInsert = { change(insertSymbol(value, it)) },
+                    onSuggestion = { option -> suggestions?.let { change(applySuggestion(value, it, option)) } },
+                    modifier = Modifier.navigationBarsPadding().imePadding(),
+                )
+            }
+        },
         topBar = {
             Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp, bottom = 8.dp)) {
                 Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SearchField(value, ::change, focusRequester, Modifier.weight(1f))
+                    SearchField(value, ::change, focusRequester, { focused = it }, Modifier.weight(1f))
                     TextButton(onClick = onCancel) {
                         Text(CANCEL_LABEL, fontSize = 15.sp, color = colors.accent)
                     }
@@ -128,6 +149,7 @@ private fun SearchField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     focusRequester: FocusRequester,
+    onFocusChange: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val colors = ThouthskyTheme.colors
@@ -148,7 +170,11 @@ private fun SearchField(
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 15.sp, color = colors.text),
                 cursorBrush = SolidColor(colors.accent),
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).testTag(SEARCH_FIELD_TAG),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { onFocusChange(it.isFocused) }
+                    .testTag(SEARCH_FIELD_TAG),
             )
         }
         if (value.text.isNotEmpty()) {
