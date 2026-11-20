@@ -218,11 +218,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-01, GER-02, GER-03, GER-04, GER-05, GER-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: padrões marcados conforme spec; escolher cada opção grava no store (e sobrevive a recriar a activity, L-002); 8 estilos listados com nome
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: padrões marcados conforme spec; escolher cada opção grava no store (e sobrevive a recriar a activity, L-002); 8 estilos listados com nome
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): configurações gerais`
 
 ---

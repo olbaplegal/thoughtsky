@@ -15,10 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,9 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -143,3 +149,48 @@ private val SmallCaps = TextStyle(fontFeatureSettings = "c2sc, smcp")
 /** Thin line between two rows of a [SettingsGroup]. */
 @Composable
 fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), color = ThouthskyTheme.colors.divider)
+
+/** A row with a Material switch tinted with the accent; tapping anywhere on the row toggles it. */
+@Composable
+fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.accent,
+                checkedThumbColor = colors.onAccent,
+                checkedBorderColor = colors.accent,
+                uncheckedTrackColor = colors.background,
+                uncheckedThumbColor = colors.syntax,
+                uncheckedBorderColor = colors.syntax,
+            ),
+        )
+    }
+}
+
+/** One of several options (a radio row): a check in the accent marks the [selected] one. */
+@Composable
+fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, fontFamily: FontFamily? = null) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontSize = 15.sp, color = colors.text, fontFamily = fontFamily, modifier = Modifier.weight(1f))
+        if (selected) Icon(ThouthskyIcons.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+    }
+}

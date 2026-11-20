@@ -17,12 +17,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
+import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
 import dev.thouthsky.app.ui.search.SearchScreen
+import dev.thouthsky.app.ui.settings.GeneralSettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsScaffold
 import dev.thouthsky.app.ui.settings.SettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsSection
@@ -115,8 +117,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             composable(Routes.settings(section)) {
                 val onBack = { navController.popBackStack(); Unit }
                 val onClose = { navController.popBackStack(Routes.NOTES, inclusive = false); Unit }
+                val settings = LocalSettings.current
+                val onUpdate: ((Settings) -> Settings) -> Unit = { change -> scope.launch { container.settingsStore.update(change) } }
                 when (section) {
-                    SettingsSection.GENERAL, SettingsSection.TYPOGRAPHY, SettingsSection.THEMES, SettingsSection.PRIVACY ->
+                    SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
+                    SettingsSection.TYPOGRAPHY, SettingsSection.THEMES, SettingsSection.PRIVACY ->
                         SettingsScaffold(section.title, onBack, onClose) {}
                 }
             }

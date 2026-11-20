@@ -47,6 +47,7 @@ object ThouthskyIcons {
     )
     val Type = lineIcon(1.8f, "M5 7V5h14v2M12 5v14M9 19h6")
     val Palette = lineIcon(1.7f, circle(12f, 12f, 8.5f), "M12 3.5v17", "M12 7.5a4.5 4.5 0 0 1 0 9")
+    val Check = lineIcon(2f, "M5 12.5l4.5 4.5L19 7.5")
     val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 

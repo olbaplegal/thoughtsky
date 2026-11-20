@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.TitleIconChoice
 import dev.thouthsky.app.ui.theme.InterFamily
 import dev.thouthsky.app.ui.theme.LiterataFamily
 
@@ -43,6 +44,12 @@ enum class TitleIconStyle(val label: String) {
         val Default = THIN_BARS
     }
 }
+
+/** The style of a stored [TitleIconChoice] (same names). */
+fun TitleIconChoice.style(): TitleIconStyle = TitleIconStyle.valueOf(name)
+
+/** The stored choice of this style (same names). */
+fun TitleIconStyle.choice(): TitleIconChoice = TitleIconChoice.valueOf(name)
 
 /** Which [TitleIconStyle] the title icon shows (for tests and accessibility tools). */
 val TitleIconStyleKey = SemanticsPropertyKey<TitleIconStyle>("TitleIconStyle")
