@@ -117,12 +117,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: EXP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nomes `.md/.txt/.pdf` com caracteres proibidos trocados; mimes; paginação exata (limites e texto longo em várias páginas sem perder linha)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: nomes `.md/.txt/.pdf` com caracteres proibidos trocados; mimes; paginação exata (limites e texto longo em várias páginas sem perder linha)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): nomes e paginação da exportação`
+**Status**: ✅ Complete
 
 ---
 
