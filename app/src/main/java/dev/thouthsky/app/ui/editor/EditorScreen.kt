@@ -77,6 +77,10 @@ import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.authenticateToUnlock
+import androidx.compose.ui.platform.LocalContext
+import dev.thouthsky.app.domain.plainTextOf
+import dev.thouthsky.app.domain.titleOf
+import dev.thouthsky.app.platform.NoteSharer
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.ui.LocalSettings
@@ -88,6 +92,7 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val EDITOR_FIELD_TAG = "editor_field"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
+const val COPIED_MESSAGE = "Copiado"
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -122,6 +127,7 @@ fun EditorScreen(
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val meta by viewModel.meta.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val moveDoneTasks by rememberUpdatedState(settings.moveDoneTasks)
     val scope = rememberCoroutineScope()
     /** True while this is a locked note that the current session has not unlocked. */
@@ -178,6 +184,13 @@ fun EditorScreen(
         } else {
             notify(NO_CREDENTIAL_MESSAGE)
         }
+    }
+
+    /** Copies the editor's current text (a new note may have no file yet) and confirms with "Copiado". */
+    fun copy(format: CopyFormat) {
+        val text = value.text
+        NoteSharer.copy(context, titleOf(text), if (format == CopyFormat.MARKDOWN) text else plainTextOf(text))
+        notify(COPIED_MESSAGE)
     }
 
     /** Trashes the saved note and leaves; a note without a file just leaves. */
@@ -271,6 +284,8 @@ fun EditorScreen(
                     archived = name != null && meta.isArchived(name),
                     locked = name != null && meta.isLocked(name),
                     onDismiss = { menuOpen = false },
+                    onShare = { NoteSharer.share(context, titleOf(value.text), value.text) },
+                    onCopy = ::copy,
                     onTogglePin = { withSavedNote { onTogglePin(it) } },
                     onToggleArchive = {},
                     onToggleLock = ::toggleLock,

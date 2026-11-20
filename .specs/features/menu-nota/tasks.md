@@ -193,12 +193,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SHARE-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: intent ACTION_SEND com texto e assunto exatos (nota nova sem arquivo usa o texto do editor); submenu com os 2 itens; clipboard com markdown exato / texto puro exato; "Copiado"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: intent ACTION_SEND com texto e assunto exatos (nota nova sem arquivo usa o texto do editor); submenu com os 2 itens; clipboard com markdown exato / texto puro exato; "Copiado"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(editor): compartilhar e copiar a nota`
+**Status**: ✅ Complete
 
 ---
 

@@ -8,6 +8,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,12 +26,19 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val EDITOR_MENU_ITEM_TAG = "editor_menu:item"
 const val EDITOR_MENU_DIVIDER_TAG = "editor_menu:divider"
 
+/** Formats of "Copiar como". */
+enum class CopyFormat(val label: String) { MARKDOWN("Markdown"), PLAIN("Texto puro") }
+
+/** Second list shown in place of the main one, with "‹ Voltar" on top. */
+private enum class Submenu { COPY }
+
 /** Color of the label of an editor menu item, exposed to tests ("Mover para lixeira" is in the danger color). */
 val MenuLabelColorKey = SemanticsPropertyKey<Color>("MenuLabelColor")
 
 /**
  * ⋮ menu of the editor: Compartilhar, Copiar como, Exportar; a divider; Fixar no topo/Desafixar,
  * Arquivar/Desarquivar, Bloquear/Desbloquear; a divider; Mover para lixeira (danger color).
+ * "Copiar como" swaps the menu's content for its formats, under a "‹ Voltar" row.
  */
 @Composable
 fun EditorMenu(
@@ -36,19 +47,31 @@ fun EditorMenu(
     archived: Boolean,
     locked: Boolean,
     onDismiss: () -> Unit,
+    onShare: () -> Unit,
+    onCopy: (CopyFormat) -> Unit,
     onTogglePin: () -> Unit,
     onToggleArchive: () -> Unit,
     onToggleLock: () -> Unit,
     onTrash: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
+    // Every opening starts on the main list.
+    var submenu by remember(expanded) { mutableStateOf<Submenu?>(null) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = colors.surface) {
         fun pick(action: () -> Unit) {
             onDismiss()
             action()
         }
-        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { onDismiss() }
-        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { onDismiss() }
+        when (submenu) {
+            Submenu.COPY -> {
+                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                CopyFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onCopy(format) } } }
+                return@DropdownMenu
+            }
+            null -> Unit
+        }
+        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { pick(onShare) }
+        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { submenu = Submenu.COPY }
         EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { onDismiss() }
         MenuDivider()
         EditorMenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) "Desafixar" else "Fixar no topo") { pick(onTogglePin) }
@@ -58,6 +81,9 @@ fun EditorMenu(
         EditorMenuItem(ThouthskyIcons.Trash, "Mover para lixeira", color = colors.danger) { pick(onTrash) }
     }
 }
+
+/** First row of a submenu: goes back to the main list. */
+const val BACK_LABEL = "‹ Voltar"
 
 @Composable
 private fun MenuDivider() {
