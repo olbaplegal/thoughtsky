@@ -16,7 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
-import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
+import dev.thouthsky.app.ui.notes.DRAWER_ALL_TAG
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import dev.thouthsky.app.ui.theme.LiterataFamily
@@ -52,10 +52,7 @@ class TrashNoteScreenTest {
     private fun openTrashedNote() {
         app.trashedNote("Ideia velha.md", text)
         app.launch()
-        rule.onNodeWithContentDescription("Abrir tags").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(DRAWER_TRASH_TAG).performClick()
-        rule.waitForIdle()
+        app.openTrash()
         rule.onNode(hasText("Ideia velha")).performClick()
         rule.waitForIdle()
         assertEquals(Routes.TRASH_NOTE, app.route)
@@ -92,6 +89,12 @@ class TrashNoteScreenTest {
         assertEquals(text, File(app.root, "Ideia velha.md").readText())
         assertFalse(File(app.trashDir, "Ideia velha.md").exists())
         assertEquals(Routes.NOTES, app.route)
+        // The list stays on "Lixeira" (VIS-04), now empty; the note is back under "Notas".
+        rule.onNodeWithText(EMPTY_TRASH_TEXT).assertIsDisplayed()
+        rule.onNodeWithContentDescription("Abrir tags").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(DRAWER_ALL_TAG).performClick()
+        rule.waitForIdle()
         rule.onNode(hasText("Ideia velha")).assertIsDisplayed()
     }
 
@@ -119,7 +122,8 @@ class TrashNoteScreenTest {
         rule.waitForIdle()
         assertFalse(File(app.trashDir, "Ideia velha.md").exists())
         assertFalse(File(app.root, "Ideia velha.md").exists())
-        rule.onNodeWithText("Céu limpo por aqui").assertIsDisplayed()
+        app.assertOnTrashList()
+        rule.onNodeWithText(EMPTY_TRASH_TEXT).assertIsDisplayed()
     }
 
     // LIX-02 AC 7: cancelar não exclui

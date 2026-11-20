@@ -111,7 +111,7 @@ class DrawerMenuActions(
 
 /**
  * Side drawer: the ⋮ menu at the top, "Notas" with its collapsible categories (Sem tag, Tarefas,
- * Hoje, Bloqueadas, Fixado), then "Arquivo" and "Lixeira", then the tag tree with counts; the
+ * Hoje, Bloqueadas, Fixado), then "Arquivo" and "Lixeira" (a category of the list too), then the tag tree with counts; the
  * settings button in the footer, on the right. The selected row is filled (`selected`/`onSelected`).
  */
 @Composable
@@ -120,7 +120,6 @@ fun TagDrawer(
     onSelect: (ListSelection) -> Unit,
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
-    onOpenTrash: () -> Unit,
     onOpenSettings: () -> Unit,
     menu: DrawerMenuActions = DrawerMenuActions(),
 ) {
@@ -137,7 +136,7 @@ fun TagDrawer(
         // The footer sits at the bottom of a short drawer and after the last tag of a long one.
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
             DrawerTop(menu)
-            DrawerItems(state, onSelect, onToggleTag, onToggleNotes, onOpenTrash, menu.onNoteSort)
+            DrawerItems(state, onSelect, onToggleTag, onToggleNotes, menu.onNoteSort)
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
                 CircleIconButton(ThouthskyIcons.Sliders, SETTINGS_DESCRIPTION, onOpenSettings, containerColor = colors.background)
@@ -152,7 +151,6 @@ private fun DrawerItems(
     onSelect: (ListSelection) -> Unit,
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
-    onOpenTrash: () -> Unit,
     onNoteSort: (NoteSort) -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
@@ -190,7 +188,7 @@ private fun DrawerItems(
             DrawerRow(
                 ThouthskyIcons.Trash, TRASH_TITLE,
                 selected = state.selection == ListSelection.Trash,
-                onClick = onOpenTrash,
+                onClick = { onSelect(ListSelection.Trash) },
                 modifier = Modifier.testTag(DRAWER_TRASH_TAG),
             )
         }
@@ -244,7 +242,7 @@ private fun DrawerTop(menu: DrawerMenuActions) {
 }
 
 @Composable
-private fun DrawerMenuDivider() {
+internal fun DrawerMenuDivider() {
     HorizontalDivider(Modifier.padding(vertical = 4.dp).testTag(DRAWER_MENU_DIVIDER_TAG), color = ThouthskyTheme.colors.divider)
 }
 

@@ -6,7 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
+import dev.thouthsky.app.ui.notes.TOP_TITLE_TAG
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -101,4 +108,19 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
     fun argument(name: String) = navController.currentBackStackEntry?.arguments?.getString(name)
 
     fun count(text: String) = rule.onAllNodes(hasText(text)).fetchSemanticsNodes().size
+
+    /** Opens "Lixeira" from the drawer, as the user does (VIS-04: it is a category of the list). */
+    fun openTrash() {
+        rule.onNodeWithContentDescription("Abrir tags").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(DRAWER_TRASH_TAG).performClick()
+        rule.waitForIdle()
+        assertOnTrashList()
+    }
+
+    /** The note list is showing "Lixeira" (where the old `trash` route used to be). */
+    fun assertOnTrashList() {
+        assertEquals(Routes.NOTES, route)
+        rule.onNodeWithTag(TOP_TITLE_TAG).assertTextEquals("Lixeira")
+    }
 }

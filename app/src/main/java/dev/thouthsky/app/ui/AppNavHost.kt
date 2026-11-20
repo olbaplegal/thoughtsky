@@ -35,14 +35,12 @@ import dev.thouthsky.app.ui.settings.ThemesScreen
 import dev.thouthsky.app.ui.settings.TypographyScreen
 import dev.thouthsky.app.ui.search.SearchViewModel
 import dev.thouthsky.app.ui.trash.TrashNoteScreen
-import dev.thouthsky.app.ui.trash.TrashScreen
 import kotlinx.coroutines.launch
 
 object Routes {
     const val PERMISSION = "permission"
     const val NOTES = "notes"
     const val EDITOR = "editor?file={file}"
-    const val TRASH = "trash"
     const val TRASH_NOTE = "trash/{file}"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
@@ -99,7 +97,6 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onSelect = notesViewModel::select,
                 onToggleTag = notesViewModel::toggleExpanded,
                 onToggleNotes = notesViewModel::toggleNotesExpanded,
-                onOpenTrash = { navController.navigate(Routes.TRASH) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
@@ -120,6 +117,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onExpandAllTags = notesViewModel::expandAllTags,
                 onCollapseAllTags = notesViewModel::collapseAllTags,
                 onNoteSort = { sort -> scope.launch { container.settingsStore.update { it.copy(noteSort = sort) } } },
+                onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
+                onEmptyTrash = notesViewModel::emptyTrash,
             )
         }
         composable(Routes.SETTINGS) {
@@ -154,18 +153,6 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onFilterChange = searchViewModel::setFilter,
                 onCancel = { navController.popBackStack() },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
-                authenticator = container.authenticator,
-                lockSession = container.lockSession,
-            )
-        }
-        composable(Routes.TRASH) {
-            val state by notesViewModel.state.collectAsStateWithLifecycle()
-            TrashScreen(
-                state.trash,
-                state.meta,
-                onBack = { navController.popBackStack() },
-                onOpenNote = { navController.navigate(Routes.trashNote(it)) },
-                onEmptyTrash = notesViewModel::emptyTrash,
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,
             )

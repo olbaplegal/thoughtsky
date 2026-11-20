@@ -14,7 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
-import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
+import dev.thouthsky.app.ui.notes.DRAWER_ALL_TAG
 import dev.thouthsky.app.ui.notes.LOCKED_DESCRIPTION
 import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
@@ -54,13 +54,7 @@ class LockedTrashTest {
         app.launch()
     }
 
-    private fun openTrash() {
-        rule.onNodeWithContentDescription("Abrir tags").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(DRAWER_TRASH_TAG).performClick()
-        rule.waitForIdle()
-        assertEquals(Routes.TRASH, app.route)
-    }
+    private fun openTrash() = app.openTrash()
 
     private fun tapSecret() {
         rule.onNode(hasText("Segredo") and hasAnyAncestor(hasTestTag(TRASH_LIST_TAG))).performClick()
@@ -98,7 +92,7 @@ class LockedTrashTest {
         openTrash()
         tapSecret()
         assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
         assertEquals(0, secretShown())
         rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertDoesNotExist()
     }
@@ -110,7 +104,7 @@ class LockedTrashTest {
         openTrash()
         tapSecret()
         rule.onNodeWithText(NO_CREDENTIAL_MESSAGE).assertExists()
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
         assertEquals(0, secretShown())
     }
 
@@ -139,7 +133,7 @@ class LockedTrashTest {
         assertTrue(app.container.lockSession.isUnlocked(trashKey))
         rule.onNodeWithContentDescription("Voltar").performClick()
         rule.waitForIdle()
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
         assertFalse(app.container.lockSession.isUnlocked(trashKey))
 
         app.authenticator.succeeds = false
@@ -161,7 +155,7 @@ class LockedTrashTest {
         rule.waitForIdle()
 
         assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
         assertEquals(0, secretShown())
     }
 
@@ -210,6 +204,12 @@ class LockedTrashTest {
         assertTrue(app.container.repository.meta.value.isLocked("Segredo.md"))
         assertTrue(metaFile.readText().contains("\"Segredo.md\""))
         assertFalse(app.container.lockSession.isUnlocked("Segredo.md"))
+        // The list stays on "Lixeira" (VIS-04); the restored note shows, locked, under "Notas".
+        app.assertOnTrashList()
+        rule.onNodeWithContentDescription("Abrir tags").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(DRAWER_ALL_TAG).performClick()
+        rule.waitForIdle()
         assertEquals(1, rule.onAllNodes(hasText(LOCKED_PREVIEW) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().size)
         assertEquals(0, secretShown())
     }
@@ -227,6 +227,6 @@ class LockedTrashTest {
         assertFalse(File(app.trashDir, "Segredo.md").exists())
         assertFalse(app.container.repository.meta.value.isLocked(trashKey))
         assertFalse(metaFile.readText().contains("Segredo"))
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
     }
 }

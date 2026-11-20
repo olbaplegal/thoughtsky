@@ -39,7 +39,7 @@ data class NotesUiState(
     val selection: ListSelection = ListSelection.All,
     /** Shown in the top bar: "Notas", "Sem tag", "Tarefas", "Hoje", "Bloqueadas", "Fixado", "Arquivo" or the tag path. */
     val title: String = ALL_NOTES_TITLE,
-    /** Notes of the current selection: pinned first, then each group most recent first. */
+    /** Notes of the current selection (the trashed ones for "Lixeira"), in the order chosen, pinned first. */
     val notes: List<Note> = emptyList(),
     /** Pinned and locked notes (only notes that exist). */
     val meta: NoteMeta = NoteMeta(),
@@ -77,7 +77,11 @@ class NotesViewModel(
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
-                notes = notesIn(notes, sel, meta, clock.millis(), clock.zone, prefs.noteSort),
+                notes = if (sel == ListSelection.Trash) {
+                    sortNotes(trash, meta, prefs.noteSort, TRASH_PREFIX)
+                } else {
+                    notesIn(notes, sel, meta, clock.millis(), clock.zone, prefs.noteSort)
+                },
                 meta = meta,
                 notesExpanded = notesOpen,
                 tagTree = orderTags(buildTagTree(visible), prefs.tagOrder, visible),

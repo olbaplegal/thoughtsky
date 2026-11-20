@@ -186,8 +186,10 @@ T8 → T9 → T10
 **Requirement**: VIS-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: topo sem voltar; sem "N nota(s)"; esvaziar pelo menu com confirmação; texto do vazio; abrir nota da lixeira (bloqueada pede autenticação; cancelar fica na lista); testes antigos da lixeira e de LockedTrash adaptados com a mesma rigidez (listar cada um no relatório)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de UI: topo sem voltar; sem "N nota(s)"; esvaziar pelo menu com confirmação; texto do vazio; abrir nota da lixeira (bloqueada pede autenticação; cancelar fica na lista); testes antigos da lixeira e de LockedTrash adaptados com a mesma rigidez (listar cada um no relatório)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: full

@@ -75,6 +75,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.TRASH_PREFIX
+import dev.thouthsky.app.ui.trash.ConfirmDialog
+import dev.thouthsky.app.ui.trash.EMPTY_TRASH_LABEL
+import dev.thouthsky.app.ui.trash.EmptyTrash
+import dev.thouthsky.app.ui.trash.TRASH_LIST_TAG
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
@@ -84,6 +91,10 @@ const val TOP_TITLE_TAG = "top_title"
 const val TOP_TITLE_BUTTON_TAG = "top_title_button"
 const val TOP_TITLE_ARROW_TAG = "top_title_arrow"
 const val NEW_NOTE_BUTTON_TAG = "new_note_button"
+const val TOP_TITLE_ICON_TAG = "top_title_icon"
+
+/** Icon drawn before the list title (# for a tag, the trash can for "Lixeira"), exposed to tests. */
+val TitleIconKey = SemanticsPropertyKey<ImageVector>("TitleIcon")
 
 /** Content description of the pin shown beside the date of a pinned note. */
 const val PINNED_DESCRIPTION = "Fixada"
@@ -112,7 +123,6 @@ fun NotesScreen(
     onSelect: (ListSelection) -> Unit,
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
-    onOpenTrash: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
@@ -139,6 +149,10 @@ fun NotesScreen(
     onCollapseAllTags: () -> Unit = {},
     /** Saves the chosen order of the notes (every list). */
     onNoteSort: (NoteSort) -> Unit = {},
+    /** Opens a note of the trash (read only), once any lock is cleared. */
+    onOpenTrashNote: (fileName: String) -> Unit = {},
+    /** Deletes every note of the trash (after the confirmation). */
+    onEmptyTrash: () -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -178,6 +192,15 @@ fun NotesScreen(
     fun open(fileName: String) {
         scope.openWithUnlock(fileName, state.meta.isLocked(fileName), authenticator, lockSession, { show(NO_CREDENTIAL_MESSAGE) }, onOpenNote)
     }
+    /** A trashed note is keyed `.lixeira/<name>`: the same guard as the other lists, on that key (L-008, L-011). */
+    fun openTrashed(fileName: String) {
+        val key = TRASH_PREFIX + fileName
+        scope.openWithUnlock(key, state.meta.isLocked(key), authenticator, lockSession, { show(NO_CREDENTIAL_MESSAGE) }) {
+            onOpenTrashNote(fileName)
+        }
+    }
+    val inTrash = state.selection == ListSelection.Trash
+    var confirmingEmpty by rememberSaveable { mutableStateOf(false) }
     fun toggleLock(fileName: String) {
         if (state.meta.isLocked(fileName)) {
             scope.launch { if (authenticate()) onToggleLock(fileName) }
@@ -199,7 +222,6 @@ fun NotesScreen(
                 onSelect = { closeDrawerAnd { onSelect(it) } },
                 onToggleTag = onToggleTag,
                 onToggleNotes = onToggleNotes,
-                onOpenTrash = { closeDrawerAnd(onOpenTrash) },
                 onOpenSettings = { closeDrawerAnd(onOpenSettings) },
                 menu = DrawerMenuActions(
                     onBackup = { closeDrawerAnd { dataActions.backup(::show) } },
@@ -215,7 +237,15 @@ fun NotesScreen(
     ) {
         Scaffold(
             containerColor = colors.background,
-            topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }, onOpenSearch = onOpenSearch, onNoteSort = onNoteSort) },
+            topBar = {
+                TopBar(
+                    state,
+                    onOpenDrawer = { scope.launch { drawerState.open() } },
+                    onOpenSearch = onOpenSearch,
+                    onNoteSort = onNoteSort,
+                    onEmptyTrash = { confirmingEmpty = true },
+                )
+            },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 // VIS-03: a 56 dp circle in the accent color with the pencil.
@@ -230,7 +260,16 @@ fun NotesScreen(
                 }
             },
         ) { padding ->
-            if (state.notes.isEmpty()) {
+            if (inTrash && state.notes.isEmpty()) {
+                EmptyTrash(Modifier.padding(padding))
+            } else if (inTrash) {
+                LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(TRASH_LIST_TAG)) {
+                    items(state.notes, key = { it.fileName }) { note ->
+                        val key = TRASH_PREFIX + note.fileName
+                        NoteItem(note, now, state.meta.isPinned(key), state.meta.isLocked(key), onClick = { openTrashed(note.fileName) })
+                    }
+                }
+            } else if (state.notes.isEmpty()) {
                 EmptyNotes(Modifier.padding(padding))
             } else {
                 LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(NOTE_LIST_TAG)) {
@@ -263,10 +302,28 @@ fun NotesScreen(
             }
         }
     }
+    if (confirmingEmpty) {
+        ConfirmDialog(
+            title = "Esvaziar lixeira?",
+            text = "As notas da lixeira serão apagadas para sempre.",
+            confirmLabel = "Esvaziar",
+            onConfirm = {
+                confirmingEmpty = false
+                onEmptyTrash()
+            },
+            onDismiss = { confirmingEmpty = false },
+        )
+    }
 }
 
 @Composable
-private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: () -> Unit, onNoteSort: (NoteSort) -> Unit) {
+private fun TopBar(
+    state: NotesUiState,
+    onOpenDrawer: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onNoteSort: (NoteSort) -> Unit,
+    onEmptyTrash: () -> Unit,
+) {
     val colors = ThouthskyTheme.colors
     var menuOpen by remember { mutableStateOf(false) }
     Row(
@@ -281,8 +338,18 @@ private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: 
             Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (state.selection is ListSelection.Tag) {
-                Icon(ThouthskyIcons.Hash, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp))
+            val titleIcon = when (state.selection) {
+                is ListSelection.Tag -> ThouthskyIcons.Hash
+                ListSelection.Trash -> ThouthskyIcons.Trash
+                else -> null
+            }
+            if (titleIcon != null) {
+                Icon(
+                    titleIcon,
+                    contentDescription = null,
+                    tint = colors.secondary,
+                    modifier = Modifier.size(16.dp).testTag(TOP_TITLE_ICON_TAG).semantics { this[TitleIconKey] = titleIcon },
+                )
                 Spacer(Modifier.size(6.dp))
             }
             Text(
@@ -304,7 +371,16 @@ private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: 
         }
         Box(Modifier.matchParentSize().clickable { menuOpen = true }.testTag(TOP_TITLE_BUTTON_TAG))
         }
-        SortMenu(menuOpen, LocalSettings.current.noteSort, onDismiss = { menuOpen = false }, onSort = onNoteSort)
+        SortMenu(menuOpen, LocalSettings.current.noteSort, onDismiss = { menuOpen = false }, onSort = onNoteSort) { close ->
+            // VIS-04 AC 3: in the trash, "Esvaziar lixeira" comes below "Ordenar por".
+            if (state.selection == ListSelection.Trash) {
+                DrawerMenuDivider()
+                DrawerMenuItem(ThouthskyIcons.Trash, EMPTY_TRASH_LABEL) {
+                    close()
+                    onEmptyTrash()
+                }
+            }
+        }
         }
         CircleIconButton(ThouthskyIcons.Search, SEARCH_DESCRIPTION, onOpenSearch)
     }

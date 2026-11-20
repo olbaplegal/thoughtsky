@@ -78,7 +78,7 @@ class IsoDatesTest {
     fun trashShowsIsoDateWhenOn() {
         app.trashedNote("Velha.md", "Velha\ntexto", nov17)
         launch(iso = true)
-        go(Routes.TRASH)
+        app.openTrash()
         rule.onNodeWithText("2026-11-17").assertIsDisplayed()
     }
 
@@ -100,11 +100,10 @@ class IsoDatesTest {
         rule.onNodeWithText("3 dias atrás").assertIsDisplayed()
         assertEquals(0, isoDatesShown())
 
-        go(Routes.TRASH)
+        app.openTrash()
         rule.onNodeWithText("3 dias atrás").assertIsDisplayed()
         assertEquals(0, isoDatesShown())
 
-        rule.runOnUiThread { app.navController.popBackStack() }
         search("texto")
         rule.onNode(hasText("3 dias atrás")).assertIsDisplayed()
         assertEquals(0, isoDatesShown())

@@ -176,10 +176,7 @@ class RelockTimeScreensTest {
 
     // ---- trashed note ----
 
-    private fun openTrash() {
-        rule.runOnUiThread { app.navController.navigate(Routes.TRASH) }
-        rule.waitForIdle()
-    }
+    private fun openTrash() = app.openTrash()
 
     private fun tapOldSecret() {
         rule.onNode(hasText("Antigo") and hasAnyAncestor(hasTestTag(TRASH_LIST_TAG))).performClick()
@@ -194,7 +191,7 @@ class RelockTimeScreensTest {
         tapOldSecret()
         assertEquals(1, prompts())
         back()
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
 
         app.clock += 59_999
         tapOldSecret()
@@ -207,7 +204,7 @@ class RelockTimeScreensTest {
         app.authenticator.succeeds = false
         tapOldSecret()
         assertEquals(2, prompts())
-        assertEquals(Routes.TRASH, app.route)
+        app.assertOnTrashList()
         assertEquals(0, shown("senha velha"))
     }
 
