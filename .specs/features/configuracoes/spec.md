@@ -32,7 +32,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | Onde as opções ficam guardadas | No aparelho (Jetpack DataStore), fora da pasta das notas | São preferências do aparelho, não das notas (AD-001 continua valendo para as notas) | n |
 | Navegação | "Configurações" lista Geral, Tipografia, Temas e Privacidade; cada subtela tem voltar (‹) e fechar (✕), como nas fotos | Igual ao Bear | n |
 | Criar novas notas com | Opções "Texto" (nota vazia, padrão) e "Título 1" (a nota nova começa com `# ` e o cursor depois) | Padrão mantém o comportamento atual | n |
-| Ocultar markdown | Desligado por padrão; ligado, os símbolos (`#`, `**`, `_`, `~~`, `==`, `<u>`/`</u>`, `` ` ``) ficam invisíveis e sem largura em todas as linhas, menos na linha do cursor, onde aparecem como hoje (apagados) | Dá para editar a linha atual sem adivinhar os símbolos | n |
+| Ocultar markdown | **Ligado** por padrão (markdown vivo, ver `markdown-vivo/spec.md` LIVE-01); ligado, os símbolos (`**`, `_`, `*`, `~~`, `==`, `<u>`/`</u>`, `` ` ``) de uma marcação ficam invisíveis e sem largura, menos na marcação onde está o cursor (das bordas inclusive), onde aparecem apagados; o `#` de título aparece só com o cursor naquela linha; desligado, todos aparecem apagados | Escrever vendo só o texto formatado, como no Bear (antes: desligado por padrão e por linha do cursor) | n |
 | Autocompletar tags | Ligado por padrão; ao digitar `#` seguido de letras no editor, a barra acima do teclado mostra as tags existentes que começam com o digitado; tocar completa com a tag e um espaço | Mesma lógica das sugestões da busca | n |
 | Usar datas ISO 8601 | Desligado por padrão; ligado, a lista mostra a data de modificação como `2026-11-19` em vez de "Ontem", "2 h atrás" etc. | Pedido do Bear (foto 14) | n |
 | Mover tarefas concluídas para o fim | Desligado por padrão; ligado, ao marcar uma tarefa (`[ ]`→`[x]`) a linha vai para o fim do bloco contínuo de linhas de tarefa onde está; desmarcar não move | Igual ao Bear | n |
@@ -99,8 +99,8 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 **Acceptance Criteria**:
 
-1. The tela Geral SHALL mostrar as chaves "Ocultar markdown" (padrão desligada), "Autocompletar tags" (padrão ligada), "Usar datas ISO 8601" (padrão desligada) e "Mover tarefas concluídas para o fim" (padrão desligada).
-2. WHILE "Ocultar markdown" está ligada o editor SHALL desenhar os símbolos `#`, `**`, `_`, `~~`, `==`, `<u>`, `</u>` e `` ` `` sem cor e sem largura em todas as linhas exceto a do cursor.
+1. The tela Geral SHALL mostrar as chaves "Ocultar markdown" (padrão ligada), "Autocompletar tags" (padrão ligada), "Usar datas ISO 8601" (padrão desligada) e "Mover tarefas concluídas para o fim" (padrão desligada).
+2. WHILE "Ocultar markdown" está ligada o editor SHALL desenhar os símbolos `**`, `_`, `*`, `~~`, `==`, `<u>`, `</u>` e `` ` `` sem cor e sem largura em toda marcação que não contém o cursor, e o `#` de título em toda linha sem o cursor.
 3. WHILE "Ocultar markdown" está ligada o arquivo SHALL continuar com todos os símbolos (só o desenho muda).
 4. WHILE "Autocompletar tags" está ligada e o cursor está num termo do editor que começa com `#` seguido de ao menos uma letra, a barra acima do teclado SHALL mostrar as tags existentes que começam com o digitado.
 5. WHEN o usuário toca numa sugestão de tag no editor THEN o editor SHALL completar o termo com a tag e um espaço.
@@ -169,7 +169,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 ## Edge Cases
 
 - WHEN o modo claro/escuro do Android muda com o app aberto THEN o app SHALL manter o tema escolhido.
-- WHEN "Ocultar markdown" está ligada e o cursor sai de uma linha THEN os símbolos daquela linha SHALL sumir e os da nova linha do cursor SHALL aparecer.
+- WHEN "Ocultar markdown" está ligada e o cursor sai de uma marcação THEN os símbolos dela SHALL sumir e os da marcação onde o cursor entrou SHALL aparecer.
 - IF uma tarefa marcada já é a última do bloco THEN o editor SHALL não mover nada.
 - WHEN o tamanho da fonte está em 24 THEN o botão + SHALL ficar desabilitado (e − em 12); o mesmo vale nos limites dos outros ajustes.
 - IF não existe nenhuma tag nas notas THEN o autocompletar SHALL não mostrar a barra de sugestões.

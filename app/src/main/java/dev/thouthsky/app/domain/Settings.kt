@@ -36,11 +36,15 @@ enum class RelockAfter(val label: String, val millis: Long) {
     FIFTEEN_MINUTES("15 minutos", 15 * 60_000),
 }
 
-/** The user's preferences, kept on the device. The defaults keep the app as it was before them. */
+/**
+ * The user's preferences, kept on the device. The defaults keep the app as it was before them,
+ * except "Ocultar markdown", on by default since markdown vivo.
+ */
 data class Settings(
     val titleIcon: TitleIconChoice = TitleIconChoice.THIN_BARS,
     val newNoteStart: NewNoteStart = NewNoteStart.TEXT,
-    val hideMarkdown: Boolean = false,
+    /** "Ocultar markdown": on by default (markdown vivo, LIVE-01). */
+    val hideMarkdown: Boolean = true,
     val autocompleteTags: Boolean = true,
     val isoDates: Boolean = false,
     val moveDoneTasks: Boolean = false,

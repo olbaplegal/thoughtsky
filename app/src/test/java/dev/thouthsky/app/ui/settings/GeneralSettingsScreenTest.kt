@@ -92,7 +92,7 @@ class GeneralSettingsScreenTest {
         rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
         row("Texto").assertIsSelected()
         row("Título 1").assertIsNotSelected()
-        row("Ocultar markdown").assertIsOff()
+        row("Ocultar markdown").assertIsOn()
         row("Autocompletar tags").assertIsOn()
         row("Usar datas ISO 8601").assertIsOff()
         row("Mover tarefas concluídas para o fim").assertIsOff()
@@ -129,15 +129,15 @@ class GeneralSettingsScreenTest {
     @Test
     fun eachSwitchSavesItsValue() {
         row("Ocultar markdown").performClick()
-        assertStored(Settings(hideMarkdown = true))
+        assertStored(Settings(hideMarkdown = false))
         row("Autocompletar tags").performClick()
-        assertStored(Settings(hideMarkdown = true, autocompleteTags = false))
+        assertStored(Settings(hideMarkdown = false, autocompleteTags = false))
         row("Usar datas ISO 8601").performClick()
-        assertStored(Settings(hideMarkdown = true, autocompleteTags = false, isoDates = true))
+        assertStored(Settings(hideMarkdown = false, autocompleteTags = false, isoDates = true))
         row("Mover tarefas concluídas para o fim").performClick()
-        assertStored(Settings(hideMarkdown = true, autocompleteTags = false, isoDates = true, moveDoneTasks = true))
+        assertStored(Settings(hideMarkdown = false, autocompleteTags = false, isoDates = true, moveDoneTasks = true))
         rule.waitForIdle()
-        row("Ocultar markdown").assertIsOn()
+        row("Ocultar markdown").assertIsOff()
         row("Autocompletar tags").assertIsOff()
         row("Usar datas ISO 8601").assertIsOn()
         row("Mover tarefas concluídas para o fim").assertIsOn()
@@ -145,6 +145,6 @@ class GeneralSettingsScreenTest {
         row("Ocultar markdown").performClick()
         assertStored(Settings(autocompleteTags = false, isoDates = true, moveDoneTasks = true))
         rule.waitForIdle()
-        row("Ocultar markdown").assertIsOff()
+        row("Ocultar markdown").assertIsOn()
     }
 }

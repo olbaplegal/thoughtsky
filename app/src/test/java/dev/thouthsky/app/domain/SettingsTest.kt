@@ -15,7 +15,7 @@ class SettingsTest {
     private val changed = Settings(
         titleIcon = TitleIconChoice.H1_TEXT,
         newNoteStart = NewNoteStart.HEADING1,
-        hideMarkdown = true,
+        hideMarkdown = false,
         autocompleteTags = false,
         isoDates = true,
         moveDoneTasks = true,
@@ -27,12 +27,12 @@ class SettingsTest {
         relockAfter = RelockAfter.FIVE_MINUTES,
     )
 
-    // Spec Assumptions: padrões de cada opção (com o padrão o app fica igual a hoje)
+    // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)
     @Test
     fun defaultsAreTheSpecDefaults() {
         assertEquals(TitleIconChoice.THIN_BARS, defaults.titleIcon)
         assertEquals(NewNoteStart.TEXT, defaults.newNoteStart)
-        assertFalse(defaults.hideMarkdown)
+        assertTrue(defaults.hideMarkdown)
         assertTrue(defaults.autocompleteTags)
         assertFalse(defaults.isoDates)
         assertFalse(defaults.moveDoneTasks)
@@ -91,7 +91,7 @@ class SettingsTest {
 
     @Test
     fun mistypedHideMarkdownIsDefault() {
-        assertEquals(changed.copy(hideMarkdown = false), settingsFrom(storedWith(SettingsKeys.HIDE_MARKDOWN, "true")))
+        assertEquals(changed.copy(hideMarkdown = true), settingsFrom(storedWith(SettingsKeys.HIDE_MARKDOWN, "false")))
     }
 
     @Test

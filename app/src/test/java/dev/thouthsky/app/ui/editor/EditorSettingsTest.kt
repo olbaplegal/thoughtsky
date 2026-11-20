@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
@@ -233,14 +234,48 @@ class EditorSettingsTest {
         assertEquals(markdown, File(app.root, "Ideias.md").readText())
     }
 
-    // GER-03 AC 1 (padrão desligado): os símbolos aparecem em todas as linhas
+    // GER-03 AC 1 + LIVE-01 AC 6 (padrão ligado): sem mexer nas opções, os ** de uma marcação fechada
+    // somem com o cursor fora dela e aparecem com o cursor dentro
     @Test
-    fun symbolsShowOnEveryLineByDefault() {
+    fun closedMarkupIsHiddenByDefaultUntilTheCursorIsInIt() {
         app.note("Ideias.md", markdown)
         app.launch()
         openNote("Ideias.md")
         moveCursor(markdown.length)
+        assertTrue("** hidden with the cursor elsewhere", width(bold) < 0.5f && width(bold + 1) < 0.5f)
+        assertTrue("# hidden off its line", width(0) < 0.5f)
+        moveCursor(bold + 3)
+        assertTrue("** shown with the cursor inside", width(bold) > 1f && width(bold + 1) > 1f)
+    }
+
+    // LIVE-02 AC 1 + LIVE-01 AC 7: `**negr` sem fechamento já aparece em negrito; o arquivo guarda os símbolos
+    @Test
+    fun openBoldIsDrawnBoldAndTheFileKeepsTheSymbols() {
+        val open = "Nota\nescrevo **negr"
+        app.note("Nota.md", open)
+        app.launch()
+        openNote("Nota.md")
+        moveCursor(open.length)
+        val shown = fieldLayout().layoutInput.text
+        val start = open.indexOf("negr")
+        (start until open.length).forEach { i ->
+            assertTrue("bold @$i", shown.spanStyles.any { it.start <= i && i < it.end && it.item.fontWeight == FontWeight.Bold })
+        }
+        assertTrue("open ** stays visible", width(open.indexOf("**")) > 1f)
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(open)
+        pressBack()
+        assertEquals(open, File(app.root, "Nota.md").readText())
+    }
+
+    // LIVE-01 AC 6: com a opção desligada todos os símbolos aparecem, como antes
+    @Test
+    fun withTheOptionOffEverySymbolShows() {
+        app.note("Ideias.md", markdown)
+        app.launch()
+        settings { it.copy(hideMarkdown = false) }
+        openNote("Ideias.md")
+        moveCursor(markdown.length)
         assertTrue(width(0) > 1f)
-        assertTrue(width(bold) > 1f)
+        assertTrue(width(bold) > 1f && width(bold + 1) > 1f)
     }
 }

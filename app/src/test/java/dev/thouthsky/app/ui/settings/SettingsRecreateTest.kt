@@ -2,6 +2,7 @@ package dev.thouthsky.app.ui.settings
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -72,7 +73,7 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().performClick()
         rule.onNodeWithText("Título 1").performScrollTo().performClick()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().performClick()
-        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.HEADING1, hideMarkdown = true)
+        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.HEADING1, hideMarkdown = false)
         assertStored(expected)
 
         recreate()
@@ -81,7 +82,7 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().assertIsSelected()
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.THIN_BARS)).performScrollTo().assertIsNotSelected()
         rule.onNodeWithText("Título 1").performScrollTo().assertIsSelected()
-        rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOn()
+        rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOff()
         assertEquals(expected, stored)
     }
 
