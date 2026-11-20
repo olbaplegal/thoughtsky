@@ -332,11 +332,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ligado mostra `AAAA-MM-DD` na lista, na lixeira e na busca; desligado mostra a data relativa
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ligado mostra `AAAA-MM-DD` na lista, na lixeira e na busca; desligado mostra a data relativa
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): datas iso na lista`
 
 ---

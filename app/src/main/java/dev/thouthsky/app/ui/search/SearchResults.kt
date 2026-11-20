@@ -34,7 +34,8 @@ import dev.thouthsky.app.domain.SearchHit
 import dev.thouthsky.app.ui.notes.LOCKED_DESCRIPTION
 import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import dev.thouthsky.app.ui.notes.PINNED_DESCRIPTION
-import dev.thouthsky.app.ui.notes.relativeDate
+import dev.thouthsky.app.ui.LocalSettings
+import dev.thouthsky.app.ui.notes.listDate
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
@@ -133,7 +134,7 @@ private fun ResultItem(hit: SearchHit, pinned: Boolean, now: Long, onClick: () -
                     Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(relativeDate(hit.note.modifiedAt, now), fontSize = 12.sp, color = colors.secondary)
+                Text(listDate(hit.note.modifiedAt, now, iso = LocalSettings.current.isoDates), fontSize = 12.sp, color = colors.secondary)
             }
         }
         HorizontalDivider(color = colors.divider)

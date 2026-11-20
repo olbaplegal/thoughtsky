@@ -20,6 +20,7 @@ import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.authenticateToUnlock
 import dev.thouthsky.app.ui.openWithUnlock
+import dev.thouthsky.app.ui.LocalSettings
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -376,7 +377,7 @@ internal fun NoteItem(
                     Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(relativeDate(note.modifiedAt, now), fontSize = 12.sp, color = colors.secondary)
+                Text(listDate(note.modifiedAt, now, iso = LocalSettings.current.isoDates), fontSize = 12.sp, color = colors.secondary)
             }
         }
         HorizontalDivider(color = colors.divider)
