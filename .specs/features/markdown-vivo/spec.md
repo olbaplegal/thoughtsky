@@ -29,6 +29,7 @@ Testando no celular, o usuário pediu que o editor se comporte como o Bear ao es
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Símbolos ocultos | Passa a ser o comportamento padrão do editor: a opção "Ocultar markdown" em Configurações › Geral vem **ligada** por padrão; desligada, os símbolos aparecem sempre (apagados), como antes | Pedido do usuário; a opção continua para quem prefere ver tudo | n |
+| Aparelhos que já salvaram a opção | Quem já gravou "Ocultar markdown" (ligado ou desligado) antes desta versão mantém o valor salvo; o novo padrão vale para quem nunca salvou | Não mudar sozinho uma escolha já gravada; o usuário confirmou que o markdown vivo funciona no celular dele (2026-11-20) | y |
 | Quando um símbolo aparece | Só quando o cursor está dentro da marcação, contando as bordas (do primeiro caractere do símbolo de abertura até logo depois do símbolo de fechamento); para `#`/`##`/`###` de título, quando o cursor está naquela linha de título | "Se o cursor estiver nele, aparece" | n |
 | Símbolos tratados | `**`, `_`, `*` (itálico), `~~`, `==`, `<u>`/`</u>`, `` ` `` e o `#` de título; o `#` de tag continua sempre visível | Mesmos símbolos do realce atual | n |
 | Marcação aberta sem fechamento | O estilo vale do símbolo de abertura até o fim da linha (o texto da linha seguinte não é afetado); o símbolo de abertura aparece apagado enquanto não houver fechamento | "Fica em negrito até fechar a sintaxe" sem tomar a nota inteira | n |

@@ -1,5 +1,8 @@
 package dev.thouthsky.app.data
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.ThemeId
@@ -11,6 +14,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -76,5 +81,31 @@ class SettingsStoreTest {
         assertEquals(Settings(isoDates = true), store.settings.value)
         runBlocking { store.update { it.copy(isoDates = false, margin = 24) } }
         assertEquals(Settings(margin = 24), store.settings.value)
+    }
+
+    /** Writes [hideMarkdown] to [file] the way an earlier version of the app left it. */
+    private fun storedBefore(hideMarkdown: Boolean) {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val old = PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
+        runBlocking { old.edit { it[booleanPreferencesKey("hideMarkdown")] = hideMarkdown } }
+        scope.close()
+    }
+
+    // markdown-vivo (aparelhos que já salvaram a opção): "Ocultar markdown" desligado e já gravado
+    // continua desligado, também depois de mudar outra opção
+    @Test
+    fun storedHideMarkdownOffIsKept() {
+        storedBefore(hideMarkdown = false)
+        val (store, _) = open()
+        assertFalse(store.settings.value.hideMarkdown)
+        runBlocking { store.update { it.copy(fontSize = 20) } }
+        assertFalse(store.settings.value.hideMarkdown)
+    }
+
+    // markdown-vivo + LIVE-01 AC 6: sem nada gravado, "Ocultar markdown" vem ligado
+    @Test
+    fun nothingStoredGivesHideMarkdownOn() {
+        val (store, _) = open()
+        assertTrue(store.settings.value.hideMarkdown)
     }
 }
