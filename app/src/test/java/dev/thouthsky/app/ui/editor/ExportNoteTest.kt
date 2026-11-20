@@ -153,6 +153,28 @@ class ExportNoteTest {
         assertOriginalIntact()
     }
 
+    // EXP-01 AC 5: o Android recusar o arquivo (SecurityException) também mostra a mensagem, sem fechar o app
+    @Test
+    fun providerRefusalShowsCouldNotExport() {
+        openNote()
+        creator.failOpenWith = SecurityException("no permission")
+        export("Texto (.txt)")
+        rule.onNodeWithText("Não foi possível exportar.").assertIsDisplayed()
+        assertEquals(0, app.count("Exportado"))
+        assertOriginalIntact()
+    }
+
+    // EXP-01 AC 5: sem app para "Salvar como" (ActivityNotFoundException) também mostra a mensagem
+    @Test
+    fun missingPickerShowsCouldNotExport() {
+        openNote()
+        creator.failOpenWith = android.content.ActivityNotFoundException("no document provider")
+        export("PDF")
+        rule.onNodeWithText("Não foi possível exportar.").assertIsDisplayed()
+        assertEquals(0, app.count("Exportado"))
+        assertOriginalIntact()
+    }
+
     // EXP-01 edge case: caracteres proibidos no título viram "-" no nome sugerido (a regra do .md)
     @Test
     fun forbiddenCharactersInTitleBecomeDashes() {

@@ -15,8 +15,12 @@ class FakeDocumentCreator(private val dir: File) : DocumentCreator {
     /** When true, the chosen file cannot be written. */
     var failWrite = false
 
+    /** Error thrown when the picker cannot open or the provider refuses the file (e.g. SecurityException). */
+    var failOpenWith: RuntimeException? = null
+
     override suspend fun create(suggestedName: String, mime: String): OutputStream? {
         requests += suggestedName to mime
+        failOpenWith?.let { throw it }
         if (cancel) return null
         if (failWrite) return object : OutputStream() {
             override fun write(b: Int) = throw IOException("disk full")

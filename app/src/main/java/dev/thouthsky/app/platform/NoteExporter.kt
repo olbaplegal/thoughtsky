@@ -1,5 +1,6 @@
 package dev.thouthsky.app.platform
 
+import android.content.ActivityNotFoundException
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
@@ -66,6 +67,10 @@ class NoteExporter(
             creator.create(exportFileName(titleOf(text), format), format.mime) ?: return ExportResult.CANCELLED
         } catch (e: IOException) {
             return ExportResult.FAILED
+        } catch (e: SecurityException) {
+            return ExportResult.FAILED // the provider refused the chosen file
+        } catch (e: ActivityNotFoundException) {
+            return ExportResult.FAILED // no app to "Salvar como"
         }
         return try {
             withContext(ioDispatcher) {
@@ -82,6 +87,8 @@ class NoteExporter(
             }
             ExportResult.EXPORTED
         } catch (e: IOException) {
+            ExportResult.FAILED
+        } catch (e: SecurityException) {
             ExportResult.FAILED
         }
     }
