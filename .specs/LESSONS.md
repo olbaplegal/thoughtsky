@@ -8,7 +8,17 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-005 - Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
+- features: notas-nucleo, busca
+- evidence: NOTA-05 AC9 (spec) (+1 more)
+- last seen: 2026-11-20T02:45:49Z
+
+### L-006 - When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal
+- signal: `spec_deviation` · recurrence: 2 feature(s) · scope: `ui` · harmful: 0
+- features: notas-nucleo, busca
+- evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui) (+1 more)
+- last seen: 2026-11-20T02:45:49Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -36,18 +46,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
 - features: notas-nucleo
 - evidence: NOTA-01 AC1 app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:134 (ui)
-- last seen: 2026-11-18T20:43:39Z
-
-### L-005 - Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: notas-nucleo
-- evidence: NOTA-05 AC9 (spec)
-- last seen: 2026-11-18T20:43:39Z
-
-### L-006 - When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal
-- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
-- features: notas-nucleo
-- evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)
 - last seen: 2026-11-18T20:43:39Z
 
 ### L-007 - Check that components named in the design match the interaction the spec criterion describes before writing tasks
@@ -79,6 +77,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: editor-categorias
 - evidence: validation.md S11 app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:43 (ui)
 - last seen: 2026-11-19T14:58:49Z
+
+### L-012 - When a per-note protection and a content-derived filter both apply, state in the spec which one wins for protected notes
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: busca
+- evidence: validation.md G1 SRCH-05 AC1 vs SRCH-07 AC2 domain/Search.kt:96-98 (spec)
+- last seen: 2026-11-20T02:45:49Z
 
 ## Quarantined (failed when applied - ignore)
 

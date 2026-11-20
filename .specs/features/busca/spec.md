@@ -33,7 +33,7 @@ Com o número de notas crescendo, achar uma nota só pela lista e pelas tags fic
 | Várias palavras | A nota precisa conter todas as palavras, em qualquer ordem e posição | Comportamento comum de busca | n |
 | Quando busca | A cada letra digitada | Lista pequena em memória; resposta imediata | n |
 | Ordem dos resultados | Fixadas primeiro e, em cada grupo, mais recente primeiro (mesma regra da lista) | Consistência com a lista | n |
-| Trecho do resultado | Até 2 linhas do texto (fora o título) começando pouco antes da primeira ocorrência, sem símbolos markdown; se o termo só aparece no título, a prévia normal | Mostra o contexto do termo | n |
+| Trecho do resultado | Texto sem markdown (fora o título) começando até 30 caracteres antes da primeira ocorrência, ajustado ao início de uma palavra, com "…" na frente quando cortado; no máximo 200 caracteres (contando o "…"), exibido em até 2 linhas; se o termo só aparece no título (ou com o filtro "Só títulos"), a prévia normal | Mostra o contexto do termo; regra definida no design e trazida ao spec após a validação | n |
 | Destaque | Fundo na cor de destaque (preenchimento) atrás de cada ocorrência, no título e no trecho | Tela I do design | n |
 | Notas bloqueadas | Só casam pelo título; o resultado mostra o cadeado e "Nota bloqueada" no lugar do trecho; abrir pede a autenticação | Lição L-008: proteção vale em toda tela que lista notas | n |
 | Filtros | Chips "Tudo", "Só títulos" e "Tarefas" (notas com tarefa aberta); um ativo por vez; "Tudo" por padrão | Tela I sem "Com imagem" | n |
@@ -159,16 +159,16 @@ Com o número de notas crescendo, achar uma nota só pela lista e pelas tags fic
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SRCH-01 | P1: Abrir e fechar (AC 1–4) | Execute | Implementing |
-| SRCH-02 | P1: Buscar — casamento, acentos, ordem, contagem, lixeira (AC 1–4, 11) | Execute | Implementing |
-| SRCH-03 | P1: Buscar — trecho, prévia, destaque (AC 5–7) | Execute | Implementing |
-| SRCH-04 | P1: Buscar — abrir, vazio, sem resultados (AC 8–10) | Execute | Implementing |
-| SRCH-05 | P1: Notas bloqueadas (AC 1–3) | Execute | Implementing |
-| SRCH-06 | P2: Filtros (AC 1–4) | Execute | Implementing |
-| SRCH-07 | P2: Atalhos — `#tag` e `@` (AC 1–3, 7) | Execute | Implementing |
-| SRCH-08 | P2: Atalhos — barra e sugestões (AC 4–6) | Execute | Implementing |
+| SRCH-01 | P1: Abrir e fechar (AC 1–4) | Execute | Verified |
+| SRCH-02 | P1: Buscar — casamento, acentos, ordem, contagem, lixeira (AC 1–4, 11) | Execute | Verified |
+| SRCH-03 | P1: Buscar — trecho, prévia, destaque (AC 5–7) | Execute | Verified |
+| SRCH-04 | P1: Buscar — abrir, vazio, sem resultados (AC 8–10) | Execute | Verified |
+| SRCH-05 | P1: Notas bloqueadas (AC 1–3) | Execute | Verified |
+| SRCH-06 | P2: Filtros (AC 1–4) | Execute | Verified |
+| SRCH-07 | P2: Atalhos — `#tag` e `@` (AC 1–3, 7) | Execute | Verified |
+| SRCH-08 | P2: Atalhos — barra e sugestões (AC 4–6) | Execute | Verified |
 
-**Coverage:** 8 total, 0 mapped to tasks, 8 unmapped ⚠️
+**Coverage:** 8 total, 8 mapped to tasks, 0 unmapped
 
 ---
 

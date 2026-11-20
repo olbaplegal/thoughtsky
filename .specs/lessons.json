@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 12,
+  "next_id": 13,
   "lessons": [
     {
       "id": "L-001",
@@ -83,17 +83,19 @@
       "text": "Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer",
       "signal": "spec_precision_gap",
       "scope": "spec",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "notas-nucleo"
+        "notas-nucleo",
+        "busca"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "NOTA-05 AC9 (spec)"
+        "NOTA-05 AC9 (spec)",
+        "validation.md G4 SRCH-03 AC5 (spec)"
       ],
       "created": "2026-11-18T20:43:39Z",
-      "last_seen": "2026-11-18T20:43:39Z"
+      "last_seen": "2026-11-20T02:45:49Z"
     },
     {
       "id": "L-006",
@@ -101,17 +103,19 @@
       "text": "When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal",
       "signal": "spec_deviation",
       "scope": "ui",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "notas-nucleo"
+        "notas-nucleo",
+        "busca"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)"
+        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)",
+        "app/src/main/java/dev/thouthsky/app/ui/search/SearchScreen.kt:68 SPEC_DEVIATION SRCH-08 AC4 (ui)"
       ],
       "created": "2026-11-18T20:43:39Z",
-      "last_seen": "2026-11-18T20:43:39Z"
+      "last_seen": "2026-11-20T02:45:49Z"
     },
     {
       "id": "L-007",
@@ -202,6 +206,24 @@
       ],
       "created": "2026-11-19T14:58:49Z",
       "last_seen": "2026-11-19T14:58:49Z"
+    },
+    {
+      "id": "L-012",
+      "key": "spec_precision_gap::when a per note protection and a content derived filter both apply state in the spec which one wins for protected notes",
+      "text": "When a per-note protection and a content-derived filter both apply, state in the spec which one wins for protected notes",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "busca"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G1 SRCH-05 AC1 vs SRCH-07 AC2 domain/Search.kt:96-98 (spec)"
+      ],
+      "created": "2026-11-20T02:45:49Z",
+      "last_seen": "2026-11-20T02:45:49Z"
     }
   ]
 }
