@@ -3,6 +3,7 @@ package dev.thouthsky.app.ui.editor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +16,17 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -44,24 +50,46 @@ fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit, mor
     ) {
         CircleIconButton(ThouthskyIcons.Back, "Voltar", onBack)
         Spacer(Modifier.weight(1f))
+        val pill = RoundedCornerShape(PILL_RADIUS)
         Row(
             Modifier
-                .height(44.dp)
-                .background(colors.surface, RoundedCornerShape(22.dp))
-                .border(1.dp, colors.divider, RoundedCornerShape(22.dp))
-                .padding(horizontal = 4.dp),
+                .height(PILL_HEIGHT)
+                .clip(pill)
+                .background(colors.surface, pill)
+                .border(1.dp, colors.divider, pill)
+                .testTag(EDITOR_PILL_TAG),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onInfo, modifier = Modifier.size(44.dp)) {
-                Icon(ThouthskyIcons.Info, contentDescription = "Informações", tint = colors.text, modifier = Modifier.size(20.dp))
-            }
+            PillHalf(ThouthskyIcons.Info, "Informações", RoundedCornerShape(topStart = PILL_RADIUS, bottomStart = PILL_RADIUS), onInfo)
             Box {
-                IconButton(onClick = onMore, modifier = Modifier.size(44.dp)) {
-                    Icon(ThouthskyIcons.More, contentDescription = "Mais opções", tint = colors.text, modifier = Modifier.size(20.dp))
-                }
+                PillHalf(ThouthskyIcons.More, "Mais opções", RoundedCornerShape(topEnd = PILL_RADIUS, bottomEnd = PILL_RADIUS), onMore)
                 moreMenu()
             }
         }
+    }
+}
+
+const val EDITOR_PILL_TAG = "editor_pill"
+private val PILL_HEIGHT = 44.dp
+private val PILL_RADIUS = 22.dp
+
+/**
+ * One half of the (i) ⋮ pill: the whole half is the touch target, and the bounded ripple is
+ * clipped to [shape] (rounded on the pill's outer side, square in the middle), so the touch
+ * effect never leaks out of the pill on any device.
+ */
+@Composable
+private fun PillHalf(icon: ImageVector, description: String, shape: Shape, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        Modifier
+            .size(width = 48.dp, height = PILL_HEIGHT)
+            .clip(shape)
+            .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = ThouthskyTheme.colors.text, modifier = Modifier.size(20.dp))
     }
 }
 

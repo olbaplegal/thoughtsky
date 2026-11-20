@@ -1,7 +1,9 @@
 package dev.thouthsky.app.ui.editor
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import dev.thouthsky.app.ui.TestApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,6 +81,26 @@ class EditorTopBarTest {
         val more = rule.onNodeWithContentDescription("Mais opções").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertTrue(back.right < info.left)
         assertTrue(info.right <= more.left)
+    }
+
+    // LIVE-03 AC 1: (i) e ⋮ são cada um uma metade da pílula — juntos ocupam toda a largura — com pelo menos
+    // 44 dp de toque, e cada metade é um botão
+    @Test
+    fun infoAndMoreAreTheTwoHalvesOfThePill() {
+        openNewNote()
+        val min = with(rule.density) { 44.dp.toPx() }
+        val pill = rule.onNodeWithTag(EDITOR_PILL_TAG).fetchSemanticsNode().boundsInRoot
+        val nodes = listOf("Informações", "Mais opções").map { rule.onNodeWithContentDescription(it).fetchSemanticsNode() }
+        val (info, more) = nodes.map { it.boundsInRoot }
+        listOf(info, more).forEach {
+            assertTrue("width ${it.width} >= $min", it.width >= min - 0.5f)
+            assertTrue("height ${it.height} >= $min", it.height >= min - 0.5f)
+        }
+        assertEquals(pill.left, info.left, 0.5f)
+        assertEquals(info.right, more.left, 0.5f)
+        assertEquals(pill.right, more.right, 0.5f)
+        assertEquals(info.width, more.width, 0.5f)
+        nodes.forEach { assertEquals(Role.Button, it.config[SemanticsProperties.Role]) }
     }
 
     // EDTOP-01 AC 2, replaced by INFO-01 AC 1 + AC 7: tocar em (i) abre o painel da nota, sem "Em breve"

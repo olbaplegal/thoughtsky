@@ -108,11 +108,11 @@ Testando no celular, o usuário pediu que o editor se comporte como o Bear ao es
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LIVE-01 | P1: Símbolos só onde se está editando (AC 1–7) | Design | Pending |
-| LIVE-02 | P1: Efeito ao abrir a marcação (AC 1–5) | Design | Pending |
-| LIVE-03 | P2: Toque em (i) e ⋮ (AC 1–2) | Design | Pending |
+| LIVE-01 | P1: Símbolos só onde se está editando (AC 1–7) | Execute | Implementing |
+| LIVE-02 | P1: Efeito ao abrir a marcação (AC 1–5) | Execute | Implementing |
+| LIVE-03 | P2: Toque em (i) e ⋮ (AC 1–2) | Execute | Implementing |
 
-**Coverage:** 3 total, 0 mapped to tasks, 3 unmapped ⚠️
+**Coverage:** 3 total, 3 mapped to steps (inline plan S1–S4), 0 unmapped
 
 ---
 
