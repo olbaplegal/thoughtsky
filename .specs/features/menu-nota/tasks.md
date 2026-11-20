@@ -60,12 +60,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: ARQ-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: arquivar grava `"archived"` no `.thouthsky.json`; JSON antigo sem a chave lê vazio; renomear, lixeira, restaurar (com colisão), apagar para sempre e esvaziar levam/removem a marca; `.md` intacto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: arquivar grava `"archived"` no `.thouthsky.json`; JSON antigo sem a chave lê vazio; renomear, lixeira, restaurar (com colisão), apagar para sempre e esvaziar levam/removem a marca; `.md` intacto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): marca de nota arquivada`
+**Status**: ✅ Complete
 
 ---
 

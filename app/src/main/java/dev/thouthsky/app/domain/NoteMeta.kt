@@ -4,27 +4,36 @@ package dev.thouthsky.app.domain
 const val TRASH_PREFIX = ".lixeira/"
 
 /**
- * Pinned and locked notes, by file name. Notes in the trash are keyed as `.lixeira/<name>`
+ * Pinned, locked and archived notes, by file name. Notes in the trash are keyed as `.lixeira/<name>`
  * so they never collide with a live note of the same name.
  */
 data class NoteMeta(
     val pinned: Set<String> = emptySet(),
     val locked: Set<String> = emptySet(),
+    val archived: Set<String> = emptySet(),
 ) {
     fun isPinned(name: String) = name in pinned
 
     fun isLocked(name: String) = name in locked
 
+    fun isArchived(name: String) = name in archived
+
     fun withPinned(name: String, on: Boolean) = copy(pinned = pinned.toggled(name, on))
 
     fun withLocked(name: String, on: Boolean) = copy(locked = locked.toggled(name, on))
 
-    /** Moves both marks of [from] to [to]. */
-    fun renamed(from: String, to: String) =
-        copy(pinned = pinned.moved(from, to), locked = locked.moved(from, to))
+    fun withArchived(name: String, on: Boolean) = copy(archived = archived.toggled(name, on))
 
-    /** Drops both marks of [name]. */
-    fun removed(name: String) = copy(pinned = pinned - name, locked = locked - name)
+    /** Moves every mark of [from] to [to]. */
+    fun renamed(from: String, to: String) =
+        copy(pinned = pinned.moved(from, to), locked = locked.moved(from, to), archived = archived.moved(from, to))
+
+    /** Drops every mark of [name]. */
+    fun removed(name: String) = copy(pinned = pinned - name, locked = locked - name, archived = archived - name)
+
+    /** Keeps only the marks whose name satisfies [keep]. */
+    fun filterNames(keep: (String) -> Boolean) =
+        NoteMeta(pinned.filter(keep).toSet(), locked.filter(keep).toSet(), archived.filter(keep).toSet())
 
     private fun Set<String>.toggled(name: String, on: Boolean) = if (on) this + name else this - name
 

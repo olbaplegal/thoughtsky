@@ -76,4 +76,21 @@ class MetaStoreTest {
         assertEquals(listOf(".thouthsky.json"), root.list()!!.toList())
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", file.readText())
     }
+
+    // Menu-nota ARQ-01 AC 1: arquivar grava "archived" no .thouthsky.json (ida e volta)
+    @Test
+    fun writesAndReadsArchived() {
+        val meta = NoteMeta(pinned = setOf("A.md"), archived = setOf("Velha.md", ".lixeira/X.md"))
+        store.write(meta)
+        assertEquals("""{"version":1,"pinned":["A.md"],"locked":[],"archived":[".lixeira/X.md","Velha.md"]}""", file.readText())
+        assertEquals(meta, store.read())
+    }
+
+    // Menu-nota design: arquivo antigo, sem a chave "archived", lê com o conjunto vazio
+    @Test
+    fun oldFileWithoutArchivedKeyReadsEmptyArchived() {
+        file.writeText("""{"version":1,"pinned":["A.md"],"locked":["B.md"]}""")
+        assertEquals(NoteMeta(pinned = setOf("A.md"), locked = setOf("B.md")), store.read())
+        assertEquals(emptySet<String>(), store.read().archived)
+    }
 }

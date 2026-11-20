@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 /**
  * In-memory view of the notes folder. The files are the source of truth: every write goes
  * through here, serialized by a [Mutex], and the lists are re-read right after.
- * Pinned/locked marks live in `.thouthsky.json` ([MetaStore]) and follow renames, trash and restore.
+ * Pinned/locked/archived marks live in `.thouthsky.json` ([MetaStore]) and follow renames, trash and restore.
  */
 class NoteRepository(
     private val store: NoteFileStore,
@@ -38,7 +38,7 @@ class NoteRepository(
 
     private val _meta = MutableStateFlow(NoteMeta())
     /**
-     * Pinned and locked notes (trashed ones as `.lixeira/<name>`). Records of notes that do not
+     * Pinned, locked and archived notes (trashed ones as `.lixeira/<name>`). Records of notes that do not
      * exist are left out here but kept in the file.
      */
     val meta: StateFlow<NoteMeta> = _meta.asStateFlow()
@@ -93,6 +93,15 @@ class NoteRepository(
         reload()
     }
 
+    /**
+     * Archives or unarchives a note in `.thouthsky.json`; the `.md` is not touched.
+     * @throws java.io.IOException when the file cannot be written.
+     */
+    suspend fun setArchived(fileName: String, on: Boolean) = locked {
+        updateMeta { it.withArchived(fileName, on) }
+        reload()
+    }
+
     /** Moves a note to `.lixeira/` and returns its name there (needed by [undoTrash]). */
     suspend fun trash(fileName: String): String = locked {
         store.moveToTrash(fileName).also { trashed ->
@@ -125,12 +134,7 @@ class NoteRepository(
 
     suspend fun emptyTrash() = locked {
         store.emptyTrash()
-        updateMeta { meta ->
-            NoteMeta(
-                pinned = meta.pinned.filterNot { it.startsWith(TRASH_PREFIX) }.toSet(),
-                locked = meta.locked.filterNot { it.startsWith(TRASH_PREFIX) }.toSet(),
-            )
-        }
+        updateMeta { meta -> meta.filterNames { !it.startsWith(TRASH_PREFIX) } }
         reload()
     }
 
@@ -151,6 +155,6 @@ class NoteRepository(
         val stored = metaStore.read()
         _notes.value = notes
         _trash.value = trash
-        _meta.value = NoteMeta(pinned = stored.pinned intersect existing, locked = stored.locked intersect existing)
+        _meta.value = stored.filterNames { it in existing }
     }
 }

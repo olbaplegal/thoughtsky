@@ -70,4 +70,38 @@ class NoteMetaTest {
         assertEquals(NoteMeta(pinned = setOf("Nota 2.md"), locked = setOf("Nota 2.md")), restored)
         assertEquals(NoteMeta(), meta.removed(".lixeira/Nota.md"))
     }
+
+    // Menu-nota ARQ-01 AC 1, 6: marcar e desmarcar arquivada, sem tocar nas outras marcas
+    @Test
+    fun withArchivedMarksAndUnmarks() {
+        val archived = NoteMeta(pinned = setOf("Nota.md")).withArchived("Nota.md", true)
+        assertEquals(NoteMeta(pinned = setOf("Nota.md"), archived = setOf("Nota.md")), archived)
+        assertTrue(archived.isArchived("Nota.md"))
+        assertTrue(archived.isPinned("Nota.md"))
+        assertFalse(archived.isArchived("Outra.md"))
+
+        val unarchived = archived.withArchived("Nota.md", false)
+        assertEquals(NoteMeta(pinned = setOf("Nota.md")), unarchived)
+        assertFalse(unarchived.isArchived("Nota.md"))
+    }
+
+    // Menu-nota ARQ-01 AC 8: renomear leva a marca de arquivada; apagar remove
+    @Test
+    fun renamedAndRemovedHandleArchived() {
+        val meta = NoteMeta(archived = setOf("Velho.md", "Outra.md"), locked = setOf("Velho.md"))
+        assertEquals(
+            NoteMeta(archived = setOf("Novo.md", "Outra.md"), locked = setOf("Novo.md")),
+            meta.renamed("Velho.md", "Novo.md"),
+        )
+        assertEquals(NoteMeta(archived = setOf("Outra.md")), meta.removed("Velho.md"))
+    }
+
+    // Menu-nota ARQ-01 AC 8: lixeira e restauração com `.lixeira/` levam a marca de arquivada
+    @Test
+    fun archivedFollowsTrashPrefix() {
+        val trashed = NoteMeta(archived = setOf("Nota.md")).renamed("Nota.md", ".lixeira/Nota.md")
+        assertEquals(NoteMeta(archived = setOf(".lixeira/Nota.md")), trashed)
+        assertFalse(trashed.isArchived("Nota.md"))
+        assertEquals(NoteMeta(archived = setOf("Nota 2.md")), trashed.renamed(".lixeira/Nota.md", "Nota 2.md"))
+    }
 }

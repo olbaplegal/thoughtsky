@@ -497,4 +497,115 @@ class NoteRepositoryTest {
         assertEquals(listOf("a.md", "tag.md"), mdNames())
         assertEquals("#tag", fileText("tag.md"))
     }
+
+    // Menu-nota (T1): marca de arquivada
+
+    // ARQ-01 AC 1, 6, 7: arquivar grava "archived", desarquivar remove; o .md não muda
+    @Test
+    fun setArchivedWritesMetaFileAndLeavesMdUntouched() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Velha\ntexto")
+        val md = File(root, "Velha.md")
+        md.setLastModified(1_000_000L)
+        val bytesBefore = md.readBytes()
+
+        repo.setArchived("Velha.md", true)
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Velha.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf("Velha.md")), repo.meta.value)
+        assertTrue(bytesBefore.contentEquals(md.readBytes()))
+        assertEquals(1_000_000L, md.lastModified())
+
+        repo.setArchived("Velha.md", false)
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(), repo.meta.value)
+        assertTrue(bytesBefore.contentEquals(md.readBytes()))
+        assertEquals(1_000_000L, md.lastModified())
+    }
+
+    // ARQ-01 AC 8: renomear pelo título mantém arquivada sob o novo nome
+    @Test
+    fun renamingByTitleKeepsArchivedUnderNewName() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        val first = repo.save(null, "Rascunho\ntexto")!!
+        repo.setArchived(first, true)
+        assertEquals("Plano.md", repo.save(first, "Plano\ntexto"))
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Plano.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf("Plano.md")), repo.meta.value)
+    }
+
+    // ARQ-01 AC 8: lixeira e restaurar (com colisão " 2") levam a marca de arquivada
+    @Test
+    fun trashAndRestoreWithCollisionKeepsArchived() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "Nota\narquivada")
+        repo.setArchived("Nota.md", true)
+
+        assertEquals("Nota.md", repo.trash("Nota.md"))
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":[".lixeira/Nota.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf(".lixeira/Nota.md")), repo.meta.value)
+
+        repo.save(null, "Nota\noutra")
+        assertEquals("Nota 2.md", repo.restore("Nota.md"))
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Nota 2.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf("Nota 2.md")), repo.meta.value)
+    }
+
+    // ARQ-01 AC 8: desfazer a lixeira (com colisão na lixeira) volta arquivada ao nome original
+    @Test
+    fun trashWithCollisionAndUndoKeepsArchived() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(trashDir, "Nota.md").writeText("antiga na lixeira")
+        repo.save(null, "Nota\ntexto")
+        repo.setArchived("Nota.md", true)
+
+        val trashed = repo.trash("Nota.md")
+        assertEquals("Nota 2.md", trashed)
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":[".lixeira/Nota 2.md"]}""", metaJson())
+
+        assertEquals("Nota.md", repo.undoTrash(trashed, "Nota.md"))
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Nota.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf("Nota.md")), repo.meta.value)
+    }
+
+    // ARQ-01 AC 8: apagar para sempre e esvaziar a lixeira removem a marca de arquivada
+    @Test
+    fun deleteForeverAndEmptyTrashRemoveArchived() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "A\ntexto")
+        repo.save(null, "B\ntexto")
+        repo.save(null, "Viva\ntexto")
+        repo.setArchived("A.md", true)
+        repo.setArchived("B.md", true)
+        repo.setArchived("Viva.md", true)
+
+        repo.trash("A.md")
+        repo.deleteForever("A.md")
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["B.md","Viva.md"]}""", metaJson())
+
+        repo.trash("B.md")
+        repo.emptyTrash()
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Viva.md"]}""", metaJson())
+        assertEquals(NoteMeta(archived = setOf("Viva.md")), repo.meta.value)
+    }
+
+    // ARQ-01 AC 8: nota arquivada apagada por ficar sem texto perde o registro
+    @Test
+    fun blankSaveRemovesArchivedRecord() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.save(null, "A\ntexto")
+        repo.setArchived("A.md", true)
+        assertNull(repo.save("A.md", "  \n"))
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
+        assertEquals(NoteMeta(), repo.meta.value)
+    }
+
+    // AD-004: registro de arquivada de nota que não existe fica fora de meta
+    @Test
+    fun archivedRecordOfMissingNoteIsIgnored() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        File(root, "Real.md").writeText("Real")
+        metaFile.writeText("""{"version":1,"pinned":[],"locked":[],"archived":["Fantasma.md","Real.md"]}""")
+        repo.refresh()
+        assertEquals(NoteMeta(archived = setOf("Real.md")), repo.meta.value)
+    }
 }

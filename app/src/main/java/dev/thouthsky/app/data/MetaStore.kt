@@ -1,6 +1,8 @@
 package dev.thouthsky.app.data
 
 import dev.thouthsky.app.domain.NoteMeta
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -12,11 +14,14 @@ import java.util.logging.Logger
 private const val META_FILE = ".thouthsky.json"
 private const val VERSION = 1
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private data class MetaFile(
     val version: Int = VERSION,
     val pinned: List<String> = emptyList(),
     val locked: List<String> = emptyList(),
+    /** Left out of the file while empty, so files without archived notes keep the old format. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val archived: List<String> = emptyList(),
 )
 
 private val json = Json {
@@ -34,7 +39,7 @@ class MetaStore(private val root: File) {
         if (!file.isFile) return NoteMeta()
         return try {
             val stored = json.decodeFromString<MetaFile>(String(file.readBytes(), Charsets.UTF_8))
-            NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet())
+            NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet(), archived = stored.archived.toSet())
         } catch (e: SerializationException) {
             invalid(e)
         } catch (e: IllegalArgumentException) {
@@ -46,7 +51,7 @@ class MetaStore(private val root: File) {
 
     /** Writes [meta] to a `.tmp` file, then renames it over `.thouthsky.json` (atomic replace). */
     fun write(meta: NoteMeta) {
-        val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted()))
+        val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted(), meta.archived.sorted()))
         val tmp = File(root, "$META_FILE.tmp")
         try {
             tmp.writeBytes(text.toByteArray(Charsets.UTF_8))
