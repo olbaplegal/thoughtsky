@@ -212,12 +212,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: buscar palavra só do corpo de nota bloqueada → nada; buscar pelo título → resultado com cadeado e "Nota bloqueada", sem trecho; tocar pede autenticação (sucesso abre, cancelar fica); testes de bloqueio da lista continuam verdes (L-011)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: buscar palavra só do corpo de nota bloqueada → nada; buscar pelo título → resultado com cadeado e "Nota bloqueada", sem trecho; tocar pede autenticação (sucesso abre, cancelar fica); testes de bloqueio da lista continuam verdes (L-011)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): proteger notas bloqueadas na busca`
+**Status**: ✅ Complete
 
 ---
 

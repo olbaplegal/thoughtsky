@@ -109,6 +109,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onQueryChange = searchViewModel::setQuery,
                 onCancel = { navController.popBackStack() },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
+                authenticator = container.authenticator,
+                lockSession = container.lockSession,
             )
         }
         composable(Routes.TRASH) {

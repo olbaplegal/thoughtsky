@@ -17,6 +17,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +40,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.LockSession
+import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
+import dev.thouthsky.app.ui.openWithUnlock
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
+import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val SEARCH_FIELD_TAG = "search_field"
@@ -57,9 +65,24 @@ fun SearchScreen(
     onQueryChange: (String) -> Unit,
     onCancel: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
+    authenticator: Authenticator,
+    lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
 ) {
     val colors = ThouthskyTheme.colors
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    /** A locked result opens only after biometrics/PIN; cancelling stays here. */
+    fun open(fileName: String) {
+        scope.openWithUnlock(
+            fileName,
+            state.meta.isLocked(fileName),
+            authenticator,
+            lockSession,
+            onNoCredential = { scope.launch { snackbarHostState.showSnackbar(NO_CREDENTIAL_MESSAGE) } },
+            onOpen = onOpenNote,
+        )
+    }
     // Kept while a result is open in the editor; a new opening of the search starts empty.
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val focusRequester = remember { FocusRequester() }
@@ -74,6 +97,7 @@ fun SearchScreen(
     }
     Scaffold(
         containerColor = colors.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 8.dp),
@@ -90,7 +114,7 @@ fun SearchScreen(
             if (state.query.isBlank()) {
                 CenteredMessage(EMPTY_SEARCH_MESSAGE)
             } else {
-                SearchResults(state.hits, state.meta::isPinned, now, onOpen = { onOpenNote(it.note.fileName) })
+                SearchResults(state.hits, state.meta::isPinned, now, onOpen = { open(it.note.fileName) })
             }
         }
     }

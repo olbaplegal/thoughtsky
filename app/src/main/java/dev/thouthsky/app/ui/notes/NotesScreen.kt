@@ -18,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
+import dev.thouthsky.app.ui.authenticateToUnlock
+import dev.thouthsky.app.ui.openWithUnlock
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -126,21 +128,9 @@ fun NotesScreen(
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
     /** Asks for biometrics/PIN; without any credential on the phone, explains how to set one up. */
-    suspend fun authenticate(): Boolean {
-        if (!authenticator.canAuthenticate()) {
-            show(NO_CREDENTIAL_MESSAGE)
-            return false
-        }
-        return authenticator.authenticate(UNLOCK_PROMPT_TITLE)
-    }
+    suspend fun authenticate(): Boolean = authenticateToUnlock(authenticator) { show(NO_CREDENTIAL_MESSAGE) }
     fun open(fileName: String) {
-        if (!state.meta.isLocked(fileName)) return onOpenNote(fileName)
-        scope.launch {
-            if (authenticate()) {
-                lockSession.unlock(fileName)
-                onOpenNote(fileName)
-            }
-        }
+        scope.openWithUnlock(fileName, state.meta.isLocked(fileName), authenticator, lockSession, { show(NO_CREDENTIAL_MESSAGE) }, onOpenNote)
     }
     fun toggleLock(fileName: String) {
         if (state.meta.isLocked(fileName)) {
