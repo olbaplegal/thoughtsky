@@ -180,11 +180,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: cada símbolo (`#`, `**`, `_`, `~~`, `==`, `<u>`, `</u>`, `` ` ``) fora da linha do cursor recebe estilo invisível; na linha do cursor fica com a cor de sintaxe; sem o parâmetro igual ao atual; comprimento preservado
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: cada símbolo (`#`, `**`, `_`, `~~`, `==`, `<u>`, `</u>`, `` ` ``) fora da linha do cursor recebe estilo invisível; na linha do cursor fica com a cor de sintaxe; sem o parâmetro igual ao atual; comprimento preservado
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
+**Status**: ✅ Complete
 **Commit**: `feat(editor): ocultar símbolos do markdown fora da linha do cursor`
 
 ---

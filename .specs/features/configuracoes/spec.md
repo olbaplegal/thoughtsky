@@ -183,7 +183,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | CFG-02 | P1: Abrir — guardar e valores inválidos (AC 6, 7) | Execute | Implementing |
 | GER-01 | P1: Geral — ícone de título (AC 1, 2) | Design | Pending |
 | GER-02 | P1: Geral — criar novas notas com (AC 3–5) | Execute | Implementing |
-| GER-03 | P1: Geral — ocultar markdown (opções AC 1–3 + edge case) | Design | Pending |
+| GER-03 | P1: Geral — ocultar markdown (opções AC 1–3 + edge case) | Execute | Implementing |
 | GER-04 | P1: Geral — autocompletar tags (opções AC 4–6 + edge case) | Design | Pending |
 | GER-05 | P1: Geral — datas ISO (opções AC 7) | Execute | Implementing |
 | GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Execute | Implementing |

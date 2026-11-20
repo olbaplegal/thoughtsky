@@ -51,14 +51,20 @@ private val headingStyles = listOf(
 /** Characters kept in the text (identity mapping) but not shown. */
 private val hidden = SpanStyle(color = Color.Transparent, fontSize = 1.sp)
 
+/** Markdown symbols hidden outside the cursor's line: no color and (almost) no width. */
+internal val hiddenSyntax = SpanStyle(color = Color.Transparent, fontSize = 0.01.sp, letterSpacing = 0.sp)
+
 /**
  * Paints [text] as quiet markdown: headings, `**bold**`, `_italic_`/`*italic*`, `~~strike~~`,
  * `<u>underline</u>`, `` `code` ``, `==highlight==`, task boxes and #tags, with the markdown
  * symbols in [EditorColors.syntax]. The result has the same length as [text]: a task marker
  * `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph.
+ *
+ * With [hideSyntaxOutside] (the cursor's line), the markdown symbols outside it are drawn with
+ * [hiddenSyntax]; inside it they keep the syntax color. The text itself never changes.
  */
-fun highlight(text: String, colors: EditorColors): AnnotatedString {
-    val syntax = SpanStyle(color = colors.syntax, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal)
+fun highlight(text: String, colors: EditorColors, hideSyntaxOutside: IntRange? = null): AnnotatedString {
+    val syntaxStyle = SpanStyle(color = colors.syntax, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal)
     val tasks = TASK.findAll(text).toList()
     val shown = StringBuilder(text).apply {
         tasks.forEach { task ->
@@ -71,22 +77,33 @@ fun highlight(text: String, colors: EditorColors): AnnotatedString {
     return buildAnnotatedString {
         append(shown.toString())
 
+        // SPEC_DEVIATION: also hides the `*` of `*italic*` (not in the spec's symbol list).
+        // Reason: every symbol painted as syntax hides the same way; `_` hidden but `*` shown would be inconsistent.
+        fun syntax(start: Int, end: Int) {
+            addStyle(syntaxStyle, start, end)
+            val keep = hideSyntaxOutside ?: return
+            val before = minOf(end, keep.first)
+            if (start < before) addStyle(hiddenSyntax, start, before)
+            val after = maxOf(start, keep.last + 1)
+            if (after < end) addStyle(hiddenSyntax, after, end)
+        }
+
         HEADING.findAll(text).forEach { match ->
             val hashes = match.groups[1]!!.range
             addStyle(headingStyles[hashes.count() - 1], match.range.first, lineEnd(text, match.range.first))
-            addStyle(syntax, hashes.first, hashes.last + 1)
+            syntax(hashes.first, hashes.last + 1)
         }
         BOLD.findAll(text).forEach { match ->
             val inner = match.groups[1]!!.range
             addStyle(SpanStyle(fontWeight = FontWeight.Bold), inner.first, inner.last + 1)
-            addStyle(syntax, match.range.first, inner.first)
-            addStyle(syntax, inner.last + 1, match.range.last + 1)
+            syntax(match.range.first, inner.first)
+            syntax(inner.last + 1, match.range.last + 1)
         }
         (ITALIC_STAR.findAll(text) + ITALIC_UNDERSCORE.findAll(text)).forEach { match ->
             val inner = match.groups[1]!!.range
             addStyle(SpanStyle(fontStyle = FontStyle.Italic), inner.first, inner.last + 1)
-            addStyle(syntax, match.range.first, inner.first)
-            addStyle(syntax, inner.last + 1, match.range.last + 1)
+            syntax(match.range.first, inner.first)
+            syntax(inner.last + 1, match.range.last + 1)
         }
         val inline = listOf(
             STRIKE to SpanStyle(textDecoration = TextDecoration.LineThrough),
@@ -98,8 +115,8 @@ fun highlight(text: String, colors: EditorColors): AnnotatedString {
             regex.findAll(text).forEach { match ->
                 val inner = match.groups[1]!!.range
                 addStyle(style, inner.first, inner.last + 1)
-                addStyle(syntax, match.range.first, inner.first)
-                addStyle(syntax, inner.last + 1, match.range.last + 1)
+                syntax(match.range.first, inner.first)
+                syntax(inner.last + 1, match.range.last + 1)
             }
         }
         tasks.forEach { task ->
@@ -129,6 +146,11 @@ fun highlight(text: String, colors: EditorColors): AnnotatedString {
 private fun lineEnd(text: String, from: Int) = text.indexOf('\n', from).let { if (it == -1) text.length else it }
 
 /** [highlight] as a [VisualTransformation]; offsets map 1:1 because the length never changes. */
-data class MarkdownVisualTransformation(val colors: EditorColors) : VisualTransformation {
-    override fun filter(text: AnnotatedString) = TransformedText(highlight(text.text, colors), OffsetMapping.Identity)
+data class MarkdownVisualTransformation(
+    val colors: EditorColors,
+    /** The cursor's line when "Ocultar markdown" is on: symbols outside it are hidden. */
+    val hideSyntaxOutside: IntRange? = null,
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString) =
+        TransformedText(highlight(text.text, colors, hideSyntaxOutside), OffsetMapping.Identity)
 }
