@@ -7,8 +7,7 @@ import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.SearchFilter
 import dev.thouthsky.app.domain.SearchHit
-import dev.thouthsky.app.domain.TagNode
-import dev.thouthsky.app.domain.buildTagTree
+import dev.thouthsky.app.domain.tagPaths
 import dev.thouthsky.app.domain.parseQuery
 import dev.thouthsky.app.domain.search
 import kotlinx.coroutines.CoroutineDispatcher
@@ -58,7 +57,7 @@ class SearchViewModel(
                         filter = input.filter,
                         hits = search(input.notes, input.meta, parseQuery(input.text), input.filter, clock.millis(), clock.zone),
                         meta = input.meta,
-                        tags = tagPaths(buildTagTree(input.notes)),
+                        tags = tagPaths(input.notes),
                     )
                 }
             }
@@ -79,5 +78,3 @@ class SearchViewModel(
         val filter: SearchFilter,
     )
 }
-
-private fun tagPaths(nodes: List<TagNode>): List<String> = nodes.flatMap { listOf(it.path) + tagPaths(it.children) }

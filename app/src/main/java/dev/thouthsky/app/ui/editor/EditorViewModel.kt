@@ -3,6 +3,7 @@ package dev.thouthsky.app.ui.editor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.thouthsky.app.data.NoteRepository
+import dev.thouthsky.app.domain.Note
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -40,6 +41,9 @@ class EditorViewModel(
         ),
     )
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
+
+    /** Every note in the folder, for the tag suggestions. */
+    val notes: StateFlow<List<Note>> = repository.notes
 
     /** Text last written to (or read from) the file; unchanged text is never rewritten. */
     private var savedText = _state.value.text

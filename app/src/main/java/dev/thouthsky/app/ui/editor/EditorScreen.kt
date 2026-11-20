@@ -68,7 +68,10 @@ import dev.thouthsky.app.editor.TASK
 import dev.thouthsky.app.editor.continueList
 import dev.thouthsky.app.editor.insertTag
 import dev.thouthsky.app.editor.lineStartOf
+import dev.thouthsky.app.editor.moveDoneTaskToEnd
 import dev.thouthsky.app.editor.toggleTask
+import dev.thouthsky.app.ui.search.applySuggestion
+import androidx.compose.runtime.rememberUpdatedState
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
@@ -108,6 +111,8 @@ fun EditorScreen(
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val moveDoneTasks by rememberUpdatedState(settings.moveDoneTasks)
     val scope = rememberCoroutineScope()
     /** True while this is a locked note that the current session has not unlocked. */
     fun needsAuthentication() = viewModel.state.value.fileName?.let { isLocked(it) && !lockSession.isUnlocked(it) } ?: false
@@ -235,6 +240,12 @@ fun EditorScreen(
                         panel = null
                     }
                 }
+                val suggestions = if (settings.autocompleteTags) editorTagSuggestions(value, notes, state.fileName) else null
+                if (suggestions != null) {
+                    TagSuggestionsBar(suggestions.options) { option ->
+                        update(applySuggestion(value, suggestions, option), action = true)
+                    }
+                }
                 EditorToolbar(
                     canUndo = canUndo,
                     canRedo = canRedo,
@@ -288,7 +299,10 @@ fun EditorScreen(
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
                                     up.consume()
-                                    update(toggleTask(value, line), action = true)
+                                    val toggled = toggleTask(value, line)
+                                    // "Mover tarefas concluídas para o fim": only a task just checked moves.
+                                    val moved = if (moveDoneTasks) toggled.copy(text = moveDoneTaskToEnd(toggled.text, line)) else toggled
+                                    update(moved, action = true)
                                 }
                             }
                             // Accessibility and tests read the note's real text, not the drawn one
@@ -319,7 +333,9 @@ private fun cursorLines(text: String, selection: TextRange): IntRange {
 /** Index of the task line whose box is at [position], or null when the tap is elsewhere. */
 private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, slop: Float): Int? {
     if (layout == null || text.isEmpty()) return null
-    val start = lineStartOf(text, layout.getOffsetForPosition(position))
+    // By the visual line under the tap (not getOffsetForPosition, which can land on another line
+    // next to the near zero-width hidden characters of the task markers).
+    val start = lineStartOf(text, layout.getLineStart(layout.getLineForVerticalPosition(position.y)))
     if (TASK.matchAt(text, start) == null) return null
     val box = layout.getBoundingBox(start + 2)
     val hit = position.x <= box.right + slop && position.y in box.top..box.bottom

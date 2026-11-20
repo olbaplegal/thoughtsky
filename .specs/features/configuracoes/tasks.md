@@ -313,11 +313,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-04, GER-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: `#id` mostra `ideias` e tocar completa com espaço; desligado não mostra; sem tags não mostra; marcar a 1ª de 3 tarefas move no campo e no arquivo; desmarcar não move; desligado não move
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: `#id` mostra `ideias` e tocar completa com espaço; desligado não mostra; sem tags não mostra; marcar a 1ª de 3 tarefas move no campo e no arquivo; desmarcar não move; desligado não move
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): autocompletar tags e mover tarefas concluídas`
 
 ---

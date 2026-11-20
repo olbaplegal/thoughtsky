@@ -33,6 +33,11 @@ private fun sorted(nodes: Collection<MutableTagNode>): List<TagNode> =
  * Tag tree for the drawer. Each node counts the notes that have its tag or any subtag.
  * Tags differing only in case are merged; the first spelling seen is shown.
  */
+/** Every tag path of [notes], parents before their subtags (e.g. `casa`, `casa/compras`). */
+fun tagPaths(notes: List<Note>): List<String> = paths(buildTagTree(notes))
+
+private fun paths(nodes: List<TagNode>): List<String> = nodes.flatMap { listOf(it.path) + paths(it.children) }
+
 fun buildTagTree(notes: List<Note>): List<TagNode> {
     val roots = linkedMapOf<String, MutableTagNode>()
     notes.forEachIndexed { index, note ->
