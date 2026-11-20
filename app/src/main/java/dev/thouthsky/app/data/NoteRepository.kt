@@ -141,6 +141,18 @@ class NoteRepository(
         reload()
     }
 
+    /**
+     * Runs [block] (blocking folder I/O, e.g. restoring a backup) under the same lock as every write,
+     * then re-reads the lists, also when [block] throws.
+     */
+    suspend fun <T> exclusive(block: () -> T): T = locked {
+        try {
+            block()
+        } finally {
+            reload()
+        }
+    }
+
     private suspend fun <T> locked(block: () -> T): T =
         mutex.withLock { withContext(ioDispatcher) { block() } }
 

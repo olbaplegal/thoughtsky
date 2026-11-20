@@ -98,12 +98,13 @@ T5 → T6 → T7 → T8
 **Requirement**: BKP-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: restaura nota apagada; igual ignorada; diferente vira ` 2` e marcas seguem o nome final; lixeira restaurada; inválido (sem .md/json, zip corrompido) → INVALID sem mudanças; `../x.md` e caminho absoluto ignorados; falha no meio mantém existentes; ida e volta backup→restore reproduz a pasta
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: restaura nota apagada; igual ignorada; diferente vira ` 2` e marcas seguem o nome final; lixeira restaurada; inválido (sem .md/json, zip corrompido) → INVALID sem mudanças; `../x.md` e caminho absoluto ignorados; falha no meio mantém existentes; ida e volta backup→restore reproduz a pasta
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): restaurar backup sem apagar notas`
+**Status**: ✅ Complete
 
 ---
 

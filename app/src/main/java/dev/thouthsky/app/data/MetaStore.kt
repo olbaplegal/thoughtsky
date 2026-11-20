@@ -30,6 +30,15 @@ private val json = Json {
     encodeDefaults = true
 }
 
+/**
+ * The marks stored in the text of a `.thouthsky.json`.
+ * @throws SerializationException or [IllegalArgumentException] when [text] is not a valid marks file.
+ */
+fun decodeMeta(text: String): NoteMeta {
+    val stored = json.decodeFromString<MetaFile>(text)
+    return NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet(), archived = stored.archived.toSet())
+}
+
 /** Blocking I/O for `.thouthsky.json` in the notes folder [root] (AD-004). */
 class MetaStore(private val root: File) {
 
@@ -39,8 +48,7 @@ class MetaStore(private val root: File) {
     fun read(): NoteMeta {
         if (!file.isFile) return NoteMeta()
         return try {
-            val stored = json.decodeFromString<MetaFile>(String(file.readBytes(), Charsets.UTF_8))
-            NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet(), archived = stored.archived.toSet())
+            decodeMeta(String(file.readBytes(), Charsets.UTF_8))
         } catch (e: SerializationException) {
             invalid(e)
         } catch (e: IllegalArgumentException) {

@@ -59,11 +59,20 @@ class NoteFileStore(
     }
 
     /** Writes [text] as UTF-8 to a `.tmp` file, then renames it over [fileName] (atomic replace). */
-    fun write(fileName: String, text: String) {
-        val tmp = File(root, "$fileName.tmp")
+    fun write(fileName: String, text: String) = writeBytes(fileName, text.toByteArray(Charsets.UTF_8))
+
+    /** Names of the `.md` files in the trash. */
+    fun trashNames(): Set<String> = mdFiles(trashDir).map { it.name }.toSet()
+
+    /** Bytes of the file at [path] (relative to [root], e.g. `x.md` or `.lixeira/x.md`), or null when missing. */
+    fun readBytes(path: String): ByteArray? = File(root, path).takeIf { it.isFile }?.readBytes()
+
+    /** Writes [bytes] to a `.tmp` file, then renames it over [path] (relative to [root]; atomic replace). */
+    fun writeBytes(path: String, bytes: ByteArray) {
+        val tmp = File(root, "$path.tmp")
         try {
-            tmp.writeBytes(text.toByteArray(Charsets.UTF_8))
-            move(tmp, File(root, fileName))
+            tmp.writeBytes(bytes)
+            move(tmp, File(root, path))
         } finally {
             tmp.delete()
         }
