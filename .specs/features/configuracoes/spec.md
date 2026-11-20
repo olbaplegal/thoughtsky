@@ -186,7 +186,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | GER-03 | P1: Geral — ocultar markdown (opções AC 1–3 + edge case) | Design | Pending |
 | GER-04 | P1: Geral — autocompletar tags (opções AC 4–6 + edge case) | Design | Pending |
 | GER-05 | P1: Geral — datas ISO (opções AC 7) | Design | Pending |
-| GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Design | Pending |
+| GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Execute | Implementing |
 | TIP-01 | P1: Tipografia (AC 1–5 + edge case) | Execute | Implementing |
 | TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Implementing |
 | PRIV-01 | P1: Privacidade (AC 1–4) | Execute | Implementing |

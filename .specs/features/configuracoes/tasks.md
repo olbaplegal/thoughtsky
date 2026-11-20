@@ -142,11 +142,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: 1ª de 3 vai para o fim do bloco; última fica; blocos separados por linha comum não se misturam; linhas `[x]` existentes contam como bloco; texto fora do bloco intacto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: 1ª de 3 vai para o fim do bloco; última fica; blocos separados por linha comum não se misturam; linhas `[x]` existentes contam como bloco; texto fora do bloco intacto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): mover tarefa concluída para o fim do bloco`
 
 ---
