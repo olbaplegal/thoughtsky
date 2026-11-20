@@ -129,9 +129,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         composable(Routes.TRASH_NOTE) { entry ->
             val fileName = entry.arguments?.getString("file").orEmpty()
             val state by notesViewModel.state.collectAsStateWithLifecycle()
-            // Leaving a trashed note locks every locked note again, as leaving the editor does.
+            // Leaving a trashed note locks every locked note again (now or after the chosen time), as leaving the editor does.
             fun leave() {
-                container.lockSession.lockAll()
+                container.lockSession.left()
                 navController.popBackStack()
             }
             BackHandler(onBack = ::leave)
@@ -146,12 +146,12 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     note = state.trash.find { it.fileName == fileName },
                     onBack = ::leave,
                     onRestore = {
-                        container.lockSession.lockAll()
+                        container.lockSession.left()
                         notesViewModel.restore(fileName)
                         navController.popBackStack(Routes.NOTES, inclusive = false)
                     },
                     onDeleteForever = {
-                        container.lockSession.lockAll()
+                        container.lockSession.left()
                         notesViewModel.deleteForever(fileName)
                         navController.popBackStack()
                     },

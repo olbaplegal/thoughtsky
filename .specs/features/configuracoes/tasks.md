@@ -123,11 +123,12 @@ T13 → T14 → T15 → T16
 **Requirement**: PRIV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: IMMEDIATELY igual ao atual (todos os testes de bloqueio existentes verdes); 1 min: desbloqueada antes de 60 s, bloqueada depois; nota aberta não é afetada até sair; adiamento durante autenticação e `renamed` continuam valendo
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: IMMEDIATELY igual ao atual (todos os testes de bloqueio existentes verdes); 1 min: desbloqueada antes de 60 s, bloqueada depois; nota aberta não é afetada até sair; adiamento durante autenticação e `renamed` continuam valendo
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(platform): tempo configurável para rebloquear notas`
 
 ---

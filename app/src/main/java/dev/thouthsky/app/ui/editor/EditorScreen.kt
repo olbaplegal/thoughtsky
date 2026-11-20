@@ -156,10 +156,10 @@ fun EditorScreen(
         history.redo(value)?.let(::show)
     }
 
-    /** Leaving a note locks every locked note again. */
+    /** Leaving a note locks every locked note again (now or after the chosen time). */
     fun leave() {
         viewModel.saveNow()
-        lockSession.lockAll()
+        lockSession.left()
         onBack()
     }
     BackHandler(onBack = ::leave)

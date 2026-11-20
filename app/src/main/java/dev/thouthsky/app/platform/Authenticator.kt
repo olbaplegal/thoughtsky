@@ -1,5 +1,6 @@
 package dev.thouthsky.app.platform
 
+import android.os.SystemClock
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -8,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import dev.thouthsky.app.domain.RelockAfter
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
@@ -62,13 +64,23 @@ class BiometricAuthenticator(activity: FragmentActivity) : Authenticator {
 
 /**
  * Locked notes opened in this session (in memory only). Everything locks again on [lockAll].
+ * Leaving a note or the app going to the background calls [left]: with [RelockAfter.IMMEDIATELY]
+ * that locks everything right away; with a time, the notes stay unlocked until that time passes.
  * While a prompt from [guarding] is open the app going to the background does not lock (the PIN
  * screen covers the app); that lock is applied afterwards if the prompt fails.
  */
-class LockSession {
+class LockSession(
+    /** Milliseconds of a monotonic clock. */
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
+    /** The current "lock notes after" choice. */
+    private val relockAfter: () -> RelockAfter = { RelockAfter.IMMEDIATELY },
+) {
     private val unlocked = mutableSetOf<String>()
     private var prompts = 0
-    private var stoppedWhilePrompting = false
+    private var stoppedWhilePrompting: Long? = null
+
+    /** When the user last left the unlocked notes (null while a note is shown or nothing is pending). */
+    private var leftAt: Long? = null
 
     /** True while a biometric/PIN prompt is open. */
     val isAuthenticating get() = prompts > 0
@@ -77,7 +89,18 @@ class LockSession {
         unlocked += fileName
     }
 
-    fun isUnlocked(fileName: String) = fileName in unlocked
+    /**
+     * True when [fileName] was unlocked and the time to lock again has not passed since [left].
+     * Asked when a note is shown again, so a true answer stops that countdown: the note on screen
+     * is never locked; the time counts again from the next [left].
+     */
+    fun isUnlocked(fileName: String): Boolean {
+        val since = leftAt
+        if (since != null && clock() - since >= relockAfter().millis) lockAll()
+        val open = fileName in unlocked
+        if (open) leftAt = null
+        return open
+    }
 
     /** A note unlocked under [from] stays unlocked under [to] (its title, and so its file name, changed). */
     fun renamed(from: String, to: String) {
@@ -86,6 +109,15 @@ class LockSession {
 
     fun lockAll() {
         unlocked.clear()
+        leftAt = null
+    }
+
+    /** The user left the note, or the app went to the background. */
+    fun left() = left(at = null)
+
+    private fun left(at: Long?) {
+        if (relockAfter() == RelockAfter.IMMEDIATELY) return lockAll()
+        if (unlocked.isNotEmpty()) leftAt = at ?: clock()
     }
 
     /** Locks everything whenever [lifecycle] stops (for the process: the app went to the background). */
@@ -93,7 +125,7 @@ class LockSession {
         lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 if (event != Lifecycle.Event.ON_STOP) return@LifecycleEventObserver
-                if (isAuthenticating) stoppedWhilePrompting = true else lockAll()
+                if (isAuthenticating) stoppedWhilePrompting = clock() else left()
             },
         )
     }
@@ -109,9 +141,10 @@ class LockSession {
             } finally {
                 prompts--
             }
-            if (!isAuthenticating && stoppedWhilePrompting) {
-                stoppedWhilePrompting = false
-                if (!ok) lockAll()
+            val stoppedAt = stoppedWhilePrompting
+            if (!isAuthenticating && stoppedAt != null) {
+                stoppedWhilePrompting = null
+                if (!ok) left(at = stoppedAt)
             }
             return ok
         }

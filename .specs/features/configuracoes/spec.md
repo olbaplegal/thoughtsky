@@ -189,7 +189,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Design | Pending |
 | TIP-01 | P1: Tipografia (AC 1–5 + edge case) | Execute | Implementing |
 | TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Implementing |
-| PRIV-01 | P1: Privacidade (AC 1–4) | Design | Pending |
+| PRIV-01 | P1: Privacidade (AC 1–4) | Execute | Implementing |
 
 **Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️
 
