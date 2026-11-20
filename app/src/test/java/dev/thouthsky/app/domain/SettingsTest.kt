@@ -23,8 +23,7 @@ class SettingsTest {
         fontSize = 20,
         lineHeight = 1.8f,
         margin = 32,
-        lightTheme = ThemeId.ALTO_CONTRASTE,
-        darkTheme = ThemeId.ARDOSIA,
+        theme = ThemeId.ARDOSIA,
         relockAfter = RelockAfter.FIVE_MINUTES,
     )
 
@@ -41,8 +40,7 @@ class SettingsTest {
         assertEquals(17, defaults.fontSize)
         assertEquals(1.6f, defaults.lineHeight)
         assertEquals(16, defaults.margin)
-        assertEquals(ThemeId.PAPEL, defaults.lightTheme)
-        assertEquals(ThemeId.NOITE, defaults.darkTheme)
+        assertEquals(ThemeId.PAPEL, defaults.theme)
         assertEquals(RelockAfter.IMMEDIATELY, defaults.relockAfter)
     }
 
@@ -189,14 +187,35 @@ class SettingsTest {
         assertEquals(changed.copy(margin = 16), settingsFrom(storedWith(SettingsKeys.MARGIN, 32L)))
     }
 
+    // TEMA-02 AC 2: tema inválido → Papel
     @Test
-    fun unknownLightThemeIsDefault() {
-        assertEquals(changed.copy(lightTheme = ThemeId.PAPEL), settingsFrom(storedWith(SettingsKeys.LIGHT_THEME, "SEPIA")))
+    fun unknownThemeIsPapel() {
+        assertEquals(changed.copy(theme = ThemeId.PAPEL), settingsFrom(storedWith(SettingsKeys.THEME, "SEPIA")))
     }
 
     @Test
-    fun unknownDarkThemeIsDefault() {
-        assertEquals(changed.copy(darkTheme = ThemeId.NOITE), settingsFrom(storedWith(SettingsKeys.DARK_THEME, "SEPIA")))
+    fun mistypedThemeIsPapel() {
+        assertEquals(changed.copy(theme = ThemeId.PAPEL), settingsFrom(storedWith(SettingsKeys.THEME, 2)))
+    }
+
+    @Test
+    fun missingThemeIsPapel() {
+        assertEquals(changed.copy(theme = ThemeId.PAPEL), settingsFrom(changed.toRaw() - SettingsKeys.THEME))
+    }
+
+    // AD-005: as chaves antigas "lightTheme"/"darkTheme" são ignoradas → Papel
+    @Test
+    fun oldLightAndDarkThemeKeysAreIgnored() {
+        val old = mapOf("lightTheme" to "ARDOSIA", "darkTheme" to "ALTO_CONTRASTE")
+        assertEquals(Settings(), settingsFrom(old))
+        assertEquals(ThemeId.PAPEL, settingsFrom(old).theme)
+    }
+
+    @Test
+    fun eachThemeRoundTrips() {
+        ThemeId.entries.forEach { theme ->
+            assertEquals(theme, settingsFrom(Settings(theme = theme).toRaw()).theme)
+        }
     }
 
     @Test
@@ -205,13 +224,6 @@ class SettingsTest {
             changed.copy(relockAfter = RelockAfter.IMMEDIATELY),
             settingsFrom(storedWith(SettingsKeys.RELOCK_AFTER, "TEN_MINUTES")),
         )
-    }
-
-    // Edge case: o mesmo tema nos dois modos é aceito
-    @Test
-    fun sameThemeInBothModesIsKept() {
-        val same = Settings(lightTheme = ThemeId.ARDOSIA, darkTheme = ThemeId.ARDOSIA)
-        assertEquals(same, settingsFrom(same.toRaw()))
     }
 
     // TIP-01 AC 2: passos de 1, 0,1 e 4

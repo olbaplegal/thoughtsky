@@ -79,7 +79,6 @@ class ThemesScreenTest {
         rule.onNode(hasContentDescription(description) and hasAnyAncestor(hasTestTag(themeCardTag(theme)))).performScrollTo()
 
     private fun sun(theme: ThemeId) = button(theme, "Usar no modo claro")
-    private fun moon(theme: ThemeId) = button(theme, "Usar no modo escuro")
 
     /** The window drawn into a bitmap (captureToImage needs PixelCopy, which Robolectric lacks). */
     private fun screen(): Bitmap {
@@ -115,7 +114,6 @@ class ThemesScreenTest {
             card(theme).performScrollTo().assertIsDisplayed()
             rule.onNode(hasText(theme.label) and hasAnyAncestor(hasTestTag(themeCardTag(theme)))).assertIsDisplayed()
             sun(theme).assertIsDisplayed()
-            moon(theme).assertIsDisplayed()
             val palette = theme.colors()
             val bounds = rule.onNodeWithTag(themePreviewTag(theme)).performScrollTo().fetchSemanticsNode().boundsInWindow
             val pixel = Color(screen().getPixel(bounds.right.toInt() - 6, bounds.center.y.toInt()))
@@ -128,33 +126,11 @@ class ThemesScreenTest {
         assertEquals(unscrolled.sortedWith(compareBy({ it.first }, { it.second })), unscrolled)
     }
 
-    // TEMA-02 AC 2: Papel ☀ e Noite ☾ marcados por padrão
+    // TEMA-02 AC 2: Papel marcado por padrão
     @Test
-    fun papelLightAndNoiteDarkAreMarkedByDefault() {
+    fun papelIsMarkedByDefault() {
         sun(ThemeId.PAPEL).assertIsSelected()
-        moon(ThemeId.NOITE).assertIsSelected()
         order.filter { it != ThemeId.PAPEL }.forEach { sun(it).assertIsNotSelected() }
-        order.filter { it != ThemeId.NOITE }.forEach { moon(it).assertIsNotSelected() }
-    }
-
-    // TEMA-02 AC 4 + AC 2: tocar ☾ em Ardósia grava e passa a marcar Ardósia no escuro
-    @Test
-    fun tappingMoonOnArdosiaSavesAndMarksIt() {
-        moon(ThemeId.ARDOSIA).performClick()
-        assertStored(Settings(darkTheme = ThemeId.ARDOSIA))
-        moon(ThemeId.ARDOSIA).assertIsSelected()
-        moon(ThemeId.NOITE).assertIsNotSelected()
-        sun(ThemeId.PAPEL).assertIsSelected()
-    }
-
-    // Edge case: o mesmo tema nos dois modos é aceito
-    @Test
-    fun theSameThemeCanBeUsedInBothModes() {
-        sun(ThemeId.NOITE).performClick()
-        assertStored(Settings(lightTheme = ThemeId.NOITE, darkTheme = ThemeId.NOITE))
-        sun(ThemeId.NOITE).assertIsSelected()
-        moon(ThemeId.NOITE).assertIsSelected()
-        sun(ThemeId.PAPEL).assertIsNotSelected()
     }
 
     // TEMA-02 AC 3 + AC 5: ☀ em Ardósia (modo claro) muda o app inteiro na hora, inclusive o editor
@@ -162,7 +138,7 @@ class ThemesScreenTest {
     fun choosingTheLightThemeSwitchesTheWholeAppLive() {
         assertEquals(Color(0xFFFBFAF7), appBackground())
         sun(ThemeId.ARDOSIA).performClick()
-        assertStored(Settings(lightTheme = ThemeId.ARDOSIA))
+        assertStored(Settings(theme = ThemeId.ARDOSIA))
         assertEquals(Color(0xFF1E2A2A), appBackground())
 
         rule.onNodeWithContentDescription("Fechar").performClick()
@@ -182,28 +158,11 @@ class ThemesScreenTest {
         assertTrue("dark icons on Papel", lightStatusBarIcons())
         assertTrue(lightNavigationBarIcons())
         sun(ThemeId.ARDOSIA).performClick()
-        assertStored(Settings(lightTheme = ThemeId.ARDOSIA))
+        assertStored(Settings(theme = ThemeId.ARDOSIA))
         assertFalse("light icons on Ardósia in light mode", lightStatusBarIcons())
         assertFalse(lightNavigationBarIcons())
         sun(ThemeId.ALTO_CONTRASTE).performClick()
-        assertStored(Settings(lightTheme = ThemeId.ALTO_CONTRASTE))
+        assertStored(Settings(theme = ThemeId.ALTO_CONTRASTE))
         assertTrue("dark icons on Alto contraste", lightStatusBarIcons())
-    }
-
-    // TEMA-02 AC 4 + AC 5: no modo escuro, ☾ em Ardósia muda o app para #1E2A2A
-    @Test
-    @Config(qualifiers = "night")
-    fun inDarkModeChoosingTheDarkThemeSwitchesTheApp() {
-        assertEquals(Color(0xFF1C1D21), appBackground())
-        assertFalse("light icons on Noite", lightStatusBarIcons())
-        moon(ThemeId.ARDOSIA).performClick()
-        assertStored(Settings(darkTheme = ThemeId.ARDOSIA))
-        assertEquals(Color(0xFF1E2A2A), appBackground())
-
-        // A light palette in dark mode gets dark icons
-        moon(ThemeId.ALTO_CONTRASTE).performClick()
-        assertStored(Settings(darkTheme = ThemeId.ALTO_CONTRASTE))
-        assertEquals(Color(0xFFFFFFFF), appBackground())
-        assertTrue("dark icons on Alto contraste in dark mode", lightStatusBarIcons())
     }
 }

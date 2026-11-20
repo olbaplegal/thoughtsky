@@ -32,7 +32,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import dev.thouthsky.app.ui.theme.colors
 
 const val USE_IN_LIGHT_MODE = "Usar no modo claro"
-const val USE_IN_DARK_MODE = "Usar no modo escuro"
 
 /** Test tag of the card of [theme]. */
 fun themeCardTag(theme: ThemeId) = "settings:theme:${theme.name}"
@@ -61,10 +60,8 @@ fun ThemesScreen(
                     row.forEach { theme ->
                         ThemeCard(
                             theme,
-                            usedInLight = settings.lightTheme == theme,
-                            usedInDark = settings.darkTheme == theme,
-                            onUseInLight = { onUpdate { it.copy(lightTheme = theme) } },
-                            onUseInDark = { onUpdate { it.copy(darkTheme = theme) } },
+                            inUse = settings.theme == theme,
+                            onUse = { onUpdate { it.copy(theme = theme) } },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -77,16 +74,13 @@ fun ThemesScreen(
 @Composable
 private fun ThemeCard(
     theme: ThemeId,
-    usedInLight: Boolean,
-    usedInDark: Boolean,
-    onUseInLight: () -> Unit,
-    onUseInDark: () -> Unit,
+    inUse: Boolean,
+    onUse: () -> Unit,
     modifier: Modifier,
 ) {
     val colors = ThouthskyTheme.colors
     val palette = theme.colors()
     val shape = RoundedCornerShape(16.dp)
-    val inUse = usedInLight || usedInDark
     Column(
         modifier
             .clip(shape)
@@ -110,8 +104,7 @@ private fun ThemeCard(
         }
         Text(theme.label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colors.text, maxLines = 1, modifier = Modifier.padding(top = 10.dp, start = 2.dp))
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeButton(ThouthskyIcons.Sun, USE_IN_LIGHT_MODE, usedInLight, onUseInLight)
-            ModeButton(ThouthskyIcons.Moon, USE_IN_DARK_MODE, usedInDark, onUseInDark)
+            ModeButton(ThouthskyIcons.Sun, USE_IN_LIGHT_MODE, inUse, onUse)
         }
     }
 }

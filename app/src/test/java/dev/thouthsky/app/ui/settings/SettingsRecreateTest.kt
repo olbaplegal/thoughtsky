@@ -109,16 +109,16 @@ class SettingsRecreateTest {
     @Test
     fun themeChoiceSurvivesRecreation() {
         open(SettingsSection.THEMES)
-        val moon = hasContentDescription(USE_IN_DARK_MODE)
-        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().performClick()
-        val expected = Settings(darkTheme = ThemeId.ARDOSIA)
+        val sun = hasContentDescription(USE_IN_LIGHT_MODE)
+        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().performClick()
+        val expected = Settings(theme = ThemeId.ARDOSIA)
         assertStored(expected)
 
         recreate()
 
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Temas")
-        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().assertIsSelected()
-        rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.NOITE)))).performScrollTo().assertIsNotSelected()
+        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().assertIsSelected()
+        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.PAPEL)))).performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 

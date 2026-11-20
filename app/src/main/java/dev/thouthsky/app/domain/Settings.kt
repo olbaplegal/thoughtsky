@@ -19,8 +19,8 @@ enum class TextFont(val label: String) {
 }
 
 // SPEC_DEVIATION: the design puts ThemeId in ui/theme; it lives here (colors() stays in ui/theme).
-// Reason: Settings (pure domain) holds the chosen themes and must not depend on the UI.
-/** The app themes; any of them can be used in light or dark mode. */
+// Reason: Settings (pure domain) holds the chosen theme and must not depend on the UI.
+/** The app themes; the one chosen is used whatever the Android light or dark mode. */
 enum class ThemeId(val label: String) {
     PAPEL("Papel"),
     NOITE("Noite"),
@@ -51,8 +51,8 @@ data class Settings(
     val lineHeight: Float = 1.6f,
     /** Side margin of the editor text in dp, [MARGINS] in steps of 4. */
     val margin: Int = 16,
-    val lightTheme: ThemeId = ThemeId.PAPEL,
-    val darkTheme: ThemeId = ThemeId.NOITE,
+    /** The single theme of the app (AD-005). */
+    val theme: ThemeId = ThemeId.PAPEL,
     val relockAfter: RelockAfter = RelockAfter.IMMEDIATELY,
 ) {
     companion object {
@@ -76,8 +76,8 @@ object SettingsKeys {
     const val FONT_SIZE = "fontSize"
     const val LINE_HEIGHT = "lineHeight"
     const val MARGIN = "margin"
-    const val LIGHT_THEME = "lightTheme"
-    const val DARK_THEME = "darkTheme"
+    /** Replaces the old "lightTheme" and "darkTheme" keys, which are ignored (→ Papel). */
+    const val THEME = "theme"
     const val RELOCK_AFTER = "relockAfter"
 }
 
@@ -93,8 +93,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.FONT_SIZE to fontSize,
     SettingsKeys.LINE_HEIGHT to lineHeight,
     SettingsKeys.MARGIN to margin,
-    SettingsKeys.LIGHT_THEME to lightTheme.name,
-    SettingsKeys.DARK_THEME to darkTheme.name,
+    SettingsKeys.THEME to theme.name,
     SettingsKeys.RELOCK_AFTER to relockAfter.name,
 )
 
@@ -112,8 +111,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         fontSize = (raw[SettingsKeys.FONT_SIZE] as? Int)?.takeIf { it in Settings.FONT_SIZES } ?: d.fontSize,
         lineHeight = (raw[SettingsKeys.LINE_HEIGHT] as? Float)?.let(::validLineHeight) ?: d.lineHeight,
         margin = (raw[SettingsKeys.MARGIN] as? Int)?.takeIf(::validMargin) ?: d.margin,
-        lightTheme = raw.enum(SettingsKeys.LIGHT_THEME) ?: d.lightTheme,
-        darkTheme = raw.enum(SettingsKeys.DARK_THEME) ?: d.darkTheme,
+        theme = raw.enum(SettingsKeys.THEME) ?: d.theme,
         relockAfter = raw.enum(SettingsKeys.RELOCK_AFTER) ?: d.relockAfter,
     )
 }

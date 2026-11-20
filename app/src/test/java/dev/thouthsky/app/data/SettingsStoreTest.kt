@@ -50,12 +50,12 @@ class SettingsStoreTest {
     @Test
     fun updatePersistsAcrossInstances() {
         val (store, scope) = open()
-        runBlocking { store.update { it.copy(darkTheme = ThemeId.ARDOSIA, fontSize = 20, relockAfter = RelockAfter.ONE_MINUTE) } }
+        runBlocking { store.update { it.copy(theme = ThemeId.ARDOSIA, fontSize = 20, relockAfter = RelockAfter.ONE_MINUTE) } }
         scope.close()
 
         val (again, _) = open()
         assertEquals(
-            Settings(darkTheme = ThemeId.ARDOSIA, fontSize = 20, relockAfter = RelockAfter.ONE_MINUTE),
+            Settings(theme = ThemeId.ARDOSIA, fontSize = 20, relockAfter = RelockAfter.ONE_MINUTE),
             again.settings.value,
         )
     }

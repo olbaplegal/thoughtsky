@@ -78,7 +78,7 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             val content = @Composable {
                 ProvideSettings(container.settingsStore) {
                     val settings = LocalSettings.current
-                    ThouthskyTheme(settings.lightTheme, settings.darkTheme) { AppNavHost(container, navController) }
+                    ThouthskyTheme(light = settings.theme) { AppNavHost(container, navController) }
                 }
             }
             if (keyboard == null) content() else CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard, content)
