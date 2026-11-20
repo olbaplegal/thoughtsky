@@ -117,12 +117,13 @@ T5 → T6 → T7 → T8
 **Requirement**: IMP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: .md e .txt viram notas com o texto; nome pela regra do título; colisão ` 2`; mesmo arquivo duas vezes; useFileName (com e sem 1ª linha igual); avoidAccidentalTags troca só os `#` de tag; UTF-8 inválido com `�`; arquivo que falha conta em `failed`
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: .md e .txt viram notas com o texto; nome pela regra do título; colisão ` 2`; mesmo arquivo duas vezes; useFileName (com e sem 1ª linha igual); avoidAccidentalTags troca só os `#` de tag; UTF-8 inválido com `�`; arquivo que falha conta em `failed`
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(data): importar arquivos md e txt como notas`
+**Status**: ✅ Complete
 
 ---
 
