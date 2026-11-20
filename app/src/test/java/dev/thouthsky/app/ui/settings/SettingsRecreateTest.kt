@@ -20,6 +20,13 @@ import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TagOrder
+import dev.thouthsky.app.domain.NoteSort
+import android.os.Environment
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.onChildren
+import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
+import dev.thouthsky.app.ui.notes.TOP_TITLE_BUTTON_TAG
+import java.io.File
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import dev.thouthsky.app.ui.notes.DRAWER_MENU_ITEM_TAG
@@ -169,5 +176,32 @@ class SettingsRecreateTest {
         openTagOrders()
         menuItem("Número de notas").assertIsSelected()
         menuItem("Título").assertIsNotSelected()
+    }
+
+    // SORT-01 AC 6 (L-002): a ordem das notas fica guardada e vale ao reabrir
+    @Test
+    fun noteSortSurvivesRecreation() {
+        val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky").apply { mkdirs() }
+        File(root, "Casa.md").apply { writeText("Casa") }.setLastModified(3_000_000L)
+        File(root, "banana.md").apply { writeText("banana") }.setLastModified(2_000_000L)
+        File(root, "Árvore.md").apply { writeText("Árvore") }.setLastModified(1_000_000L)
+        shadowOf(app).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        fun listed() = rule.onNodeWithTag(NOTE_LIST_TAG).onChildren().fetchSemanticsNodes()
+            .map { it.config[SemanticsProperties.Text].first().text }
+        rule.waitUntil(5_000) { listed().size == 3 }
+        assertEquals(listOf("Casa", "banana", "Árvore"), listed())
+        rule.onNodeWithTag(TOP_TITLE_BUTTON_TAG).performClick()
+        rule.waitForIdle()
+        menuItem("Título (A–Z)").performClick()
+        assertStored(Settings(noteSort = NoteSort.TITLE))
+
+        recreate()
+
+        assertEquals(Settings(noteSort = NoteSort.TITLE), stored)
+        rule.waitUntil(5_000) { listed().size == 3 }
+        assertEquals(listOf("Árvore", "banana", "Casa"), listed())
     }
 }

@@ -119,6 +119,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onTagOrder = { order -> scope.launch { container.settingsStore.update { it.copy(tagOrder = order) } } },
                 onExpandAllTags = notesViewModel::expandAllTags,
                 onCollapseAllTags = notesViewModel::collapseAllTags,
+                onNoteSort = { sort -> scope.launch { container.settingsStore.update { it.copy(noteSort = sort) } } },
             )
         }
         composable(Routes.SETTINGS) {

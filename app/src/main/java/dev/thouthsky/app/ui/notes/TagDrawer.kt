@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.ListSelection
+import dev.thouthsky.app.domain.NoteSort
 import dev.thouthsky.app.domain.TagNode
 import dev.thouthsky.app.domain.TagOrder
 import dev.thouthsky.app.ui.LocalSettings
@@ -104,6 +105,8 @@ class DrawerMenuActions(
     val onTagOrder: (TagOrder) -> Unit = {},
     val onExpandAllTags: () -> Unit = {},
     val onCollapseAllTags: () -> Unit = {},
+    /** Order of the notes chosen with ⇕ in the "Notas" row (SORT-01). */
+    val onNoteSort: (NoteSort) -> Unit = {},
 )
 
 /**
@@ -134,7 +137,7 @@ fun TagDrawer(
         // The footer sits at the bottom of a short drawer and after the last tag of a long one.
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
             DrawerTop(menu)
-            DrawerItems(state, onSelect, onToggleTag, onToggleNotes, onOpenTrash)
+            DrawerItems(state, onSelect, onToggleTag, onToggleNotes, onOpenTrash, menu.onNoteSort)
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
                 CircleIconButton(ThouthskyIcons.Sliders, SETTINGS_DESCRIPTION, onOpenSettings, containerColor = colors.background)
@@ -150,6 +153,7 @@ private fun DrawerItems(
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
+    onNoteSort: (NoteSort) -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
     Column(Modifier.padding(bottom = 12.dp)) {
@@ -159,7 +163,12 @@ private fun DrawerItems(
                 selected = state.selection == ListSelection.All,
                 onClick = { onSelect(ListSelection.All) },
                 modifier = Modifier.testTag(DRAWER_ALL_TAG),
-                trailing = { ExpandButton(state.notesExpanded, ALL_NOTES_TITLE, onToggleNotes) },
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SortButton(onNoteSort)
+                        ExpandButton(state.notesExpanded, ALL_NOTES_TITLE, onToggleNotes)
+                    }
+                },
             )
             if (state.notesExpanded) {
                 NOTE_CATEGORIES.forEach { category ->
@@ -257,6 +266,18 @@ internal fun DrawerMenuItem(
         onClick = onClick,
         modifier = Modifier.testTag(DRAWER_MENU_ITEM_TAG).semantics { if (checked != null) selected = checked },
     )
+}
+
+/** ⇕ of the "Notas" row: opens "Ordenar por" (SORT-01 AC 1). */
+@Composable
+private fun SortButton(onNoteSort: (NoteSort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(36.dp)) {
+            Icon(ThouthskyIcons.UpDown, contentDescription = SORT_NOTES_DESCRIPTION, modifier = Modifier.size(16.dp))
+        }
+        SortMenu(open, LocalSettings.current.noteSort, onDismiss = { open = false }, onSort = onNoteSort)
+    }
 }
 
 /** Arrow that collapses or expands what is under a drawer row. */

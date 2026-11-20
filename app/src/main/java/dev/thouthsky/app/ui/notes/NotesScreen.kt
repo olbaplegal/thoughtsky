@@ -20,6 +20,7 @@ import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.ComingSoonDataActions
 import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.domain.TagOrder
+import dev.thouthsky.app.domain.NoteSort
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.authenticateToUnlock
 import dev.thouthsky.app.ui.openWithUnlock
@@ -65,6 +66,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +79,9 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val NOTE_LIST_TAG = "note_list"
 const val TOP_TITLE_TAG = "top_title"
+/** The list title with its ⌄: tapping it opens "Ordenar por". */
+const val TOP_TITLE_BUTTON_TAG = "top_title_button"
+const val TOP_TITLE_ARROW_TAG = "top_title_arrow"
 
 /** Content description of the pin shown beside the date of a pinned note. */
 const val PINNED_DESCRIPTION = "Fixada"
@@ -130,6 +135,8 @@ fun NotesScreen(
     onTagOrder: (TagOrder) -> Unit = {},
     onExpandAllTags: () -> Unit = {},
     onCollapseAllTags: () -> Unit = {},
+    /** Saves the chosen order of the notes (every list). */
+    onNoteSort: (NoteSort) -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -199,13 +206,14 @@ fun NotesScreen(
                     onTagOrder = onTagOrder,
                     onExpandAllTags = onExpandAllTags,
                     onCollapseAllTags = onCollapseAllTags,
+                    onNoteSort = onNoteSort,
                 ),
             )
         },
     ) {
         Scaffold(
             containerColor = colors.background,
-            topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }, onOpenSearch = onOpenSearch) },
+            topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }, onOpenSearch = onOpenSearch, onNoteSort = onNoteSort) },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 FloatingActionButton(
@@ -255,14 +263,21 @@ fun NotesScreen(
 }
 
 @Composable
-private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: () -> Unit) {
+private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: () -> Unit, onNoteSort: (NoteSort) -> Unit) {
     val colors = ThouthskyTheme.colors
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(ThouthskyIcons.Menu, "Abrir tags", onOpenDrawer)
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        // The touch target is a layer over the title, so the title keeps its own semantics node.
+        Box(Modifier.clip(RoundedCornerShape(10.dp))) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (state.selection is ListSelection.Tag) {
                 Icon(ThouthskyIcons.Hash, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
@@ -274,8 +289,19 @@ private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: 
                 color = colors.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag(TOP_TITLE_TAG),
+                modifier = Modifier.weight(1f, fill = false).testTag(TOP_TITLE_TAG),
             )
+            Spacer(Modifier.size(4.dp))
+            Icon(
+                ThouthskyIcons.ChevronDown,
+                contentDescription = null,
+                tint = colors.secondary,
+                modifier = Modifier.size(14.dp).testTag(TOP_TITLE_ARROW_TAG),
+            )
+        }
+        Box(Modifier.matchParentSize().clickable { menuOpen = true }.testTag(TOP_TITLE_BUTTON_TAG))
+        }
+        SortMenu(menuOpen, LocalSettings.current.noteSort, onDismiss = { menuOpen = false }, onSort = onNoteSort)
         }
         CircleIconButton(ThouthskyIcons.Search, SEARCH_DESCRIPTION, onOpenSearch)
     }

@@ -146,8 +146,10 @@ T8 → T9 → T10
 **Requirement**: SORT-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: os dois caminhos abrem o menu; escolher "Título (A–Z)" reordena Notas, uma tag, Arquivo e Lixeira; persiste após recriar; busca inalterada
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: os dois caminhos abrem o menu; escolher "Título (A–Z)" reordena Notas, uma tag, Arquivo e Lixeira; persiste após recriar; busca inalterada
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: quick
