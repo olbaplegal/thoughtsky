@@ -98,12 +98,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SHARE-01, INFO-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: título + corpo sem símbolos; tarefas `☐ `/`☑ `; palavras/caracteres/parágrafos exatos em exemplos do spec ("# Reunião\nlevar a pauta #trabalho" → 4 palavras); tempo 0/1/2 min nos limites (0, 1, 200, 201 palavras)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: título + corpo sem símbolos; tarefas `☐ `/`☑ `; palavras/caracteres/parágrafos exatos em exemplos do spec ("# Reunião\nlevar a pauta #trabalho" → 4 palavras); tempo 0/1/2 min nos limites (0, 1, 200, 201 palavras)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): texto puro e estatísticas da nota`
+**Status**: ✅ Complete
 
 ---
 
