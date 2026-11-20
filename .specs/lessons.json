@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 15,
+  "next_id": 17,
   "lessons": [
     {
       "id": "L-001",
@@ -262,6 +262,42 @@
       ],
       "created": "2026-11-20T12:33:43Z",
       "last_seen": "2026-11-20T12:33:43Z"
+    },
+    {
+      "id": "L-015",
+      "key": "surviving_mutant::assert lock session state after editor actions that keep the note open not only the route",
+      "text": "Assert lock-session state after editor actions that keep the note open, not only the route",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "menu-nota"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M27 (EditorScreen.kt toggleArchive) (ui)"
+      ],
+      "created": "2026-11-20T14:06:51Z",
+      "last_seen": "2026-11-20T14:06:51Z"
+    },
+    {
+      "id": "L-016",
+      "key": "spec_precision_gap::state in the spec whether inline tags count as text or as markup for plain text output and statistics",
+      "text": "State in the spec whether inline tags count as text or as markup for plain-text output and statistics",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "menu-nota"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md note 1 (SHARE-01 AC4, INFO-01 AC2) (spec)"
+      ],
+      "created": "2026-11-20T14:06:51Z",
+      "last_seen": "2026-11-20T14:06:51Z"
     }
   ]
 }

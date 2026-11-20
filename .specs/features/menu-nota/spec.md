@@ -165,14 +165,14 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| MENU-01 | P1: Menu ⋮ — itens, ordem, ações existentes (AC 1–6) | Execute | Implementing |
-| SHARE-01 | P1: Compartilhar e copiar (AC 1–4) | Execute | Implementing |
-| EXP-01 | P1: Exportar (AC 1–6 + edge cases de nome e PDF longo) | Execute | Implementing |
-| ARQ-01 | P1: Arquivar — marca, desfazer, desarquivar, metadados (AC 1, 2, 6–8) | Execute | Implementing |
-| ARQ-02 | P1: Arquivar — esconder das listas/busca, categoria Arquivo (AC 3–5 + edge case) | Execute | Implementing |
-| INFO-01 | P1: Painel (i) (AC 1–7 + edge case) | Execute | Implementing |
+| MENU-01 | P1: Menu ⋮ — itens, ordem, ações existentes (AC 1–6) | Execute | Verified |
+| SHARE-01 | P1: Compartilhar e copiar (AC 1–4) | Execute | Verified |
+| EXP-01 | P1: Exportar (AC 1–6 + edge cases de nome e PDF longo) | Execute | Verified |
+| ARQ-01 | P1: Arquivar — marca, desfazer, desarquivar, metadados (AC 1, 2, 6–8) | Execute | Verified |
+| ARQ-02 | P1: Arquivar — esconder das listas/busca, categoria Arquivo (AC 3–5 + edge case) | Execute | Verified |
+| INFO-01 | P1: Painel (i) (AC 1–7 + edge case) | Execute | Verified |
 
-**Coverage:** 6 total, 0 mapped to tasks, 6 unmapped ⚠️
+**Coverage:** 6 total, 6 mapped to tasks, 0 unmapped
 
 ---
 

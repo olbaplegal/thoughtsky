@@ -96,6 +96,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: MarkdownHighlighter.kt:80 SPEC_DEVIATION (hides * of *italic*) (editor)
 - last seen: 2026-11-20T12:33:43Z
 
+### L-015 - Assert lock-session state after editor actions that keep the note open, not only the route
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: menu-nota
+- evidence: validation.md M27 (EditorScreen.kt toggleArchive) (ui)
+- last seen: 2026-11-20T14:06:51Z
+
+### L-016 - State in the spec whether inline tags count as text or as markup for plain-text output and statistics
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: menu-nota
+- evidence: validation.md note 1 (SHARE-01 AC4, INFO-01 AC2) (spec)
+- last seen: 2026-11-20T14:06:51Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
