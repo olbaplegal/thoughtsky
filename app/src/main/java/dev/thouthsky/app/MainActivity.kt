@@ -6,6 +6,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import dev.thouthsky.app.platform.BiometricAuthenticator
 import dev.thouthsky.app.ui.AppNavHost
+import dev.thouthsky.app.ui.ProvideSettings
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 /** A [FragmentActivity] because BiometricPrompt needs one. */
@@ -17,7 +18,7 @@ class MainActivity : FragmentActivity() {
         container.authenticator = BiometricAuthenticator(this)
         setContent {
             ThouthskyTheme {
-                AppNavHost(container)
+                ProvideSettings(container.settingsStore) { AppNavHost(container) }
             }
         }
     }

@@ -47,7 +47,10 @@ class PermissionScreenTest {
 
     private fun launch(granted: Boolean) {
         permission = FakePermission(granted)
-        val container = AppContainer(root, permission, Dispatchers.Unconfined)
+        val container = AppContainer(
+            root, permission, Dispatchers.Unconfined,
+            settingsFile = File(tmp.root, "thouthsky_settings.preferences_pb"),
+        )
         rule.setContent { ThouthskyTheme { AppNavHost(container) } }
     }
 

@@ -85,11 +85,12 @@ T13 → T14 → T15 → T16
 **Requirement**: CFG-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: update persiste e uma nova instância lê o mesmo valor; arquivo corrompido → padrões; flow emite a mudança
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: update persiste e uma nova instância lê o mesmo valor; arquivo corrompido → padrões; flow emite a mudança
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(data): guardar as configurações no aparelho`
 
 ---

@@ -47,6 +47,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
     fun comeBack() = process.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
     val trashDir get() = File(root, ".lixeira")
 
+    /** Device preferences of this app, next to (not inside) the notes folder. */
+    val settingsFile get() = File(root.parentFile, "thouthsky_settings.preferences_pb")
+
     init {
         trashDir.mkdirs()
     }
@@ -61,11 +64,14 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** [keyboard], when given, replaces the software keyboard controller seen by the app. */
     fun launch(keyboard: SoftwareKeyboardController? = null) {
-        container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined)
+        container = AppContainer(
+            root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
+            settingsFile = settingsFile,
+        )
         container.authenticator = authenticator
         rule.setContent {
             navController = rememberNavController()
-            val content = @Composable { ThouthskyTheme { AppNavHost(container, navController) } }
+            val content = @Composable { ThouthskyTheme { ProvideSettings(container.settingsStore) { AppNavHost(container, navController) } } }
             if (keyboard == null) content() else CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard, content)
         }
         rule.waitForIdle()

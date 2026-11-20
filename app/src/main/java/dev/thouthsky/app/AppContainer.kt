@@ -4,6 +4,8 @@ import android.app.Application
 import android.os.Environment
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
+import dev.thouthsky.app.data.SettingsStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import dev.thouthsky.app.platform.AndroidStoragePermission
@@ -12,6 +14,8 @@ import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.platform.NoAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -25,9 +29,14 @@ class AppContainer(
     processLifecycle: Lifecycle = ProcessLifecycleOwner.get().lifecycle,
     /** Where search results are computed (off the main thread). */
     val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** The device preferences file (outside the notes folder). */
+    settingsFile: File,
 ) {
     private val store = NoteFileStore(root)
     val repository = NoteRepository(store, ioDispatcher)
+
+    /** The user's preferences; read once here so the first frame already uses them. */
+    val settingsStore = SettingsStore(settingsFile, CoroutineScope(ioDispatcher + SupervisorJob()))
 
     /** Locked notes unlocked right now. */
     val lockSession = LockSession().apply { lockAllOnStop(processLifecycle) }
@@ -48,6 +57,10 @@ class AppContainer(
 open class ThouthskyApplication : Application() {
     val container: AppContainer by lazy {
         val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky")
-        AppContainer(root, AndroidStoragePermission(this, root))
+        AppContainer(
+            root,
+            AndroidStoragePermission(this, root),
+            settingsFile = preferencesDataStoreFile("thouthsky_settings"),
+        )
     }
 }
