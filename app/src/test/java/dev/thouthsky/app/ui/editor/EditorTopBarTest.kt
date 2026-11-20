@@ -122,4 +122,26 @@ class EditorTopBarTest {
         openNewNote()
         assertTitleIconOnFirstLine()
     }
+
+    // EDTOP-01 AC 6: da segunda linha em diante (e na continuação quebrada da primeira) o texto
+    // começa na reta da borda esquerda do ícone; só a primeira linha começa depois do ícone
+    @Test
+    fun textBelowTheTitleStartsInLineWithTheIcon() {
+        openNewNote()
+        val title = "ola " + "palavra ".repeat(10).trim()
+        val text = "$title\nisso e um teste"
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(text)
+        moveCursor(text.length)
+
+        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().boundsInRoot
+        val fieldLeft = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().boundsInRoot.left
+        val layout = fieldLayout()
+        val secondLine = text.indexOf("isso")
+        assertTrue("the title must wrap", layout.getLineForOffset(title.length) > 0)
+        val wrapStart = layout.getLineStart(1)
+
+        assertEquals(icon.left, fieldLeft + layout.getHorizontalPosition(secondLine, true), 1f)
+        assertEquals(icon.left, fieldLeft + layout.getHorizontalPosition(wrapStart, true), 1f)
+        assertTrue("the first line starts after the icon", fieldLeft + layout.getHorizontalPosition(0, true) >= icon.right)
+    }
 }

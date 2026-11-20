@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextIndent
+import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -16,8 +19,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -120,7 +121,10 @@ fun EditorScreen(
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val transformation = remember(colors) { MarkdownVisualTransformation(colors.toEditorColors()) }
+    val gutterSp = with(LocalDensity.current) { INDICATOR_GUTTER.toSp() }
+    val transformation = remember(colors, gutterSp) {
+        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors()), gutterSp)
+    }
 
     /** (i) and ⋮ are visual only in this round. */
     fun comingSoon() {
@@ -241,11 +245,17 @@ fun EditorScreen(
         ) {
             Box {
                 Row(Modifier.fillMaxWidth()) {
-                    Spacer(Modifier.width(INDICATOR_GUTTER))
                     BasicTextField(
                         value = value,
                         onValueChange = { new -> update(continueList(value, new)) },
-                        textStyle = TextStyle(fontFamily = LiterataFamily, fontSize = 17.sp, lineHeight = 28.sp, color = colors.text),
+                        textStyle = TextStyle(
+                            fontFamily = LiterataFamily,
+                            fontSize = 17.sp,
+                            lineHeight = 28.sp,
+                            color = colors.text,
+                            // An empty note has no paragraph to indent: keep the cursor clear of the icon.
+                            textIndent = if (value.text.isEmpty()) TextIndent(firstLine = gutterSp) else null,
+                        ),
                         cursorBrush = SolidColor(colors.accent),
                         visualTransformation = transformation,
                         onTextLayout = { layout = it },

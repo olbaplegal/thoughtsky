@@ -142,6 +142,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 3. The editor SHALL mostrar o ícone de título (barra longa em cima, duas barras curtas embaixo e "1" ao lado) fixo à esquerda da primeira linha da nota, em qualquer posição do cursor.
 4. The editor SHALL não mostrar o ícone de título ao lado de nenhuma outra linha.
 5. WHEN o usuário toca no ícone de título THEN o editor SHALL abrir o painel de blocos.
+6. The editor SHALL começar o texto da segunda linha em diante (e a continuação quebrada da primeira) na mesma reta vertical da borda esquerda do ícone de título; só a primeira linha começa depois do ícone.
 
 **Independent Test**: Escrever um título e alguns parágrafos; mover o cursor entre as linhas e ver o ícone de título parado na primeira linha.
 
@@ -198,7 +199,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Verified |
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Verified |
 | LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Verified |
-| EDTOP-01 | P1: Topo do editor e indicador (AC 1–5) | Design | Implementing |
+| EDTOP-01 | P1: Topo do editor e indicador (AC 1–6) | Design | Implementing |
 | BAR-01 | P1: Barra — desfazer/refazer e histórico (AC 2–4 + edge cases) | Design | Verified |
 | BAR-02 | P1: Barra — layout, #, teclado (AC 1, 5, 6) | Design | Verified |
 | BAR-03 | P1: Barra — painel de blocos (AC 7, 8) | Design | Verified |
