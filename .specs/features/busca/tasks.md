@@ -136,12 +136,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-08
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `#id` sugere tags com o prefixo em ordem; `@fi` → `@fixadas`; cursor fora de termo `#`/`@` → null; aplicar troca o termo e põe espaço; cursor no meio do termo
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: `#id` sugere tags com o prefixo em ordem; `@fi` → `@fixadas`; cursor fora de termo `#`/`@` → null; aplicar troca o termo e põe espaço; cursor no meio do termo
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(domain): sugestões de tag e atalhos na busca`
+**Status**: ✅ Complete
 
 ---
 

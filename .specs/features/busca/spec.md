@@ -166,7 +166,7 @@ Com o número de notas crescendo, achar uma nota só pela lista e pelas tags fic
 | SRCH-05 | P1: Notas bloqueadas (AC 1–3) | Execute | Implementing |
 | SRCH-06 | P2: Filtros (AC 1–4) | Execute | Implementing |
 | SRCH-07 | P2: Atalhos — `#tag` e `@` (AC 1–3, 7) | Execute | Implementing |
-| SRCH-08 | P2: Atalhos — barra e sugestões (AC 4–6) | Design | Pending |
+| SRCH-08 | P2: Atalhos — barra e sugestões (AC 4–6) | Execute | Implementing |
 
 **Coverage:** 8 total, 0 mapped to tasks, 8 unmapped ⚠️
 
