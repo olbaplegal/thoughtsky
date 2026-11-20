@@ -131,7 +131,7 @@ class BlockPanelTest {
         choose("Lista")
 
         // the field shows the task box in place of "[ ]"; the file keeps the markdown
-        field.assertTextEquals("# Plano\n- ☐   fazer #casa\n- ver")
+        field.assertTextEquals("# Plano\n- [ ] fazer #casa\n- ver")
         pressBack()
         assertEquals("# Plano\n- [ ] fazer #casa\n- ver", File(app.root, "Plano.md").readText())
     }

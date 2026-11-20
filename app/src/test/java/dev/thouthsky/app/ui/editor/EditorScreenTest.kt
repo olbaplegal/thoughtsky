@@ -251,12 +251,12 @@ class EditorScreenTest {
         rule.waitForIdle()
 
         val layout = fieldLayout()
-        assertEquals("Tarefas\n- ☐   ligar", layout.layoutInput.text.text)
+        assertEquals("Tarefas${dev.thouthsky.app.editor.TITLE_BREAK}- ☐   ligar", layout.layoutInput.text.text)
         val box = layout.getBoundingBox(text.indexOf("[ ]")).center
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(box) }
         rule.waitForIdle()
 
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☑   ligar")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- [x] ligar")
         pressBack()
         assertEquals("Tarefas\n- [x] ligar", File(app.root, "Tarefas.md").readText())
     }
@@ -274,12 +274,12 @@ class EditorScreenTest {
         val words = layout.getBoundingBox(text.indexOf("escola")).center
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(words) }
         rule.waitForIdle()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☑   ligar para a escola")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- [x] ligar para a escola")
 
         val box = layout.getBoundingBox(text.indexOf("[x]")).center
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(box) }
         rule.waitForIdle()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- ☐   ligar para a escola")
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Tarefas\n- [ ] ligar para a escola")
         pressBack()
         assertEquals("Tarefas\n- [ ] ligar para a escola", File(app.root, "Tarefas.md").readText())
     }

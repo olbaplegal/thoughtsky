@@ -9,17 +9,28 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
+/** Drawn in place of the title's line break; the paragraph boundary already breaks the line. */
+const val TITLE_BREAK = '​'
+
 /**
  * Indents only the first line of the note's first paragraph (the title) by [indent], leaving room
  * for the title icon; every other line, and the wrapped rest of the title, starts at the left edge.
+ *
+ * The title becomes its own paragraph. On Android a paragraph that ends with '\n', or one that
+ * starts with it, gets an extra empty line, so the title's '\n' is drawn as [TITLE_BREAK]
+ * (zero width, same length: the offset mapping stays the identity).
  */
 fun withTitleIndent(text: AnnotatedString, indent: TextUnit): AnnotatedString {
     if (text.isEmpty()) return text
     val newline = text.text.indexOf('\n')
     val end = if (newline < 0) text.length else newline + 1
-    return AnnotatedString.Builder(text).apply {
-        addStyle(ParagraphStyle(textIndent = TextIndent(firstLine = indent, restLine = 0.sp)), 0, end)
-    }.toAnnotatedString()
+    val shown = if (newline < 0) text.text else text.text.replaceRange(newline, newline + 1, TITLE_BREAK.toString())
+    return AnnotatedString(
+        shown,
+        spanStyles = text.spanStyles,
+        paragraphStyles = text.paragraphStyles +
+            AnnotatedString.Range(ParagraphStyle(textIndent = TextIndent(firstLine = indent, restLine = 0.sp)), 0, end),
+    )
 }
 
 /** [inner] (the markdown highlight) plus [withTitleIndent]; same text length, identity mapping. */

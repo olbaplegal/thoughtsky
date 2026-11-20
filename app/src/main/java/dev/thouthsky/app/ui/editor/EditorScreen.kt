@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
 import dev.thouthsky.app.editor.TitleIndentTransformation
@@ -277,6 +280,9 @@ fun EditorScreen(
                                     update(toggleTask(value, line), action = true)
                                 }
                             }
+                            // Accessibility and tests read the note's real text, not the drawn one
+                            // (the title's line break is drawn as a zero-width character).
+                            .semantics { editableText = AnnotatedString(value.text) }
                             .testTag(EDITOR_FIELD_TAG),
                     )
                 }

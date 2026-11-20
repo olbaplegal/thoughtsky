@@ -143,5 +143,9 @@ class EditorTopBarTest {
         assertEquals(icon.left, fieldLeft + layout.getHorizontalPosition(secondLine, true), 1f)
         assertEquals(icon.left, fieldLeft + layout.getHorizontalPosition(wrapStart, true), 1f)
         assertTrue("the first line starts after the icon", fieldLeft + layout.getHorizontalPosition(0, true) >= icon.right)
+        // the indent must not add an empty line between the title and the next line
+        val titleLastLine = layout.getLineForOffset(title.length)
+        assertEquals(titleLastLine + 1, layout.getLineForOffset(secondLine))
+        assertEquals(layout.getLineBottom(titleLastLine), layout.getLineTop(titleLastLine + 1), 0.5f)
     }
 }
