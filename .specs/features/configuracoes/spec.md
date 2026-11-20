@@ -7,7 +7,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 ## Goals
 
 - [ ] Toda opção listada aqui muda o app na hora e continua valendo depois de fechar e abrir o app.
-- [ ] Com as opções no padrão, o app fica igual a hoje (nada muda para quem não mexer).
+- [ ] Com as opções no padrão, o app só muda o que os padrões definem (margens 16 dp dos dois lados e altura da linha 1,6, também na nota da lixeira); o resto fica como antes. Decisão do usuário (opção a, 2026-11-20).
 
 ## Out of Scope
 
@@ -42,7 +42,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | Margens laterais | 8 a 48 dp, passo 4, padrão 16, aplicada nos dois lados do texto do editor | O Bear chama de largura da linha; aqui é a margem | n |
 | Restaurar padrões (Tipografia) | Volta fonte, tamanho, altura e margens aos padrões | Igual ao Bear | n |
 | Como os valores aparecem (Tipografia) | Tamanho e margens como número inteiro ("17", "16"); altura da linha com uma casa decimal e vírgula ("1,6") | Formato brasileiro; trazido ao spec após a validação (lacuna de precisão) | n |
-| Temas | Cada cartão de tema tem os botões ☀ (usar no modo claro) e ☾ (usar no modo escuro); qualquer tema vale para qualquer modo; padrão Papel (☀) e Noite (☾) | Igual à foto 10 | n |
+| Temas | Um único tema em uso; tocar no cartão escolhe o tema; o app não segue o modo claro/escuro do Android; padrão Papel | Decisão do usuário (2026-11-20), substitui os botões ☀/☾ e o "segue o tema do sistema" | y |
 | Cores dos temas novos | Ardósia: fundo `#1E2A2A`, texto `#E3ECEA`, destaque `#9ED8CF`; Alto contraste: fundo `#FFFFFF`, texto `#000000`, destaque `#1C3FBF` (como no canvas, tela F) | Design aprovado | n |
 | Privacidade: rebloquear depois de | Opções "Imediatamente" (padrão, comportamento atual), "1 minuto", "5 minutos", "15 minutos"; conta a partir de sair da nota ou de o app ir para segundo plano | Bear tem "Bloquear notas depois" (foto 17) | n |
 | Valor salvo inválido ou de versão antiga | Ignorado; vale o padrão daquela opção | Não pode impedir o app de abrir | n |
@@ -133,19 +133,19 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 ### P1: Temas ⭐ MVP
 
-**User Story**: Como usuário, quero escolher um tema para o modo claro e outro para o escuro.
+**User Story**: Como usuário, quero tocar num tema e o app inteiro passar a usá-lo.
 
 **Why P1**: Os temas já estão desenhados; escolhido pelo usuário.
 
 **Acceptance Criteria**:
 
-1. The tela Temas SHALL mostrar os cartões Papel, Noite, Ardósia e Alto contraste, cada um com uma prévia de texto nas cores do tema e os botões ☀ ("Usar no modo claro") e ☾ ("Usar no modo escuro").
-2. The tela Temas SHALL marcar o tema em uso no modo claro e o em uso no modo escuro (padrão Papel e Noite).
-3. WHEN o usuário toca em ☀ num cartão THEN o app SHALL usar esse tema sempre que o Android estiver no modo claro.
-4. WHEN o usuário toca em ☾ num cartão THEN o app SHALL usar esse tema sempre que o Android estiver no modo escuro.
+1. The tela Temas SHALL mostrar os cartões Papel, Noite, Ardósia e Alto contraste, cada um com uma prévia de texto nas cores do tema, sem botões nem textos sobre modo claro ou escuro.
+2. The tela Temas SHALL marcar o cartão do tema em uso (padrão Papel).
+3. WHEN o usuário toca num cartão THEN o app SHALL passar a usar esse tema.
+4. The app SHALL usar o tema escolhido independentemente do modo claro ou escuro do Android.
 5. The app SHALL aplicar o tema escolhido em todas as telas, inclusive o editor, sem reiniciar.
 
-**Independent Test**: Escolher Ardósia para o escuro, ligar o modo escuro do Android e ver o fundo `#1E2A2A`.
+**Independent Test**: Tocar em Ardósia e ver o fundo `#1E2A2A` em todas as telas, com o Android no modo claro ou no escuro.
 
 ---
 
@@ -168,7 +168,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 ## Edge Cases
 
-- WHEN o usuário escolhe para o modo claro o mesmo tema que está no escuro THEN o app SHALL aceitar (o mesmo tema nos dois modos).
+- WHEN o modo claro/escuro do Android muda com o app aberto THEN o app SHALL manter o tema escolhido.
 - WHEN "Ocultar markdown" está ligada e o cursor sai de uma linha THEN os símbolos daquela linha SHALL sumir e os da nova linha do cursor SHALL aparecer.
 - IF uma tarefa marcada já é a última do bloco THEN o editor SHALL não mover nada.
 - WHEN o tamanho da fonte está em 24 THEN o botão + SHALL ficar desabilitado (e − em 12); o mesmo vale nos limites dos outros ajustes.
@@ -189,7 +189,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | GER-05 | P1: Geral — datas ISO (opções AC 7) | Execute | Verified |
 | GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Execute | Verified |
 | TIP-01 | P1: Tipografia (AC 1–5 + edge case) | Execute | Verified |
-| TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Verified |
+| TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Implementing |
 | PRIV-01 | P1: Privacidade (AC 1–4) | Execute | Verified |
 
 **Coverage:** 11 total, 11 mapped to tasks, 0 unmapped
@@ -198,6 +198,6 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 ## Success Criteria
 
-- [ ] Com tudo no padrão, nenhuma tela muda em relação à versão atual.
+- [ ] Com tudo no padrão, nenhuma tela muda em relação à versão atual além das margens e da altura da linha definidas nos padrões.
 - [ ] Cada opção muda o app na hora e sobrevive a fechar e abrir o app.
 - [ ] As telas seguem as fotos 7, 8, 10, 14, 15 e 17 e os quadros E, F e G do canvas.

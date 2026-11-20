@@ -34,6 +34,14 @@
 - **Date**: 2026-11-19
 - **Status**: active
 
+### AD-005
+- **Decision**: O app usa um único tema escolhido pelo usuário (padrão Papel) e não segue o modo claro/escuro do Android; a tela Temas só tem os cartões, sem ☀/☾ nem textos sobre modo claro/escuro.
+- **Reason**: Decisão do usuário (2026-11-20).
+- **Trade-off**: Quem usa o Android no modo escuro vê o app claro até escolher outro tema.
+- **Scope**: Tema de todo o app (substitui a decisão de 2026-11-18 de seguir o sistema; notas-nucleo TEMA-01 e configuracoes TEMA-02 atualizados).
+- **Date**: 2026-11-20
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: editor-categorias (v1.1) (`.specs/features/editor-categorias/`)

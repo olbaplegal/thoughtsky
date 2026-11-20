@@ -175,18 +175,20 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 
 ### P2: Tema do sistema
 
-**User Story**: Como usuário, quero que o app fique claro ou escuro junto com o Android.
+> **Atualizado em 2026-11-20:** por decisão do usuário, o app não segue mais o modo claro/escuro do Android. O tema é um só, escolhido em Configurações › Temas, com padrão Papel (ver `configuracoes` TEMA-02).
+
+**User Story**: Como usuário, quero que o app use o tema claro Papel por padrão, e que mudar o modo do Android não atrapalhe o que estou escrevendo.
 
 **Why P2**: Decisão do usuário; o app funciona sem isso, mas fica fora do design.
 
 **Acceptance Criteria**:
 
-1. WHILE o Android está no modo claro o app SHALL usar o tema Papel (fundo `#FBFAF7`, texto `#1F2026`, destaque `#3F5BD9`).
-2. WHILE o Android está no modo escuro o app SHALL usar o tema Noite (fundo `#1C1D21`, texto `#E8E8EA`, destaque `#8FA2FF`).
-3. WHEN o modo do Android muda com o app aberto THEN o app SHALL trocar de tema sem perder o texto em edição.
-4. The app SHALL usar Inter na interface e Literata no texto das notas.
+1. WHILE nenhum tema foi escolhido o app SHALL usar o tema Papel (fundo `#FBFAF7`, texto `#1F2026`, destaque `#3F5BD9`), com o Android no modo claro ou no escuro.
+2. The tema Noite SHALL ter fundo `#1C1D21`, texto `#E8E8EA` e destaque `#8FA2FF`.
+3. WHEN o modo do Android muda com o app aberto THEN o app SHALL manter o tema e o texto em edição.
+4. The app SHALL usar Inter na interface e Literata no texto das notas (salvo outra fonte escolhida em Tipografia).
 
-**Independent Test**: Alternar o modo escuro do Android com uma nota aberta e ver o tema mudar, com o texto intacto.
+**Independent Test**: Alternar o modo escuro do Android com uma nota aberta e ver o tema continuar Papel, com o texto intacto.
 
 ---
 
@@ -219,7 +221,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | EDIT-01 | P2: Editor — realce de markdown e tags (AC 1–7) | Design | Verified |
 | EDIT-02 | P2: Editor — barra de formatação (AC 8–13) | Design | Verified |
 | EDIT-03 | P2: Editor — continuação de listas (AC 14, 15) | Design | Verified |
-| TEMA-01 | P2: Tema do sistema (AC 1–4) | Design | Verified |
+| TEMA-01 | P2: Tema do sistema (AC 1–4) | Design | Implementing |
 
 **Coverage:** 16 total, 16 mapped to tasks, 0 unmapped
 
