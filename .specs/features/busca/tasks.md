@@ -98,12 +98,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-02, SRCH-05, SRCH-06, SRCH-07
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (cada regra com uma entrada que casaria se só ela fosse removida, lição L-001): todas as palavras exigidas; título ou corpo; acentos; bloqueada não casa pelo corpo e casa pelo título com `locked=true`; TITLES ignora o corpo; TASKS exige tarefa aberta; `#tag` inclui subtags e não casa como texto; cada `@`; só atalhos lista tudo que passa; consulta vazia → vazio; caracteres de regex literais; ordem fixadas+data
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes (cada regra com uma entrada que casaria se só ela fosse removida, lição L-001): todas as palavras exigidas; título ou corpo; acentos; bloqueada não casa pelo corpo e casa pelo título com `locked=true`; TITLES ignora o corpo; TASKS exige tarefa aberta; `#tag` inclui subtags e não casa como texto; cada `@`; só atalhos lista tudo que passa; consulta vazia → vazio; caracteres de regex literais; ordem fixadas+data
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): buscar notas por título e texto`
+**Status**: ✅ Complete
 
 ---
 
