@@ -63,6 +63,7 @@ class EditorTopBarTest {
         rule.onAllNodesWithTag(LINE_INDICATOR_TAG).assertCountEquals(1)
         val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG)
         icon.assertIsDisplayed().assertTextEquals("1").assertContentDescriptionEquals("Título")
+        assertEquals(TitleIconStyle.THIN_BARS, icon.fetchSemanticsNode().config[TitleIconStyleKey])
         val layout = fieldLayout()
         val fieldTop = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().boundsInRoot.top
         assertEquals(fieldTop + layout.getLineTop(0), icon.fetchSemanticsNode().boundsInRoot.top, 1f)
