@@ -130,7 +130,7 @@ O usuário quer, como no Bear (`~/dmp/desing-bear2`, fotos 6, 7 e 9), fazer back
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| BKP-01 | P1: Backup (AC 1–5 + edge case) | Design | Pending |
+| BKP-01 | P1: Backup (AC 1–5 + edge case) | Execute | Implementing |
 | BKP-02 | P1: Restaurar backup (AC 1–6 + edge case de caminhos) | Design | Pending |
 | IMP-01 | P1: Importar notas (AC 1–7 + edge cases) | Execute | Implementing |
 | ADV-01 | P2: Avançado (AC 1–4) | Execute | Implementing |

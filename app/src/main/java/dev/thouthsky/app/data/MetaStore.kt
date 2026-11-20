@@ -11,7 +11,8 @@ import java.io.IOException
 import java.util.logging.Level
 import java.util.logging.Logger
 
-private const val META_FILE = ".thouthsky.json"
+/** Name of the marks file in the notes folder (AD-004). */
+const val META_FILE_NAME = ".thouthsky.json"
 private const val VERSION = 1
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -32,7 +33,7 @@ private val json = Json {
 /** Blocking I/O for `.thouthsky.json` in the notes folder [root] (AD-004). */
 class MetaStore(private val root: File) {
 
-    private val file = File(root, META_FILE)
+    private val file = File(root, META_FILE_NAME)
 
     /** The stored marks; empty when the file is missing or invalid (never throws for those). */
     fun read(): NoteMeta {
@@ -52,7 +53,7 @@ class MetaStore(private val root: File) {
     /** Writes [meta] to a `.tmp` file, then renames it over `.thouthsky.json` (atomic replace). */
     fun write(meta: NoteMeta) {
         val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted(), meta.archived.sorted()))
-        val tmp = File(root, "$META_FILE.tmp")
+        val tmp = File(root, "$META_FILE_NAME.tmp")
         try {
             tmp.writeBytes(text.toByteArray(Charsets.UTF_8))
             if (!tmp.renameTo(file)) throw IOException("Could not move $tmp to $file")

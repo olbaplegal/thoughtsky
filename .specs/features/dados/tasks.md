@@ -79,12 +79,13 @@ T5 → T6 → T7 → T8
 **Requirement**: BKP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: entradas e bytes exatos; lixeira vazia (sem `.lixeira/`); sem `.thouthsky.json` quando não existe; pasta intacta (bytes e mtime); falha de escrita propaga IOException
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: entradas e bytes exatos; lixeira vazia (sem `.lixeira/`); sem `.thouthsky.json` quando não existe; pasta intacta (bytes e mtime); falha de escrita propaga IOException
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(data): backup das notas em zip`
+**Status**: ✅ Complete
 
 ---
 
