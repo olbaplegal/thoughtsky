@@ -5,9 +5,6 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -109,16 +106,15 @@ class SettingsRecreateTest {
     @Test
     fun themeChoiceSurvivesRecreation() {
         open(SettingsSection.THEMES)
-        val sun = hasContentDescription(USE_IN_LIGHT_MODE)
-        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().performClick()
+        rule.onNodeWithTag(themeCardTag(ThemeId.ARDOSIA)).performScrollTo().performClick()
         val expected = Settings(theme = ThemeId.ARDOSIA)
         assertStored(expected)
 
         recreate()
 
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Temas")
-        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().assertIsSelected()
-        rule.onNode(sun and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.PAPEL)))).performScrollTo().assertIsNotSelected()
+        rule.onNodeWithTag(themeCardTag(ThemeId.ARDOSIA)).performScrollTo().assertIsSelected()
+        rule.onNodeWithTag(themeCardTag(ThemeId.PAPEL)).performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 

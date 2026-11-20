@@ -5,22 +5,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,20 +32,21 @@ import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import dev.thouthsky.app.ui.theme.colors
 
-const val USE_IN_LIGHT_MODE = "Usar no modo claro"
-
 /** Test tag of the card of [theme]. */
 fun themeCardTag(theme: ThemeId) = "settings:theme:${theme.name}"
 
 /** Test tag of the preview (drawn in the colors of [theme]) inside its card. */
 fun themePreviewTag(theme: ThemeId) = "settings:theme:preview:${theme.name}"
 
+/** Test tag of the check mark of the card in use. */
+const val THEME_CHECK_TAG = "settings:theme:check"
+
 /** Text of the theme previews. */
 const val THEME_PREVIEW_TEXT = "Ideias soltas"
 
 /**
- * "Temas": a card per theme with a preview in its colors and ☀ ("Usar no modo claro") and
- * ☾ ("Usar no modo escuro"); the themes in use are filled with the accent (photo 10).
+ * "Temas": a card per theme with a preview in its colors (photo 10). Tapping a card makes it the
+ * theme of the app (AD-005); the card in use has an accent border and a check.
  */
 @Composable
 fun ThemesScreen(
@@ -54,7 +56,7 @@ fun ThemesScreen(
     onClose: () -> Unit,
 ) {
     SettingsScaffold(SettingsSection.THEMES.title, onBack, onClose) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeId.entries.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { theme ->
@@ -86,6 +88,8 @@ private fun ThemeCard(
             .clip(shape)
             .background(colors.surface)
             .border(if (inUse) 2.dp else 1.dp, if (inUse) colors.accent else colors.divider, shape)
+            .selectable(selected = inUse, role = Role.RadioButton, onClick = onUse)
+            .semantics(mergeDescendants = true) { contentDescription = theme.label }
             .padding(10.dp)
             .testTag(themeCardTag(theme)),
     ) {
@@ -102,25 +106,13 @@ private fun ThemeCard(
             Text(THEME_PREVIEW_TEXT, color = palette.text, fontFamily = LiterataFamily, fontSize = 13.sp, maxLines = 1)
             Text("#tag", color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
-        Text(theme.label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colors.text, maxLines = 1, modifier = Modifier.padding(top = 10.dp, start = 2.dp))
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeButton(ThouthskyIcons.Sun, USE_IN_LIGHT_MODE, inUse, onUse)
+        Row(Modifier.padding(top = 10.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(theme.label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+            if (inUse) {
+                Icon(ThouthskyIcons.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp).testTag(THEME_CHECK_TAG))
+            } else {
+                Spacer(Modifier.size(18.dp))
+            }
         }
-    }
-}
-
-/** ☀ or ☾: filled with the accent when the theme is the one in use in that mode. */
-@Composable
-private fun ModeButton(icon: ImageVector, description: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = ThouthskyTheme.colors
-    Box(
-        Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(if (selected) colors.accent else colors.background)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = description, tint = if (selected) colors.onAccent else colors.secondary, modifier = Modifier.size(18.dp))
     }
 }

@@ -5,6 +5,13 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -75,10 +82,23 @@ class ThemesScreenTest {
 
     private fun card(theme: ThemeId) = rule.onNodeWithTag(themeCardTag(theme))
 
-    private fun button(theme: ThemeId, description: String) =
-        rule.onNode(hasContentDescription(description) and hasAnyAncestor(hasTestTag(themeCardTag(theme)))).performScrollTo()
+    private fun inCard(theme: ThemeId) = hasAnyAncestor(hasTestTag(themeCardTag(theme)))
 
-    private fun sun(theme: ThemeId) = button(theme, "Usar no modo claro")
+    private fun assertMarked(theme: ThemeId) {
+        order.forEach {
+            if (it == theme) card(it).performScrollTo().assertIsSelected() else card(it).performScrollTo().assertIsNotSelected()
+        }
+        rule.onNode(hasTestTag(THEME_CHECK_TAG) and inCard(theme), useUnmergedTree = true).assertExists()
+        assertEquals(1, rule.onAllNodesWithTag(THEME_CHECK_TAG, useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    /** Every text and content description on the screen (merged and unmerged trees). */
+    private fun allLabels(): List<String> = listOf(false, true).flatMap { unmerged ->
+        rule.onAllNodes(SemanticsMatcher("any node") { true }, useUnmergedTree = unmerged).fetchSemanticsNodes().flatMap { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text } +
+                node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+        }
+    }
 
     /** The window drawn into a bitmap (captureToImage needs PixelCopy, which Robolectric lacks). */
     private fun screen(): Bitmap {
@@ -107,15 +127,19 @@ class ThemesScreenTest {
         return results.single().layoutInput.style.color
     }
 
-    // TEMA-02 AC 1: 4 cartões na ordem, cada um com o nome, a prévia nas cores do tema e ☀ ☾
+    // TEMA-02 AC 1: 4 cartões na ordem, cada um com o nome e a prévia nas cores do tema; o cartão
+    // inteiro é um botão de opção com o nome do tema
     @Test
-    fun showsTheFourThemeCardsInOrderWithPreviewAndButtons() {
+    fun showsTheFourThemeCardsInOrderWithPreview() {
         order.forEach { theme ->
             card(theme).performScrollTo().assertIsDisplayed()
-            rule.onNode(hasText(theme.label) and hasAnyAncestor(hasTestTag(themeCardTag(theme)))).assertIsDisplayed()
-            sun(theme).assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+                .assert(hasContentDescription(theme.label, substring = false))
+                .assertHasClickAction()
+            rule.onNode(hasText(theme.label) and inCard(theme), useUnmergedTree = true).assertIsDisplayed()
             val palette = theme.colors()
-            val bounds = rule.onNodeWithTag(themePreviewTag(theme)).performScrollTo().fetchSemanticsNode().boundsInWindow
+            val bounds = rule.onNodeWithTag(themePreviewTag(theme), useUnmergedTree = true).performScrollTo()
+                .fetchSemanticsNode().boundsInWindow
             val pixel = Color(screen().getPixel(bounds.right.toInt() - 6, bounds.center.y.toInt()))
             assertEquals("${theme.label} preview background", palette.background, pixel)
             val text = rule.onNode(hasText(THEME_PREVIEW_TEXT) and hasAnyAncestor(hasTestTag(themePreviewTag(theme))), useUnmergedTree = true)
@@ -126,19 +150,38 @@ class ThemesScreenTest {
         assertEquals(unscrolled.sortedWith(compareBy({ it.first }, { it.second })), unscrolled)
     }
 
-    // TEMA-02 AC 2: Papel marcado por padrão
+    // TEMA-02 AC 1 (AD-005): nenhum botão ☀/☾ nem texto sobre modo claro ou escuro
     @Test
-    fun papelIsMarkedByDefault() {
-        sun(ThemeId.PAPEL).assertIsSelected()
-        order.filter { it != ThemeId.PAPEL }.forEach { sun(it).assertIsNotSelected() }
+    fun hasNoLightOrDarkModeButtonsOrTexts() {
+        order.forEach { card(it).performScrollTo() }
+        val labels = allLabels()
+        assertTrue("screen has labels", labels.contains(ThemeId.ARDOSIA.label))
+        listOf("modo claro", "modo escuro", "☀", "☾").forEach { banned ->
+            assertTrue("no \"$banned\" in $labels", labels.none { it.contains(banned, ignoreCase = true) })
+        }
+        // Each card has exactly one click target: itself
+        order.forEach { theme ->
+            assertEquals(0, rule.onAllNodes(hasClickAction() and inCard(theme), useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
     }
 
-    // TEMA-02 AC 3 + AC 5: ☀ em Ardósia (modo claro) muda o app inteiro na hora, inclusive o editor
+    // TEMA-02 AC 2: Papel marcado por padrão (borda de destaque e check)
     @Test
-    fun choosingTheLightThemeSwitchesTheWholeAppLive() {
+    fun papelIsMarkedByDefault() {
+        assertEquals(ThemeId.PAPEL, stored.theme)
+        assertMarked(ThemeId.PAPEL)
+        val papel = card(ThemeId.PAPEL).performScrollTo().fetchSemanticsNode().boundsInWindow
+        val border = Color(screen().getPixel(papel.center.x.toInt(), papel.top.toInt() + 1))
+        assertEquals("accent border on the card in use", ThemeId.PAPEL.colors().accent, border)
+    }
+
+    // TEMA-02 AC 2 + AC 3 + AC 5: tocar em Ardósia grava, marca e muda o app inteiro na hora, inclusive o editor
+    @Test
+    fun tappingArdosiaSavesMarksAndSwitchesTheWholeAppLive() {
         assertEquals(Color(0xFFFBFAF7), appBackground())
-        sun(ThemeId.ARDOSIA).performClick()
+        card(ThemeId.ARDOSIA).performScrollTo().performClick()
         assertStored(Settings(theme = ThemeId.ARDOSIA))
+        assertMarked(ThemeId.ARDOSIA)
         assertEquals(Color(0xFF1E2A2A), appBackground())
 
         rule.onNodeWithContentDescription("Fechar").performClick()
@@ -157,12 +200,25 @@ class ThemesScreenTest {
     fun systemBarIconsFollowThePalette() {
         assertTrue("dark icons on Papel", lightStatusBarIcons())
         assertTrue(lightNavigationBarIcons())
-        sun(ThemeId.ARDOSIA).performClick()
+        card(ThemeId.ARDOSIA).performScrollTo().performClick()
         assertStored(Settings(theme = ThemeId.ARDOSIA))
-        assertFalse("light icons on Ardósia in light mode", lightStatusBarIcons())
+        assertFalse("light icons on Ardósia", lightStatusBarIcons())
         assertFalse(lightNavigationBarIcons())
-        sun(ThemeId.ALTO_CONTRASTE).performClick()
+        card(ThemeId.ALTO_CONTRASTE).performScrollTo().performClick()
         assertStored(Settings(theme = ThemeId.ALTO_CONTRASTE))
         assertTrue("dark icons on Alto contraste", lightStatusBarIcons())
+    }
+
+    // TEMA-02 AC 4 (Independent Test): no modo escuro do Android vale Papel por padrão e Ardósia ao escolher
+    @Test
+    @Config(qualifiers = "night")
+    fun inDarkSystemModeTheChosenThemeIsUsed() {
+        assertEquals(Color(0xFFFBFAF7), appBackground())
+        assertTrue("dark icons on Papel in dark mode", lightStatusBarIcons())
+        assertMarked(ThemeId.PAPEL)
+        card(ThemeId.ARDOSIA).performScrollTo().performClick()
+        assertStored(Settings(theme = ThemeId.ARDOSIA))
+        assertEquals(Color(0xFF1E2A2A), appBackground())
+        assertFalse("light icons on Ardósia", lightStatusBarIcons())
     }
 }
