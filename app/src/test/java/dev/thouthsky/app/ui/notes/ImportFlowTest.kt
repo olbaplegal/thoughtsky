@@ -83,7 +83,7 @@ class ImportFlowTest {
         chooseImport()
 
         assertEquals(mapOf("Plano.md" to "Plano\nantigo", "Bom.md" to "Bom"), notes())
-        rule.onNodeWithText("1 notas importadas, 2 com erro").assertIsDisplayed()
+        rule.onNodeWithText("1 nota importada, 2 com erro").assertIsDisplayed()
     }
 
     // IMP-01 AC 3, 4: as opções de Importação valem para o ⋮ da gaveta também

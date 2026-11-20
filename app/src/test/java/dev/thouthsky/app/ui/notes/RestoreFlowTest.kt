@@ -85,7 +85,7 @@ class RestoreFlowTest {
 
         chooseRestore()
 
-        assertEquals(listOf("open" to listOf("application/zip")), picker.requests)
+        assertEquals(listOf("open" to listOf("application/zip", "application/x-zip-compressed", "application/octet-stream")), picker.requests)
         rule.onNodeWithText("Restaurar o backup? As notas atuais são mantidas.").assertIsDisplayed()
         rule.onNodeWithText("Restaurar").assertIsDisplayed()
         rule.onNodeWithText("Cancelar").assertIsDisplayed()
@@ -167,7 +167,7 @@ class RestoreFlowTest {
 
         chooseRestore()
 
-        assertEquals(listOf("open" to listOf("application/zip")), picker.requests)
+        assertEquals(listOf("open" to listOf("application/zip", "application/x-zip-compressed", "application/octet-stream")), picker.requests)
         assertEquals(0, app.count("Restaurar o backup? As notas atuais são mantidas."))
         messages.forEach { assertEquals(it, 0, app.count(it)) }
         assertEquals(mapOf("Plano.md" to "Plano\nmudado"), files())

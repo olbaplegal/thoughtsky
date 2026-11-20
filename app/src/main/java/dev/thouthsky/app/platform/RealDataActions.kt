@@ -19,6 +19,9 @@ import java.io.InputStream
 import java.time.LocalDate
 
 const val BACKUP_MIME = "application/zip"
+
+/** What the restore picker offers: some apps label a zip as x-zip-compressed or octet-stream. */
+val RESTORE_MIMES = listOf(BACKUP_MIME, "application/x-zip-compressed", "application/octet-stream")
 const val BACKUP_DONE_MESSAGE = "Backup concluído"
 const val BACKUP_FAILED_MESSAGE = "Não foi possível fazer o backup."
 const val RESTORED_MESSAGE = "Backup restaurado"
@@ -28,9 +31,11 @@ const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 /** What the import picker offers (IMP-01 AC 1): `.md` and `.txt`, which some providers only label as any text type. */
 val IMPORT_MIMES = listOf("text/markdown", "text/plain", "text/*")
 
-/** IMP-01 AC 6: "N notas importadas", or "N notas importadas, M com erro" when some files failed. */
-fun importMessage(result: ImportResult): String =
-    if (result.failed == 0) "${result.ok} notas importadas" else "${result.ok} notas importadas, ${result.failed} com erro"
+/** IMP-01 AC 6: "N notas importadas" ("1 nota importada"), plus ", M com erro" when some files failed. */
+fun importMessage(result: ImportResult): String {
+    val imported = if (result.ok == 1) "1 nota importada" else "${result.ok} notas importadas"
+    return if (result.failed == 0) imported else "$imported, ${result.failed} com erro"
+}
 
 /** Suggested name of a backup made on [date]: `Thouthsky-backup-AAAA-MM-DD.zip` (BKP-01 AC 1). */
 fun backupFileName(date: LocalDate): String = "Thouthsky-backup-$date.zip"
@@ -72,7 +77,7 @@ class RealDataActions(
     override fun restore(show: (String) -> Unit) {
         scope.launch {
             val input = try {
-                picker().open(listOf(BACKUP_MIME)) ?: return@launch
+                picker().open(RESTORE_MIMES) ?: return@launch
             } catch (e: Exception) {
                 if (!e.isFileError()) throw e
                 return@launch show(RESTORE_FAILED_MESSAGE)

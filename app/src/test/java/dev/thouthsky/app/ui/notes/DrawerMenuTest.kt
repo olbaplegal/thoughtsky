@@ -141,7 +141,7 @@ class DrawerMenuTest {
         openMenu()
         item("Restaurar backup").performClick()
         rule.waitForIdle()
-        assertEquals(listOf("open" to listOf("application/zip")), picker.requests)
+        assertEquals(listOf("open" to listOf("application/zip", "application/x-zip-compressed", "application/octet-stream")), picker.requests)
         assertEquals(0, app.count(COMING_SOON_MESSAGE))
     }
 
