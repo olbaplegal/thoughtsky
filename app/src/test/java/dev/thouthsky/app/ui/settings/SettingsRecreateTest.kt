@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import dev.thouthsky.app.MainActivity
 import dev.thouthsky.app.ThouthskyApplication
 import dev.thouthsky.app.domain.Adjustment
+import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
@@ -95,6 +96,27 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.THIN_BARS)).performScrollTo().assertIsNotSelected()
         rule.onNodeWithText("Título 1").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOff()
+        assertEquals(expected, stored)
+    }
+
+    // GER-07 AC 10 + GER-08 + GER-09 (L-002): as novas opções de Geral continuam depois de recriar a activity
+    @Test
+    fun newGeneralOptionsSurviveRecreation() {
+        open(SettingsSection.GENERAL)
+        rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().performClick()
+        rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().performClick()
+        rule.onNodeWithText("No final da nota").performScrollTo().performClick()
+        val expected = Settings(newNoteStart = NewNoteStart.DATE_TIME_ISO, keepTagsOnExport = false, addTagsAt = AddTagsAt.END)
+        assertStored(expected)
+
+        recreate()
+
+        rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Geral")
+        rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().assertIsSelected()
+        rule.onNodeWithText("Vazio").performScrollTo().assertIsNotSelected()
+        rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().assertIsOff()
+        rule.onNodeWithText("No final da nota").performScrollTo().assertIsSelected()
+        rule.onNodeWithText("No cursor").performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 

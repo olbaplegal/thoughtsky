@@ -226,8 +226,10 @@ T8 → T9 → T10
 **Requirement**: GER-07, GER-08, GER-09
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: opções e padrões; escolher grava e sobrevive a recriar (L-002); testes antigos de "Texto/Título 1" adaptados (reportar)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: opções e padrões; escolher grava e sobrevive a recriar (L-002); testes antigos de "Texto/Título 1" adaptados (reportar)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: quick

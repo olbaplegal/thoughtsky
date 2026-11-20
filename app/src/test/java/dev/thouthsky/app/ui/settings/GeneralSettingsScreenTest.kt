@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TitleIconChoice
@@ -45,6 +46,10 @@ class GeneralSettingsScreenTest {
     private val app by lazy { TestApp(rule, File(tmp.root, "Thouthsky")) }
 
     private val stored get() = app.container.settingsStore.settings.value
+
+    private val newNoteLabels = listOf(
+        "Título 1", "Título 2", "Título 3", "Título 4", "Data", "Data (ISO 8601)", "Data e hora", "Data e hora (ISO 8601)", "Vazio",
+    )
 
     @Before
     fun openGeneral() {
@@ -90,8 +95,14 @@ class GeneralSettingsScreenTest {
         icon(TitleIconStyle.THIN_BARS).assertIsSelected()
         TitleIconStyle.entries.filter { it != TitleIconStyle.THIN_BARS }.forEach { icon(it).assertIsNotSelected() }
         rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
-        row("Texto").assertIsSelected()
-        row("Título 1").assertIsNotSelected()
+        // GER-07 AC 1 (antes GER-02 AC 3, "Texto"): o padrão passou a ser "Vazio"
+        row("Vazio").assertIsSelected()
+        newNoteLabels.filter { it != "Vazio" }.forEach { row(it).assertIsNotSelected() }
+        // GER-08 AC 6 / GER-09 AC 8: ligada e "No cursor" por padrão
+        row("Manter etiquetas na exportação").assertIsOn()
+        row("No cursor").assertIsSelected()
+        row("No início da nota").assertIsNotSelected()
+        row("No final da nota").assertIsNotSelected()
         row("Ocultar markdown").assertIsOn()
         row("Autocompletar tags").assertIsOn()
         row("Usar datas ISO 8601").assertIsOff()
@@ -110,19 +121,75 @@ class GeneralSettingsScreenTest {
         }
     }
 
-    // GER-02 AC 3: "Título 1" e de volta "Texto" gravam no store
+    // GER-02 AC 3 (GER-07 AC 1: "Texto" passou a "Vazio"): "Título 1" e de volta "Vazio" gravam no store
     @Test
     fun choosingNewNoteStartSavesIt() {
         row("Título 1").performClick()
         assertStored(Settings(newNoteStart = NewNoteStart.H1))
         rule.waitForIdle()
         row("Título 1").assertIsSelected()
-        row("Texto").assertIsNotSelected()
+        row("Vazio").assertIsNotSelected()
 
-        row("Texto").performClick()
+        row("Vazio").performClick()
         assertStored(Settings(newNoteStart = NewNoteStart.EMPTY))
         rule.waitForIdle()
-        row("Texto").assertIsSelected()
+        row("Vazio").assertIsSelected()
+    }
+
+    // GER-07 AC 1: "Criar novas notas com" lista as 9 opções, nesta ordem
+    @Test
+    fun newNoteStartListsTheNineOptionsInOrder() {
+        rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
+        newNoteLabels.forEach { row(it).assertIsDisplayed() }
+        // Positions read without scrolling in between
+        val tops = newNoteLabels.map { rule.onNodeWithText(it).getBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
+        assertEquals(tops.size, tops.toSet().size)
+    }
+
+    // GER-07 AC 1 + AC 10: escolher cada opção grava a opção certa e só ela fica marcada
+    @Test
+    fun choosingEachNewNoteStartSavesIt() {
+        val expected = listOf(
+            "Título 1" to NewNoteStart.H1, "Título 2" to NewNoteStart.H2, "Título 3" to NewNoteStart.H3,
+            "Título 4" to NewNoteStart.H4, "Data" to NewNoteStart.DATE, "Data (ISO 8601)" to NewNoteStart.DATE_ISO,
+            "Data e hora" to NewNoteStart.DATE_TIME, "Data e hora (ISO 8601)" to NewNoteStart.DATE_TIME_ISO,
+            "Vazio" to NewNoteStart.EMPTY,
+        )
+        for ((label, start) in expected) {
+            row(label).performClick()
+            assertStored(Settings(newNoteStart = start))
+            rule.waitForIdle()
+            row(label).assertIsSelected()
+            newNoteLabels.filter { it != label }.forEach { row(it).assertIsNotSelected() }
+        }
+    }
+
+    // GER-08 AC 6 + GER-07 AC 10: desligar e religar "Manter etiquetas na exportação" grava no store
+    @Test
+    fun keepTagsOnExportSwitchSavesIt() {
+        row("Manter etiquetas na exportação").performClick()
+        assertStored(Settings(keepTagsOnExport = false))
+        rule.waitForIdle()
+        row("Manter etiquetas na exportação").assertIsOff()
+        row("Manter etiquetas na exportação").performClick()
+        assertStored(Settings(keepTagsOnExport = true))
+        rule.waitForIdle()
+        row("Manter etiquetas na exportação").assertIsOn()
+    }
+
+    // GER-09 AC 8 + GER-07 AC 10: cada opção de "Adicionar tags em" grava no store e fica marcada
+    @Test
+    fun choosingEachAddTagsAtSavesIt() {
+        rule.onNodeWithText("Adicionar tags em").performScrollTo().assertIsDisplayed()
+        val expected = listOf("No final da nota" to AddTagsAt.END, "No início da nota" to AddTagsAt.START, "No cursor" to AddTagsAt.CURSOR)
+        for ((label, place) in expected) {
+            row(label).performClick()
+            assertStored(Settings(addTagsAt = place))
+            rule.waitForIdle()
+            row(label).assertIsSelected()
+            expected.map { it.first }.filter { it != label }.forEach { row(it).assertIsNotSelected() }
+        }
     }
 
     // Opções AC 1 (GER-03..06): cada chave grava no store e mostra o novo estado

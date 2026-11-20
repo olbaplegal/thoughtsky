@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.ui.editor.TitleIcon
@@ -31,12 +32,34 @@ import dev.thouthsky.app.ui.editor.style
 import dev.thouthsky.app.ui.editor.titleIconStyle
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
+/** Label of each option of "Criar novas notas com" (GER-07 AC 1), in the order of the list. */
+val NewNoteStart.label: String
+    get() = when (this) {
+        NewNoteStart.H1 -> "Título 1"
+        NewNoteStart.H2 -> "Título 2"
+        NewNoteStart.H3 -> "Título 3"
+        NewNoteStart.H4 -> "Título 4"
+        NewNoteStart.DATE -> "Data"
+        NewNoteStart.DATE_ISO -> "Data (ISO 8601)"
+        NewNoteStart.DATE_TIME -> "Data e hora"
+        NewNoteStart.DATE_TIME_ISO -> "Data e hora (ISO 8601)"
+        NewNoteStart.EMPTY -> "Vazio"
+    }
+
+/** Label of each option of "Adicionar tags em" (GER-09 AC 8). */
+val AddTagsAt.label: String
+    get() = when (this) {
+        AddTagsAt.CURSOR -> "No cursor"
+        AddTagsAt.START -> "No início da nota"
+        AddTagsAt.END -> "No final da nota"
+    }
+
 /** Test tag of the option of [style] in "Ícone de título". */
 fun titleIconOptionTag(style: TitleIconStyle) = "settings:titleIcon:${style.name}"
 
 /**
- * "Geral": the editor switches, what new notes start with, the title icon (its 8 drawings) and
- * the list dates. Each change is saved right away with [onUpdate].
+ * "Geral": the editor switches, what new notes start with, keeping tags on export, where the #
+ * button adds a tag, the title icon (its 8 drawings) and the list dates. Each change is saved right away with [onUpdate].
  */
 @Composable
 fun GeneralSettingsScreen(
@@ -54,9 +77,19 @@ fun GeneralSettingsScreen(
             SwitchRow("Mover tarefas concluídas para o fim", settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
         }
         SettingsGroup("Criar novas notas com") {
-            ChoiceRow("Texto", settings.newNoteStart == NewNoteStart.EMPTY, { onUpdate { it.copy(newNoteStart = NewNoteStart.EMPTY) } })
-            GroupDivider()
-            ChoiceRow("Título 1", settings.newNoteStart == NewNoteStart.H1, { onUpdate { it.copy(newNoteStart = NewNoteStart.H1) } })
+            NewNoteStart.entries.forEachIndexed { index, start ->
+                if (index > 0) GroupDivider()
+                ChoiceRow(start.label, settings.newNoteStart == start, { onUpdate { it.copy(newNoteStart = start) } })
+            }
+        }
+        SettingsGroup("Etiquetas") {
+            SwitchRow("Manter etiquetas na exportação", settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
+        }
+        SettingsGroup("Adicionar tags em") {
+            AddTagsAt.entries.forEachIndexed { index, place ->
+                if (index > 0) GroupDivider()
+                ChoiceRow(place.label, settings.addTagsAt == place, { onUpdate { it.copy(addTagsAt = place) } })
+            }
         }
         SettingsGroup("Ícone de título") {
             val chosen = settings.titleIcon.style()
