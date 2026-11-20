@@ -155,12 +155,13 @@ T5 → T6 → T7 → T8
 **Requirement**: BKP-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: seletor só `.zip`; diálogo "Restaurar o backup? As notas atuais são mantidas." com Restaurar/Cancelar; restaurar recarrega a lista e mostra "Backup restaurado"; inválido mostra "Este arquivo não é um backup do Thouthsky."; falha "Não foi possível restaurar o backup."; cancelar no seletor/diálogo não muda nada
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: seletor só `.zip`; diálogo "Restaurar o backup? As notas atuais são mantidas." com Restaurar/Cancelar; restaurar recarrega a lista e mostra "Backup restaurado"; inválido mostra "Este arquivo não é um backup do Thouthsky."; falha "Não foi possível restaurar o backup."; cancelar no seletor/diálogo não muda nada
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): restaurar backup pelo menu da gaveta`
+**Status**: ✅ Complete
 
 ---
 

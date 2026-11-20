@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.thouthsky.app.platform.Authenticator
@@ -331,6 +332,10 @@ fun NotesScreen(
                 }
             }
         }
+    }
+    val restorePending by dataActions.restorePending.collectAsStateWithLifecycle()
+    if (restorePending) {
+        RestoreDialog(onConfirm = { dataActions.confirmRestore(::show) }, onDismiss = dataActions::cancelRestore)
     }
     if (confirmingEmpty) {
         ConfirmDialog(

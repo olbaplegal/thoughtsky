@@ -6,6 +6,7 @@ import android.os.Environment
 import dev.thouthsky.app.data.BackupService
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
+import dev.thouthsky.app.data.RestoreService
 import dev.thouthsky.app.data.SettingsStore
 import dev.thouthsky.app.data.fileCreationTime
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -85,7 +86,9 @@ class AppContainer(
         appScope,
         ioDispatcher,
         creator = { documentCreator },
+        picker = { documentPicker },
         backupService = BackupService(root),
+        restoreService = RestoreService(repository, store),
         today = { LocalDate.ofInstant(Instant.ofEpochMilli(wallClock()), zone()) },
     )
 

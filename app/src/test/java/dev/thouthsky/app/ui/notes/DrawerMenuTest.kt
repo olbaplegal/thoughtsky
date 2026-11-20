@@ -23,6 +23,7 @@ import dev.thouthsky.app.domain.TagOrder
 import dev.thouthsky.app.domain.ThemeId
 import dev.thouthsky.app.platform.COMING_SOON_MESSAGE
 import dev.thouthsky.app.platform.DataActions
+import dev.thouthsky.app.platform.FakeDocumentPicker
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.theme.colors
 import kotlinx.coroutines.runBlocking
@@ -131,14 +132,17 @@ class DrawerMenuTest {
             }
     }
 
-    // VIS-06 AC 7 (até a funcionalidade `dados`): o padrão avisa "Disponível em breve"
+    // VIS-06 AC 7 + BKP-02 AC 1 (funcionalidade `dados`): o padrão é o fluxo real, que abre o seletor de .zip
     @Test
-    fun defaultDataActionsSayComingSoon() {
+    fun defaultRestoreOpensThePicker() {
+        val picker = FakeDocumentPicker()
         launchWithNotes()
+        app.container.documentPicker = picker
         openMenu()
         item("Restaurar backup").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText(COMING_SOON_MESSAGE).assertIsDisplayed()
+        assertEquals(listOf("open" to listOf("application/zip")), picker.requests)
+        assertEquals(0, app.count(COMING_SOON_MESSAGE))
     }
 
     // VIS-06 AC 5: o submenu mostra as 3 ordens com a atual marcada (padrão "Título")
