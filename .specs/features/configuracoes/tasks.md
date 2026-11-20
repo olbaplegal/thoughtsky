@@ -199,11 +199,12 @@ T13 → T14 → T15 → T16
 **Requirement**: CFG-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: botão no rodapé à direita; lista na ordem; cada item abre a subtela com o título; Voltar volta à lista; Fechar volta às notas
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: botão no rodapé à direita; lista na ordem; cada item abre a subtela com o título; Voltar volta à lista; Fechar volta às notas
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): tela de configurações`
 
 ---

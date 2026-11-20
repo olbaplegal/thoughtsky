@@ -40,6 +40,13 @@ object ThouthskyIcons {
     val Document = lineIcon(1.7f, "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5M9 12h6M9 16h4")
     val Search = lineIcon(1.9f, circle(11f, 11f, 6.5f), "M20 20l-4.4-4.4")
     val Clear = lineIcon(2f, "M7 7l10 10M17 7L7 17")
+    val Sliders = lineIcon(
+        1.8f,
+        "M4 7h9M17 7h3M4 12h3M11 12h9M4 17h10M18 17h2",
+        circle(15f, 7f, 2f), circle(9f, 12f, 2f), circle(16f, 17f, 2f),
+    )
+    val Type = lineIcon(1.8f, "M5 7V5h14v2M12 5v14M9 19h6")
+    val Palette = lineIcon(1.7f, circle(12f, 12f, 8.5f), "M12 3.5v17", "M12 7.5a4.5 4.5 0 0 1 0 9")
     val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 

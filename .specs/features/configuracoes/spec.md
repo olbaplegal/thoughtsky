@@ -179,7 +179,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CFG-01 | P1: Abrir — gaveta, lista, subtelas, voltar/fechar (AC 1–5) | Design | Pending |
+| CFG-01 | P1: Abrir — gaveta, lista, subtelas, voltar/fechar (AC 1–5) | Execute | Implementing |
 | CFG-02 | P1: Abrir — guardar e valores inválidos (AC 6, 7) | Execute | Implementing |
 | GER-01 | P1: Geral — ícone de título (AC 1, 2) | Design | Pending |
 | GER-02 | P1: Geral — criar novas notas com (AC 3–5) | Execute | Implementing |

@@ -23,6 +23,9 @@ import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
 import dev.thouthsky.app.ui.search.SearchScreen
+import dev.thouthsky.app.ui.settings.SettingsScaffold
+import dev.thouthsky.app.ui.settings.SettingsScreen
+import dev.thouthsky.app.ui.settings.SettingsSection
 import dev.thouthsky.app.ui.search.SearchViewModel
 import dev.thouthsky.app.ui.trash.TrashNoteScreen
 import dev.thouthsky.app.ui.trash.TrashScreen
@@ -35,6 +38,9 @@ object Routes {
     const val TRASH = "trash"
     const val TRASH_NOTE = "trash/{file}"
     const val SEARCH = "search"
+    const val SETTINGS = "settings"
+
+    fun settings(section: SettingsSection) = "settings/${section.path}"
 
     fun trashNote(fileName: String) = "trash/${Uri.encode(fileName)}"
 
@@ -86,6 +92,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onToggleTag = notesViewModel::toggleExpanded,
                 onToggleNotes = notesViewModel::toggleNotesExpanded,
                 onOpenTrash = { navController.navigate(Routes.TRASH) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
@@ -97,6 +104,22 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,
             )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onOpen = { navController.navigate(Routes.settings(it)) },
+                onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },
+            )
+        }
+        SettingsSection.entries.forEach { section ->
+            composable(Routes.settings(section)) {
+                val onBack = { navController.popBackStack(); Unit }
+                val onClose = { navController.popBackStack(Routes.NOTES, inclusive = false); Unit }
+                when (section) {
+                    SettingsSection.GENERAL, SettingsSection.TYPOGRAPHY, SettingsSection.THEMES, SettingsSection.PRIVACY ->
+                        SettingsScaffold(section.title, onBack, onClose) {}
+                }
+            }
         }
         composable(Routes.SEARCH) {
             // Scoped to this destination: every opening starts with an empty search.

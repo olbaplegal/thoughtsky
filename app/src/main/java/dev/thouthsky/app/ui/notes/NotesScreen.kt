@@ -93,6 +93,7 @@ fun NotesScreen(
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
@@ -154,6 +155,7 @@ fun NotesScreen(
                 onToggleTag = onToggleTag,
                 onToggleNotes = onToggleNotes,
                 onOpenTrash = { closeDrawerAnd(onOpenTrash) },
+                onOpenSettings = { closeDrawerAnd(onOpenSettings) },
             )
         },
     ) {
@@ -235,12 +237,17 @@ private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: 
 
 /** Round 44 dp button of the top bars. */
 @Composable
-fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+fun CircleIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    containerColor: Color = ThouthskyTheme.colors.surface,
+) {
     val colors = ThouthskyTheme.colors
     IconButton(
         onClick = onClick,
         modifier = Modifier.size(44.dp),
-        colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surface, contentColor = colors.text),
+        colors = IconButtonDefaults.iconButtonColors(containerColor = containerColor, contentColor = colors.text),
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(20.dp))
     }

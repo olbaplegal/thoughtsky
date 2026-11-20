@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -46,6 +49,8 @@ const val DRAWER_TODAY_TAG = "drawer:today"
 const val DRAWER_LOCKED_TAG = "drawer:locked"
 const val DRAWER_PINNED_TAG = "drawer:pinned"
 const val DRAWER_TRASH_TAG = "drawer:trash"
+const val DRAWER_TAG = "drawer"
+const val SETTINGS_DESCRIPTION = "Configurações"
 
 /** Icon drawn at the start of a drawer row, exposed to tests (it has no content description). */
 val DrawerIconKey = SemanticsPropertyKey<ImageVector>("DrawerIcon")
@@ -66,7 +71,7 @@ private data class Category(val selection: ListSelection, val title: String, val
 
 /**
  * Side drawer: "Notas" with its collapsible categories (Sem tag, Tarefas, Hoje, Bloqueadas,
- * Fixado), then "Lixeira", then the tag tree with counts.
+ * Fixado), then "Lixeira", then the tag tree with counts; the settings button in the footer, on the right.
  */
 @Composable
 fun TagDrawer(
@@ -75,17 +80,39 @@ fun TagDrawer(
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
-    Column(
+    BoxWithConstraints(
         Modifier
             .width(312.dp)
             .fillMaxHeight()
             .background(colors.drawer)
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp),
+            .navigationBarsPadding()
+            .testTag(DRAWER_TAG),
     ) {
+        // The footer sits at the bottom of a short drawer and after the last tag of a long one.
+        Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
+            DrawerItems(state, onSelect, onToggleTag, onToggleNotes, onOpenTrash)
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
+                CircleIconButton(ThouthskyIcons.Sliders, SETTINGS_DESCRIPTION, onOpenSettings, containerColor = colors.background)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerItems(
+    state: NotesUiState,
+    onSelect: (ListSelection) -> Unit,
+    onToggleTag: (path: String) -> Unit,
+    onToggleNotes: () -> Unit,
+    onOpenTrash: () -> Unit,
+) {
+    val colors = ThouthskyTheme.colors
+    Column(Modifier.padding(bottom = 12.dp)) {
         Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(ThouthskyIcons.Cloud, contentDescription = null, tint = colors.accent, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(10.dp))
