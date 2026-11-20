@@ -199,22 +199,25 @@ class EditorSettingsTest {
     private val markdown = "# Ideias\ntexto **forte** fim"
     private val bold = markdown.indexOf("**")
 
-    // GER-03 AC 2 + edge case: os símbolos somem fora da linha do cursor e aparecem na linha dele;
-    // ao mudar de linha, os da linha antiga somem e os da nova aparecem
+    // GER-03 AC 2 + LIVE-01 AC 1–4: o # aparece só com o cursor na linha do título e os ** só com o
+    // cursor na marcação; ao sair dela eles somem
     @Test
-    fun hideMarkdownShowsSymbolsOnlyOnTheCursorLine() {
+    fun hideMarkdownShowsSymbolsOnlyInTheMarkupUnderTheCursor() {
         app.note("Ideias.md", markdown)
         app.launch()
         settings { it.copy(hideMarkdown = true) }
         openNote("Ideias.md")
 
-        moveCursor(3) // first line
+        moveCursor(3) // title line
         assertTrue("# on the cursor line is shown", width(0) > 1f)
-        assertTrue("** of another line is hidden", width(bold) < 0.5f && width(bold + 1) < 0.5f)
+        assertTrue("** without the cursor is hidden", width(bold) < 0.5f && width(bold + 1) < 0.5f)
 
-        moveCursor(markdown.length) // second line
+        moveCursor(markdown.indexOf("forte") + 2) // inside **forte**
         assertTrue("# of another line is hidden", width(0) < 0.5f)
-        assertTrue("** on the cursor line is shown", width(bold) > 1f && width(bold + 1) > 1f)
+        assertTrue("** under the cursor is shown", width(bold) > 1f && width(bold + 1) > 1f)
+
+        moveCursor(markdown.length) // after "fim": outside the markup
+        assertTrue("** after leaving the markup is hidden", width(bold) < 0.5f && width(bold + 1) < 0.5f)
     }
 
     // GER-03 AC 3: o arquivo e o texto do campo continuam com todos os símbolos

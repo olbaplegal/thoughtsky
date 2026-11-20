@@ -166,11 +166,11 @@ fun EditorScreen(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gutterSp = with(LocalDensity.current) { INDICATOR_GUTTER.toSp() }
-    // "Ocultar markdown": the symbols show only on the cursor's line(s); a new transformation
-    // only when that range changes (moving the cursor along the same line keeps it).
-    val shownSyntax = if (settings.hideMarkdown) cursorLines(value.text, value.selection) else null
-    val transformation = remember(colors, gutterSp, shownSyntax) {
-        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), shownSyntax), gutterSp)
+    // "Ocultar markdown": the symbols show only in the markup under the cursor, none while the
+    // editor is not focused. Off, the selection does not matter, so the transformation is kept.
+    val cursor = if (settings.hideMarkdown && focused) value.selection else null
+    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor) {
+        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp)
     }
 
     fun notify(message: String) {
@@ -426,13 +426,6 @@ fun EditorScreen(
 
 /** Text a new note starts with when "Criar novas notas com" is "Título 1". */
 const val NEW_NOTE_HEADING = "# "
-
-/** From the start of the line where [selection] starts to the end of the line where it ends. */
-private fun cursorLines(text: String, selection: TextRange): IntRange {
-    val start = lineStartOf(text, selection.min)
-    val end = text.indexOf('\n', selection.max).let { if (it == -1) text.length else it }
-    return start until end
-}
 
 /** Index of the task line whose box is at [position], or null when the tap is elsewhere. */
 private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, slop: Float): Int? {

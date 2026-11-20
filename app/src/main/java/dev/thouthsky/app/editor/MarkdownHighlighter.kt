@@ -3,6 +3,7 @@ package dev.thouthsky.app.editor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -51,19 +52,21 @@ private val headingStyles = listOf(
 /** Characters kept in the text (identity mapping) but not shown. */
 private val hidden = SpanStyle(color = Color.Transparent, fontSize = 1.sp)
 
-/** Markdown symbols hidden outside the cursor's line: no color and (almost) no width. */
+/** Markdown symbols hidden away from the cursor: no color and (almost) no width. */
 internal val hiddenSyntax = SpanStyle(color = Color.Transparent, fontSize = 0.01.sp, letterSpacing = 0.sp)
 
 /**
  * Paints [text] as quiet markdown: headings, `**bold**`, `_italic_`/`*italic*`, `~~strike~~`,
  * `<u>underline</u>`, `` `code` ``, `==highlight==`, task boxes and #tags, with the markdown
  * symbols in [EditorColors.syntax]. The result has the same length as [text]: a task marker
- * `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph.
+ * `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph. Symbols inside code are code text.
  *
- * With [hideSyntaxOutside] (the cursor's line), the markdown symbols outside it are drawn with
- * [hiddenSyntax]; inside it they keep the syntax color. The text itself never changes.
+ * With [hideSyntax] ("Ocultar markdown"), the symbols of a markup are drawn with [hiddenSyntax]
+ * unless [cursor] touches it: from the first character of its opening symbol to just after its
+ * closing one, both inclusive. A heading's `#` shows only while [cursor] is on its line; a null
+ * [cursor] (editor not focused) hides them all. The text itself never changes.
  */
-fun highlight(text: String, colors: EditorColors, hideSyntaxOutside: IntRange? = null): AnnotatedString {
+fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, cursor: TextRange? = null): AnnotatedString {
     val syntaxStyle = SpanStyle(color = colors.syntax, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal)
     val tasks = TASK.findAll(text).toList()
     val shown = StringBuilder(text).apply {
@@ -74,51 +77,43 @@ fun highlight(text: String, colors: EditorColors, hideSyntaxOutside: IntRange? =
             setCharAt(open + 2, ' ')
         }
     }
+    /** Whether the symbols of the markup spanning [start] until [end] (exclusive) are shown. */
+    fun visible(start: Int, end: Int) = !hideSyntax || (cursor != null && cursor.min <= end && cursor.max >= start)
+
+    val code = CODE.findAll(text).toList()
+    val codeZones = code.map { it.range }
+    fun inCode(i: Int) = codeZones.any { i in it }
+    /** Closed markups of [regex] whose symbols are not code text. */
+    fun closed(regex: Regex) = regex.findAll(text).filter { !inCode(it.range.first) && !inCode(it.range.last) }
+
     return buildAnnotatedString {
         append(shown.toString())
 
-        // SPEC_DEVIATION: also hides the `*` of `*italic*` (not in the spec's symbol list).
-        // Reason: every symbol painted as syntax hides the same way; `_` hidden but `*` shown would be inconsistent.
-        fun syntax(start: Int, end: Int) {
+        fun syntax(start: Int, end: Int, show: Boolean) {
             addStyle(syntaxStyle, start, end)
-            val keep = hideSyntaxOutside ?: return
-            val before = minOf(end, keep.first)
-            if (start < before) addStyle(hiddenSyntax, start, before)
-            val after = maxOf(start, keep.last + 1)
-            if (after < end) addStyle(hiddenSyntax, after, end)
+            if (!show) addStyle(hiddenSyntax, start, end)
+        }
+
+        fun markup(match: MatchResult, style: SpanStyle) {
+            val inner = match.groups[1]!!.range
+            val show = visible(match.range.first, match.range.last + 1)
+            addStyle(style, inner.first, inner.last + 1)
+            syntax(match.range.first, inner.first, show)
+            syntax(inner.last + 1, match.range.last + 1, show)
         }
 
         HEADING.findAll(text).forEach { match ->
             val hashes = match.groups[1]!!.range
-            addStyle(headingStyles[hashes.count() - 1], match.range.first, lineEnd(text, match.range.first))
-            syntax(hashes.first, hashes.last + 1)
+            val end = lineEnd(text, match.range.first)
+            addStyle(headingStyles[hashes.count() - 1], match.range.first, end)
+            syntax(hashes.first, hashes.last + 1, visible(match.range.first, end))
         }
-        BOLD.findAll(text).forEach { match ->
-            val inner = match.groups[1]!!.range
-            addStyle(SpanStyle(fontWeight = FontWeight.Bold), inner.first, inner.last + 1)
-            syntax(match.range.first, inner.first)
-            syntax(inner.last + 1, match.range.last + 1)
-        }
-        (ITALIC_STAR.findAll(text) + ITALIC_UNDERSCORE.findAll(text)).forEach { match ->
-            val inner = match.groups[1]!!.range
-            addStyle(SpanStyle(fontStyle = FontStyle.Italic), inner.first, inner.last + 1)
-            syntax(match.range.first, inner.first)
-            syntax(inner.last + 1, match.range.last + 1)
-        }
-        val inline = listOf(
-            STRIKE to SpanStyle(textDecoration = TextDecoration.LineThrough),
-            UNDERLINE to SpanStyle(textDecoration = TextDecoration.Underline),
-            CODE to SpanStyle(fontFamily = FontFamily.Monospace),
-            HIGHLIGHT to SpanStyle(background = colors.highlight),
-        )
-        inline.forEach { (regex, style) ->
-            regex.findAll(text).forEach { match ->
-                val inner = match.groups[1]!!.range
-                addStyle(style, inner.first, inner.last + 1)
-                syntax(match.range.first, inner.first)
-                syntax(inner.last + 1, match.range.last + 1)
-            }
-        }
+        closed(BOLD).forEach { markup(it, SpanStyle(fontWeight = FontWeight.Bold)) }
+        (closed(ITALIC_STAR) + closed(ITALIC_UNDERSCORE)).forEach { markup(it, SpanStyle(fontStyle = FontStyle.Italic)) }
+        closed(STRIKE).forEach { markup(it, SpanStyle(textDecoration = TextDecoration.LineThrough)) }
+        closed(UNDERLINE).forEach { markup(it, SpanStyle(textDecoration = TextDecoration.Underline)) }
+        code.forEach { markup(it, SpanStyle(fontFamily = FontFamily.Monospace)) }
+        closed(HIGHLIGHT).forEach { markup(it, SpanStyle(background = colors.highlight)) }
         tasks.forEach { task ->
             val start = task.range.first
             val checked = task.groupValues[1] == "x"
@@ -148,9 +143,11 @@ private fun lineEnd(text: String, from: Int) = text.indexOf('\n', from).let { if
 /** [highlight] as a [VisualTransformation]; offsets map 1:1 because the length never changes. */
 data class MarkdownVisualTransformation(
     val colors: EditorColors,
-    /** The cursor's line when "Ocultar markdown" is on: symbols outside it are hidden. */
-    val hideSyntaxOutside: IntRange? = null,
+    /** "Ocultar markdown": symbols show only in the markup under [cursor]. */
+    val hideSyntax: Boolean = false,
+    /** The editor's selection, or null when it is not focused. */
+    val cursor: TextRange? = null,
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString) =
-        TransformedText(highlight(text.text, colors, hideSyntaxOutside), OffsetMapping.Identity)
+        TransformedText(highlight(text.text, colors, hideSyntax, cursor), OffsetMapping.Identity)
 }
