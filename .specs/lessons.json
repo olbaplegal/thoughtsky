@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 13,
+  "next_id": 15,
   "lessons": [
     {
       "id": "L-001",
@@ -86,16 +86,18 @@
       "status": "confirmed",
       "features": [
         "notas-nucleo",
-        "busca"
+        "busca",
+        "configuracoes"
       ],
-      "recurrence": 2,
-      "harmful": 0,
+      "recurrence": 3,
+      "harmful": 1,
       "evidence": [
         "NOTA-05 AC9 (spec)",
-        "validation.md G4 SRCH-03 AC5 (spec)"
+        "validation.md G4 SRCH-03 AC5 (spec)",
+        "TIP-01 AC2; TypographyScreen.kt:60 SPEC_DEVIATION (spec)"
       ],
       "created": "2026-11-18T20:43:39Z",
-      "last_seen": "2026-11-20T02:45:49Z"
+      "last_seen": "2026-11-20T12:33:48Z"
     },
     {
       "id": "L-006",
@@ -224,6 +226,42 @@
       ],
       "created": "2026-11-20T02:45:49Z",
       "last_seen": "2026-11-20T02:45:49Z"
+    },
+    {
+      "id": "L-013",
+      "key": "spec_precision_gap::when a spec promises defaults leave the app unchanged check every new default value against the current hardcoded values and resolve any mismatch in the spec",
+      "text": "When a spec promises defaults leave the app unchanged, check every new default value against the current hardcoded values and resolve any mismatch in the spec",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "configuracoes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md Goals/Success criterion 1 vs Assumptions (margem 16, altura 1,6) + TIP-01 AC4 (spec)"
+      ],
+      "created": "2026-11-20T12:33:43Z",
+      "last_seen": "2026-11-20T12:33:43Z"
+    },
+    {
+      "id": "L-014",
+      "key": "spec_deviation::cover each spec deviation behaviour with its own test not only the behaviour the spec lists",
+      "text": "Cover each SPEC_DEVIATION behaviour with its own test, not only the behaviour the spec lists",
+      "signal": "spec_deviation",
+      "scope": "editor",
+      "status": "candidate",
+      "features": [
+        "configuracoes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "MarkdownHighlighter.kt:80 SPEC_DEVIATION (hides * of *italic*) (editor)"
+      ],
+      "created": "2026-11-20T12:33:43Z",
+      "last_seen": "2026-11-20T12:33:43Z"
     }
   ]
 }

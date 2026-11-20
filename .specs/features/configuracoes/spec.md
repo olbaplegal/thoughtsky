@@ -41,6 +41,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 | Altura da linha | 1,2 a 2,0 (múltiplo do tamanho), passo 0,1, padrão 1,6 | Padrão próximo do atual (28/17) | n |
 | Margens laterais | 8 a 48 dp, passo 4, padrão 16, aplicada nos dois lados do texto do editor | O Bear chama de largura da linha; aqui é a margem | n |
 | Restaurar padrões (Tipografia) | Volta fonte, tamanho, altura e margens aos padrões | Igual ao Bear | n |
+| Como os valores aparecem (Tipografia) | Tamanho e margens como número inteiro ("17", "16"); altura da linha com uma casa decimal e vírgula ("1,6") | Formato brasileiro; trazido ao spec após a validação (lacuna de precisão) | n |
 | Temas | Cada cartão de tema tem os botões ☀ (usar no modo claro) e ☾ (usar no modo escuro); qualquer tema vale para qualquer modo; padrão Papel (☀) e Noite (☾) | Igual à foto 10 | n |
 | Cores dos temas novos | Ardósia: fundo `#1E2A2A`, texto `#E3ECEA`, destaque `#9ED8CF`; Alto contraste: fundo `#FFFFFF`, texto `#000000`, destaque `#1C3FBF` (como no canvas, tela F) | Design aprovado | n |
 | Privacidade: rebloquear depois de | Opções "Imediatamente" (padrão, comportamento atual), "1 minuto", "5 minutos", "15 minutos"; conta a partir de sair da nota ou de o app ir para segundo plano | Bear tem "Bloquear notas depois" (foto 17) | n |
@@ -179,19 +180,19 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CFG-01 | P1: Abrir — gaveta, lista, subtelas, voltar/fechar (AC 1–5) | Execute | Implementing |
-| CFG-02 | P1: Abrir — guardar e valores inválidos (AC 6, 7) | Execute | Implementing |
-| GER-01 | P1: Geral — ícone de título (AC 1, 2) | Execute | Implementing |
-| GER-02 | P1: Geral — criar novas notas com (AC 3–5) | Execute | Implementing |
-| GER-03 | P1: Geral — ocultar markdown (opções AC 1–3 + edge case) | Execute | Implementing |
-| GER-04 | P1: Geral — autocompletar tags (opções AC 4–6 + edge case) | Execute | Implementing |
-| GER-05 | P1: Geral — datas ISO (opções AC 7) | Execute | Implementing |
-| GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Execute | Implementing |
-| TIP-01 | P1: Tipografia (AC 1–5 + edge case) | Execute | Implementing |
-| TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Implementing |
-| PRIV-01 | P1: Privacidade (AC 1–4) | Execute | Implementing |
+| CFG-01 | P1: Abrir — gaveta, lista, subtelas, voltar/fechar (AC 1–5) | Execute | Verified |
+| CFG-02 | P1: Abrir — guardar e valores inválidos (AC 6, 7) | Execute | Verified |
+| GER-01 | P1: Geral — ícone de título (AC 1, 2) | Execute | Verified |
+| GER-02 | P1: Geral — criar novas notas com (AC 3–5) | Execute | Verified |
+| GER-03 | P1: Geral — ocultar markdown (opções AC 1–3 + edge case) | Execute | Verified |
+| GER-04 | P1: Geral — autocompletar tags (opções AC 4–6 + edge case) | Execute | Verified |
+| GER-05 | P1: Geral — datas ISO (opções AC 7) | Execute | Verified |
+| GER-06 | P1: Geral — tarefas concluídas para o fim (opções AC 8, 9 + edge case) | Execute | Verified |
+| TIP-01 | P1: Tipografia (AC 1–5 + edge case) | Execute | Verified |
+| TEMA-02 | P1: Temas (AC 1–5 + edge case) | Execute | Verified |
+| PRIV-01 | P1: Privacidade (AC 1–4) | Execute | Verified |
 
-**Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️
+**Coverage:** 11 total, 11 mapped to tasks, 0 unmapped
 
 ---
 

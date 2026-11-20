@@ -9,10 +9,10 @@
 Corroborated across multiple features. Safe to apply as guidance.
 
 ### L-005 - Define user-visible display formats such as relative dates explicitly in the spec instead of leaving them to the implementer
-- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `spec` · harmful: 0
-- features: notas-nucleo, busca
-- evidence: NOTA-05 AC9 (spec) (+1 more)
-- last seen: 2026-11-20T02:45:49Z
+- signal: `spec_precision_gap` · recurrence: 3 feature(s) · scope: `spec` · harmful: 1
+- features: notas-nucleo, busca, configuracoes
+- evidence: NOTA-05 AC9 (spec) (+2 more)
+- last seen: 2026-11-20T12:33:48Z
 
 ### L-006 - When a criterion depends on IME visibility, name a testable proxy in the design and plan device UAT for the real signal
 - signal: `spec_deviation` · recurrence: 2 feature(s) · scope: `ui` · harmful: 0
@@ -83,6 +83,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: busca
 - evidence: validation.md G1 SRCH-05 AC1 vs SRCH-07 AC2 domain/Search.kt:96-98 (spec)
 - last seen: 2026-11-20T02:45:49Z
+
+### L-013 - When a spec promises defaults leave the app unchanged, check every new default value against the current hardcoded values and resolve any mismatch in the spec
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: configuracoes
+- evidence: spec.md Goals/Success criterion 1 vs Assumptions (margem 16, altura 1,6) + TIP-01 AC4 (spec)
+- last seen: 2026-11-20T12:33:43Z
+
+### L-014 - Cover each SPEC_DEVIATION behaviour with its own test, not only the behaviour the spec lists
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `editor` · harmful: 0
+- features: configuracoes
+- evidence: MarkdownHighlighter.kt:80 SPEC_DEVIATION (hides * of *italic*) (editor)
+- last seen: 2026-11-20T12:33:43Z
 
 ## Quarantined (failed when applied - ignore)
 
