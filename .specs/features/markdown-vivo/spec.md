@@ -33,7 +33,7 @@ Testando no celular, o usuário pediu que o editor se comporte como o Bear ao es
 | Símbolos tratados | `**`, `_`, `*` (itálico), `~~`, `==`, `<u>`/`</u>`, `` ` `` e o `#` de título; o `#` de tag continua sempre visível | Mesmos símbolos do realce atual | n |
 | Marcação aberta sem fechamento | O estilo vale do símbolo de abertura até o fim da linha (o texto da linha seguinte não é afetado); o símbolo de abertura aparece apagado enquanto não houver fechamento | "Fica em negrito até fechar a sintaxe" sem tomar a nota inteira | n |
 | Fechamento | Ao digitar o símbolo de fechamento, o estilo passa a valer só entre os dois símbolos | Comportamento do Bear | n |
-| Efeito de toque em (i) e ⋮ | Cada botão ocupa metade da pílula; o efeito é um círculo de raio fixo (26 dp) centrado no ícone, que preenche a metade da pílula e é recortado por ela, com a cor do tema e opacidade padrão do Material 3, igual em qualquer aparelho | Pedido do usuário (2026-11-20): efeito circular, mas consistente entre fabricantes | y |
+| Efeito de toque em (i) e ⋮ | Cada botão ocupa metade da pílula; o efeito é um círculo de raio fixo (22 dp, a altura inteira da pílula) centrado no ícone, que fica redondo, sem cortes, com a cor do tema e opacidade padrão do Material 3, igual em qualquer aparelho | Pedido do usuário (2026-11-20): efeito circular, mas consistente entre fabricantes | y |
 | Arquivo | O `.md` sempre guarda todos os símbolos (só o desenho muda) | AD-001 | y |
 
 **Open questions:** none - all resolved or logged above.
@@ -89,7 +89,7 @@ Testando no celular, o usuário pediu que o editor se comporte como o Bear ao es
 **Acceptance Criteria**:
 
 1. The botões (i) e ⋮ SHALL ocupar cada um metade da pílula, com área de toque de pelo menos 44 dp.
-2. WHEN o usuário toca em (i) ou ⋮ THEN o efeito de toque SHALL ser um círculo de raio 26 dp centrado no ícone, recortado pela pílula, sem vazar para fora dela.
+2. WHEN o usuário toca em (i) ou ⋮ THEN o efeito de toque SHALL ser um círculo inteiro de raio 22 dp centrado no ícone, sem cortes e sem vazar para fora da pílula.
 
 **Independent Test**: Tocar e segurar em (i) e ⋮ no celular e ver um círculo centrado no ícone, dentro da pílula.
 

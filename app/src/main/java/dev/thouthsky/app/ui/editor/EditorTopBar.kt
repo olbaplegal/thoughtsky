@@ -72,8 +72,8 @@ const val EDITOR_PILL_TAG = "editor_pill"
 private val PILL_HEIGHT = 44.dp
 private val PILL_RADIUS = 22.dp
 
-/** Radius of the circular touch effect of (i) and ⋮: fills the whole half; the clipped pill trims it. */
-private val PILL_RIPPLE_RADIUS = 26.dp
+/** Radius of the circular touch effect of (i) and ⋮: the largest circle that fits the 44 dp pill height, so it stays round. */
+private val PILL_RIPPLE_RADIUS = 22.dp
 
 /**
  * One half of the (i) ⋮ pill: the whole half is the touch target. The touch effect is a circle of
