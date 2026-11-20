@@ -79,9 +79,6 @@ import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.authenticateToUnlock
 import androidx.compose.ui.platform.LocalContext
-import dev.thouthsky.app.domain.plainTextOf
-import dev.thouthsky.app.domain.titleOf
-import dev.thouthsky.app.platform.NoteSharer
 import dev.thouthsky.app.platform.ExportResult
 import dev.thouthsky.app.domain.ExportFormat
 import kotlinx.coroutines.launch
@@ -195,21 +192,14 @@ fun EditorScreen(
 
     /** Copies the editor's current text (a new note may have no file yet) and confirms with "Copiado". */
     fun copy(format: CopyFormat) {
-        val text = value.text
-        NoteSharer.copy(context, titleOf(text), if (format == CopyFormat.MARKDOWN) text else plainTextOf(text))
+        NoteOutput.copy(context, value.text, format)
         notify(COPIED_MESSAGE)
     }
 
     /** Exports the editor's current text; cancelling says nothing. */
     fun export(format: ExportFormat) {
         val text = value.text
-        scope.launch {
-            when (onExport(text, format)) {
-                ExportResult.EXPORTED -> notify(EXPORTED_MESSAGE)
-                ExportResult.FAILED -> notify(EXPORT_FAILED_MESSAGE)
-                ExportResult.CANCELLED -> Unit
-            }
-        }
+        scope.launch { NoteOutput.exportMessage(onExport(text, format))?.let(::notify) }
     }
 
     /** Saves, then runs [action] on the note's file and leaves; a note without a file just leaves. */
@@ -309,7 +299,7 @@ fun EditorScreen(
                     archived = name != null && meta.isArchived(name),
                     locked = name != null && meta.isLocked(name),
                     onDismiss = { menuOpen = false },
-                    onShare = { NoteSharer.share(context, titleOf(value.text), value.text) },
+                    onShare = { NoteOutput.share(context, value.text) },
                     onCopy = ::copy,
                     onExport = ::export,
                     onTogglePin = { withSavedNote { onTogglePin(it) } },

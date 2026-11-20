@@ -206,8 +206,10 @@ T8 → T9 → T10
 **Requirement**: VIS-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ordem/separadores; copiar markdown e exportar .md iguais ao editor; nota bloqueada: cancelar não copia/exporta/compartilha, autenticar sim (L-008/L-011)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ordem/separadores; copiar markdown e exportar .md iguais ao editor; nota bloqueada: cancelar não copia/exporta/compartilha, autenticar sim (L-008/L-011)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: quick

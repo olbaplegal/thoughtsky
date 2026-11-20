@@ -20,6 +20,8 @@ import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.platform.NoteExporter
+import dev.thouthsky.app.platform.ExportResult
+import dev.thouthsky.app.domain.ExportFormat
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.EDITOR_RESULT_KEY
@@ -64,6 +66,10 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository, settings = container.settingsStore.settings) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    /** "Salvar como" of Exportar, the same from the editor and from the list's long press. */
+    val export: suspend (String, ExportFormat) -> ExportResult = { text, format ->
+        NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format)
+    }
 
     LifecycleResumeEffect(Unit) {
         val onPermissionScreen = navController.currentDestination?.route.let { it == null || it == Routes.PERMISSION }
@@ -119,6 +125,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onNoteSort = { sort -> scope.launch { container.settingsStore.update { it.copy(noteSort = sort) } } },
                 onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
                 onEmptyTrash = notesViewModel::emptyTrash,
+                onExport = export,
             )
         }
         composable(Routes.SETTINGS) {
@@ -213,7 +220,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     backToList(navController, EditorResult.ARCHIVED)
                 },
                 onUnarchive = notesViewModel::unarchive,
-                onExport = { text, format -> NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format) },
+                onExport = export,
             )
         }
     }

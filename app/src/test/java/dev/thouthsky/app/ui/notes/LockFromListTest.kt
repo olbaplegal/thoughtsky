@@ -73,12 +73,12 @@ class LockFromListTest {
     private fun rowDescriptions(title: String) =
         row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
 
-    // LOCK-01 AC 1: o toque longo abre o menu com Fixar, Bloquear e Mover para lixeira
+    // LOCK-01 AC 1 (VIS-05 AC 1: "Fixar" passou a "Fixar no topo"): o toque longo abre o menu com Fixar no topo, Bloquear e Mover para lixeira
     @Test
     fun longPressShowsMenuWithThreeActions() {
         givenNotes()
         longPress("Ideia")
-        rule.onNodeWithText("Fixar").assertIsDisplayed()
+        rule.onNodeWithText("Fixar no topo").assertIsDisplayed()
         rule.onNodeWithText("Bloquear").assertIsDisplayed()
         rule.onNodeWithText("Mover para lixeira").assertIsDisplayed()
         assertEquals(0, app.count("Desafixar"))
@@ -93,7 +93,7 @@ class LockFromListTest {
         rule.onNodeWithText("Desafixar").assertIsDisplayed()
         rule.onNodeWithText("Desbloquear").assertIsDisplayed()
         rule.onNodeWithText("Mover para lixeira").assertIsDisplayed()
-        assertEquals(0, app.count("Fixar"))
+        assertEquals(0, app.count("Fixar no topo"))
         assertEquals(0, app.count("Bloquear"))
     }
 
@@ -189,7 +189,7 @@ class LockFromListTest {
     fun menuPinAndTrashActionsWork() {
         givenNotes()
         longPress("Segredo")
-        choose("Fixar")
+        choose("Fixar no topo")
         assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":[]}""", metaFile.readText())
 
         longPress("Ideia")

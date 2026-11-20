@@ -17,6 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.ExportResult
+import dev.thouthsky.app.domain.ExportFormat
+import dev.thouthsky.app.ui.editor.COPIED_MESSAGE
+import dev.thouthsky.app.ui.editor.CopyFormat
+import dev.thouthsky.app.ui.editor.NoteOutput
+import androidx.compose.ui.platform.LocalContext
 import dev.thouthsky.app.platform.ComingSoonDataActions
 import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.domain.TagOrder
@@ -153,6 +159,8 @@ fun NotesScreen(
     onOpenTrashNote: (fileName: String) -> Unit = {},
     /** Deletes every note of the trash (after the confirmation). */
     onEmptyTrash: () -> Unit = {},
+    /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"), as the editor does. */
+    onExport: suspend (text: String, format: ExportFormat) -> ExportResult = { _, _ -> ExportResult.CANCELLED },
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -209,6 +217,23 @@ fun NotesScreen(
         } else {
             show(NO_CREDENTIAL_MESSAGE)
         }
+    }
+    val context = LocalContext.current
+    /**
+     * Compartilhar, Copiar como and Exportar of the long press (VIS-05 AC 2, 3): a locked note asks for
+     * the authentication first and nothing happens when it is cancelled (L-008).
+     */
+    fun withNoteText(note: Note, action: (text: String) -> Unit) {
+        if (!state.meta.isLocked(note.fileName)) return action(note.text)
+        scope.launch { if (authenticate()) action(note.text) }
+    }
+    fun share(note: Note) = withNoteText(note) { NoteOutput.share(context, it) }
+    fun copy(note: Note, format: CopyFormat) = withNoteText(note) { text ->
+        NoteOutput.copy(context, text, format)
+        show(COPIED_MESSAGE)
+    }
+    fun export(note: Note, format: ExportFormat) = withNoteText(note) { text ->
+        scope.launch { NoteOutput.exportMessage(onExport(text, format))?.let(::show) }
     }
     fun closeDrawerAnd(action: () -> Unit) {
         action()
@@ -292,6 +317,9 @@ fun NotesScreen(
                                 locked = locked,
                                 archived = state.meta.isArchived(note.fileName),
                                 onDismiss = { menuOpen = false },
+                                onShare = { share(note) },
+                                onCopy = { copy(note, it) },
+                                onExport = { export(note, it) },
                                 onTogglePin = { onTogglePin(note.fileName) },
                                 onToggleArchive = { onToggleArchive(note.fileName) },
                                 onToggleLock = { toggleLock(note.fileName) },

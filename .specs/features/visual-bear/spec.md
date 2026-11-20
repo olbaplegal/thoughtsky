@@ -184,7 +184,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 | SORT-01 | P1: Ordenar notas (AC 1–7 + edge cases) | Execute | Implementing |
 | VIS-03 | P1: Botão redondo (AC 1) | Execute | Implementing |
 | VIS-04 | P1: Lixeira como categoria (AC 1–7) | Execute | Implementing |
-| VIS-05 | P1: Menu completo no toque longo (AC 1–3) | Design | Pending |
+| VIS-05 | P1: Menu completo no toque longo (AC 1–3) | Execute | Implementing |
 | VIS-06 | P1: Gaveta — menu ⋮ completo e ordem das etiquetas (AC 2, 5–7) | Execute | Implementing |
 | GER-07 | P1: Geral — criar novas notas com (AC 1–5, 10) | Execute | Implementing |
 | GER-08 | P1: Geral — manter etiquetas na exportação (AC 6, 7) | Execute | Implementing |
