@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -17,6 +18,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TextFont
@@ -85,6 +89,18 @@ class EditorSettingsTest {
 
     private fun moveCursor(offset: Int) {
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange(offset))
+        rule.waitForIdle()
+    }
+
+    /** Sends window insets with the IME [visible] or hidden to the app's views. */
+    private fun setIme(visible: Boolean) {
+        rule.runOnUiThread {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, if (visible) 150 else 0))
+                .setVisible(WindowInsetsCompat.Type.ime(), visible)
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(rule.activity.findViewById(android.R.id.content), insets)
+        }
         rule.waitForIdle()
     }
 
@@ -219,6 +235,27 @@ class EditorSettingsTest {
 
         moveCursor(markdown.length) // after "fim": outside the markup
         assertTrue("** after leaving the markup is hidden", width(bold) < 0.5f && width(bold + 1) < 0.5f)
+    }
+
+    // LIVE-01 AC 1 + critério de sucesso: com a nota fora de foco (teclado fechado), nenhum símbolo de
+    // marcação fechada aparece, mesmo com a seleção guardada dentro dela
+    @Test
+    fun symbolsHideWhenTheEditorLosesFocus() {
+        val text = "a **forte** b"
+        val open = text.indexOf("**")
+        val close = text.lastIndexOf("**")
+        app.note("Forte.md", text)
+        app.launch()
+        openNote("Forte.md")
+        setIme(visible = true)
+        moveCursor(text.indexOf("forte") + 2)
+        assertTrue("** under the cursor is shown", width(open) > 1f && width(close) > 1f)
+
+        setIme(visible = false)
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertIsNotFocused()
+        listOf(open, open + 1, close, close + 1).forEach {
+            assertTrue("** @$it hidden without focus", width(it) < 0.5f)
+        }
     }
 
     // GER-03 AC 3: o arquivo e o texto do campo continuam com todos os símbolos
