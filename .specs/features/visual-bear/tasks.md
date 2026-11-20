@@ -86,8 +86,10 @@ T8 → T9 → T10
 **Requirement**: SORT-01, VIS-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: MODIFIED/CREATED/TITLE com fixadas no topo; TITLE sem acento/maiúscula ("Árvore" < "banana" < "Casa") e empate por modificação; TagOrder TITLE/COUNT (empate por título)/RECENT em todos os níveis; createdAt com fallback; busca mantém a ordem própria
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: MODIFIED/CREATED/TITLE com fixadas no topo; TITLE sem acento/maiúscula ("Árvore" < "banana" < "Casa") e empate por modificação; TagOrder TITLE/COUNT (empate por título)/RECENT em todos os níveis; createdAt com fallback; busca mantém a ordem própria
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: unit
 **Gate**: quick

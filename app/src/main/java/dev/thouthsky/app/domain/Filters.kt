@@ -42,6 +42,12 @@ fun inSelection(note: Note, selection: ListSelection, meta: NoteMeta, now: Long,
     }
 }
 
-/** The notes listed under [selection], in list order ([sortForList]). */
-fun notesIn(notes: List<Note>, selection: ListSelection, meta: NoteMeta, now: Long, zone: ZoneId): List<Note> =
-    sortForList(notes.filter { inSelection(it, selection, meta, now, zone) }, meta)
+/** The notes listed under [selection], in the list order chosen ([sortNotes]). */
+fun notesIn(
+    notes: List<Note>,
+    selection: ListSelection,
+    meta: NoteMeta,
+    now: Long,
+    zone: ZoneId,
+    sort: NoteSort = NoteSort.MODIFIED,
+): List<Note> = sortNotes(notes.filter { inSelection(it, selection, meta, now, zone) }, meta, sort)

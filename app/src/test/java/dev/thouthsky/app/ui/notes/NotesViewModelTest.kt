@@ -4,6 +4,10 @@ import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.NoteMeta
+import dev.thouthsky.app.domain.NoteSort
+import dev.thouthsky.app.domain.Settings
+import dev.thouthsky.app.domain.TagOrder
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
@@ -337,5 +341,42 @@ class NotesViewModelTest {
         vm.select(ListSelection.Archived)
         assertEquals("Arquivo", vm.state.value.title)
         assertEquals(listOf("Ideia.md"), vm.names())
+    }
+
+    // SORT-01 AC 4: a ordem escolhida vale para a lista e para a lixeira, e muda ao vivo
+    @Test
+    fun chosenNoteSortOrdersTheListAndTheTrash() = runTest {
+        note("Casa.md", "Casa\n#x", 3_000_000L)
+        note("Árvore.md", "Árvore\n#x", 1_000_000L)
+        note("banana.md", "banana\n#x", 2_000_000L)
+        File(root, ".lixeira/Zebra.md").apply { writeText("Zebra") }.setLastModified(9_000_000L)
+        File(root, ".lixeira/Abelha.md").apply { writeText("Abelha") }.setLastModified(1_000_000L)
+        repository.refresh()
+        val settings = MutableStateFlow(Settings())
+        val vm = NotesViewModel(repository, settings = settings)
+        assertEquals(listOf("Casa.md", "banana.md", "Árvore.md"), vm.names())
+        assertEquals(listOf("Zebra.md", "Abelha.md"), vm.state.value.trash.map { it.fileName })
+
+        settings.value = Settings(noteSort = NoteSort.TITLE)
+        assertEquals(listOf("Árvore.md", "banana.md", "Casa.md"), vm.names())
+        assertEquals(listOf("Abelha.md", "Zebra.md"), vm.state.value.trash.map { it.fileName })
+        vm.select(ListSelection.Tag("x"))
+        assertEquals(listOf("Árvore.md", "banana.md", "Casa.md"), vm.names())
+    }
+
+    // VIS-06 AC 6: a gaveta segue a ordem de etiquetas escolhida
+    @Test
+    fun chosenTagOrderOrdersTheDrawer() = runTest {
+        note("A.md", "A\n#zeta #beta", 1_000_000L)
+        note("B.md", "B\n#zeta", 2_000_000L)
+        note("C.md", "C\n#alfa", 3_000_000L)
+        repository.refresh()
+        val settings = MutableStateFlow(Settings())
+        val vm = NotesViewModel(repository, settings = settings)
+        assertEquals(listOf("alfa", "beta", "zeta"), vm.state.value.tagTree.map { it.name })
+        settings.value = Settings(tagOrder = TagOrder.COUNT)
+        assertEquals(listOf("zeta", "alfa", "beta"), vm.state.value.tagTree.map { it.name })
+        settings.value = Settings(tagOrder = TagOrder.RECENT)
+        assertEquals(listOf("alfa", "zeta", "beta"), vm.state.value.tagTree.map { it.name })
     }
 }

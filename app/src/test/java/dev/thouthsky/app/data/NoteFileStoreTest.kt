@@ -236,4 +236,20 @@ class NoteFileStoreTest {
         assertEquals(created.takeIf { it > 0 } ?: file.lastModified(), store.createdAt("Nota.md"))
         assertNull(fileCreationTime(File(root, "Nada.md")))
     }
+
+    // SORT-01 "Data de criação": a lista lê a criação do arquivo, ou a modificação sem ela
+    @Test
+    fun listedNotesCarryCreationTimeWithFallback() {
+        val created = mapOf("Com.md" to 1_700_000_000_000L)
+        val withSome = NoteFileStore(root) { created[it.name] }
+        withSome.ensureRoot()
+        File(root, "Com.md").apply { writeText("Com") }.setLastModified(1_800_000_000_000L)
+        File(root, "Sem.md").apply { writeText("Sem") }.setLastModified(1_900_000_000_000L)
+        File(root, ".lixeira/Lixo.md").apply { writeText("Lixo") }.setLastModified(1_600_000_000_000L)
+        val notes = withSome.listNotes().associateBy { it.fileName }
+        assertEquals(1_700_000_000_000L, notes.getValue("Com.md").createdAt)
+        assertEquals(1_800_000_000_000L, notes.getValue("Com.md").modifiedAt)
+        assertEquals(1_900_000_000_000L, notes.getValue("Sem.md").createdAt)
+        assertEquals(1_600_000_000_000L, withSome.listTrash().single().createdAt)
+    }
 }

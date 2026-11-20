@@ -6,11 +6,17 @@ import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.NoteMeta
+import dev.thouthsky.app.domain.Settings
+import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.TagNode
 import dev.thouthsky.app.domain.buildTagTree
 import dev.thouthsky.app.domain.notesIn
+import dev.thouthsky.app.domain.orderTags
+import dev.thouthsky.app.domain.sortNotes
 import dev.thouthsky.app.domain.visibleNotes
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -51,28 +57,31 @@ class NotesViewModel(
     private val repository: NoteRepository,
     /** Decides what "Hoje" is (current instant and the phone's time zone). */
     private val clock: Clock = Clock.systemDefaultZone(),
+    /** The preferences: the order of the notes and of the drawer tags come from here. */
+    settings: Flow<Settings> = flowOf(Settings()),
 ) : ViewModel() {
 
     private val selection = MutableStateFlow<ListSelection>(ListSelection.All)
     private val expandedTags = MutableStateFlow<Set<String>>(emptySet())
     private val notesExpanded = MutableStateFlow(true)
     private val message = MutableStateFlow<String?>(null)
-    private val ui = combine(expandedTags, notesExpanded, message, ::Triple)
+    private val ui = combine(expandedTags, notesExpanded, message, settings, ::UiInputs)
 
     /** Trashed name and original name of the last note sent to the trash, for [undoTrash]. */
     private var lastTrashed: Pair<String, String>? = null
 
     val state: StateFlow<NotesUiState> =
-        combine(repository.notes, repository.trash, repository.meta, selection, ui) { notes, trash, meta, sel, (expanded, notesOpen, msg) ->
+        combine(repository.notes, repository.trash, repository.meta, selection, ui) { notes, trash, meta, sel, (expanded, notesOpen, msg, prefs) ->
+            val visible = visibleNotes(notes, meta)
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
-                notes = notesIn(notes, sel, meta, clock.millis(), clock.zone),
+                notes = notesIn(notes, sel, meta, clock.millis(), clock.zone, prefs.noteSort),
                 meta = meta,
                 notesExpanded = notesOpen,
-                tagTree = buildTagTree(visibleNotes(notes, meta)),
+                tagTree = orderTags(buildTagTree(visible), prefs.tagOrder, visible),
                 expandedTags = expanded,
-                trash = trash,
+                trash = sortNotes(trash, meta, prefs.noteSort, TRASH_PREFIX),
                 message = msg,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, NotesUiState())
@@ -171,6 +180,8 @@ class NotesViewModel(
     fun emptyTrash() {
         viewModelScope.launch { repository.emptyTrash() }
     }
+
+    private data class UiInputs(val expanded: Set<String>, val notesOpen: Boolean, val message: String?, val settings: Settings)
 
     private fun titleOf(selection: ListSelection) = when (selection) {
         ListSelection.All -> ALL_NOTES_TITLE

@@ -63,7 +63,7 @@ object Routes {
 fun AppNavHost(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val permission = container.permission
     val startDestination = remember { if (permission.isGranted()) Routes.NOTES else Routes.PERMISSION }
-    val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository) }
+    val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository, settings = container.settingsStore.settings) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 

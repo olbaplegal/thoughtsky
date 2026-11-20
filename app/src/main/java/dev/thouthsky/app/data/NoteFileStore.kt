@@ -97,7 +97,10 @@ class NoteFileStore(
     fun emptyTrash() = mdFiles(trashDir).forEach(::deleteFile)
 
     private fun notesIn(dir: File): List<Note> =
-        mdFiles(dir).map { Note(it.name, readUtf8(it), it.lastModified()) }
+        mdFiles(dir).map {
+            val modified = it.lastModified()
+            Note(it.name, readUtf8(it), modified, creationTimeOf(it) ?: modified)
+        }
 
     private fun mdFiles(dir: File): List<File> =
         dir.listFiles()?.filter { it.isFile && it.name.endsWith(EXTENSION) }.orEmpty()
