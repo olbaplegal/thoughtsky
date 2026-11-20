@@ -1,6 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
 import android.Manifest
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Environment
@@ -26,7 +27,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** The real app (MainActivity) going through a system light → dark configuration change. */
+/** The real app (MainActivity) going through a system light → dark configuration change (AD-005). */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "notnight")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -56,9 +57,10 @@ class ThemeChangeTest {
 
     private fun mdFiles() = root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
 
-    // TEMA-01 AC 3: o modo do Android muda com a nota aberta → tema Noite, texto em edição intacto
+    // TEMA-01 AC 3 + TEMA-02 edge case: o modo do Android muda com a nota aberta → continua Papel,
+    // texto em edição intacto
     @Test
-    fun switchingToDarkModeKeepsTheTextBeingEdited() {
+    fun switchingToDarkModeKeepsTheThemeAndTheTextBeingEdited() {
         grantAndReturn()
         rule.onNodeWithContentDescription("Nova nota").performClick()
         rule.waitForIdle()
@@ -69,8 +71,13 @@ class ThemeChangeTest {
         rule.activityRule.scenario.recreate()
         rule.waitForIdle()
 
+        // The system really is in dark mode now, and the app still draws Papel
+        assertEquals(
+            Configuration.UI_MODE_NIGHT_YES,
+            rule.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK,
+        )
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Viagem\nmalas")
-        assertEquals(Color(0xFF1C1D21), editorBackground())
+        assertEquals(Color(0xFFFBFAF7), editorBackground())
 
         // Same note after the change: more text goes to the same file, no duplicate
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput(" e mapa")

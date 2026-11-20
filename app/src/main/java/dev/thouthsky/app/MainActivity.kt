@@ -20,7 +20,7 @@ class MainActivity : FragmentActivity() {
         setContent {
             ProvideSettings(container.settingsStore) {
                 val settings = LocalSettings.current
-                ThouthskyTheme(light = settings.theme) { AppNavHost(container) }
+                ThouthskyTheme(settings.theme) { AppNavHost(container) }
             }
         }
     }

@@ -3,7 +3,6 @@ package dev.thouthsky.app.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -29,7 +28,7 @@ import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
 
-/** The app palette. By default Papel follows the light system mode and Noite the dark one. */
+/** The app palette. The app uses the one of the chosen theme (Papel by default), whatever the system mode. */
 @Immutable
 data class ThouthskyColors(
     val background: Color,
@@ -191,21 +190,19 @@ private fun ThouthskyColors.toMaterial(dark: Boolean) = (if (dark) darkColorSche
 )
 
 /**
- * [light] in light mode and [dark] in dark mode (Papel and Noite by default), following the system;
+ * The chosen [theme] (Papel by default), never the system light or dark mode (AD-005);
  * Inter on the interface.
  */
 @Composable
 fun ThouthskyTheme(
-    light: ThemeId = ThemeId.PAPEL,
-    dark: ThemeId = ThemeId.NOITE,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    theme: ThemeId = ThemeId.PAPEL,
     content: @Composable () -> Unit,
 ) {
-    val colors = (if (darkTheme) dark else light).colors()
+    val colors = theme.colors()
     SystemBarsFollow(colors)
     CompositionLocalProvider(LocalThouthskyColors provides colors) {
         MaterialTheme(
-            // The Material base follows the palette (a dark palette can be used in light mode).
+            // The Material base follows the palette brightness, not the system mode.
             colorScheme = colors.toMaterial(dark = colors.background.luminance() < 0.5f),
             typography = ThouthskyTypography,
             content = content,
