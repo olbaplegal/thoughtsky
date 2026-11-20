@@ -106,8 +106,10 @@ T8 → T9 → T10
 **Requirement**: GER-07, GER-08, GER-09
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: os 9 inícios com texto e cursor exatos (relógio e fuso fixos); nota intocada descartável; stripTags remove tags e linhas só de tags, mantém o resto; insertTagAt CURSOR/START/END (texto e cursor exatos, nota só com título, nota vazia); `#### ` estilizado como título 4
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: os 9 inícios com texto e cursor exatos (relógio e fuso fixos); nota intocada descartável; stripTags remove tags e linhas só de tags, mantém o resto; insertTagAt CURSOR/START/END (texto e cursor exatos, nota só com título, nota vazia); `#### ` estilizado como título 4
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+
+**Status**: ✅ Complete
 
 **Tests**: unit
 **Gate**: full

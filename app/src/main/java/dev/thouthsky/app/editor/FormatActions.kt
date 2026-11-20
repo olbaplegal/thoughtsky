@@ -2,6 +2,7 @@ package dev.thouthsky.app.editor
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import dev.thouthsky.app.domain.AddTagsAt
 
 /** Wraps the selection in `**`, or inserts `****` with the cursor in the middle. */
 fun toggleBold(value: TextFieldValue): TextFieldValue = applyStyle(value, Style.BOLD)
@@ -30,6 +31,27 @@ fun insertTask(value: TextFieldValue): TextFieldValue = insertAtLineStart(value,
 
 /** Inserts `#` at the cursor (before the selection, if any). */
 fun insertTag(value: TextFieldValue): TextFieldValue = replace(value, value.selection.min, value.selection.min, "#")
+
+/**
+ * The # button with "Adicionar tags em" (GER-09 AC 9): [AddTagsAt.CURSOR] as [insertTag];
+ * [AddTagsAt.START] a new line with `#` right after the title (the first non-blank line);
+ * [AddTagsAt.END] `#` on a new last line. The cursor goes right after the `#`. A note without a
+ * title gets the `#` at its start.
+ */
+fun insertTagAt(value: TextFieldValue, mode: AddTagsAt): TextFieldValue {
+    val text = value.text
+    if (mode == AddTagsAt.CURSOR) return insertTag(value)
+    if (text.isBlank()) return TextFieldValue("#$text", TextRange(1))
+    val (at, insert) = when (mode) {
+        AddTagsAt.START -> {
+            val titleStart = text.indexOfFirst { !it.isWhitespace() }.let { lineStartOf(text, it) }
+            val titleEnd = text.indexOf('\n', titleStart).let { if (it < 0) text.length else it }
+            titleEnd to "\n#"
+        }
+        else -> text.length to (if (text.endsWith('\n')) "#" else "\n#")
+    }
+    return TextFieldValue(text.replaceRange(at, at, insert), TextRange(at + insert.length))
+}
 
 /** Switches line [lineIndex] between `- [ ] ` and `- [x] `; other lines are left as they are. */
 fun toggleTask(value: TextFieldValue, lineIndex: Int): TextFieldValue {

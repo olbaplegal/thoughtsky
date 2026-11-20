@@ -31,7 +31,7 @@ data class EditorColors(
 const val UNCHECKED_BOX = '☐'
 const val CHECKED_BOX = '☑'
 
-private val HEADING = Regex("""^(#{1,3}) """, RegexOption.MULTILINE)
+private val HEADING = Regex("""^(#{1,4}) """, RegexOption.MULTILINE)
 private val BOLD = Regex("""\*\*(?=\S)(.+?)(?<=\S)\*\*""")
 private val ITALIC_STAR = Regex("""(?<![*\w])\*(?![*\s])(.+?)(?<![*\s])\*(?![*\w])""")
 private val ITALIC_UNDERSCORE = Regex("""(?<!\w)_(?![_\s])(.+?)(?<![_\s])_(?!\w)""")
@@ -56,6 +56,8 @@ private val headingStyles = listOf(
     SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold),
     SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
     SpanStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
+    // Level 4 (`#### `, GER-07 AC 5): the size of the default text, in bold.
+    SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold),
 )
 
 /** Characters kept in the text (identity mapping) but not shown. */

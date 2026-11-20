@@ -57,10 +57,23 @@ class MarkdownHighlighterTest {
         assertNotEquals(20.sp, h.styleAt(tres).fontSize)
     }
 
-    // EDIT-01 AC 1: sem espaço, com 4 # ou fora do início da linha não é título
+    // GER-07 AC 5: "#### " é título 4 (negrito, 17 sp), com os # na cor apagada, só na sua linha
+    @Test
+    fun level4Heading() {
+        val text = "#### Quatro\ntexto"
+        val h = highlight(text, colors)
+        (0..3).forEach { assertEquals(colors.syntax, h.styleAt(it).color) }
+        assertEquals(17.sp, h.styleAt(text.indexOf("Quatro")).fontSize)
+        assertEquals(FontWeight.Bold, h.styleAt(text.indexOf("Quatro")).fontWeight)
+        assertNotEquals(colors.syntax, h.styleAt(text.indexOf("Quatro")).color)
+        assertEquals(TextUnit.Unspecified, h.styleAt(text.indexOf("texto")).fontSize)
+    }
+
+    // EDIT-01 AC 1: sem espaço, com 5 # ou fora do início da linha não é título
+    // (visual-bear GER-07 AC 5: "#### " passou a ser título 4, então a amostra de "# demais" é "##### ")
     @Test
     fun notHeadings() {
-        listOf("#tag", "#### Quatro", "a # b").forEach { text ->
+        listOf("#tag", "##### Cinco", "####Quatro", "a # b").forEach { text ->
             val h = highlight(text, colors)
             text.indices.forEach { assertEquals("$text @$it", TextUnit.Unspecified, h.styleAt(it).fontSize) }
         }
