@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.NoteMeta
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -45,6 +47,9 @@ class EditorViewModel(
     /** Every note in the folder, for the tag suggestions. */
     val notes: StateFlow<List<Note>> = repository.notes
 
+    /** Pinned, locked and archived marks, for the ⋮ menu. */
+    val meta: StateFlow<NoteMeta> = repository.meta
+
     /** Text last written to (or read from) the file; unchanged text is never rewritten. */
     private var savedText = _state.value.text
     private val saveMutex = Mutex()
@@ -63,6 +68,16 @@ class EditorViewModel(
     fun saveNow() {
         pendingSave?.cancel()
         viewModelScope.launch(NonCancellable) { save() }
+    }
+
+    /**
+     * Saves right away and returns the note's file name after the save (it changes with the title),
+     * or null when the note has no file (blank). Runs to the end even if the caller is cancelled.
+     */
+    suspend fun flush(): String? {
+        pendingSave?.cancel()
+        withContext(NonCancellable) { save() }
+        return _state.value.fileName
     }
 
     private suspend fun save() = saveMutex.withLock {

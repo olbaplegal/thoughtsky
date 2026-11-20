@@ -21,6 +21,8 @@ import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
+import dev.thouthsky.app.ui.notes.EDITOR_RESULT_KEY
+import dev.thouthsky.app.ui.notes.EditorResult
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
 import dev.thouthsky.app.ui.search.SearchScreen
@@ -88,8 +90,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         composable(Routes.PERMISSION) {
             PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
         }
-        composable(Routes.NOTES) {
+        composable(Routes.NOTES) { entry ->
             val state by notesViewModel.state.collectAsStateWithLifecycle()
+            val editorResult by entry.savedStateHandle.getStateFlow<String?>(EDITOR_RESULT_KEY, null).collectAsStateWithLifecycle()
             NotesScreen(
                 state,
                 onSelect = notesViewModel::select,
@@ -108,6 +111,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,
+                editorResult = editorResult?.let(EditorResult::valueOf),
+                onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
             )
         }
         composable(Routes.SETTINGS) {
@@ -203,7 +208,19 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 lockSession = container.lockSession,
                 authenticator = container.authenticator,
                 isLocked = { container.repository.meta.value.isLocked(it) },
+                onTogglePin = notesViewModel::togglePin,
+                onToggleLock = notesViewModel::toggleLock,
+                onTrash = { name ->
+                    notesViewModel.trash(name)
+                    backToList(navController, EditorResult.TRASHED)
+                },
             )
         }
     }
+}
+
+/** Goes back to the note list (from wherever the editor was opened) and tells it what the editor did. */
+private fun backToList(navController: NavHostController, result: EditorResult) {
+    navController.getBackStackEntry(Routes.NOTES).savedStateHandle[EDITOR_RESULT_KEY] = result.name
+    navController.popBackStack(Routes.NOTES, inclusive = false)
 }

@@ -84,6 +84,14 @@ const val SEARCH_DESCRIPTION = "Buscar"
 /** How long "Desfazer" stays available after a note goes to the trash. */
 const val UNDO_MILLIS = 4_000L
 
+const val TRASHED_MESSAGE = "Nota movida para a lixeira"
+
+/** Key, in the list's SavedStateHandle, of what the editor just did to the note it left ([EditorResult] name). */
+const val EDITOR_RESULT_KEY = "editor_result"
+
+/** What the editor did before going back to the list, which then offers "Desfazer". */
+enum class EditorResult { TRASHED }
+
 private val SWIPE_ACTION_WIDTH = 74.dp
 
 /** Note list of the current selection, newest first, with the tag drawer and the new note button. */
@@ -105,6 +113,9 @@ fun NotesScreen(
     onToggleArchive: (fileName: String) -> Unit,
     onMessageShown: () -> Unit,
     authenticator: Authenticator,
+    /** What the editor just did (shown once with "Desfazer"), then [onEditorResultShown]. */
+    editorResult: EditorResult? = null,
+    onEditorResultShown: () -> Unit = {},
     lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
 ) {
@@ -112,15 +123,25 @@ fun NotesScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    fun trash(fileName: String) {
-        onTrash(fileName)
+    /** Shows [message] with "Desfazer" for [UNDO_MILLIS]; tapping it calls [onUndo]. */
+    fun offerUndo(message: String, onUndo: () -> Unit) {
         snackbarHostState.currentSnackbarData?.dismiss()
         scope.launch {
             val result = withTimeoutOrNull(UNDO_MILLIS) {
-                snackbarHostState.showSnackbar("Nota movida para a lixeira", "Desfazer", duration = SnackbarDuration.Indefinite)
+                snackbarHostState.showSnackbar(message, "Desfazer", duration = SnackbarDuration.Indefinite)
             }
-            if (result == SnackbarResult.ActionPerformed) onUndoTrash()
+            if (result == SnackbarResult.ActionPerformed) onUndo()
         }
+    }
+    fun trash(fileName: String) {
+        onTrash(fileName)
+        offerUndo(TRASHED_MESSAGE, onUndoTrash)
+    }
+    LaunchedEffect(editorResult) {
+        when (editorResult ?: return@LaunchedEffect) {
+            EditorResult.TRASHED -> offerUndo(TRASHED_MESSAGE, onUndoTrash)
+        }
+        onEditorResultShown()
     }
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect

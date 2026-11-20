@@ -35,9 +35,9 @@ const val COMING_SOON_MESSAGE = "Em breve"
 /** Width of the gutter left of the text, where the title icon sits. */
 val INDICATOR_GUTTER = 34.dp
 
-/** Editor top: the round back button on the left and the (i) ⋮ pill on the right. */
+/** Editor top: the round back button on the left and the (i) ⋮ pill on the right; [moreMenu] is anchored to ⋮. */
 @Composable
-fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit) {
+fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit, moreMenu: @Composable () -> Unit = {}) {
     val colors = ThouthskyTheme.colors
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
@@ -56,8 +56,11 @@ fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit) {
             IconButton(onClick = onInfo, modifier = Modifier.size(44.dp)) {
                 Icon(ThouthskyIcons.Info, contentDescription = "Informações", tint = colors.text, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = onMore, modifier = Modifier.size(44.dp)) {
-                Icon(ThouthskyIcons.More, contentDescription = "Mais opções", tint = colors.text, modifier = Modifier.size(20.dp))
+            Box {
+                IconButton(onClick = onMore, modifier = Modifier.size(44.dp)) {
+                    Icon(ThouthskyIcons.More, contentDescription = "Mais opções", tint = colors.text, modifier = Modifier.size(20.dp))
+                }
+                moreMenu()
             }
         }
     }

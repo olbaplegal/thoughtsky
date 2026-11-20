@@ -174,12 +174,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: MENU-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ordem exata dos 7 itens com rótulos alternados (Fixar/Desafixar etc.); separadores; perigo na lixeira; fixar reflete na lista; bloquear/desbloquear com sucesso, cancelamento e sem credencial; lixeira volta com "Nota movida para a lixeira" + Desfazer; nenhum "Em breve"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ordem exata dos 7 itens com rótulos alternados (Fixar/Desafixar etc.); separadores; perigo na lixeira; fixar reflete na lista; bloquear/desbloquear com sucesso, cancelamento e sem credencial; lixeira volta com "Nota movida para a lixeira" + Desfazer; nenhum "Em breve"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(editor): menu da nota no editor`
+**Status**: ✅ Complete
 
 ---
 

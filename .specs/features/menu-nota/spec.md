@@ -164,7 +164,7 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| MENU-01 | P1: Menu ⋮ — itens, ordem, ações existentes (AC 1–6) | Design | Pending |
+| MENU-01 | P1: Menu ⋮ — itens, ordem, ações existentes (AC 1–6) | Execute | Implementing |
 | SHARE-01 | P1: Compartilhar e copiar (AC 1–4) | Execute | Implementing |
 | EXP-01 | P1: Exportar (AC 1–6 + edge cases de nome e PDF longo) | Execute | Implementing |
 | ARQ-01 | P1: Arquivar — marca, desfazer, desarquivar, metadados (AC 1, 2, 6–8) | Execute | Implementing |

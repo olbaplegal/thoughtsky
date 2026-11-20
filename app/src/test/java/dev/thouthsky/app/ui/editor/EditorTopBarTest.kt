@@ -89,13 +89,15 @@ class EditorTopBarTest {
         rule.onNodeWithText("Em breve").assertIsDisplayed()
     }
 
-    // EDTOP-01 AC 2: tocar em ⋮ mostra "Em breve"
+    // EDTOP-01 AC 2, replaced by MENU-01 AC 1 + AC 6: tocar em ⋮ abre o menu da nota, sem "Em breve"
     @Test
-    fun moreShowsComingSoon() {
+    fun moreOpensTheNoteMenuWithoutComingSoon() {
         openNewNote()
         rule.onNodeWithContentDescription("Mais opções").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Em breve").assertIsDisplayed()
+        rule.onNodeWithText("Compartilhar").assertIsDisplayed()
+        rule.onNodeWithText("Mover para lixeira").assertIsDisplayed()
+        assertEquals(0, app.count("Em breve"))
     }
 
     // EDTOP-01 AC 3 + AC 4: o ícone de título fica fixo na primeira linha, onde quer que esteja o cursor

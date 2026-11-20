@@ -74,7 +74,9 @@ import dev.thouthsky.app.ui.search.applySuggestion
 import androidx.compose.runtime.rememberUpdatedState
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
+import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
+import dev.thouthsky.app.ui.authenticateToUnlock
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.ui.LocalSettings
@@ -107,11 +109,19 @@ fun EditorScreen(
     authenticator: Authenticator,
     /** Whether the note of this file name is locked (in `.thouthsky.json`). */
     isLocked: (fileName: String) -> Boolean,
+    /** Pins or unpins the note, as in the list. */
+    onTogglePin: (fileName: String) -> Unit,
+    /** Locks or unlocks the note, as in the list (authentication is done here). */
+    onToggleLock: (fileName: String) -> Unit,
+    /** Sends the saved note to the trash and goes back to the list, which offers "Desfazer". */
+    onTrash: (fileName: String) -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val meta by viewModel.meta.collectAsStateWithLifecycle()
+    var menuOpen by remember { mutableStateOf(false) }
     val moveDoneTasks by rememberUpdatedState(settings.moveDoneTasks)
     val scope = rememberCoroutineScope()
     /** True while this is a locked note that the current session has not unlocked. */
@@ -145,9 +155,38 @@ fun EditorScreen(
         TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), shownSyntax), gutterSp)
     }
 
-    /** (i) and ⋮ are visual only in this round. */
+    /** (i) is visual only in this round. */
     fun comingSoon() {
         scope.launch { snackbarHostState.showSnackbar(COMING_SOON_MESSAGE) }
+    }
+
+    fun notify(message: String) {
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
+    /** Saves first (the title may rename the file), then runs [action] on the note's file; a blank note has none. */
+    fun withSavedNote(action: suspend (fileName: String) -> Unit) {
+        scope.launch { viewModel.flush()?.let { action(it) } }
+    }
+
+    /** The same rules as the list: unlocking asks for biometrics/PIN; without a credential, explains how to set one. */
+    fun toggleLock() = withSavedNote { name ->
+        if (meta.isLocked(name)) {
+            if (authenticateToUnlock(authenticator) { notify(NO_CREDENTIAL_MESSAGE) }) onToggleLock(name)
+        } else if (authenticator.canAuthenticate()) {
+            onToggleLock(name)
+        } else {
+            notify(NO_CREDENTIAL_MESSAGE)
+        }
+    }
+
+    /** Trashes the saved note and leaves; a note without a file just leaves. */
+    fun trash() {
+        scope.launch {
+            val name = viewModel.flush()
+            lockSession.left()
+            if (name != null) onTrash(name) else onBack()
+        }
     }
 
     fun show(new: TextFieldValue) {
@@ -224,7 +263,20 @@ fun EditorScreen(
         containerColor = colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            EditorTopBar(onBack = ::leave, onInfo = ::comingSoon, onMore = ::comingSoon)
+            EditorTopBar(onBack = ::leave, onInfo = ::comingSoon, onMore = { menuOpen = true }) {
+                val name = state.fileName
+                EditorMenu(
+                    expanded = menuOpen,
+                    pinned = name != null && meta.isPinned(name),
+                    archived = name != null && meta.isArchived(name),
+                    locked = name != null && meta.isLocked(name),
+                    onDismiss = { menuOpen = false },
+                    onTogglePin = { withSavedNote { onTogglePin(it) } },
+                    onToggleArchive = {},
+                    onToggleLock = ::toggleLock,
+                    onTrash = ::trash,
+                )
+            }
         },
         bottomBar = {
             if (focused) Column(Modifier.navigationBarsPadding().imePadding()) {
