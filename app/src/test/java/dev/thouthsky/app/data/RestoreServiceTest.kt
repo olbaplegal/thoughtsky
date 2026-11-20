@@ -117,6 +117,62 @@ class RestoreServiceTest {
         assertEquals(MetaStore(root).read(), repo.meta.value)
     }
 
+    // BKP-02 edge case (restaurar é idempotente): o mesmo backup restaurado de novo após um conflito não cria " 3"
+    @Test
+    fun restoringTheSameBackupTwiceAddsNothing() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Plano.md", "Plano\nmudado")
+        put(".lixeira/Velha.md", "Velha\nagora")
+        val backup = zip(
+            "Plano.md" to utf8("Plano\noriginal"),
+            ".lixeira/Velha.md" to utf8("Velha\nantes"),
+            ".thouthsky.json" to metaJson(NoteMeta(pinned = setOf("Plano.md"), locked = setOf(".lixeira/Velha.md"))),
+        )
+
+        assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(backup)))
+        val afterFirst = snapshot()
+        assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(backup)))
+
+        assertEquals(afterFirst, snapshot())
+        assertEquals(listOf(".lixeira/Velha 2.md", ".lixeira/Velha.md", ".thouthsky.json", "Plano 2.md", "Plano.md"), files())
+        assertEquals(NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf(".lixeira/Velha 2.md")), MetaStore(root).read())
+    }
+
+    // BKP-02 edge case: um conteúdo diferente de todas as cópias ainda entra com o próximo sufixo livre
+    @Test
+    fun differentContentAfterCopiesGetsNextFreeSuffix() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Plano.md", "Plano\nmudado")
+        put("Plano 2.md", "Plano\noriginal")
+        put("Plano 10.md", "Plano\nnovo")
+        put("Planos 3.md", "Plano\noutro")
+        put(".lixeira/Velha.md", "Velha\nagora")
+        put(".lixeira/Velha 2.md", "Velha\nantes")
+        val backup = zip("Plano.md" to utf8("Plano\noutro"), ".lixeira/Velha.md" to utf8("Velha\nterceira"))
+
+        assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(backup)))
+
+        assertArrayEquals(utf8("Plano\noutro"), bytesOf("Plano 3.md"))
+        assertArrayEquals(utf8("Velha\nterceira"), bytesOf(".lixeira/Velha 3.md"))
+        assertEquals(
+            listOf(".lixeira/Velha 2.md", ".lixeira/Velha 3.md", ".lixeira/Velha.md", "Plano 10.md", "Plano 2.md", "Plano 3.md", "Plano.md", "Planos 3.md"),
+            files(),
+        )
+    }
+
+    // BKP-02 edge case: uma cópia " 10" com o mesmo conteúdo também conta como já restaurada
+    @Test
+    fun copyWithTwoDigitSuffixCountsAsAlreadyRestored() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Plano.md", "Plano\nmudado")
+        put("Plano 10.md", "Plano\noriginal")
+        val before = snapshot()
+
+        assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(zip("Plano.md" to utf8("Plano\noriginal")))))
+
+        assertEquals(before, snapshot())
+    }
+
     // BKP-02 AC 3 + AC 4: a lixeira do backup volta para a lixeira, com as marcas `.lixeira/<nome final>`
     @Test
     fun trashIsRestoredWithItsMarks() = runTest {

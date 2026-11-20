@@ -123,6 +123,7 @@ O usuário quer, como no Bear (`~/dmp/desing-bear2`, fotos 6, 7 e 9), fazer back
 - IF o zip tem caminhos fora da pasta (ex.: `../x.md`) THEN o app SHALL ignorar esses itens (proteção contra zip malicioso).
 - IF um arquivo importado não é UTF-8 válido THEN o app SHALL importá-lo trocando os bytes inválidos por `�`, como na leitura normal.
 - WHEN o mesmo arquivo é importado duas vezes THEN a segunda SHALL entrar com ` 2`.
+- WHEN o mesmo backup é restaurado mais de uma vez THEN o app SHALL não criar cópias novas: uma nota do backup é ignorada se já existir nota com o mesmo conteúdo com o mesmo nome ou com o nome seguido de ` 2`, ` 3`… (restaurar é idempotente).
 
 ---
 

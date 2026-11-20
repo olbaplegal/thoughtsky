@@ -20,7 +20,7 @@ private const val MAX_COMMENT = 0xFFFF
 
 /**
  * Restores a backup made by [BackupService] into the notes folder of [store] without deleting or
- * overwriting anything (BKP-02): a note with the same name and the same bytes is skipped, one with
+ * overwriting anything (BKP-02): a note whose bytes are already there under its name or a ` 2`, ` 3`… copy is skipped, one with
  * different bytes enters as ` 2`, ` 3`…; trashed notes go back to `.lixeira/`. The pinned, locked and
  * archived marks of the backup are added to the current ones under the final names.
  * Runs under the [repository] lock, which re-reads the lists afterwards.
@@ -112,11 +112,17 @@ class RestoreService(
         if (merged != current) metaStore.write(merged)
     }
 
-    /** Writes [bytes] as [name] in the folder [dir] (`""` or `.lixeira/`) unless the same file is there; returns the final name. */
+    /**
+     * Writes [bytes] as [name] in the folder [dir] (`""` or `.lixeira/`) unless the same bytes are already there
+     * as [name] or as one of its ` 2`, ` 3`… copies, so restoring the same backup again adds nothing; returns the final name.
+     */
     private fun place(name: String, bytes: ByteArray, taken: Set<String>, dir: String): String {
-        val same = taken.firstOrNull { it.equals(name, ignoreCase = true) }
-        if (same != null && store.readBytes(dir + same)?.contentEquals(bytes) == true) return same
-        val target = uniqueFileName(name.removeSuffix(EXTENSION), taken, null)
+        val base = name.removeSuffix(EXTENSION)
+        val copy = Regex(Regex.escape(base) + "( [2-9]|( [1-9][0-9]+))?" + Regex.escape(EXTENSION), RegexOption.IGNORE_CASE)
+        val same = taken.filter { copy.matches(it) }.sortedBy { it.length }
+            .firstOrNull { store.readBytes(dir + it)?.contentEquals(bytes) == true }
+        if (same != null) return same
+        val target = uniqueFileName(base, taken, null)
         store.writeBytes(dir + target, bytes)
         return target
     }
