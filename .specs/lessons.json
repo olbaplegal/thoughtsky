@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 19,
+  "next_id": 21,
   "lessons": [
     {
       "id": "L-001",
@@ -161,17 +161,19 @@
       "text": "Give decorative icons named in a criterion a test-visible identity or list them as an explicit UAT item",
       "signal": "ac_gap",
       "scope": "ui",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "editor-categorias"
+        "editor-categorias",
+        "visual-bear"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)"
+        "CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)",
+        "VIS-03 AC1 pencil glyph; app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:286 (ui)"
       ],
       "created": "2026-11-19T14:29:41Z",
-      "last_seen": "2026-11-19T14:29:41Z"
+      "last_seen": "2026-11-20T18:45:49Z"
     },
     {
       "id": "L-010",
@@ -334,6 +336,42 @@
       ],
       "created": "2026-11-20T15:06:46Z",
       "last_seen": "2026-11-20T15:06:46Z"
+    },
+    {
+      "id": "L-019",
+      "key": "spec_precision_gap::when a screen is merged into another state in the spec where the user lands after each action that used to return to the old screen",
+      "text": "When a screen is merged into another, state in the spec where the user lands after each action that used to return to the old screen",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "visual-bear"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md note 1 (VIS-04, list after Restaurar) (spec)"
+      ],
+      "created": "2026-11-20T18:45:49Z",
+      "last_seen": "2026-11-20T18:45:49Z"
+    },
+    {
+      "id": "L-020",
+      "key": "spec_deviation::keep ui framework types out of domain function signatures named in the design",
+      "text": "Keep UI framework types out of domain function signatures named in the design",
+      "signal": "spec_deviation",
+      "scope": "design",
+      "status": "candidate",
+      "features": [
+        "visual-bear"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/domain/NewNote.kt:39 (design)"
+      ],
+      "created": "2026-11-20T18:45:50Z",
+      "last_seen": "2026-11-20T18:45:50Z"
     }
   ]
 }

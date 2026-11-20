@@ -179,18 +179,18 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| VIS-01 | P1: Gaveta — topo ⋮ e expandir/recolher (AC 1, 3) | Execute | Implementing |
-| VIS-02 | P1: Gaveta — seleção preenchida (AC 4 + edge case) | Execute | Implementing |
-| SORT-01 | P1: Ordenar notas (AC 1–7 + edge cases) | Execute | Implementing |
-| VIS-03 | P1: Botão redondo (AC 1) | Execute | Implementing |
-| VIS-04 | P1: Lixeira como categoria (AC 1–7) | Execute | Implementing |
-| VIS-05 | P1: Menu completo no toque longo (AC 1–3) | Execute | Implementing |
-| VIS-06 | P1: Gaveta — menu ⋮ completo e ordem das etiquetas (AC 2, 5–7) | Execute | Implementing |
-| GER-07 | P1: Geral — criar novas notas com (AC 1–5, 10) | Execute | Implementing |
-| GER-08 | P1: Geral — manter etiquetas na exportação (AC 6, 7) | Execute | Implementing |
-| GER-09 | P1: Geral — adicionar tags em (AC 8, 9) | Execute | Implementing |
+| VIS-01 | P1: Gaveta — topo ⋮ e expandir/recolher (AC 1, 3) | Execute | Verified |
+| VIS-02 | P1: Gaveta — seleção preenchida (AC 4 + edge case) | Execute | Verified |
+| SORT-01 | P1: Ordenar notas (AC 1–7 + edge cases) | Execute | Verified |
+| VIS-03 | P1: Botão redondo (AC 1) | Execute | Verified |
+| VIS-04 | P1: Lixeira como categoria (AC 1–7) | Execute | Verified |
+| VIS-05 | P1: Menu completo no toque longo (AC 1–3) | Execute | Verified |
+| VIS-06 | P1: Gaveta — menu ⋮ completo e ordem das etiquetas (AC 2, 5–7) | Execute | Verified |
+| GER-07 | P1: Geral — criar novas notas com (AC 1–5, 10) | Execute | Verified |
+| GER-08 | P1: Geral — manter etiquetas na exportação (AC 6, 7) | Execute | Verified |
+| GER-09 | P1: Geral — adicionar tags em (AC 8, 9) | Execute | Verified |
 
-**Coverage:** 10 total, 0 mapped to tasks, 10 unmapped ⚠️
+**Coverage:** 10 total, 10 mapped to tasks, 0 unmapped
 
 ---
 

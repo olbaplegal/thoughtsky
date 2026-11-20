@@ -20,6 +20,12 @@ Corroborated across multiple features. Safe to apply as guidance.
 - evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui) (+1 more)
 - last seen: 2026-11-20T02:45:49Z
 
+### L-009 - Give decorative icons named in a criterion a test-visible identity or list them as an explicit UAT item
+- signal: `ac_gap` · recurrence: 2 feature(s) · scope: `ui` · harmful: 0
+- features: editor-categorias, visual-bear
+- evidence: CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui) (+1 more)
+- last seen: 2026-11-20T18:45:49Z
+
 ## Candidates (under observation - do NOT load as guidance yet)
 
 Seen once or not yet corroborated. Tracked, not trusted.
@@ -58,12 +64,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
 - features: editor-categorias
 - evidence: LOCK-02 AC3/AC4; app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt:90 (ui)
-- last seen: 2026-11-19T14:29:41Z
-
-### L-009 - Give decorative icons named in a criterion a test-visible identity or list them as an explicit UAT item
-- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
-- features: editor-categorias
-- evidence: CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)
 - last seen: 2026-11-19T14:29:41Z
 
 ### L-010 - State in the spec any extra markup an insertion adds to stay valid markdown, such as a blank line before a divider
@@ -119,6 +119,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: markdown-vivo
 - evidence: validation.md Fix 2 SettingsStore.kt:44-51 (spec)
 - last seen: 2026-11-20T15:06:46Z
+
+### L-019 - When a screen is merged into another, state in the spec where the user lands after each action that used to return to the old screen
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: visual-bear
+- evidence: validation.md note 1 (VIS-04, list after Restaurar) (spec)
+- last seen: 2026-11-20T18:45:49Z
+
+### L-020 - Keep UI framework types out of domain function signatures named in the design
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `design` · harmful: 0
+- features: visual-bear
+- evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/domain/NewNote.kt:39 (design)
+- last seen: 2026-11-20T18:45:50Z
 
 ## Quarantined (failed when applied - ignore)
 
