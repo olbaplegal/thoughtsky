@@ -104,11 +104,12 @@ T13 → T14 → T15 → T16
 **Requirement**: TEMA-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: padrão continua Papel/Noite (testes de tema existentes verdes); com escuro=Ardósia no modo escuro o fundo é `#1E2A2A`; com claro=Alto contraste no modo claro o fundo é `#FFFFFF`; mesmo tema nos dois modos funciona
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: padrão continua Papel/Noite (testes de tema existentes verdes); com escuro=Ardósia no modo escuro o fundo é `#1E2A2A`; com claro=Alto contraste no modo claro o fundo é `#FFFFFF`; mesmo tema nos dois modos funciona
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): temas ardósia e alto contraste`
 
 ---

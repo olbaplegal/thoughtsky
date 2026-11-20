@@ -11,6 +11,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -19,8 +20,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import dev.thouthsky.app.R
+import dev.thouthsky.app.domain.ThemeId
 
-/** The app palette. Papel follows the light system mode, Noite the dark one. */
+/** The app palette. By default Papel follows the light system mode and Noite the dark one. */
 @Immutable
 data class ThouthskyColors(
     val background: Color,
@@ -74,6 +76,46 @@ val NoiteColors = ThouthskyColors(
     danger = Color(0xFFB5473F),
     pinAction = Color(0xFF34479E),
 )
+
+val ArdosiaColors = ThouthskyColors(
+    background = Color(0xFF1E2A2A),
+    drawer = Color(0xFF182222),
+    surface = Color(0xFF2A3838),
+    text = Color(0xFFE3ECEA),
+    secondary = Color(0xFF9DB3AF),
+    syntax = Color(0xFF58706B),
+    accent = Color(0xFF9ED8CF),
+    onAccent = Color(0xFF10201E),
+    selected = Color(0xFF2F5752),
+    onSelected = Color(0xFFE3ECEA),
+    divider = Color(0xFF2F3E3D),
+    danger = Color(0xFFF2857B),
+    pinAction = Color(0xFF2B4A46),
+)
+
+val AltoContrasteColors = ThouthskyColors(
+    background = Color(0xFFFFFFFF),
+    drawer = Color(0xFFF2F2F2),
+    surface = Color(0xFFEDEDED),
+    text = Color(0xFF000000),
+    secondary = Color(0xFF3D3D3D),
+    syntax = Color(0xFF8A8A8A),
+    accent = Color(0xFF1C3FBF),
+    onAccent = Color(0xFFFFFFFF),
+    selected = Color(0xFF1C3FBF),
+    onSelected = Color(0xFFFFFFFF),
+    divider = Color(0xFFBDBDBD),
+    danger = Color(0xFFB3261E),
+    pinAction = Color(0xFF1C3FBF),
+)
+
+/** The palette of this theme. */
+fun ThemeId.colors(): ThouthskyColors = when (this) {
+    ThemeId.PAPEL -> PapelColors
+    ThemeId.NOITE -> NoiteColors
+    ThemeId.ARDOSIA -> ArdosiaColors
+    ThemeId.ALTO_CONTRASTE -> AltoContrasteColors
+}
 
 @OptIn(ExperimentalTextApi::class)
 private fun variable(resId: Int, weight: Int, style: FontStyle = FontStyle.Normal) = Font(
@@ -132,13 +174,22 @@ private fun ThouthskyColors.toMaterial(dark: Boolean) = (if (dark) darkColorSche
     error = danger,
 )
 
-/** Papel in light mode and Noite in dark mode, following the system; Inter on the interface. */
+/**
+ * [light] in light mode and [dark] in dark mode (Papel and Noite by default), following the system;
+ * Inter on the interface.
+ */
 @Composable
-fun ThouthskyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) NoiteColors else PapelColors
+fun ThouthskyTheme(
+    light: ThemeId = ThemeId.PAPEL,
+    dark: ThemeId = ThemeId.NOITE,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val colors = (if (darkTheme) dark else light).colors()
     CompositionLocalProvider(LocalThouthskyColors provides colors) {
         MaterialTheme(
-            colorScheme = colors.toMaterial(darkTheme),
+            // The Material base follows the palette (a dark palette can be used in light mode).
+            colorScheme = colors.toMaterial(dark = colors.background.luminance() < 0.5f),
             typography = ThouthskyTypography,
             content = content,
         )

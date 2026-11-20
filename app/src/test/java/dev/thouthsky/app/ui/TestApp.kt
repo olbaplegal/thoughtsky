@@ -71,7 +71,12 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
         container.authenticator = authenticator
         rule.setContent {
             navController = rememberNavController()
-            val content = @Composable { ThouthskyTheme { ProvideSettings(container.settingsStore) { AppNavHost(container, navController) } } }
+            val content = @Composable {
+                ProvideSettings(container.settingsStore) {
+                    val settings = LocalSettings.current
+                    ThouthskyTheme(settings.lightTheme, settings.darkTheme) { AppNavHost(container, navController) }
+                }
+            }
             if (keyboard == null) content() else CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard, content)
         }
         rule.waitForIdle()
