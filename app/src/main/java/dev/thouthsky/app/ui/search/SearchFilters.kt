@@ -1,0 +1,55 @@
+package dev.thouthsky.app.ui.search
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.SearchFilter
+import dev.thouthsky.app.ui.theme.ThouthskyTheme
+
+/** Chip labels, in the order they are shown. */
+val FILTER_LABELS: Map<SearchFilter, String> = linkedMapOf(
+    SearchFilter.ALL to "Tudo",
+    SearchFilter.TITLES to "Só títulos",
+    SearchFilter.TASKS to "Tarefas",
+)
+
+/** "Tudo", "Só títulos" and "Tarefas": exactly one is selected. */
+@Composable
+internal fun SearchFilters(selected: SearchFilter, onSelect: (SearchFilter) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FILTER_LABELS.forEach { (filter, label) ->
+            FilterChip(label, filter == selected, onClick = { onSelect(filter) })
+        }
+    }
+}
+
+@Composable
+private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) colors.accent else colors.surface)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+    ) {
+        Text(
+            label,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) colors.onAccent else colors.text,
+        )
+    }
+}

@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,6 +63,9 @@ internal fun SearchResults(
 ) {
     val colors = ThouthskyTheme.colors
     if (hits.isEmpty()) return CenteredMessage(NO_RESULTS_MESSAGE)
+    val listState = rememberLazyListState()
+    // New results start from the top (the list would otherwise follow the key of the first row seen).
+    LaunchedEffect(hits) { listState.scrollToItem(0) }
     Column(Modifier.fillMaxSize()) {
         Text(
             resultCount(hits.size),
@@ -69,7 +74,7 @@ internal fun SearchResults(
             color = colors.secondary,
             modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 4.dp),
         )
-        LazyColumn(Modifier.fillMaxSize().testTag(SEARCH_RESULTS_TAG)) {
+        LazyColumn(Modifier.fillMaxSize().testTag(SEARCH_RESULTS_TAG), state = listState) {
             items(hits, key = { it.note.fileName }) { hit ->
                 ResultItem(hit, pinned(hit.note.fileName), now, onClick = { onOpen(hit) })
             }

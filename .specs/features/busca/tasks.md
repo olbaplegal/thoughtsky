@@ -231,12 +231,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: "Tudo" ativo ao abrir; tocar ativa um e desativa os outros (estado selecionado na semântica); "Só títulos" e "Tarefas" mudam os resultados
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: "Tudo" ativo ao abrir; tocar ativa um e desativa os outros (estado selecionado na semântica); "Só títulos" e "Tarefas" mudam os resultados
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): filtros da busca`
+**Status**: ✅ Complete
 
 ---
 

@@ -107,6 +107,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             SearchScreen(
                 state,
                 onQueryChange = searchViewModel::setQuery,
+                onFilterChange = searchViewModel::setFilter,
                 onCancel = { navController.popBackStack() },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 authenticator = container.authenticator,

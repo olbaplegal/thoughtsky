@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.SearchFilter
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
@@ -56,13 +57,14 @@ const val EMPTY_SEARCH_MESSAGE = "Busque no título e no texto das notas"
 
 /**
  * Search over every note outside the trash: a rounded field (focused, keyboard open) with
- * "Cancelar" at its right, then the results. The text belongs to this opening of the search, so
+ * "Cancelar" at its right, the filter chips, then the results. The text belongs to this opening of the search, so
  * leaving and coming back starts empty.
  */
 @Composable
 fun SearchScreen(
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
+    onFilterChange: (SearchFilter) -> Unit,
     onCancel: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     authenticator: Authenticator,
@@ -99,14 +101,14 @@ fun SearchScreen(
         containerColor = colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SearchField(value, ::change, focusRequester, Modifier.weight(1f))
-                TextButton(onClick = onCancel) {
-                    Text(CANCEL_LABEL, fontSize = 15.sp, color = colors.accent)
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp, bottom = 8.dp)) {
+                Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SearchField(value, ::change, focusRequester, Modifier.weight(1f))
+                    TextButton(onClick = onCancel) {
+                        Text(CANCEL_LABEL, fontSize = 15.sp, color = colors.accent)
+                    }
                 }
+                SearchFilters(state.filter, onFilterChange, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
             }
         },
     ) { padding ->
