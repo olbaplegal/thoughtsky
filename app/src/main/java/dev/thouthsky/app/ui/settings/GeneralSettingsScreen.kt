@@ -54,9 +54,9 @@ fun GeneralSettingsScreen(
             SwitchRow("Mover tarefas concluídas para o fim", settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
         }
         SettingsGroup("Criar novas notas com") {
-            ChoiceRow("Texto", settings.newNoteStart == NewNoteStart.TEXT, { onUpdate { it.copy(newNoteStart = NewNoteStart.TEXT) } })
+            ChoiceRow("Texto", settings.newNoteStart == NewNoteStart.EMPTY, { onUpdate { it.copy(newNoteStart = NewNoteStart.EMPTY) } })
             GroupDivider()
-            ChoiceRow("Título 1", settings.newNoteStart == NewNoteStart.HEADING1, { onUpdate { it.copy(newNoteStart = NewNoteStart.HEADING1) } })
+            ChoiceRow("Título 1", settings.newNoteStart == NewNoteStart.H1, { onUpdate { it.copy(newNoteStart = NewNoteStart.H1) } })
         }
         SettingsGroup("Ícone de título") {
             val chosen = settings.titleIcon.style()

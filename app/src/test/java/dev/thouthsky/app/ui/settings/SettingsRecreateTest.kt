@@ -72,7 +72,7 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().performClick()
         rule.onNodeWithText("Título 1").performScrollTo().performClick()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().performClick()
-        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.HEADING1, hideMarkdown = false)
+        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.H1, hideMarkdown = false)
         assertStored(expected)
 
         recreate()

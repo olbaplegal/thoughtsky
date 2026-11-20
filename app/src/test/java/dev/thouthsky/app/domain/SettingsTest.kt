@@ -14,7 +14,7 @@ class SettingsTest {
 
     private val changed = Settings(
         titleIcon = TitleIconChoice.H1_TEXT,
-        newNoteStart = NewNoteStart.HEADING1,
+        newNoteStart = NewNoteStart.DATE_TIME_ISO,
         hideMarkdown = false,
         autocompleteTags = false,
         isoDates = true,
@@ -25,13 +25,17 @@ class SettingsTest {
         margin = 32,
         theme = ThemeId.ARDOSIA,
         relockAfter = RelockAfter.FIVE_MINUTES,
+        noteSort = NoteSort.TITLE,
+        tagOrder = TagOrder.RECENT,
+        keepTagsOnExport = false,
+        addTagsAt = AddTagsAt.END,
     )
 
     // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)
     @Test
     fun defaultsAreTheSpecDefaults() {
         assertEquals(TitleIconChoice.THIN_BARS, defaults.titleIcon)
-        assertEquals(NewNoteStart.TEXT, defaults.newNoteStart)
+        assertEquals(NewNoteStart.EMPTY, defaults.newNoteStart)
         assertTrue(defaults.hideMarkdown)
         assertTrue(defaults.autocompleteTags)
         assertFalse(defaults.isoDates)
@@ -42,6 +46,78 @@ class SettingsTest {
         assertEquals(16, defaults.margin)
         assertEquals(ThemeId.PAPEL, defaults.theme)
         assertEquals(RelockAfter.IMMEDIATELY, defaults.relockAfter)
+        // visual-bear: SORT-01, VIS-06 AC 5, GER-08 AC 6, GER-09 AC 8
+        assertEquals(NoteSort.MODIFIED, defaults.noteSort)
+        assertEquals(TagOrder.TITLE, defaults.tagOrder)
+        assertTrue(defaults.keepTagsOnExport)
+        assertEquals(AddTagsAt.CURSOR, defaults.addTagsAt)
+    }
+
+    // GER-07 AC 1: as 9 opções, nesta ordem
+    @Test
+    fun newNoteStartHasTheNineSpecOptionsInOrder() {
+        assertEquals(
+            listOf("H1", "H2", "H3", "H4", "DATE", "DATE_ISO", "DATE_TIME", "DATE_TIME_ISO", "EMPTY"),
+            NewNoteStart.entries.map { it.name },
+        )
+    }
+
+    // GER-07 AC 10: quem tinha "Texto" fica com Vazio; quem tinha "Título 1" fica com Título 1
+    @Test
+    fun oldTextStartReadsAsEmpty() {
+        assertEquals(changed.copy(newNoteStart = NewNoteStart.EMPTY), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "TEXT")))
+    }
+
+    @Test
+    fun oldHeading1StartReadsAsH1() {
+        assertEquals(changed.copy(newNoteStart = NewNoteStart.H1), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "HEADING1")))
+    }
+
+    @Test
+    fun eachNewNoteStartRoundTrips() {
+        NewNoteStart.entries.forEach { start ->
+            assertEquals(start, settingsFrom(Settings(newNoteStart = start).toRaw()).newNoteStart)
+        }
+    }
+
+    @Test
+    fun mistypedNewNoteStartIsDefault() {
+        assertEquals(changed.copy(newNoteStart = NewNoteStart.EMPTY), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, 1)))
+    }
+
+    // SORT-01 edge case: ordem guardada inválida → "Data de modificação"
+    @Test
+    fun unknownNoteSortIsModified() {
+        assertEquals(changed.copy(noteSort = NoteSort.MODIFIED), settingsFrom(storedWith(SettingsKeys.NOTE_SORT, "SIZE")))
+    }
+
+    @Test
+    fun mistypedNoteSortIsModified() {
+        assertEquals(changed.copy(noteSort = NoteSort.MODIFIED), settingsFrom(storedWith(SettingsKeys.NOTE_SORT, 2)))
+    }
+
+    @Test
+    fun unknownTagOrderIsTitle() {
+        assertEquals(changed.copy(tagOrder = TagOrder.TITLE), settingsFrom(storedWith(SettingsKeys.TAG_ORDER, "ALPHA")))
+    }
+
+    @Test
+    fun mistypedKeepTagsOnExportIsOn() {
+        assertEquals(changed.copy(keepTagsOnExport = true), settingsFrom(storedWith(SettingsKeys.KEEP_TAGS_ON_EXPORT, "false")))
+    }
+
+    @Test
+    fun unknownAddTagsAtIsCursor() {
+        assertEquals(changed.copy(addTagsAt = AddTagsAt.CURSOR), settingsFrom(storedWith(SettingsKeys.ADD_TAGS_AT, "MIDDLE")))
+    }
+
+    // SORT-01 AC 6, VIS-06 AC 6, GER-07..09 AC 10: cada valor novo volta igual
+    @Test
+    fun eachNewChoiceRoundTrips() {
+        NoteSort.entries.forEach { assertEquals(it, settingsFrom(Settings(noteSort = it).toRaw()).noteSort) }
+        TagOrder.entries.forEach { assertEquals(it, settingsFrom(Settings(tagOrder = it).toRaw()).tagOrder) }
+        AddTagsAt.entries.forEach { assertEquals(it, settingsFrom(Settings(addTagsAt = it).toRaw()).addTagsAt) }
+        assertEquals(false, settingsFrom(Settings(keepTagsOnExport = false).toRaw()).keepTagsOnExport)
     }
 
     // Spec Assumptions: listas de opções, rótulos e tempos de rebloqueio
@@ -86,7 +162,7 @@ class SettingsTest {
 
     @Test
     fun unknownNewNoteStartIsDefault() {
-        assertEquals(changed.copy(newNoteStart = NewNoteStart.TEXT), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "heading1")))
+        assertEquals(changed.copy(newNoteStart = NewNoteStart.EMPTY), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "heading1")))
     }
 
     @Test

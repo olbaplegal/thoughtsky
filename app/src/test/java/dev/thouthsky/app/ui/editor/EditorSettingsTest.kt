@@ -124,7 +124,7 @@ class EditorSettingsTest {
     @Test
     fun newNoteWithHeading1StartsWithHashAndCursorAfterIt() {
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.HEADING1) }
+        settings { it.copy(newNoteStart = NewNoteStart.H1) }
         openNewNote()
         val field = rule.onNodeWithTag(EDITOR_FIELD_TAG)
         field.assertTextEquals("# ")
@@ -140,7 +140,7 @@ class EditorSettingsTest {
     @Test
     fun leavingANewNoteWithOnlyTheHeadingLeavesNoFile() {
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.HEADING1) }
+        settings { it.copy(newNoteStart = NewNoteStart.H1) }
         openNewNote()
         pressBack()
         assertEquals(Routes.NOTES, app.route)
@@ -151,7 +151,7 @@ class EditorSettingsTest {
     @Test
     fun newNoteEditedBackToOnlyTheHeadingLeavesNoFile() {
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.HEADING1) }
+        settings { it.copy(newNoteStart = NewNoteStart.H1) }
         openNewNote()
         rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("a")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
@@ -168,7 +168,7 @@ class EditorSettingsTest {
     fun heading1DoesNotChangeAnExistingNote() {
         app.note("Ideia.md", "Ideia\ntexto")
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.HEADING1) }
+        settings { it.copy(newNoteStart = NewNoteStart.H1) }
         openNote("Ideia.md")
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Ideia\ntexto")
     }

@@ -151,7 +151,7 @@ fun EditorScreen(
         val opened = viewModel.state.value
         // "Criar novas notas com: Título 1": a new note starts as "# " with the cursor after it.
         // The text is not given to the view model, so leaving untouched saves nothing.
-        val heading = opened.fileName == null && opened.text.isEmpty() && settings.newNoteStart == NewNoteStart.HEADING1
+        val heading = opened.fileName == null && opened.text.isEmpty() && settings.newNoteStart == NewNoteStart.H1
         mutableStateOf(if (heading) TextFieldValue(NEW_NOTE_HEADING, TextRange(NEW_NOTE_HEADING.length)) else TextFieldValue(opened.text))
     }
     var focused by remember { mutableStateOf(false) }

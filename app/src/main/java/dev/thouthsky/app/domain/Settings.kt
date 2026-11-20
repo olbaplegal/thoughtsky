@@ -6,8 +6,21 @@ import kotlin.math.roundToInt
 /** Title icon style; mirrors `TitleIconStyle` of the editor so the domain does not depend on the UI. */
 enum class TitleIconChoice { BARS, THIN_BARS, H1_TEXT, H_SUB_1, HASH, LETTER_T, H1_CHIP, PILCROW }
 
-/** What a new note starts with: nothing, or `# ` (a level 1 title). */
-enum class NewNoteStart { TEXT, HEADING1 }
+/**
+ * What a new note starts with: a title marker (`# ` to `#### `), the date of the moment in one of
+ * four formats, or nothing ([EMPTY], the default). The stored "TEXT" reads as [EMPTY] and the
+ * stored "HEADING1" as [H1] (values of before GER-07).
+ */
+enum class NewNoteStart { H1, H2, H3, H4, DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
+
+/** Order of the notes in every list: last modified, created, or title A–Z (pinned always on top). */
+enum class NoteSort { MODIFIED, CREATED, TITLE }
+
+/** Order of the tags of each level in the drawer: title A–Z, number of notes, or most recently used. */
+enum class TagOrder { TITLE, COUNT, RECENT }
+
+/** Where the # button of the editor puts the `#`: at the cursor, after the title, or on a new last line. */
+enum class AddTagsAt { CURSOR, START, END }
 
 /** Font of the note text. */
 enum class TextFont(val label: String) {
@@ -42,7 +55,7 @@ enum class RelockAfter(val label: String, val millis: Long) {
  */
 data class Settings(
     val titleIcon: TitleIconChoice = TitleIconChoice.THIN_BARS,
-    val newNoteStart: NewNoteStart = NewNoteStart.TEXT,
+    val newNoteStart: NewNoteStart = NewNoteStart.EMPTY,
     /** "Ocultar markdown": on by default (markdown vivo, LIVE-01). */
     val hideMarkdown: Boolean = true,
     val autocompleteTags: Boolean = true,
@@ -58,6 +71,11 @@ data class Settings(
     /** The single theme of the app (AD-005). */
     val theme: ThemeId = ThemeId.PAPEL,
     val relockAfter: RelockAfter = RelockAfter.IMMEDIATELY,
+    val noteSort: NoteSort = NoteSort.MODIFIED,
+    val tagOrder: TagOrder = TagOrder.TITLE,
+    /** "Manter etiquetas na exportação": on by default. */
+    val keepTagsOnExport: Boolean = true,
+    val addTagsAt: AddTagsAt = AddTagsAt.CURSOR,
 ) {
     companion object {
         val FONT_SIZES = 12..24
@@ -83,6 +101,10 @@ object SettingsKeys {
     /** Replaces the old "lightTheme" and "darkTheme" keys, which are ignored (→ Papel). */
     const val THEME = "theme"
     const val RELOCK_AFTER = "relockAfter"
+    const val NOTE_SORT = "noteSort"
+    const val TAG_ORDER = "tagOrder"
+    const val KEEP_TAGS_ON_EXPORT = "keepTagsOnExport"
+    const val ADD_TAGS_AT = "addTagsAt"
 }
 
 /** Stored values: enums as their name, booleans, ints and the line height as a float. */
@@ -99,6 +121,10 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.MARGIN to margin,
     SettingsKeys.THEME to theme.name,
     SettingsKeys.RELOCK_AFTER to relockAfter.name,
+    SettingsKeys.NOTE_SORT to noteSort.name,
+    SettingsKeys.TAG_ORDER to tagOrder.name,
+    SettingsKeys.KEEP_TAGS_ON_EXPORT to keepTagsOnExport,
+    SettingsKeys.ADD_TAGS_AT to addTagsAt.name,
 )
 
 /** Settings from stored values; a missing, mistyped, unknown or out-of-range value becomes its default. */
@@ -106,7 +132,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
     val d = Settings()
     return Settings(
         titleIcon = raw.enum(SettingsKeys.TITLE_ICON) ?: d.titleIcon,
-        newNoteStart = raw.enum(SettingsKeys.NEW_NOTE_START) ?: d.newNoteStart,
+        newNoteStart = newNoteStartFrom(raw[SettingsKeys.NEW_NOTE_START]) ?: d.newNoteStart,
         hideMarkdown = raw[SettingsKeys.HIDE_MARKDOWN] as? Boolean ?: d.hideMarkdown,
         autocompleteTags = raw[SettingsKeys.AUTOCOMPLETE_TAGS] as? Boolean ?: d.autocompleteTags,
         isoDates = raw[SettingsKeys.ISO_DATES] as? Boolean ?: d.isoDates,
@@ -117,7 +143,19 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         margin = (raw[SettingsKeys.MARGIN] as? Int)?.takeIf(::validMargin) ?: d.margin,
         theme = raw.enum(SettingsKeys.THEME) ?: d.theme,
         relockAfter = raw.enum(SettingsKeys.RELOCK_AFTER) ?: d.relockAfter,
+        noteSort = raw.enum(SettingsKeys.NOTE_SORT) ?: d.noteSort,
+        tagOrder = raw.enum(SettingsKeys.TAG_ORDER) ?: d.tagOrder,
+        keepTagsOnExport = raw[SettingsKeys.KEEP_TAGS_ON_EXPORT] as? Boolean ?: d.keepTagsOnExport,
+        addTagsAt = raw.enum(SettingsKeys.ADD_TAGS_AT) ?: d.addTagsAt,
     )
+}
+
+/** The stored start of new notes, reading the values of before GER-07 ("TEXT" → EMPTY, "HEADING1" → H1). */
+private fun newNoteStartFrom(value: Any?): NewNoteStart? = when (value) {
+    "TEXT" -> NewNoteStart.EMPTY
+    "HEADING1" -> NewNoteStart.H1
+    is String -> NewNoteStart.entries.firstOrNull { it.name == value }
+    else -> null
 }
 
 private inline fun <reified E : Enum<E>> Map<String, Any?>.enum(key: String): E? {

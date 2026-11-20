@@ -114,13 +114,13 @@ class GeneralSettingsScreenTest {
     @Test
     fun choosingNewNoteStartSavesIt() {
         row("Título 1").performClick()
-        assertStored(Settings(newNoteStart = NewNoteStart.HEADING1))
+        assertStored(Settings(newNoteStart = NewNoteStart.H1))
         rule.waitForIdle()
         row("Título 1").assertIsSelected()
         row("Texto").assertIsNotSelected()
 
         row("Texto").performClick()
-        assertStored(Settings(newNoteStart = NewNoteStart.TEXT))
+        assertStored(Settings(newNoteStart = NewNoteStart.EMPTY))
         rule.waitForIdle()
         row("Texto").assertIsSelected()
     }

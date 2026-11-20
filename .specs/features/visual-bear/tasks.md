@@ -66,8 +66,10 @@ T8 → T9 → T10
 **Requirement**: SORT-01, VIS-06, GER-07, GER-08, GER-09
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: padrões exatos; ida e volta; inválido → padrão (um por chave); "TEXT"→EMPTY e "HEADING1"→H1
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: padrões exatos; ida e volta; inválido → padrão (um por chave); "TEXT"→EMPTY e "HEADING1"→H1
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: unit
 **Gate**: quick
