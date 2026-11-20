@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.ExportFormat
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
@@ -30,7 +31,15 @@ const val EDITOR_MENU_DIVIDER_TAG = "editor_menu:divider"
 enum class CopyFormat(val label: String) { MARKDOWN("Markdown"), PLAIN("Texto puro") }
 
 /** Second list shown in place of the main one, with "‹ Voltar" on top. */
-private enum class Submenu { COPY }
+private enum class Submenu { COPY, EXPORT }
+
+/** Label of each format under "Exportar". */
+val ExportFormat.label: String
+    get() = when (this) {
+        ExportFormat.MARKDOWN -> "Markdown (.md)"
+        ExportFormat.TEXT -> "Texto (.txt)"
+        ExportFormat.PDF -> "PDF"
+    }
 
 /** Color of the label of an editor menu item, exposed to tests ("Mover para lixeira" is in the danger color). */
 val MenuLabelColorKey = SemanticsPropertyKey<Color>("MenuLabelColor")
@@ -38,7 +47,7 @@ val MenuLabelColorKey = SemanticsPropertyKey<Color>("MenuLabelColor")
 /**
  * ⋮ menu of the editor: Compartilhar, Copiar como, Exportar; a divider; Fixar no topo/Desafixar,
  * Arquivar/Desarquivar, Bloquear/Desbloquear; a divider; Mover para lixeira (danger color).
- * "Copiar como" swaps the menu's content for its formats, under a "‹ Voltar" row.
+ * "Copiar como" and "Exportar" swap the menu's content for their formats, under a "‹ Voltar" row.
  */
 @Composable
 fun EditorMenu(
@@ -49,6 +58,7 @@ fun EditorMenu(
     onDismiss: () -> Unit,
     onShare: () -> Unit,
     onCopy: (CopyFormat) -> Unit,
+    onExport: (ExportFormat) -> Unit,
     onTogglePin: () -> Unit,
     onToggleArchive: () -> Unit,
     onToggleLock: () -> Unit,
@@ -68,11 +78,16 @@ fun EditorMenu(
                 CopyFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onCopy(format) } } }
                 return@DropdownMenu
             }
+            Submenu.EXPORT -> {
+                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                ExportFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onExport(format) } } }
+                return@DropdownMenu
+            }
             null -> Unit
         }
         EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { pick(onShare) }
         EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { submenu = Submenu.COPY }
-        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { onDismiss() }
+        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { submenu = Submenu.EXPORT }
         MenuDivider()
         EditorMenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) "Desafixar" else "Fixar no topo") { pick(onTogglePin) }
         EditorMenuItem(ThouthskyIcons.Archive, if (archived) "Desarquivar" else "Arquivar") { pick(onToggleArchive) }

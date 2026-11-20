@@ -81,6 +81,8 @@ import androidx.compose.ui.platform.LocalContext
 import dev.thouthsky.app.domain.plainTextOf
 import dev.thouthsky.app.domain.titleOf
 import dev.thouthsky.app.platform.NoteSharer
+import dev.thouthsky.app.platform.ExportResult
+import dev.thouthsky.app.domain.ExportFormat
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.ui.LocalSettings
@@ -93,6 +95,8 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val EDITOR_FIELD_TAG = "editor_field"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
 const val COPIED_MESSAGE = "Copiado"
+const val EXPORTED_MESSAGE = "Exportado"
+const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -120,6 +124,8 @@ fun EditorScreen(
     onToggleLock: (fileName: String) -> Unit,
     /** Sends the saved note to the trash and goes back to the list, which offers "Desfazer". */
     onTrash: (fileName: String) -> Unit,
+    /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"). */
+    onExport: suspend (text: String, format: ExportFormat) -> ExportResult,
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
@@ -191,6 +197,18 @@ fun EditorScreen(
         val text = value.text
         NoteSharer.copy(context, titleOf(text), if (format == CopyFormat.MARKDOWN) text else plainTextOf(text))
         notify(COPIED_MESSAGE)
+    }
+
+    /** Exports the editor's current text; cancelling says nothing. */
+    fun export(format: ExportFormat) {
+        val text = value.text
+        scope.launch {
+            when (onExport(text, format)) {
+                ExportResult.EXPORTED -> notify(EXPORTED_MESSAGE)
+                ExportResult.FAILED -> notify(EXPORT_FAILED_MESSAGE)
+                ExportResult.CANCELLED -> Unit
+            }
+        }
     }
 
     /** Trashes the saved note and leaves; a note without a file just leaves. */
@@ -286,6 +304,7 @@ fun EditorScreen(
                     onDismiss = { menuOpen = false },
                     onShare = { NoteSharer.share(context, titleOf(value.text), value.text) },
                     onCopy = ::copy,
+                    onExport = ::export,
                     onTogglePin = { withSavedNote { onTogglePin(it) } },
                     onToggleArchive = {},
                     onToggleLock = ::toggleLock,

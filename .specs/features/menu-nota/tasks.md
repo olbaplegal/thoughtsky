@@ -212,12 +212,14 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: EXP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: submenu com 3 formatos; nome sugerido e mime corretos; .md com texto exato, .txt com texto puro exato; PDF começa com `%PDF` (e páginas, se testável); cancelar não grava nem mostra; falha mostra "Não foi possível exportar."; arquivo original intacto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: submenu com 3 formatos; nome sugerido e mime corretos; .md com texto exato, .txt com texto puro exato; PDF começa com `%PDF` (e páginas, se testável); cancelar não grava nem mostra; falha mostra "Não foi possível exportar."; arquivo original intacto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(editor): exportar a nota em md, txt e pdf`
+**Status**: ✅ Complete
+**Note**: o `PdfDocument` não funciona no Robolectric ("document is closed!"). Testados: a quebra de linha e de página reais (`A4PdfLayoutTest`) e o PDF gravado com título e corpo certos (`FakePdfWriter`). Os bytes `%PDF` e as páginas desenhadas ficam para a conferência no aparelho.
 
 ---
 

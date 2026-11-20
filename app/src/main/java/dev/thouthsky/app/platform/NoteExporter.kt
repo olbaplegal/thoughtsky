@@ -1,0 +1,165 @@
+package dev.thouthsky.app.platform
+
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import android.net.Uri
+import android.text.StaticLayout
+import android.text.TextPaint
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import dev.thouthsky.app.domain.ExportFormat
+import dev.thouthsky.app.domain.exportFileName
+import dev.thouthsky.app.domain.paginate
+import dev.thouthsky.app.domain.plainTextOf
+import dev.thouthsky.app.domain.titleOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.OutputStream
+
+/** Android's "Salvar como": asks where to create a file. */
+interface DocumentCreator {
+    /** Stream of the new file the person chose, or null when they cancelled. */
+    suspend fun create(suggestedName: String, mime: String): OutputStream?
+}
+
+/** Used until an activity provides a real [DocumentCreator]: behaves as cancelled. */
+object NoDocumentCreator : DocumentCreator {
+    override suspend fun create(suggestedName: String, mime: String): OutputStream? = null
+}
+
+/**
+ * [DocumentCreator] backed by [ActivityResultContracts.CreateDocument] (one launcher per export mime).
+ * Build it in the activity's `onCreate`, before it starts. A result that arrives after the
+ * activity was recreated has no one waiting for it and is ignored.
+ */
+class ActivityDocumentCreator(private val activity: ComponentActivity) : DocumentCreator {
+    private var pending: CompletableDeferred<Uri?>? = null
+    private val launchers = ExportFormat.entries.associate { format ->
+        format.mime to activity.registerForActivityResult(ActivityResultContracts.CreateDocument(format.mime)) { uri ->
+            pending?.complete(uri)
+            pending = null
+        }
+    }
+
+    override suspend fun create(suggestedName: String, mime: String): OutputStream? {
+        val launcher = launchers.getValue(mime)
+        val result = CompletableDeferred<Uri?>().also { pending = it }
+        launcher.launch(suggestedName)
+        val uri = result.await() ?: return null
+        return activity.contentResolver.openOutputStream(uri) ?: throw IOException("Could not open $uri")
+    }
+}
+
+enum class ExportResult { EXPORTED, CANCELLED, FAILED }
+
+/** Exports a note as `.md` (its text), `.txt` ([plainTextOf]) or PDF ([pdfWriter]); the note itself is never touched. */
+class NoteExporter(
+    private val creator: DocumentCreator,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val pdfWriter: PdfWriter = A4PdfWriter,
+) {
+    suspend fun export(text: String, format: ExportFormat): ExportResult {
+        val out = try {
+            creator.create(exportFileName(titleOf(text), format), format.mime) ?: return ExportResult.CANCELLED
+        } catch (e: IOException) {
+            return ExportResult.FAILED
+        }
+        return try {
+            withContext(ioDispatcher) {
+                out.use { stream ->
+                    when (format) {
+                        ExportFormat.MARKDOWN -> stream.write(text.toByteArray(Charsets.UTF_8))
+                        ExportFormat.TEXT -> stream.write(plainTextOf(text).toByteArray(Charsets.UTF_8))
+                        ExportFormat.PDF -> {
+                            val plain = plainTextOf(text)
+                            pdfWriter.write(plain.substringBefore('\n'), plain.substringAfter('\n', ""), stream)
+                        }
+                    }
+                }
+            }
+            ExportResult.EXPORTED
+        } catch (e: IOException) {
+            ExportResult.FAILED
+        }
+    }
+}
+
+/** Draws the PDF of an export. */
+interface PdfWriter {
+    /** Writes a PDF of [title] and [body] (plain text) to [out]. */
+    fun write(title: String, body: String, out: OutputStream)
+}
+
+/** Lines of an A4 export: the wrapped title (first page only) and the wrapped body lines of each page. */
+data class PdfLayout(val titleLines: List<String>, val pages: List<List<String>>)
+
+/** A4 PDF: the title in bold 18 pt, then the body in 12 pt, wrapped to the page and continued on new pages. */
+object A4PdfWriter : PdfWriter {
+    const val PAGE_WIDTH = 595
+    const val PAGE_HEIGHT = 842
+    const val MARGIN = 56
+    private const val TITLE_SIZE = 18f
+    private const val BODY_SIZE = 12f
+    private const val TITLE_GAP = 12f
+
+    private val titlePaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+        textSize = TITLE_SIZE
+        typeface = Typeface.DEFAULT_BOLD
+    }
+    private val bodyPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = BODY_SIZE }
+
+    /** Wraps [title] and [body] to the page width (measured by Android) and splits the body into pages. */
+    fun layout(title: String, body: String): PdfLayout {
+        val width = PAGE_WIDTH - 2 * MARGIN
+        val titleLines = wrap(title, titlePaint, width)
+        val titleHeight = titleLines.size * titlePaint.fontSpacing + TITLE_GAP
+        return PdfLayout(titleLines, pdfPages(wrap(body, bodyPaint, width), bodyPaint.fontSpacing, titleHeight))
+    }
+
+    override fun write(title: String, body: String, out: OutputStream) {
+        val (titleLines, pages) = layout(title, body)
+        val document = PdfDocument()
+        try {
+            pages.forEachIndexed { index, lines ->
+                val page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, index + 1).create())
+                var top = MARGIN.toFloat()
+                if (index == 0) {
+                    titleLines.forEach { line ->
+                        page.canvas.drawText(line, MARGIN.toFloat(), top - titlePaint.ascent(), titlePaint)
+                        top += titlePaint.fontSpacing
+                    }
+                    top += TITLE_GAP
+                }
+                lines.forEach { line ->
+                    page.canvas.drawText(line, MARGIN.toFloat(), top - bodyPaint.ascent(), bodyPaint)
+                    top += bodyPaint.fontSpacing
+                }
+                document.finishPage(page)
+            }
+            document.writeTo(out)
+        } finally {
+            document.close()
+        }
+    }
+
+    /** [text] split into the lines it takes at [width] points in [paint] (its own line breaks kept). */
+    private fun wrap(text: String, paint: TextPaint, width: Int): List<String> {
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width).build()
+        return (0 until layout.lineCount).map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)).trimEnd('\n') }
+    }
+}
+
+/**
+ * Body lines per A4 page, each [lineHeight] high: the first page loses [titleHeight] to the title.
+ * Every line is kept, in order.
+ */
+internal fun pdfPages(lines: List<String>, lineHeight: Float, titleHeight: Float): List<List<String>> {
+    val usable = A4PdfWriter.PAGE_HEIGHT - 2f * A4PdfWriter.MARGIN
+    val perPage = (usable / lineHeight).toInt().coerceAtLeast(1)
+    val onFirst = ((usable - titleHeight) / lineHeight).toInt().coerceIn(0, lines.size)
+    val rest = lines.drop(onFirst)
+    return listOf(lines.take(onFirst)) + if (rest.isEmpty()) emptyList() else paginate(rest, perPage)
+}

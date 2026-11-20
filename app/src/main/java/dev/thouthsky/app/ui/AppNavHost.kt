@@ -19,6 +19,7 @@ import androidx.navigation.navArgument
 import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TRASH_PREFIX
+import dev.thouthsky.app.platform.NoteExporter
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.EDITOR_RESULT_KEY
@@ -214,6 +215,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     notesViewModel.trash(name)
                     backToList(navController, EditorResult.TRASHED)
                 },
+                onExport = { text, format -> NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format) },
             )
         }
     }
