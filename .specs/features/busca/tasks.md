@@ -60,12 +60,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: "Reunião"→"reuniao", "ÇÃO"→"cao", tamanho sempre igual (inclusive "ß", "ﬁ", emoji), texto sem acento intacto
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: "Reunião"→"reuniao", "ÇÃO"→"cao", tamanho sempre igual (inclusive "ß", "ﬁ", emoji), texto sem acento intacto
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): dobrar acentos e maiúsculas para a busca`
+**Status**: ✅ Complete
 
 ---
 
