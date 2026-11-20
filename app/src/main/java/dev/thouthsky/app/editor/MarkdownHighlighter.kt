@@ -40,6 +40,15 @@ private val UNDERLINE = Regex("""<u>(.+?)</u>""")
 private val CODE = Regex("""`([^`\n]+)`""")
 private val HIGHLIGHT = Regex("""==(?=\S)(.+?)(?<=\S)==""")
 
+/** Opening symbols, each followed by text; an opening with no closing styles the rest of its line. */
+private val BOLD_OPEN = Regex("""\*\*(?=[^*\s])""")
+private val ITALIC_STAR_OPEN = Regex("""(?<![*\w])\*(?![*\s])""")
+private val ITALIC_UNDERSCORE_OPEN = Regex("""(?<!\w)_(?![_\s])""")
+private val STRIKE_OPEN = Regex("""~~(?=[^~\s])""")
+private val UNDERLINE_OPEN = Regex("""<u>(?=[^\n])""")
+private val CODE_OPEN = Regex("""`(?=[^`\s])""")
+private val HIGHLIGHT_OPEN = Regex("""==(?=[^=\s])""")
+
 /** `- [ ] ` or `- [x] ` at line start; group 1 is the box state. */
 internal val TASK = Regex("""^- \[([ x])] """, RegexOption.MULTILINE)
 
@@ -60,6 +69,7 @@ internal val hiddenSyntax = SpanStyle(color = Color.Transparent, fontSize = 0.01
  * `<u>underline</u>`, `` `code` ``, `==highlight==`, task boxes and #tags, with the markdown
  * symbols in [EditorColors.syntax]. The result has the same length as [text]: a task marker
  * `- [ ]`/`- [x]` keeps its 5 characters, shown as one box glyph. Symbols inside code are code text.
+ * An opening symbol with no closing on its line styles the rest of that line (never the next one).
  *
  * With [hideSyntax] ("Ocultar markdown"), the symbols of a markup are drawn with [hiddenSyntax]
  * unless [cursor] touches it: from the first character of its opening symbol to just after its
@@ -81,10 +91,29 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
     fun visible(start: Int, end: Int) = !hideSyntax || (cursor != null && cursor.min <= end && cursor.max >= start)
 
     val code = CODE.findAll(text).toList()
-    val codeZones = code.map { it.range }
+    val closedCode = code.map { it.range }
+    // A backtick left open makes the rest of its line code too.
+    val openCode = CODE_OPEN.findAll(text).map { it.range.first }.filter { i -> closedCode.none { i in it } }
+        .map { it until lineEnd(text, it) }.toList()
+    val codeZones = closedCode + openCode
     fun inCode(i: Int) = codeZones.any { i in it }
+    val symbolZones = mutableListOf<IntRange>()
     /** Closed markups of [regex] whose symbols are not code text. */
     fun closed(regex: Regex) = regex.findAll(text).filter { !inCode(it.range.first) && !inCode(it.range.last) }
+        .toList().onEach { m ->
+            val inner = m.groups[1]!!.range
+            symbolZones += m.range.first until inner.first
+            symbolZones += inner.last + 1..m.range.last
+        }
+    val bold = closed(BOLD)
+    val italic = closed(ITALIC_STAR) + closed(ITALIC_UNDERSCORE)
+    val strike = closed(STRIKE)
+    val underline = closed(UNDERLINE)
+    val highlighted = closed(HIGHLIGHT)
+    /** Openings of [regex] that no closing matches: not code, not a symbol of a closed markup. */
+    fun open(regex: Regex) = regex.findAll(text).map { it.range }.filter { r ->
+        !inCode(r.first) && symbolZones.none { it.first <= r.last && r.first <= it.last }
+    }.toList()
 
     return buildAnnotatedString {
         append(shown.toString())
@@ -108,12 +137,26 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
             addStyle(headingStyles[hashes.count() - 1], match.range.first, end)
             syntax(hashes.first, hashes.last + 1, visible(match.range.first, end))
         }
-        closed(BOLD).forEach { markup(it, SpanStyle(fontWeight = FontWeight.Bold)) }
-        (closed(ITALIC_STAR) + closed(ITALIC_UNDERSCORE)).forEach { markup(it, SpanStyle(fontStyle = FontStyle.Italic)) }
-        closed(STRIKE).forEach { markup(it, SpanStyle(textDecoration = TextDecoration.LineThrough)) }
-        closed(UNDERLINE).forEach { markup(it, SpanStyle(textDecoration = TextDecoration.Underline)) }
+        // Open markups first, so the symbols of a closed markup inside one keep their own style.
+        // The opening symbol stays in the syntax color until it is closed.
+        fun unclosed(openings: List<IntRange>, style: SpanStyle) = openings.forEach { r ->
+            val end = lineEnd(text, r.first)
+            addStyle(style, r.last + 1, end)
+            syntax(r.first, r.last + 1, show = true)
+        }
+        unclosed(open(BOLD_OPEN), SpanStyle(fontWeight = FontWeight.Bold))
+        unclosed(open(ITALIC_STAR_OPEN) + open(ITALIC_UNDERSCORE_OPEN), SpanStyle(fontStyle = FontStyle.Italic))
+        unclosed(open(STRIKE_OPEN), SpanStyle(textDecoration = TextDecoration.LineThrough))
+        unclosed(open(UNDERLINE_OPEN), SpanStyle(textDecoration = TextDecoration.Underline))
+        unclosed(openCode.map { it.first..it.first }, SpanStyle(fontFamily = FontFamily.Monospace))
+        unclosed(open(HIGHLIGHT_OPEN), SpanStyle(background = colors.highlight))
+
+        bold.forEach { markup(it, SpanStyle(fontWeight = FontWeight.Bold)) }
+        italic.forEach { markup(it, SpanStyle(fontStyle = FontStyle.Italic)) }
+        strike.forEach { markup(it, SpanStyle(textDecoration = TextDecoration.LineThrough)) }
+        underline.forEach { markup(it, SpanStyle(textDecoration = TextDecoration.Underline)) }
         code.forEach { markup(it, SpanStyle(fontFamily = FontFamily.Monospace)) }
-        closed(HIGHLIGHT).forEach { markup(it, SpanStyle(background = colors.highlight)) }
+        highlighted.forEach { markup(it, SpanStyle(background = colors.highlight)) }
         tasks.forEach { task ->
             val start = task.range.first
             val checked = task.groupValues[1] == "x"

@@ -224,9 +224,10 @@ class MarkdownHighlighterTest {
     }
 
     // Barra AC 12: marcadores soltos, vazios ou com espaço junto não são realçados
+    // ("<u>sem fim" saiu daqui: pela LIVE-02, `<u>` sem fechamento sublinha o resto da linha — ver OpenMarkupTest)
     @Test
     fun notInlineStyles() {
-        listOf("~~ x ~~", "a ~~ b", "== x ==", "a == b", "<u>sem fim", "``", "a ` b", "~~~~", "====").forEach { text ->
+        listOf("~~ x ~~", "a ~~ b", "== x ==", "a == b", "``", "a ` b", "~~~~", "====").forEach { text ->
             val h = highlight(text, colors)
             text.indices.forEach {
                 val style = h.styleAt(it)
@@ -238,12 +239,19 @@ class MarkdownHighlighterTest {
         }
     }
 
-    // Barra AC 12: estilos novos não atravessam a quebra de linha
+    // Barra AC 12 + LIVE-02 AC 5: estilos novos não atravessam a quebra de linha — o símbolo de abertura
+    // fica aberto só na própria linha, e nada da linha seguinte (nem o fechamento) recebe estilo ou cor de sintaxe
     @Test
     fun inlineStylesStayOnOneLine() {
         listOf("~~a\nb~~", "<u>a\nb</u>", "`a\nb`", "==a\nb==").forEach { text ->
             val h = highlight(text, colors)
-            text.indices.forEach { assertNotEquals("$text @$it", colors.syntax, h.styleAt(it).color) }
+            (text.indexOf('\n') + 1 until text.length).forEach {
+                val style = h.styleAt(it)
+                assertNotEquals("$text @$it", colors.syntax, style.color)
+                assertNull("$text @$it", style.textDecoration)
+                assertNull("$text @$it", style.fontFamily)
+                assertEquals("$text @$it", Color.Unspecified, style.background)
+            }
         }
     }
 
