@@ -248,8 +248,9 @@ fun NotesScreen(
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
+                // VIS-04 AC 7: no new note from the trash (photo 3).
                 // VIS-03: a 56 dp circle in the accent color with the pencil.
-                FloatingActionButton(
+                if (!inTrash) FloatingActionButton(
                     onClick = onNewNote,
                     shape = CircleShape,
                     containerColor = colors.accent,

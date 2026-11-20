@@ -121,6 +121,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 4. WHEN o usuário escolhe "Esvaziar lixeira" e confirma THEN o app SHALL excluir todos os `.md` da lixeira.
 5. WHEN o usuário toca numa nota da lixeira THEN o app SHALL abri-la só para leitura com "Restaurar" e "Apagar para sempre", pedindo a autenticação se ela estiver bloqueada.
 6. WHILE a lixeira está vazia a tela SHALL mostrar a ilustração do céu e o texto "Oba! A lixeira está vazia!".
+7. WHILE a seleção é "Lixeira" a tela SHALL não mostrar o botão "Nova nota" (foto 3).
 
 **Independent Test**: Abrir a Lixeira pela gaveta, ver o ☰ e o título com ⌄, esvaziar pelo menu do título e ver "Oba! A lixeira está vazia!".
 
@@ -182,7 +183,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 | VIS-02 | P1: Gaveta — seleção preenchida (AC 4 + edge case) | Execute | Implementing |
 | SORT-01 | P1: Ordenar notas (AC 1–7 + edge cases) | Execute | Implementing |
 | VIS-03 | P1: Botão redondo (AC 1) | Execute | Implementing |
-| VIS-04 | P1: Lixeira como categoria (AC 1–6) | Execute | Implementing |
+| VIS-04 | P1: Lixeira como categoria (AC 1–7) | Execute | Implementing |
 | VIS-05 | P1: Menu completo no toque longo (AC 1–3) | Design | Pending |
 | VIS-06 | P1: Gaveta — menu ⋮ completo e ordem das etiquetas (AC 2, 5–7) | Execute | Implementing |
 | GER-07 | P1: Geral — criar novas notas com (AC 1–5, 10) | Execute | Implementing |

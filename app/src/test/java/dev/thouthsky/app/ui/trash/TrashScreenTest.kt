@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,6 +22,8 @@ import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.notes.DRAWER_MENU_ITEM_TAG
 import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
+import dev.thouthsky.app.ui.notes.DRAWER_ARCHIVE_TAG
+import dev.thouthsky.app.ui.notes.NEW_NOTE_BUTTON_TAG
 import dev.thouthsky.app.ui.notes.DrawerRowColorsKey
 import dev.thouthsky.app.ui.notes.SEARCH_DESCRIPTION
 import dev.thouthsky.app.ui.notes.SORT_MENU_TITLE_TAG
@@ -188,6 +191,24 @@ class TrashScreenTest {
         assertEquals("Velha.md", app.argument("file"))
         rule.onNodeWithText("Restaurar").assertIsDisplayed()
         rule.onNodeWithText("Apagar para sempre").assertIsDisplayed()
+    }
+
+    // VIS-04 AC 7: na Lixeira não há o botão "Nova nota"; nas outras listas (Notas, Arquivo) ele volta
+    @Test
+    fun noNewNoteButtonInTheTrashOnly() {
+        app.note("Viva.md", "Viva")
+        app.trashedNote("Velha.md", "Velha")
+        app.launch()
+        rule.onNodeWithContentDescription("Nova nota").assertIsDisplayed()
+        app.openTrash()
+        rule.onNodeWithContentDescription("Nova nota").assertDoesNotExist()
+        rule.onNodeWithTag(NEW_NOTE_BUTTON_TAG).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Abrir tags").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(DRAWER_ARCHIVE_TAG).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(TOP_TITLE_TAG).assertTextEquals("Arquivo")
+        rule.onNodeWithContentDescription("Nova nota").assertIsDisplayed()
     }
 
     // VIS-02 edge case: com a Lixeira aberta, o item "Lixeira" da gaveta fica preenchido
