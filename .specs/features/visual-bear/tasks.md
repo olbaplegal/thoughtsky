@@ -166,8 +166,10 @@ T8 → T9 → T10
 **Requirement**: VIS-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Teste de UI: "Nova nota" tem 56×56 dp e é circular (pixel de canto transparente/fundo)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Teste de UI: "Nova nota" tem 56×56 dp e é circular (pixel de canto transparente/fundo)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: quick

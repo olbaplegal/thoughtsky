@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.IconButton
@@ -82,6 +83,7 @@ const val TOP_TITLE_TAG = "top_title"
 /** The list title with its ⌄: tapping it opens "Ordenar por". */
 const val TOP_TITLE_BUTTON_TAG = "top_title_button"
 const val TOP_TITLE_ARROW_TAG = "top_title_arrow"
+const val NEW_NOTE_BUTTON_TAG = "new_note_button"
 
 /** Content description of the pin shown beside the date of a pinned note. */
 const val PINNED_DESCRIPTION = "Fixada"
@@ -216,12 +218,13 @@ fun NotesScreen(
             topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }, onOpenSearch = onOpenSearch, onNoteSort = onNoteSort) },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
+                // VIS-03: a 56 dp circle in the accent color with the pencil.
                 FloatingActionButton(
                     onClick = onNewNote,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
-                    modifier = Modifier.size(58.dp),
+                    modifier = Modifier.size(56.dp).testTag(NEW_NOTE_BUTTON_TAG),
                 ) {
                     Icon(ThouthskyIcons.Pen, contentDescription = "Nova nota", modifier = Modifier.size(23.dp))
                 }
