@@ -221,6 +221,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 },
                 onUnarchive = notesViewModel::unarchive,
                 onExport = export,
+                now = { container.wallClock() },
+                zone = { container.zone() },
             )
         }
     }

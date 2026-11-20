@@ -67,7 +67,7 @@ import dev.thouthsky.app.editor.EditorColors
 import dev.thouthsky.app.editor.MarkdownVisualTransformation
 import dev.thouthsky.app.editor.TASK
 import dev.thouthsky.app.editor.continueList
-import dev.thouthsky.app.editor.insertTag
+import dev.thouthsky.app.editor.insertTagAt
 import dev.thouthsky.app.editor.lineStartOf
 import dev.thouthsky.app.editor.moveDoneTaskToEnd
 import dev.thouthsky.app.editor.toggleTask
@@ -82,7 +82,9 @@ import androidx.compose.ui.platform.LocalContext
 import dev.thouthsky.app.platform.ExportResult
 import dev.thouthsky.app.domain.ExportFormat
 import kotlinx.coroutines.launch
-import dev.thouthsky.app.domain.NewNoteStart
+import dev.thouthsky.app.domain.isUntouchedNewNote
+import dev.thouthsky.app.domain.newNoteText
+import java.time.ZoneId
 import dev.thouthsky.app.ui.LocalSettings
 import dev.thouthsky.app.ui.theme.family
 import androidx.compose.ui.text.TextRange
@@ -128,6 +130,9 @@ fun EditorScreen(
     onUnarchive: (fileName: String) -> Unit,
     /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"). */
     onExport: suspend (text: String, format: ExportFormat) -> ExportResult,
+    /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com"). */
+    now: () -> Long = System::currentTimeMillis,
+    zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
@@ -144,12 +149,14 @@ fun EditorScreen(
     // A locked note opened without authentication (e.g. a direct route) is never shown.
     val refused = remember { needsAuthentication() }
     var hidden by remember { mutableStateOf(refused) }
+    // "Criar novas notas com" (GER-07): a new note starts with the chosen marker or date. While it
+    // holds nothing else, the view model gets an empty text, so leaving it saves nothing (AC 4).
+    val newNote = remember { viewModel.state.value.let { it.fileName == null && it.text.isEmpty() } }
+    val newNoteStart = remember { settings.newNoteStart }
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         val opened = viewModel.state.value
-        // "Criar novas notas com: Título 1": a new note starts as "# " with the cursor after it.
-        // The text is not given to the view model, so leaving untouched saves nothing.
-        val heading = opened.fileName == null && opened.text.isEmpty() && settings.newNoteStart == NewNoteStart.H1
-        mutableStateOf(if (heading) TextFieldValue(NEW_NOTE_HEADING, TextRange(NEW_NOTE_HEADING.length)) else TextFieldValue(opened.text))
+        val start = if (newNote) newNoteText(newNoteStart, now(), zone()) else null
+        mutableStateOf(if (start != null) TextFieldValue(start.text, TextRange(start.cursor)) else TextFieldValue(opened.text))
     }
     var focused by remember { mutableStateOf(false) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -192,13 +199,13 @@ fun EditorScreen(
 
     /** Copies the editor's current text (a new note may have no file yet) and confirms with "Copiado". */
     fun copy(format: CopyFormat) {
-        NoteOutput.copy(context, value.text, format)
+        NoteOutput.copy(context, value.text, format, settings.keepTagsOnExport)
         notify(COPIED_MESSAGE)
     }
 
     /** Exports the editor's current text; cancelling says nothing. */
     fun export(format: ExportFormat) {
-        val text = value.text
+        val text = NoteOutput.exportedText(value.text, settings.keepTagsOnExport)
         scope.launch { NoteOutput.exportMessage(onExport(text, format))?.let(::notify) }
     }
 
@@ -222,7 +229,7 @@ fun EditorScreen(
         value = new
         canUndo = history.canUndo
         canRedo = history.canRedo
-        if (changed) viewModel.onTextChange(new.text)
+        if (changed) viewModel.onTextChange(if (newNote && isUntouchedNewNote(new.text, newNoteStart)) "" else new.text)
     }
 
     /** Applies [new] as an edit; [action] marks a bar or panel action, which is its own undo step. */
@@ -334,7 +341,7 @@ fun EditorScreen(
                     canRedo = canRedo,
                     onUndo = ::undo,
                     onRedo = ::redo,
-                    onTag = { update(insertTag(value), action = true) },
+                    onTag = { update(insertTagAt(value, settings.addTagsAt), action = true) },
                     onHideKeyboard = { keyboard?.hide() },
                     onBlocks = { panel = if (panel == EditorPanel.BLOCKS) null else EditorPanel.BLOCKS },
                     onStyles = { panel = if (panel == EditorPanel.STYLES) null else EditorPanel.STYLES },
@@ -413,9 +420,6 @@ fun EditorScreen(
         }
     }
 }
-
-/** Text a new note starts with when "Criar novas notas com" is "Título 1". */
-const val NEW_NOTE_HEADING = "# "
 
 /** Index of the task line whose box is at [position], or null when the tap is elsewhere. */
 private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, slop: Float): Int? {

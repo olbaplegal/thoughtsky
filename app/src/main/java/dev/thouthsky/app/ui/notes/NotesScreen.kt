@@ -227,13 +227,14 @@ fun NotesScreen(
         if (!state.meta.isLocked(note.fileName)) return action(note.text)
         scope.launch { if (authenticate()) action(note.text) }
     }
+    val keepTags = LocalSettings.current.keepTagsOnExport
     fun share(note: Note) = withNoteText(note) { NoteOutput.share(context, it) }
     fun copy(note: Note, format: CopyFormat) = withNoteText(note) { text ->
-        NoteOutput.copy(context, text, format)
+        NoteOutput.copy(context, text, format, keepTags)
         show(COPIED_MESSAGE)
     }
     fun export(note: Note, format: ExportFormat) = withNoteText(note) { text ->
-        scope.launch { NoteOutput.exportMessage(onExport(text, format))?.let(::show) }
+        scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format))?.let(::show) }
     }
     fun closeDrawerAnd(action: () -> Unit) {
         action()

@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/visual-bear/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -246,8 +246,10 @@ T8 → T9 → T10
 **Requirement**: GER-07, GER-08, GER-09
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: cada tipo de início (amostra: H2, H4, Data ISO, Data e hora) com cursor certo; sair intocada não deixa arquivo; # em START/END/CURSOR grava no arquivo; exportar .txt e copiar markdown sem tags quando desligado e com tags quando ligado (editor e toque longo)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: cada tipo de início (amostra: H2, H4, Data ISO, Data e hora) com cursor certo; sair intocada não deixa arquivo; # em START/END/CURSOR grava no arquivo; exportar .txt e copiar markdown sem tags quando desligado e com tags quando ligado (editor e toque longo)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: build

@@ -27,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.ZoneId
 
 /** Manual dependency injection: one instance per app, created by [ThouthskyApplication]. */
 class AppContainer(
@@ -66,6 +67,10 @@ class AppContainer(
 
     /** Backup, restore and import of the drawer ⋮ menu; the `dados` feature replaces the default. */
     var dataActions: DataActions = ComingSoonDataActions
+
+    /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com"). */
+    var wallClock: () -> Long = System::currentTimeMillis
+    var zone: () -> ZoneId = ZoneId::systemDefault
 
     /** Draws the PDF exports (A4 with Android's PdfDocument). */
     var pdfWriter: PdfWriter = A4PdfWriter
