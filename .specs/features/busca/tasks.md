@@ -174,12 +174,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-01, SRCH-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: lupa à direita do título; abre com foco e `show()` do teclado; Cancelar e voltar retornam à lista; reabrir vem vazio; vazio mostra "Busque no título e no texto das notas"
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: lupa à direita do título; abre com foco e `show()` do teclado; Cancelar e voltar retornam à lista; reabrir vem vazio; vazio mostra "Busque no título e no texto das notas"
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): abrir a busca pela lupa`
+**Status**: ✅ Complete
 
 ---
 

@@ -159,10 +159,10 @@ Com o número de notas crescendo, achar uma nota só pela lista e pelas tags fic
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SRCH-01 | P1: Abrir e fechar (AC 1–4) | Design | Pending |
+| SRCH-01 | P1: Abrir e fechar (AC 1–4) | Execute | Implementing |
 | SRCH-02 | P1: Buscar — casamento, acentos, ordem, contagem, lixeira (AC 1–4, 11) | Execute | Implementing |
 | SRCH-03 | P1: Buscar — trecho, prévia, destaque (AC 5–7) | Execute | Implementing |
-| SRCH-04 | P1: Buscar — abrir, vazio, sem resultados (AC 8–10) | Design | Pending |
+| SRCH-04 | P1: Buscar — abrir, vazio, sem resultados (AC 8–10) | Execute | Implementing |
 | SRCH-05 | P1: Notas bloqueadas (AC 1–3) | Execute | Implementing |
 | SRCH-06 | P2: Filtros (AC 1–4) | Execute | Implementing |
 | SRCH-07 | P2: Atalhos — `#tag` e `@` (AC 1–3, 7) | Execute | Implementing |

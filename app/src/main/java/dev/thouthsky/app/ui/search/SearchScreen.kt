@@ -1,0 +1,137 @@
+package dev.thouthsky.app.ui.search
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.ui.theme.ThouthskyIcons
+import dev.thouthsky.app.ui.theme.ThouthskyTheme
+
+const val SEARCH_FIELD_TAG = "search_field"
+const val SEARCH_PLACEHOLDER = "Buscar"
+const val CANCEL_LABEL = "Cancelar"
+const val CLEAR_DESCRIPTION = "Limpar"
+const val EMPTY_SEARCH_MESSAGE = "Busque no título e no texto das notas"
+
+/**
+ * Search over every note outside the trash: a rounded field (focused, keyboard open) with
+ * "Cancelar" at its right. The text lives only here, so leaving and coming back starts empty.
+ */
+@Composable
+fun SearchScreen(
+    state: SearchUiState,
+    onQueryChange: (String) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val colors = ThouthskyTheme.colors
+    var value by remember { mutableStateOf(TextFieldValue()) }
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun change(new: TextFieldValue) {
+        value = new
+        onQueryChange(new.text)
+    }
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
+    Scaffold(
+        containerColor = colors.background,
+        topBar = {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchField(value, ::change, focusRequester, Modifier.weight(1f))
+                TextButton(onClick = onCancel) {
+                    Text(CANCEL_LABEL, fontSize = 15.sp, color = colors.accent)
+                }
+            }
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (state.query.isBlank()) {
+                CenteredMessage(EMPTY_SEARCH_MESSAGE)
+            }
+        }
+    }
+}
+
+/** Rounded field with the magnifier, the "Buscar" placeholder and "Limpar" while there is text. */
+@Composable
+private fun SearchField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    focusRequester: FocusRequester,
+    modifier: Modifier,
+) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        modifier
+            .height(44.dp)
+            .background(colors.surface, RoundedCornerShape(22.dp))
+            .padding(start = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(ThouthskyIcons.Search, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.text.isEmpty()) Text(SEARCH_PLACEHOLDER, fontSize = 15.sp, color = colors.secondary)
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = TextStyle(fontSize = 15.sp, color = colors.text),
+                cursorBrush = SolidColor(colors.accent),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).testTag(SEARCH_FIELD_TAG),
+            )
+        }
+        if (value.text.isNotEmpty()) {
+            IconButton(onClick = { onValueChange(TextFieldValue()) }, modifier = Modifier.size(40.dp)) {
+                Icon(ThouthskyIcons.Clear, contentDescription = CLEAR_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(16.dp))
+            }
+        } else {
+            Spacer(Modifier.width(14.dp))
+        }
+    }
+}
+
+@Composable
+internal fun CenteredMessage(text: String) {
+    val colors = ThouthskyTheme.colors
+    Box(Modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
+        Text(text, fontSize = 15.sp, color = colors.secondary)
+    }
+}

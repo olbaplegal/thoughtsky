@@ -22,6 +22,8 @@ import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
+import dev.thouthsky.app.ui.search.SearchScreen
+import dev.thouthsky.app.ui.search.SearchViewModel
 import dev.thouthsky.app.ui.trash.TrashNoteScreen
 import dev.thouthsky.app.ui.trash.TrashScreen
 import kotlinx.coroutines.launch
@@ -32,6 +34,7 @@ object Routes {
     const val EDITOR = "editor?file={file}"
     const val TRASH = "trash"
     const val TRASH_NOTE = "trash/{file}"
+    const val SEARCH = "search"
 
     fun trashNote(fileName: String) = "trash/${Uri.encode(fileName)}"
 
@@ -83,6 +86,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onToggleTag = notesViewModel::toggleExpanded,
                 onToggleNotes = notesViewModel::toggleNotesExpanded,
                 onOpenTrash = { navController.navigate(Routes.TRASH) },
+                onOpenSearch = { navController.navigate(Routes.SEARCH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
                 onTrash = notesViewModel::trash,
@@ -92,6 +96,18 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,
+            )
+        }
+        composable(Routes.SEARCH) {
+            // Scoped to this destination: every opening starts with an empty search.
+            val searchViewModel: SearchViewModel = viewModel {
+                SearchViewModel(container.repository, dispatcher = container.searchDispatcher)
+            }
+            val state by searchViewModel.state.collectAsStateWithLifecycle()
+            SearchScreen(
+                state,
+                onQueryChange = searchViewModel::setQuery,
+                onCancel = { navController.popBackStack() },
             )
         }
         composable(Routes.TRASH) {

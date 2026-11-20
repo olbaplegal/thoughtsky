@@ -61,7 +61,7 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** [keyboard], when given, replaces the software keyboard controller seen by the app. */
     fun launch(keyboard: SoftwareKeyboardController? = null) {
-        container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle)
+        container = AppContainer(root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined)
         container.authenticator = authenticator
         rule.setContent {
             navController = rememberNavController()

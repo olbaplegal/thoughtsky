@@ -23,6 +23,8 @@ class AppContainer(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     /** Lifecycle whose ON_STOP locks every note again (the whole app going to the background). */
     processLifecycle: Lifecycle = ProcessLifecycleOwner.get().lifecycle,
+    /** Where search results are computed (off the main thread). */
+    val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val store = NoteFileStore(root)
     val repository = NoteRepository(store, ioDispatcher)

@@ -38,6 +38,8 @@ object ThouthskyIcons {
         "M9 19l3 2.5 3-2.5",
     )
     val Document = lineIcon(1.7f, "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5M9 12h6M9 16h4")
+    val Search = lineIcon(1.9f, circle(11f, 11f, 6.5f), "M20 20l-4.4-4.4")
+    val Clear = lineIcon(2f, "M7 7l10 10M17 7L7 17")
     val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 

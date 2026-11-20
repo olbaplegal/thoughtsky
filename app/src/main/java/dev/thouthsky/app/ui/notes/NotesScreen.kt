@@ -75,6 +75,9 @@ const val TOP_TITLE_TAG = "top_title"
 /** Content description of the pin shown beside the date of a pinned note. */
 const val PINNED_DESCRIPTION = "Fixada"
 
+/** Content description of the magnifier at the right of the list title. */
+const val SEARCH_DESCRIPTION = "Buscar"
+
 /** How long "Desfazer" stays available after a note goes to the trash. */
 const val UNDO_MILLIS = 4_000L
 
@@ -88,6 +91,7 @@ fun NotesScreen(
     onToggleTag: (path: String) -> Unit,
     onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenSearch: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
     onTrash: (fileName: String) -> Unit,
@@ -165,7 +169,7 @@ fun NotesScreen(
     ) {
         Scaffold(
             containerColor = colors.background,
-            topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }) },
+            topBar = { TopBar(state, onOpenDrawer = { scope.launch { drawerState.open() } }, onOpenSearch = onOpenSearch) },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 FloatingActionButton(
@@ -213,7 +217,7 @@ fun NotesScreen(
 }
 
 @Composable
-private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit) {
+private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit, onOpenSearch: () -> Unit) {
     val colors = ThouthskyTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
@@ -235,7 +239,7 @@ private fun TopBar(state: NotesUiState, onOpenDrawer: () -> Unit) {
                 modifier = Modifier.testTag(TOP_TITLE_TAG),
             )
         }
-        Spacer(Modifier.size(44.dp))
+        CircleIconButton(ThouthskyIcons.Search, SEARCH_DESCRIPTION, onOpenSearch)
     }
 }
 
