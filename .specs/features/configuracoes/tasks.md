@@ -66,11 +66,12 @@ T13 → T14 → T15 → T16
 **Requirement**: CFG-02, TIP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: padrões exatos do spec; ida e volta raw; cada chave inválida/fora do limite/tipo errado → padrão (uma por teste, L-001); passos param nos limites
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: padrões exatos do spec; ida e volta raw; cada chave inválida/fora do limite/tipo errado → padrão (uma por teste, L-001); passos param nos limites
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(domain): modelo das configurações`
 
 ---
