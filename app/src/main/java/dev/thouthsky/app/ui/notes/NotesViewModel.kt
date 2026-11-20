@@ -105,6 +105,27 @@ class NotesViewModel(
         writeMeta { repository.setArchived(fileName, !repository.meta.value.isArchived(fileName)) }
     }
 
+    /** Name of the last note archived by [archive], for [undoArchive]. */
+    private var lastArchived: String? = null
+
+    /** Archives the note (from the editor, which then offers "Desfazer"). */
+    fun archive(fileName: String) {
+        lastArchived = fileName
+        writeMeta { repository.setArchived(fileName, true) }
+    }
+
+    /** Unarchives the last note archived by [archive]. */
+    fun undoArchive() {
+        val name = lastArchived ?: return
+        lastArchived = null
+        writeMeta { repository.setArchived(name, false) }
+    }
+
+    /** Unarchives the note. */
+    fun unarchive(fileName: String) {
+        writeMeta { repository.setArchived(fileName, false) }
+    }
+
     /** The snackbar showed [NotesUiState.message]. */
     fun messageShown() {
         message.value = null

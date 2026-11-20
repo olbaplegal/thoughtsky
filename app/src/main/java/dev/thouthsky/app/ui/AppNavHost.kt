@@ -114,6 +114,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 lockSession = container.lockSession,
                 editorResult = editorResult?.let(EditorResult::valueOf),
                 onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
+                onUndoArchive = notesViewModel::undoArchive,
             )
         }
         composable(Routes.SETTINGS) {
@@ -215,6 +216,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     notesViewModel.trash(name)
                     backToList(navController, EditorResult.TRASHED)
                 },
+                onArchive = { name ->
+                    notesViewModel.archive(name)
+                    backToList(navController, EditorResult.ARCHIVED)
+                },
+                onUnarchive = notesViewModel::unarchive,
                 onExport = { text, format -> NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format) },
             )
         }

@@ -85,12 +85,13 @@ const val SEARCH_DESCRIPTION = "Buscar"
 const val UNDO_MILLIS = 4_000L
 
 const val TRASHED_MESSAGE = "Nota movida para a lixeira"
+const val ARCHIVED_MESSAGE = "Nota arquivada"
 
 /** Key, in the list's SavedStateHandle, of what the editor just did to the note it left ([EditorResult] name). */
 const val EDITOR_RESULT_KEY = "editor_result"
 
 /** What the editor did before going back to the list, which then offers "Desfazer". */
-enum class EditorResult { TRASHED }
+enum class EditorResult { TRASHED, ARCHIVED }
 
 private val SWIPE_ACTION_WIDTH = 74.dp
 
@@ -115,6 +116,8 @@ fun NotesScreen(
     authenticator: Authenticator,
     /** What the editor just did (shown once with "Desfazer"), then [onEditorResultShown]. */
     editorResult: EditorResult? = null,
+    /** Unarchives the note the editor just archived. */
+    onUndoArchive: () -> Unit = {},
     onEditorResultShown: () -> Unit = {},
     lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
@@ -140,6 +143,7 @@ fun NotesScreen(
     LaunchedEffect(editorResult) {
         when (editorResult ?: return@LaunchedEffect) {
             EditorResult.TRASHED -> offerUndo(TRASHED_MESSAGE, onUndoTrash)
+            EditorResult.ARCHIVED -> offerUndo(ARCHIVED_MESSAGE, onUndoArchive)
         }
         onEditorResultShown()
     }

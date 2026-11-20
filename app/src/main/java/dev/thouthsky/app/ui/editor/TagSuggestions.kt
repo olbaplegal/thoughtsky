@@ -22,6 +22,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.NoteMeta
+import dev.thouthsky.app.domain.isVisible
 import dev.thouthsky.app.domain.Suggestions
 import dev.thouthsky.app.domain.suggestionsAt
 import dev.thouthsky.app.domain.tagPaths
@@ -31,10 +33,10 @@ const val TAG_SUGGESTIONS_TAG = "editor_tag_suggestions"
 
 /**
  * Tags for the term at the cursor of [value] when it is `#` followed by at least one letter: the
- * existing tags (of the other [notes] and of the rest of this note, [fileName]) that start with
- * what was typed. Null when the term is not such a tag or no tag matches.
+ * existing tags (of the other [notes] that are not archived in [meta], and of the rest of this note,
+ * [fileName]) that start with what was typed. Null when the term is not such a tag or no tag matches.
  */
-fun editorTagSuggestions(value: TextFieldValue, notes: List<Note>, fileName: String?): Suggestions? {
+fun editorTagSuggestions(value: TextFieldValue, notes: List<Note>, fileName: String?, meta: NoteMeta = NoteMeta()): Suggestions? {
     val text = value.text
     val cursor = value.selection.start
     if (!value.selection.collapsed) return null
@@ -43,7 +45,7 @@ fun editorTagSuggestions(value: TextFieldValue, notes: List<Note>, fileName: Str
     if (typed.first() != '#' || typed.drop(1).none(Char::isLetter)) return null
     // The term being typed is not an existing tag yet.
     val rest = Note(fileName.orEmpty(), text.removeRange(term.start, term.end), 0)
-    val tags = tagPaths(notes.filter { it.fileName != fileName } + rest)
+    val tags = tagPaths(notes.filter { it.fileName != fileName && isVisible(it, meta) } + rest)
     return suggestionsAt(text, cursor, tags)?.takeIf { it.options.isNotEmpty() }
 }
 

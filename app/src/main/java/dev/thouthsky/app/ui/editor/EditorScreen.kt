@@ -124,6 +124,10 @@ fun EditorScreen(
     onToggleLock: (fileName: String) -> Unit,
     /** Sends the saved note to the trash and goes back to the list, which offers "Desfazer". */
     onTrash: (fileName: String) -> Unit,
+    /** Archives the saved note and goes back to the list, which offers "Desfazer". */
+    onArchive: (fileName: String) -> Unit,
+    /** Unarchives the note; the editor stays open. */
+    onUnarchive: (fileName: String) -> Unit,
     /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"). */
     onExport: suspend (text: String, format: ExportFormat) -> ExportResult,
 ) {
@@ -211,13 +215,19 @@ fun EditorScreen(
         }
     }
 
-    /** Trashes the saved note and leaves; a note without a file just leaves. */
-    fun trash() {
+    /** Saves, then runs [action] on the note's file and leaves; a note without a file just leaves. */
+    fun saveAndLeaveWith(action: (fileName: String) -> Unit) {
         scope.launch {
             val name = viewModel.flush()
             lockSession.left()
-            if (name != null) onTrash(name) else onBack()
+            if (name != null) action(name) else onBack()
         }
+    }
+
+    /** "Arquivar" leaves for the list (with "Desfazer"); "Desarquivar" keeps the note open. */
+    fun toggleArchive() {
+        val name = state.fileName
+        if (name != null && meta.isArchived(name)) withSavedNote { onUnarchive(it) } else saveAndLeaveWith(onArchive)
     }
 
     fun show(new: TextFieldValue) {
@@ -306,9 +316,9 @@ fun EditorScreen(
                     onCopy = ::copy,
                     onExport = ::export,
                     onTogglePin = { withSavedNote { onTogglePin(it) } },
-                    onToggleArchive = {},
+                    onToggleArchive = ::toggleArchive,
                     onToggleLock = ::toggleLock,
-                    onTrash = ::trash,
+                    onTrash = { saveAndLeaveWith(onTrash) },
                 )
             }
         },
@@ -326,7 +336,7 @@ fun EditorScreen(
                         panel = null
                     }
                 }
-                val suggestions = if (settings.autocompleteTags) editorTagSuggestions(value, notes, state.fileName) else null
+                val suggestions = if (settings.autocompleteTags) editorTagSuggestions(value, notes, state.fileName, meta) else null
                 if (suggestions != null) {
                     TagSuggestionsBar(suggestions.options) { option ->
                         update(applySuggestion(value, suggestions, option), action = true)

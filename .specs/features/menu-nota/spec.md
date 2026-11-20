@@ -157,6 +157,7 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 - IF o título tem caracteres proibidos em nome de arquivo THEN o nome sugerido na exportação SHALL usar a mesma regra do nome do `.md` (troca por `-`).
 - IF o texto é muito longo THEN o PDF SHALL continuar em novas páginas sem cortar texto.
 - WHEN uma nota arquivada é fixada THEN ela SHALL continuar fora de "Fixado" até ser desarquivada.
+- The app SHALL não sugerir no autocompletar de tags do editor as tags que só existem em notas arquivadas.
 
 ---
 

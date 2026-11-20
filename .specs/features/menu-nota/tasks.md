@@ -232,12 +232,14 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: ARQ-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: arquivar salva o texto, volta à lista, mostra a mensagem, nota some; Desfazer devolve; abrir uma arquivada mostra "Desarquivar" e desarquivar funciona
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: arquivar salva o texto, volta à lista, mostra a mensagem, nota some; Desfazer devolve; abrir uma arquivada mostra "Desarquivar" e desarquivar funciona
+- [x] Testes: o autocompletar de tags do editor não sugere tags que só existem em notas arquivadas (edge case do spec)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(editor): arquivar pelo menu da nota`
+**Status**: ✅ Complete
 
 ---
 
