@@ -59,9 +59,11 @@ enum class SettingsSection(val title: String, val path: String, val icon: ImageV
     TYPOGRAPHY("Tipografia", "tipografia", ThouthskyIcons.Type),
     THEMES("Temas", "temas", ThouthskyIcons.Palette),
     PRIVACY("Privacidade", "privacidade", ThouthskyIcons.Lock),
+    IMPORT("Importação", "importacao", ThouthskyIcons.Import),
+    ADVANCED("Avançado", "avancado", ThouthskyIcons.Info),
 }
 
-/** "Configurações": Geral, Tipografia, Temas and Privacidade in a rounded group (photo 8). */
+/** "Configurações": Geral, Tipografia, Temas, Privacidade, Importação and Avançado in a rounded group (photo 8, ADV-01 AC 1). */
 @Composable
 fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onClose: () -> Unit) {
     SettingsScaffold(SETTINGS_TITLE, onBack = null, onClose = onClose) {

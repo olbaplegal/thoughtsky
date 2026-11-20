@@ -174,12 +174,13 @@ T5 → T6 → T7 → T8
 **Requirement**: IMP-01, ADV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ordem das 6 seções; chaves com padrão desligado e persistência; importar pelo ⋮ e pela tela cria as notas e mostra "N notas importadas" / "N notas importadas, M com erro"; opções aplicadas
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ordem das 6 seções; chaves com padrão desligado e persistência; importar pelo ⋮ e pela tela cria as notas e mostra "N notas importadas" / "N notas importadas, M com erro"; opções aplicadas
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): importar notas e tela de importação`
+**Status**: ✅ Complete
 
 ---
 

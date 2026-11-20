@@ -3,6 +3,7 @@ package dev.thouthsky.app.ui.settings
 import android.Manifest
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -166,6 +167,23 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Privacidade")
         rule.onNodeWithText("5 minutos").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Imediatamente").performScrollTo().assertIsNotSelected()
+        assertEquals(expected, stored)
+    }
+
+    // IMP-01 AC 7 (L-002): as chaves de Importação continuam ligadas depois de recriar a activity
+    @Test
+    fun importChoicesSurviveRecreation() {
+        open(SettingsSection.IMPORT)
+        rule.onNodeWithText("Usar nome do arquivo como título").performScrollTo().performClick()
+        rule.onNodeWithText("Evitar etiquetas involuntárias").performScrollTo().performClick()
+        val expected = Settings(importUseFileName = true, importAvoidAccidentalTags = true)
+        assertStored(expected)
+
+        recreate()
+
+        rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Importação")
+        rule.onNodeWithText("Usar nome do arquivo como título").performScrollTo().assertIsOn()
+        rule.onNodeWithText("Evitar etiquetas involuntárias").performScrollTo().assertIsOn()
         assertEquals(expected, stored)
     }
 

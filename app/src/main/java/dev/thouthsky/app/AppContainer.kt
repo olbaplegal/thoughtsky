@@ -4,6 +4,8 @@ import android.app.Application
 import android.os.SystemClock
 import android.os.Environment
 import dev.thouthsky.app.data.BackupService
+import dev.thouthsky.app.data.ImportOptions
+import dev.thouthsky.app.data.ImportService
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.data.RestoreService
@@ -89,6 +91,8 @@ class AppContainer(
         picker = { documentPicker },
         backupService = BackupService(root),
         restoreService = RestoreService(repository, store),
+        importService = ImportService(repository, store),
+        importOptions = { settingsStore.settings.value.let { ImportOptions(it.importUseFileName, it.importAvoidAccidentalTags) } },
         today = { LocalDate.ofInstant(Instant.ofEpochMilli(wallClock()), zone()) },
     )
 

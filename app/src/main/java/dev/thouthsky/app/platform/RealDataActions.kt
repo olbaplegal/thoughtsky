@@ -2,6 +2,9 @@ package dev.thouthsky.app.platform
 
 import android.content.ActivityNotFoundException
 import dev.thouthsky.app.data.BackupService
+import dev.thouthsky.app.data.ImportOptions
+import dev.thouthsky.app.data.ImportResult
+import dev.thouthsky.app.data.ImportService
 import dev.thouthsky.app.data.RestoreResult
 import dev.thouthsky.app.data.RestoreService
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,6 +25,13 @@ const val RESTORED_MESSAGE = "Backup restaurado"
 const val NOT_A_BACKUP_MESSAGE = "Este arquivo não é um backup do Thouthsky."
 const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 
+/** What the import picker offers (IMP-01 AC 1): `.md` and `.txt`, which some providers only label as any text type. */
+val IMPORT_MIMES = listOf("text/markdown", "text/plain", "text/*")
+
+/** IMP-01 AC 6: "N notas importadas", or "N notas importadas, M com erro" when some files failed. */
+fun importMessage(result: ImportResult): String =
+    if (result.failed == 0) "${result.ok} notas importadas" else "${result.ok} notas importadas, ${result.failed} com erro"
+
 /** Suggested name of a backup made on [date]: `Thouthsky-backup-AAAA-MM-DD.zip` (BKP-01 AC 1). */
 fun backupFileName(date: LocalDate): String = "Thouthsky-backup-$date.zip"
 
@@ -40,6 +50,9 @@ class RealDataActions(
     private val picker: () -> DocumentPicker,
     private val backupService: BackupService,
     private val restoreService: RestoreService,
+    private val importService: ImportService,
+    /** The current "Importação" switches. */
+    private val importOptions: () -> ImportOptions,
     /** Today's date, for the backup's name. */
     private val today: () -> LocalDate,
 ) : DataActions {
@@ -98,7 +111,22 @@ class RealDataActions(
         _restorePending.value = false
     }
 
-    override fun import(show: (String) -> Unit) = show(COMING_SOON_MESSAGE)
+    /**
+     * IMP-01 AC 1, 2, 6: the picker for several `.md`/`.txt`, then one note per file (the lists are re-read).
+     * Nothing chosen, or no picker to choose with, ends without a message.
+     */
+    override fun import(show: (String) -> Unit) {
+        scope.launch {
+            val files = try {
+                picker().openMany(IMPORT_MIMES)
+            } catch (e: Exception) {
+                if (!e.isFileError()) throw e
+                return@launch
+            }
+            if (files.isEmpty()) return@launch
+            show(importMessage(importService.import(files, importOptions())))
+        }
+    }
 
     private suspend fun backupMessage(): String? {
         val out = try {
