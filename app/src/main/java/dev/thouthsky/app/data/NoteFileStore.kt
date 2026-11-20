@@ -4,12 +4,32 @@ import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.uniqueFileName
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 private const val EXTENSION = ".md"
 private const val TRASH_DIR = ".lixeira"
 
-/** Blocking file I/O for the notes folder [root] and its `.lixeira/` trash. Only `*.md` files are touched. */
-class NoteFileStore(val root: File) {
+/**
+ * Creation time the file system reports for [file] (epoch millis), or null when it has none.
+ * Some storages report 0 or the modification time instead; 0 counts as none.
+ */
+fun fileCreationTime(file: File): Long? = try {
+    Files.readAttributes(file.toPath(), BasicFileAttributes::class.java).creationTime().toMillis().takeIf { it > 0 }
+} catch (e: IOException) {
+    null
+} catch (e: UnsupportedOperationException) {
+    null
+}
+
+/**
+ * Blocking file I/O for the notes folder [root] and its `.lixeira/` trash. Only `*.md` files are touched.
+ * [creationTimeOf] reads a file's creation time (replaceable in tests).
+ */
+class NoteFileStore(
+    val root: File,
+    private val creationTimeOf: (File) -> Long? = ::fileCreationTime,
+) {
 
     private val trashDir = File(root, TRASH_DIR)
 
@@ -28,6 +48,15 @@ class NoteFileStore(val root: File) {
 
     /** Text of a note, or null when the file does not exist. Invalid UTF-8 bytes become `�`. */
     fun read(fileName: String): String? = File(root, fileName).takeIf { it.isFile }?.let(::readUtf8)
+
+    /**
+     * When the note was created (epoch millis): the file's creation time, or its modification time
+     * when the storage does not provide one; null when the file does not exist.
+     */
+    fun createdAt(fileName: String): Long? {
+        val file = File(root, fileName).takeIf { it.isFile } ?: return null
+        return creationTimeOf(file) ?: file.lastModified()
+    }
 
     /** Writes [text] as UTF-8 to a `.tmp` file, then renames it over [fileName] (atomic replace). */
     fun write(fileName: String, text: String) {

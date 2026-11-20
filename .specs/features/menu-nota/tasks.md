@@ -136,12 +136,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: INFO-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: formato `19/11/2026 14:05` com fuso explícito (zero à esquerda); createdAt devolve atributo de criação e cai para modificação quando indisponível; arquivo inexistente → null
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: formato `19/11/2026 14:05` com fuso explícito (zero à esquerda); createdAt devolve atributo de criação e cai para modificação quando indisponível; arquivo inexistente → null
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(data): datas de criação e formato do painel`
+**Status**: ✅ Complete
 
 ---
 

@@ -198,4 +198,42 @@ class NoteFileStoreTest {
         store.emptyTrash()
         assertEquals(listOf("foto.jpg"), namesIn(trash))
     }
+
+    // Menu-nota INFO-01: "Criada em" usa a data de criação do arquivo
+    @Test
+    fun createdAtUsesCreationTime() {
+        val withCreation = NoteFileStore(root) { 1_700_000_000_000L }
+        withCreation.ensureRoot()
+        File(root, "Nota.md").apply { writeText("Nota") }.setLastModified(1_800_000_000_000L)
+        assertEquals(1_700_000_000_000L, withCreation.createdAt("Nota.md"))
+    }
+
+    // Premissa "Datas no painel": sem data de criação, cai para a de modificação
+    @Test
+    fun createdAtFallsBackToModificationTime() {
+        val withoutCreation = NoteFileStore(root) { null }
+        withoutCreation.ensureRoot()
+        File(root, "Nota.md").apply { writeText("Nota") }.setLastModified(1_800_000_000_000L)
+        assertEquals(1_800_000_000_000L, withoutCreation.createdAt("Nota.md"))
+    }
+
+    // Arquivo inexistente → null (nota nova ainda sem arquivo)
+    @Test
+    fun createdAtOfMissingFileIsNull() {
+        store.ensureRoot()
+        assertNull(store.createdAt("Nada.md"))
+        assertNull(NoteFileStore(root) { 1L }.createdAt("Nada.md"))
+    }
+
+    // O leitor real devolve a criação informada pelo sistema de arquivos (ou null), nunca 0
+    @Test
+    fun realCreationTimeReaderReadsFileAttributes() {
+        store.ensureRoot()
+        val file = File(root, "Nota.md").apply { writeText("Nota") }
+        val created = java.nio.file.Files.readAttributes(file.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java)
+            .creationTime().toMillis()
+        assertEquals(created.takeIf { it > 0 }, fileCreationTime(file))
+        assertEquals(created.takeIf { it > 0 } ?: file.lastModified(), store.createdAt("Nota.md"))
+        assertNull(fileCreationTime(File(root, "Nada.md")))
+    }
 }
