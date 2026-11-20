@@ -19,6 +19,11 @@ import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import dev.thouthsky.app.ui.theme.LiterataFamily
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.TextFont
+import dev.thouthsky.app.ui.theme.InterFamily
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -126,5 +131,22 @@ class TrashNoteScreenTest {
         rule.waitForIdle()
         assertTrue(File(app.trashDir, "Ideia velha.md").exists())
         assertEquals(Routes.TRASH_NOTE, app.route)
+    }
+
+    // TIP-01 AC 4: a nota aberta da lixeira usa a fonte, o tamanho, a altura da linha e a margem escolhidos
+    @Test
+    fun trashedNoteUsesTheChosenTypography() {
+        openTrashedNote()
+        runBlocking {
+            app.container.settingsStore.update { it.copy(font = TextFont.INTER, fontSize = 20, lineHeight = 1.8f, margin = 32) }
+        }
+        rule.waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val style = layouts.single().layoutInput.style
+        assertEquals(InterFamily, style.fontFamily)
+        assertEquals(20.sp, style.fontSize)
+        assertEquals(36f, style.lineHeight.value, 0.01f)
+        assertEquals(32f, rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).getBoundsInRoot().left.value, 0.5f)
     }
 }

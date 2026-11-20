@@ -73,7 +73,10 @@ import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import kotlinx.coroutines.launch
-import dev.thouthsky.app.ui.theme.LiterataFamily
+import dev.thouthsky.app.domain.NewNoteStart
+import dev.thouthsky.app.ui.LocalSettings
+import dev.thouthsky.app.ui.theme.family
+import androidx.compose.ui.text.TextRange
 import dev.thouthsky.app.ui.theme.NoiteColors
 import dev.thouthsky.app.ui.theme.ThouthskyColors
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
@@ -82,7 +85,7 @@ const val EDITOR_FIELD_TAG = "editor_field"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
 
 /**
- * Note editor in Literata with quiet markdown. Saves through [viewModel] 1 s after typing
+ * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
  * stops, and right away when leaving (back) or when the app goes to the background (ON_STOP).
  * The formatting bar shows while the text is focused; closing the keyboard drops the focus.
  *
@@ -103,6 +106,7 @@ fun EditorScreen(
     isLocked: (fileName: String) -> Boolean,
 ) {
     val colors = ThouthskyTheme.colors
+    val settings = LocalSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     /** True while this is a locked note that the current session has not unlocked. */
@@ -111,7 +115,11 @@ fun EditorScreen(
     val refused = remember { needsAuthentication() }
     var hidden by remember { mutableStateOf(refused) }
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(viewModel.state.value.text))
+        val opened = viewModel.state.value
+        // "Criar novas notas com: Título 1": a new note starts as "# " with the cursor after it.
+        // The text is not given to the view model, so leaving untouched saves nothing.
+        val heading = opened.fileName == null && opened.text.isEmpty() && settings.newNoteStart == NewNoteStart.HEADING1
+        mutableStateOf(if (heading) TextFieldValue(NEW_NOTE_HEADING, TextRange(NEW_NOTE_HEADING.length)) else TextFieldValue(opened.text))
     }
     var focused by remember { mutableStateOf(false) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -125,8 +133,11 @@ fun EditorScreen(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val gutterSp = with(LocalDensity.current) { INDICATOR_GUTTER.toSp() }
-    val transformation = remember(colors, gutterSp) {
-        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors()), gutterSp)
+    // "Ocultar markdown": the symbols show only on the cursor's line(s); a new transformation
+    // only when that range changes (moving the cursor along the same line keeps it).
+    val shownSyntax = if (settings.hideMarkdown) cursorLines(value.text, value.selection) else null
+    val transformation = remember(colors, gutterSp, shownSyntax) {
+        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), shownSyntax), gutterSp)
     }
 
     /** (i) and ⋮ are visual only in this round. */
@@ -244,7 +255,7 @@ fun EditorScreen(
                 .imePadding()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 26.dp, top = 6.dp, bottom = 6.dp),
+                .padding(horizontal = settings.margin.dp, vertical = 6.dp),
         ) {
             Box {
                 Row(Modifier.fillMaxWidth()) {
@@ -252,9 +263,9 @@ fun EditorScreen(
                         value = value,
                         onValueChange = { new -> update(continueList(value, new)) },
                         textStyle = TextStyle(
-                            fontFamily = LiterataFamily,
-                            fontSize = 17.sp,
-                            lineHeight = 28.sp,
+                            fontFamily = settings.font.family(),
+                            fontSize = settings.fontSize.sp,
+                            lineHeight = (settings.fontSize * settings.lineHeight).sp,
                             color = colors.text,
                             // An empty note has no paragraph to indent: keep the cursor clear of the icon.
                             textIndent = if (value.text.isEmpty()) TextIndent(firstLine = gutterSp) else null,
@@ -288,11 +299,21 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    TitleIndicator(textLayout, onClick = { panel = EditorPanel.BLOCKS })
+                    TitleIndicator(textLayout, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
                 }
             }
         }
     }
+}
+
+/** Text a new note starts with when "Criar novas notas com" is "Título 1". */
+const val NEW_NOTE_HEADING = "# "
+
+/** From the start of the line where [selection] starts to the end of the line where it ends. */
+private fun cursorLines(text: String, selection: TextRange): IntRange {
+    val start = lineStartOf(text, selection.min)
+    val end = text.indexOf('\n', selection.max).let { if (it == -1) text.length else it }
+    return start until end
 }
 
 /** Index of the task line whose box is at [position], or null when the tap is elsewhere. */

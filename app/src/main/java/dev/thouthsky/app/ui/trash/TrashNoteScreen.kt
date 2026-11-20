@@ -31,7 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.ui.notes.CircleIconButton
-import dev.thouthsky.app.ui.theme.LiterataFamily
+import dev.thouthsky.app.ui.LocalSettings
+import dev.thouthsky.app.ui.theme.family
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
@@ -46,6 +47,7 @@ fun TrashNoteScreen(
     onDeleteForever: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
+    val settings = LocalSettings.current
     var confirming by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         containerColor = colors.background,
@@ -88,11 +90,12 @@ fun TrashNoteScreen(
             SelectionContainer(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
                 Text(
                     note.text,
-                    fontFamily = LiterataFamily,
-                    fontSize = 18.sp,
-                    lineHeight = 28.sp,
+                    // The note typography of the settings, as in the editor.
+                    fontFamily = settings.font.family(),
+                    fontSize = settings.fontSize.sp,
+                    lineHeight = (settings.fontSize * settings.lineHeight).sp,
                     color = colors.text,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).testTag(TRASH_NOTE_TEXT_TAG),
+                    modifier = Modifier.padding(horizontal = settings.margin.dp, vertical = 8.dp).testTag(TRASH_NOTE_TEXT_TAG),
                 )
             }
         }

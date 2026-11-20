@@ -294,11 +294,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-01, GER-02, GER-03, TIP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: estilo escolhido aparece; nova nota com "Título 1" começa com `# ` e cursor depois, e sair sem digitar não deixa arquivo; fonte/tamanho/altura/margem aplicados ao campo (TextLayoutResult); com ocultar ligado, símbolo de outra linha invisível e o da linha do cursor visível, arquivo intacto; padrão = comportamento atual (testes existentes verdes)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: estilo escolhido aparece; nova nota com "Título 1" começa com `# ` e cursor depois, e sair sem digitar não deixa arquivo; fonte/tamanho/altura/margem aplicados ao campo (TextLayoutResult); com ocultar ligado, símbolo de outra linha invisível e o da linha do cursor visível, arquivo intacto; padrão = comportamento atual (testes existentes verdes)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): aplicar ícone, tipografia e ocultar markdown`
 
 ---
