@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/dados/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -193,12 +193,13 @@ T5 → T6 → T7 → T8
 **Requirement**: ADV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: intent de compartilhamento com o arquivo `thouthsky-configuracoes.json` contendo todas as opções; excluir pede confirmação, volta Papel/Literata/padrões; notas, lixeira e `.thouthsky.json` intactos (bytes)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: intent de compartilhamento com o arquivo `thouthsky-configuracoes.json` contendo todas as opções; excluir pede confirmação, volta Papel/Literata/padrões; notas, lixeira e `.thouthsky.json` intactos (bytes)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
 **Commit**: `feat(ui): tela avançado com compartilhar e excluir dados`
+**Status**: ✅ Complete
 
 ---
 

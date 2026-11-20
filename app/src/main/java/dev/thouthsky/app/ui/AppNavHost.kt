@@ -33,6 +33,10 @@ import dev.thouthsky.app.ui.settings.GeneralSettingsScreen
 import dev.thouthsky.app.ui.settings.PrivacyScreen
 import dev.thouthsky.app.ui.settings.ImportSettingsScreen
 import dev.thouthsky.app.ui.settings.AdvancedSettingsScreen
+import dev.thouthsky.app.ui.settings.SETTINGS_FILE_NAME
+import dev.thouthsky.app.platform.NoteSharer
+import dev.thouthsky.app.domain.reset
+import dev.thouthsky.app.domain.toJson
 import dev.thouthsky.app.ui.settings.SettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsSection
 import dev.thouthsky.app.ui.settings.ThemesScreen
@@ -148,7 +152,12 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.PRIVACY -> PrivacyScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.IMPORT -> ImportSettingsScreen(settings, onUpdate, container.dataActions::import, onBack, onClose)
-                    SettingsSection.ADVANCED -> AdvancedSettingsScreen(onBack, onClose)
+                    SettingsSection.ADVANCED -> AdvancedSettingsScreen(
+                        onShare = { NoteSharer.shareFile(context, SETTINGS_FILE_NAME, "application/json", settings.toJson()) },
+                        onReset = { onUpdate { it.reset() } },
+                        onBack = onBack,
+                        onClose = onClose,
+                    )
                 }
             }
         }

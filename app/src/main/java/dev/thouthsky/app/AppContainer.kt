@@ -34,7 +34,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** Manual dependency injection: one instance per app, created by [ThouthskyApplication]. */
@@ -93,7 +92,7 @@ class AppContainer(
         restoreService = RestoreService(repository, store),
         importService = ImportService(repository, store),
         importOptions = { settingsStore.settings.value.let { ImportOptions(it.importUseFileName, it.importAvoidAccidentalTags) } },
-        today = { LocalDate.ofInstant(Instant.ofEpochMilli(wallClock()), zone()) },
+        today = { Instant.ofEpochMilli(wallClock()).atZone(zone()).toLocalDate() },
     )
 
     /** Draws the PDF exports (A4 with Android's PdfDocument). */

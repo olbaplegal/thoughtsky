@@ -1,5 +1,8 @@
 package dev.thouthsky.app.domain
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -159,6 +162,20 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         importAvoidAccidentalTags = raw[SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS] as? Boolean ?: d.importAvoidAccidentalTags,
     )
 }
+
+/** Every option as a JSON object of its stored values ("Compartilhar dados do aplicativo", ADV-01 AC 2). */
+fun Settings.toJson(): String {
+    val values = toRaw().mapValues { (_, value) ->
+        when (value) {
+            is Boolean -> JsonPrimitive(value)
+            is Number -> JsonPrimitive(value)
+            else -> JsonPrimitive(value.toString())
+        }
+    }
+    return PrettyJson.encodeToString(JsonObject.serializer(), JsonObject(values))
+}
+
+private val PrettyJson = Json { prettyPrint = true }
 
 /** Every option back to its default ("Excluir dados do aplicativo", ADV-01 AC 3). */
 fun Settings.reset(): Settings = Settings()
