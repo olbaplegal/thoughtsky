@@ -61,6 +61,17 @@ class SearchSnippetTest {
         assertEquals(listOf(0..7), h.titleRanges)
     }
 
+    // Filtros AC 3 + Buscar AC 6: com "Só títulos" o corpo não é buscado → prévia normal sem destaque,
+    // mesmo quando a palavra também está no texto
+    @Test
+    fun titlesFilterShowsNormalPreviewWithoutSnippetHighlights() {
+        val text = "Obsidian\n" + "palavra ".repeat(10) + "usar **obsidian** hoje"
+        val h = search(listOf(Note("N.md", text, 1_000L)), NoteMeta(), parseQuery("obsidian"), SearchFilter.TITLES, 0L, zone).single()
+        assertEquals(previewOf(text), h.snippet)
+        assertEquals(emptyList<IntRange>(), h.snippetRanges)
+        assertEquals(listOf(0..7), h.titleRanges)
+    }
+
     // Buscar AC 7 + edge case: todas as ocorrências destacadas no título e no trecho
     @Test
     fun everyOccurrenceIsHighlighted() {

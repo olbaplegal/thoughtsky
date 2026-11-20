@@ -37,12 +37,14 @@ fun search(
     if (query.isEmpty) return emptyList()
     return sortForList(notes, meta)
         .filter { it.matches(query, filter, meta, now, zone) }
-        .map { it.toHit(query.words, meta.isLocked(it.fileName)) }
+        .map { it.toHit(query.words, meta.isLocked(it.fileName), filter) }
 }
 
-private fun Note.toHit(words: List<String>, locked: Boolean): SearchHit {
+/** With [SearchFilter.TITLES] the body was not searched: the snippet is the normal preview. */
+private fun Note.toHit(words: List<String>, locked: Boolean, filter: SearchFilter): SearchHit {
     val titleRanges = occurrences(fold(title), words)
     if (locked) return SearchHit(this, locked = true, titleRanges = titleRanges)
+    if (filter == SearchFilter.TITLES) return SearchHit(this, locked = false, titleRanges = titleRanges, snippet = preview)
     val body = plainBodyOf(text)
     val foldedBody = fold(body)
     val first = words.mapNotNull { w -> foldedBody.indexOf(w).takeIf { it >= 0 } }.minOrNull()

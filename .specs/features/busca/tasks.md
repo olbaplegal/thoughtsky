@@ -155,12 +155,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-02, SRCH-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: digitar atualiza hits; trocar filtro refaz; mudança no repositório (editar/fixar/bloquear/lixeira) reflete; tags para sugestões
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: digitar atualiza hits; trocar filtro refaz; mudança no repositório (editar/fixar/bloquear/lixeira) reflete; tags para sugestões
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(ui): viewmodel da busca`
+**Status**: ✅ Complete
 
 ---
 
