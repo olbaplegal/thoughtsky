@@ -33,4 +33,10 @@ class ExportTextTest {
         assertEquals("", stripTags(""))
         assertEquals("a\n\nb\n", stripTags("a\n\nb\n"))
     }
+
+    // dados IMP-01 AC 5: sem etiquetas na exportação, `\\#palavra` fica (não é tag) e `#tag` sai
+    @Test
+    fun escapedHashStaysWhenTagsAreStripped() {
+        assertEquals("Título\nver \\#ideias", stripTags("Título\nver \\#ideias #casa"))
+    }
 }

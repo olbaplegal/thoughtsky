@@ -185,6 +185,15 @@ class MarkdownHighlighterTest {
         (12..16).forEach { assertEquals(colors.tagBackground, h.styleAt(it).background) }
     }
 
+    // dados IMP-01 AC 5: "\\#ideias" não tem realce de tag; "#fora" continua com ele
+    @Test
+    fun escapedHashHasNoTagStyle() {
+        val text = "\\#ideias #fora"
+        val h = highlight(text, colors)
+        (0..7).forEach { assertEquals(Color.Unspecified, h.styleAt(it).background) }
+        (9..13).forEach { assertEquals(colors.tagBackground, h.styleAt(it).background) }
+    }
+
     // Done-when: comprimento do texto transformado == original, mapeamento identidade
     @Test
     fun transformationKeepsLengthAndIdentityMapping() {

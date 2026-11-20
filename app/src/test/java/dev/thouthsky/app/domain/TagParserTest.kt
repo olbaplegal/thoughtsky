@@ -83,4 +83,19 @@ class TagParserTest {
     fun rangesIncludeRepeatedTags() {
         assertEquals(listOf(0..1, 3..4), tagRanges("#a #A"))
     }
+
+    // dados IMP-01 AC 5: `\#palavra` não é tag; um `#tag` normal na mesma nota continua tag
+    @Test
+    fun escapedHashIsNotTag() {
+        assertEquals(emptyList<String>(), tagsOf("\\#ideias"))
+        assertEquals(listOf("fora"), tagsOf("texto \\#ideias e #fora\n\\#casa/compras"))
+    }
+
+    @Test
+    fun rangesSkipEscapedHash() {
+        val text = "a \\#x #y"
+        // "\#x" = 2..4 is not a tag; "#y" = 6..7 is
+        assertEquals(listOf(6..7), tagRanges(text))
+        assertEquals("#y", text.substring(6..7))
+    }
 }

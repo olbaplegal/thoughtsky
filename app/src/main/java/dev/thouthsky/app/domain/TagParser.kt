@@ -1,6 +1,9 @@
 package dev.thouthsky.app.domain
 
-/** `#` at line start or after whitespace, then segments of letters/digits/`_`/`-` joined by `/`. */
+/**
+ * `#` at line start or after whitespace, then segments of letters/digits/`_`/`-` joined by `/`.
+ * A `#` right after any other character is not a tag; so the escape `\#palavra` is never a tag (IMP-01 AC 5).
+ */
 private val TAG = Regex("""(?<!\S)#([\p{L}\p{N}_\-]+(?:/[\p{L}\p{N}_\-]+)*)""")
 private val FENCED_CODE = Regex("""```[\s\S]*?(?:```|\z)""")
 private val INLINE_CODE = Regex("""`[^`\n]*`""")

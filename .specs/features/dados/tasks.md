@@ -60,12 +60,13 @@ T5 → T6 → T7 → T8
 **Requirement**: IMP-01, ADV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `\#tag` não é tag (tagsOf, tagRanges, gaveta, busca, realce); `#tag` continua; novas chaves com padrão/ida-volta/inválido; reset volta tudo ao padrão
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: `\#tag` não é tag (tagsOf, tagRanges, gaveta, busca, realce); `#tag` continua; novas chaves com padrão/ida-volta/inválido; reset volta tudo ao padrão
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): escape de tag e opções de importação`
+**Status**: ✅ Complete
 
 ---
 

@@ -9,6 +9,13 @@ class TagTreeTest {
 
     private fun note(text: String, name: String = text) = Note(name, text, 0L)
 
+    // dados IMP-01 AC 5: `\\#palavra` não aparece na gaveta; `#tag` normal aparece
+    @Test
+    fun escapedHashIsNotInTheDrawer() {
+        val tree = buildTagTree(listOf(note("a \\#oculta #casa"), note("b \\#oculta")))
+        assertEquals(listOf(TagNode("casa", "casa", 1, emptyList())), tree)
+    }
+
     @Test
     fun nestedTagAppearsUnderParent() {
         val tree = buildTagTree(listOf(note("nota #ideias/app")))

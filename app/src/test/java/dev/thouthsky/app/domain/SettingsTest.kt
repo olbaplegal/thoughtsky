@@ -29,6 +29,8 @@ class SettingsTest {
         tagOrder = TagOrder.RECENT,
         keepTagsOnExport = false,
         addTagsAt = AddTagsAt.END,
+        importUseFileName = true,
+        importAvoidAccidentalTags = true,
     )
 
     // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)
@@ -51,6 +53,38 @@ class SettingsTest {
         assertEquals(TagOrder.TITLE, defaults.tagOrder)
         assertTrue(defaults.keepTagsOnExport)
         assertEquals(AddTagsAt.CURSOR, defaults.addTagsAt)
+        // dados IMP-01 AC 7: as duas chaves de importação começam desligadas
+        assertFalse(defaults.importUseFileName)
+        assertFalse(defaults.importAvoidAccidentalTags)
+    }
+
+    // IMP-01 AC 7: cada chave de importação volta igual depois de guardada
+    @Test
+    fun importOptionsRoundTrip() {
+        assertEquals(true, settingsFrom(Settings(importUseFileName = true).toRaw()).importUseFileName)
+        assertEquals(false, settingsFrom(Settings(importUseFileName = true).toRaw()).importAvoidAccidentalTags)
+        assertEquals(true, settingsFrom(Settings(importAvoidAccidentalTags = true).toRaw()).importAvoidAccidentalTags)
+        assertEquals(false, settingsFrom(Settings(importAvoidAccidentalTags = true).toRaw()).importUseFileName)
+    }
+
+    // IMP-01 AC 7: valor inválido de cada chave vira o padrão (desligada), só daquela opção
+    @Test
+    fun mistypedImportUseFileNameIsOff() {
+        assertEquals(changed.copy(importUseFileName = false), settingsFrom(storedWith(SettingsKeys.IMPORT_USE_FILE_NAME, "true")))
+    }
+
+    @Test
+    fun mistypedImportAvoidAccidentalTagsIsOff() {
+        assertEquals(changed.copy(importAvoidAccidentalTags = false), settingsFrom(storedWith(SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS, 1)))
+    }
+
+    // ADV-01 AC 3: excluir os dados do aplicativo volta todas as opções ao padrão
+    @Test
+    fun resetReturnsEveryOptionToDefault() {
+        assertEquals(Settings(), changed.reset())
+        assertEquals(ThemeId.PAPEL, changed.reset().theme)
+        assertEquals(TextFont.LITERATA, changed.reset().font)
+        assertEquals(Settings(), Settings().reset())
     }
 
     // GER-07 AC 1: as 9 opções, nesta ordem

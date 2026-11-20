@@ -107,6 +107,14 @@ class SearchTest {
         assertEquals(emptyList<String>(), names(listOf(note("A", "A\n#ideias")), "#inexistente"))
     }
 
+    // dados IMP-01 AC 5: `\\#ideias` não é tag para o atalho `#ideias`; `#ideias` normal continua
+    @Test
+    fun escapedHashIsNotFoundByTagShortcut() {
+        val escaped = note("Escaped", "A\n\\#ideias", 2_000L)
+        val tagged = note("Tagged", "B\n#ideias", 1_000L)
+        assertEquals(listOf("Tagged.md"), names(listOf(escaped, tagged), "#ideias"))
+    }
+
     // Atalhos AC 2: cada `@` restringe como a categoria da gaveta
     @Test
     fun todayShortcut() {

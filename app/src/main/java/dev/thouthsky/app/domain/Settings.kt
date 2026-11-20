@@ -76,6 +76,10 @@ data class Settings(
     /** "Manter etiquetas na exportação": on by default. */
     val keepTagsOnExport: Boolean = true,
     val addTagsAt: AddTagsAt = AddTagsAt.CURSOR,
+    /** "Usar nome do arquivo como título" (Importação): off by default. */
+    val importUseFileName: Boolean = false,
+    /** "Evitar etiquetas involuntárias" (Importação): off by default. */
+    val importAvoidAccidentalTags: Boolean = false,
 ) {
     companion object {
         val FONT_SIZES = 12..24
@@ -105,6 +109,8 @@ object SettingsKeys {
     const val TAG_ORDER = "tagOrder"
     const val KEEP_TAGS_ON_EXPORT = "keepTagsOnExport"
     const val ADD_TAGS_AT = "addTagsAt"
+    const val IMPORT_USE_FILE_NAME = "importUseFileName"
+    const val IMPORT_AVOID_ACCIDENTAL_TAGS = "importAvoidAccidentalTags"
 }
 
 /** Stored values: enums as their name, booleans, ints and the line height as a float. */
@@ -125,6 +131,8 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.TAG_ORDER to tagOrder.name,
     SettingsKeys.KEEP_TAGS_ON_EXPORT to keepTagsOnExport,
     SettingsKeys.ADD_TAGS_AT to addTagsAt.name,
+    SettingsKeys.IMPORT_USE_FILE_NAME to importUseFileName,
+    SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS to importAvoidAccidentalTags,
 )
 
 /** Settings from stored values; a missing, mistyped, unknown or out-of-range value becomes its default. */
@@ -147,8 +155,13 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         tagOrder = raw.enum(SettingsKeys.TAG_ORDER) ?: d.tagOrder,
         keepTagsOnExport = raw[SettingsKeys.KEEP_TAGS_ON_EXPORT] as? Boolean ?: d.keepTagsOnExport,
         addTagsAt = raw.enum(SettingsKeys.ADD_TAGS_AT) ?: d.addTagsAt,
+        importUseFileName = raw[SettingsKeys.IMPORT_USE_FILE_NAME] as? Boolean ?: d.importUseFileName,
+        importAvoidAccidentalTags = raw[SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS] as? Boolean ?: d.importAvoidAccidentalTags,
     )
 }
+
+/** Every option back to its default ("Excluir dados do aplicativo", ADV-01 AC 3). */
+fun Settings.reset(): Settings = Settings()
 
 /** The stored start of new notes, reading the values of before GER-07 ("TEXT" → EMPTY, "HEADING1" → H1). */
 private fun newNoteStartFrom(value: Any?): NewNoteStart? = when (value) {
