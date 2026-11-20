@@ -168,7 +168,7 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 | SHARE-01 | P1: Compartilhar e copiar (AC 1–4) | Design | Pending |
 | EXP-01 | P1: Exportar (AC 1–6 + edge cases de nome e PDF longo) | Design | Pending |
 | ARQ-01 | P1: Arquivar — marca, desfazer, desarquivar, metadados (AC 1, 2, 6–8) | Execute | Implementing |
-| ARQ-02 | P1: Arquivar — esconder das listas/busca, categoria Arquivo (AC 3–5 + edge case) | Design | Pending |
+| ARQ-02 | P1: Arquivar — esconder das listas/busca, categoria Arquivo (AC 3–5 + edge case) | Execute | Implementing |
 | INFO-01 | P1: Painel (i) (AC 1–7 + edge case) | Design | Pending |
 
 **Coverage:** 6 total, 0 mapped to tasks, 6 unmapped ⚠️

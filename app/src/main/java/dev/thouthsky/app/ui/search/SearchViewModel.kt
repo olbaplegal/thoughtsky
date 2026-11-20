@@ -10,6 +10,7 @@ import dev.thouthsky.app.domain.SearchHit
 import dev.thouthsky.app.domain.tagPaths
 import dev.thouthsky.app.domain.parseQuery
 import dev.thouthsky.app.domain.search
+import dev.thouthsky.app.domain.visibleNotes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +30,7 @@ data class SearchUiState(
     val hits: List<SearchHit> = emptyList(),
     /** Pinned and locked notes. */
     val meta: NoteMeta = NoteMeta(),
-    /** Every tag path (subtags included), for the `#` suggestions. */
+    /** Every tag path (subtags included) of the notes that are not archived, for the `#` suggestions. */
     val tags: List<String> = emptyList(),
 )
 
@@ -57,7 +58,7 @@ class SearchViewModel(
                         filter = input.filter,
                         hits = search(input.notes, input.meta, parseQuery(input.text), input.filter, clock.millis(), clock.zone),
                         meta = input.meta,
-                        tags = tagPaths(input.notes),
+                        tags = tagPaths(visibleNotes(input.notes, input.meta)),
                     )
                 }
             }

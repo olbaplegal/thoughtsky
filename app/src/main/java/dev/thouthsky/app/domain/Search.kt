@@ -24,7 +24,8 @@ data class SearchHit(
 /**
  * Notes matching [query], in list order (pinned first, then newest). Every word must be in the
  * title or, unless the note is locked or [filter] is [SearchFilter.TITLES], in the text; tags and
- * scopes restrict like the drawer. A query with nothing in it finds nothing. Matching is literal.
+ * scopes restrict like the drawer. Archived notes are never found. A query with nothing in it finds
+ * nothing. Matching is literal.
  */
 fun search(
     notes: List<Note>,
@@ -35,7 +36,7 @@ fun search(
     zone: ZoneId,
 ): List<SearchHit> {
     if (query.isEmpty) return emptyList()
-    return sortForList(notes, meta)
+    return sortForList(visibleNotes(notes, meta), meta)
         .filter { it.matches(query, filter, meta, now, zone) }
         .map { it.toHit(query.words, meta.isLocked(it.fileName), filter) }
 }

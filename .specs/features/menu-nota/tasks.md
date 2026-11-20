@@ -79,12 +79,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: ARQ-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (cada lugar com uma nota arquivada que apareceria se só aquela regra fosse removida, L-001): All, Untagged, Tasks, Today, Locked, Pinned, Tag, contagens da árvore, `search`, tags das sugestões; Archived lista só arquivadas; arquivada+fixada fora de Fixado
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes (cada lugar com uma nota arquivada que apareceria se só aquela regra fosse removida, L-001): All, Untagged, Tasks, Today, Locked, Pinned, Tag, contagens da árvore, `search`, tags das sugestões; Archived lista só arquivadas; arquivada+fixada fora de Fixado
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): esconder notas arquivadas das listas e da busca`
+**Status**: ✅ Complete
 
 ---
 

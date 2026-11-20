@@ -8,10 +8,8 @@ import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.TagNode
 import dev.thouthsky.app.domain.buildTagTree
-import dev.thouthsky.app.domain.hasOpenTask
-import dev.thouthsky.app.domain.isToday
-import dev.thouthsky.app.domain.matchesTag
-import dev.thouthsky.app.domain.sortForList
+import dev.thouthsky.app.domain.notesIn
+import dev.thouthsky.app.domain.visibleNotes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,10 +26,11 @@ const val TASKS_TITLE = "Tarefas"
 const val TODAY_TITLE = "Hoje"
 const val LOCKED_TITLE = "Bloqueadas"
 const val PINNED_TITLE = "Fixado"
+const val ARCHIVED_TITLE = "Arquivo"
 
 data class NotesUiState(
     val selection: ListSelection = ListSelection.All,
-    /** Shown in the top bar: "Notas", "Sem tag", "Tarefas", "Hoje", "Bloqueadas", "Fixado" or the tag path. */
+    /** Shown in the top bar: "Notas", "Sem tag", "Tarefas", "Hoje", "Bloqueadas", "Fixado", "Arquivo" or the tag path. */
     val title: String = ALL_NOTES_TITLE,
     /** Notes of the current selection: pinned first, then each group most recent first. */
     val notes: List<Note> = emptyList(),
@@ -68,10 +67,10 @@ class NotesViewModel(
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
-                notes = sortForList(notes.filter { it.belongsTo(sel, meta) }, meta),
+                notes = notesIn(notes, sel, meta, clock.millis(), clock.zone),
                 meta = meta,
                 notesExpanded = notesOpen,
-                tagTree = buildTagTree(notes),
+                tagTree = buildTagTree(visibleNotes(notes, meta)),
                 expandedTags = expanded,
                 trash = trash,
                 message = msg,
@@ -155,15 +154,6 @@ class NotesViewModel(
         ListSelection.Today -> TODAY_TITLE
         ListSelection.Locked -> LOCKED_TITLE
         ListSelection.Pinned -> PINNED_TITLE
-    }
-
-    private fun Note.belongsTo(selection: ListSelection, meta: NoteMeta) = when (selection) {
-        ListSelection.All -> true
-        ListSelection.Untagged -> tags.isEmpty()
-        is ListSelection.Tag -> matchesTag(this, selection.path)
-        ListSelection.Tasks -> hasOpenTask(text)
-        ListSelection.Today -> isToday(modifiedAt, clock.millis(), clock.zone)
-        ListSelection.Locked -> meta.isLocked(fileName)
-        ListSelection.Pinned -> meta.isPinned(fileName)
+        ListSelection.Archived -> ARCHIVED_TITLE
     }
 }

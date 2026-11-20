@@ -16,3 +16,32 @@ fun isToday(modifiedAt: Long, now: Long, zone: ZoneId): Boolean =
 /** Pinned notes first; within each group, most recently modified first. */
 fun sortForList(notes: List<Note>, meta: NoteMeta): List<Note> =
     notes.sortedWith(compareBy<Note> { !meta.isPinned(it.fileName) }.thenByDescending { it.modifiedAt })
+
+/** False for an archived note: it shows only under "Arquivo" (never in other lists, counts or search). */
+fun isVisible(note: Note, meta: NoteMeta): Boolean = !meta.isArchived(note.fileName)
+
+/** The notes of [notes] that are not archived. */
+fun visibleNotes(notes: List<Note>, meta: NoteMeta): List<Note> = notes.filter { isVisible(it, meta) }
+
+/**
+ * True when [note] is listed under [selection]: [ListSelection.Archived] holds only archived notes;
+ * every other selection only visible ones. [now] and [zone] decide what "Hoje" is.
+ */
+fun inSelection(note: Note, selection: ListSelection, meta: NoteMeta, now: Long, zone: ZoneId): Boolean {
+    if (selection == ListSelection.Archived) return meta.isArchived(note.fileName)
+    if (!isVisible(note, meta)) return false
+    return when (selection) {
+        ListSelection.All -> true
+        ListSelection.Untagged -> note.tags.isEmpty()
+        is ListSelection.Tag -> matchesTag(note, selection.path)
+        ListSelection.Tasks -> hasOpenTask(note.text)
+        ListSelection.Today -> isToday(note.modifiedAt, now, zone)
+        ListSelection.Locked -> meta.isLocked(note.fileName)
+        ListSelection.Pinned -> meta.isPinned(note.fileName)
+        ListSelection.Archived -> true
+    }
+}
+
+/** The notes listed under [selection], in list order ([sortForList]). */
+fun notesIn(notes: List<Note>, selection: ListSelection, meta: NoteMeta, now: Long, zone: ZoneId): List<Note> =
+    sortForList(notes.filter { inSelection(it, selection, meta, now, zone) }, meta)

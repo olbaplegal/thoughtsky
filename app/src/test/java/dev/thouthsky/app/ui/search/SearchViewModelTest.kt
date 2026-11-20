@@ -217,4 +217,16 @@ class SearchViewModelTest {
         compute.scheduler.runCurrent()
         assertEquals(listOf("Plugins", "Obsidian"), vm.titles())
     }
+
+    // Menu-nota ARQ-02 AC 3 (L-001): tags que só existem em notas arquivadas não são sugeridas
+    @Test
+    fun suggestionTagsLeaveOutArchivedNotes() = runTest(dispatcher) {
+        givenNotes()
+        note("Velha.md", "Velha\n#antigo #trabalho", 1_000_000L)
+        repository.refresh()
+        val vm = viewModel()
+        assertEquals(listOf("antigo", "ideias", "ideias/app", "trabalho"), vm.state.value.tags)
+        repository.setArchived("Velha.md", true)
+        assertEquals(listOf("ideias", "ideias/app", "trabalho"), vm.state.value.tags)
+    }
 }

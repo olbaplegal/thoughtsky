@@ -177,4 +177,15 @@ class SearchTest {
             names(notes, "plano", NoteMeta(pinned = setOf("A.md", "D.md"))),
         )
     }
+
+    // Menu-nota ARQ-02 AC 3 (L-001): nota arquivada nunca é encontrada (seria, sem a marca)
+    @Test
+    fun archivedNoteIsNeverFound() {
+        val old = note("Velha", "Velha\nplano antigo #trabalho", 2_000L)
+        val live = note("Viva", "Viva\nplano novo #trabalho", 1_000L)
+        val archived = NoteMeta(archived = setOf("Velha.md"))
+        assertEquals(listOf("Viva.md"), names(listOf(old, live), "plano", archived))
+        assertEquals(listOf("Viva.md"), names(listOf(old, live), "#trabalho", archived))
+        assertEquals(listOf("Velha.md", "Viva.md"), names(listOf(old, live), "plano"))
+    }
 }

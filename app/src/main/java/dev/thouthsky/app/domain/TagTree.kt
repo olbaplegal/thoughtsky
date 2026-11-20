@@ -17,6 +17,8 @@ sealed interface ListSelection {
     data object Locked : ListSelection
     data object Pinned : ListSelection
     data class Tag(val path: String) : ListSelection
+    /** Archived notes only (they show nowhere else). */
+    data object Archived : ListSelection
 }
 
 private class MutableTagNode(val name: String, val path: String) {

@@ -81,4 +81,82 @@ class FiltersTest {
         val notes = listOf(Note("A.md", "A", 1_000L), Note("B.md", "B", 3_000L), Note("C.md", "C", 2_000L))
         assertEquals(listOf("B.md", "C.md", "A.md"), sortForList(notes, NoteMeta()).map { it.fileName })
     }
+
+    // Menu-nota ARQ-02 AC 3, 5 (L-001): cada seleção tem uma nota arquivada que apareceria nela se
+    // não estivesse arquivada; só "Arquivo" a mostra.
+
+    private val listNow = at("2026-11-19T12:00:00")
+
+    /** Matches every selection: no tag, open task, modified today, locked and pinned. */
+    private val archivedEverywhere = Note("Velha.md", "Velha\n- [ ] tarefa", listNow)
+    private val archivedTagged = Note("Casa antiga.md", "Casa antiga\n#casa", listNow)
+    private val visible = Note("Viva.md", "Viva\n- [ ] tarefa", listNow - 1_000L)
+    private val visibleTagged = Note("Casa.md", "Casa\n#casa/compras", listNow - 2_000L)
+    private val allNotes = listOf(archivedEverywhere, archivedTagged, visible, visibleTagged)
+    private val listMeta = NoteMeta(
+        pinned = setOf("Velha.md", "Viva.md"),
+        locked = setOf("Velha.md", "Viva.md"),
+        archived = setOf("Velha.md", "Casa antiga.md"),
+    )
+
+    private fun listed(selection: ListSelection, meta: NoteMeta = listMeta) =
+        notesIn(allNotes, selection, meta, listNow, zone).map { it.fileName }
+
+    @Test
+    fun isVisibleIsFalseOnlyForArchived() {
+        assertFalse(isVisible(archivedEverywhere, listMeta))
+        assertTrue(isVisible(visible, listMeta))
+        assertEquals(listOf("Viva.md", "Casa.md"), visibleNotes(allNotes, listMeta).map { it.fileName })
+    }
+
+    @Test
+    fun archivedNotInAll() {
+        assertEquals(listOf("Viva.md", "Casa.md"), listed(ListSelection.All))
+        assertEquals(4, listed(ListSelection.All, NoteMeta()).size)
+    }
+
+    @Test
+    fun archivedNotInUntagged() {
+        assertEquals(listOf("Viva.md"), listed(ListSelection.Untagged))
+        assertEquals(listOf("Velha.md", "Viva.md"), listed(ListSelection.Untagged, NoteMeta()))
+    }
+
+    @Test
+    fun archivedNotInTasks() {
+        assertEquals(listOf("Viva.md"), listed(ListSelection.Tasks))
+        assertEquals(listOf("Velha.md", "Viva.md"), listed(ListSelection.Tasks, NoteMeta()))
+    }
+
+    @Test
+    fun archivedNotInToday() {
+        assertEquals(listOf("Viva.md", "Casa.md"), listed(ListSelection.Today))
+        assertEquals(4, listed(ListSelection.Today, NoteMeta()).size)
+    }
+
+    @Test
+    fun archivedNotInLocked() {
+        assertEquals(listOf("Viva.md"), listed(ListSelection.Locked))
+        assertEquals(listOf("Velha.md", "Viva.md"), listed(ListSelection.Locked, listMeta.copy(archived = emptySet())))
+    }
+
+    // Edge case: arquivada e fixada continua fora de "Fixado" até ser desarquivada
+    @Test
+    fun archivedAndPinnedNotInPinned() {
+        assertEquals(listOf("Viva.md"), listed(ListSelection.Pinned))
+        val unarchived = listMeta.withArchived("Velha.md", false)
+        assertEquals(listOf("Velha.md", "Viva.md"), listed(ListSelection.Pinned, unarchived))
+    }
+
+    @Test
+    fun archivedNotInTag() {
+        assertEquals(listOf("Casa.md"), listed(ListSelection.Tag("casa")))
+        assertEquals(listOf("Casa antiga.md", "Casa.md"), listed(ListSelection.Tag("casa"), NoteMeta()))
+    }
+
+    // ARQ-02 AC 5: "Arquivo" lista só as arquivadas (fixadas primeiro, depois as mais recentes)
+    @Test
+    fun archivedSelectionListsOnlyArchived() {
+        assertEquals(listOf("Velha.md", "Casa antiga.md"), listed(ListSelection.Archived))
+        assertEquals(emptyList<String>(), listed(ListSelection.Archived, NoteMeta()))
+    }
 }

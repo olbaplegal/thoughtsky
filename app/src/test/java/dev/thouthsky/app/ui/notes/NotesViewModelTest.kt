@@ -312,4 +312,30 @@ class NotesViewModelTest {
         vm.toggleNotesExpanded()
         assertTrue(vm.state.value.notesExpanded)
     }
+
+    // Menu-nota ARQ-02 AC 3 (L-001): nota arquivada sai da árvore e das contagens da gaveta
+    @Test
+    fun tagTreeCountsLeaveOutArchivedNotes() = runTest {
+        val vm = loadedViewModel()
+        assertEquals(2, vm.state.value.tagTree.first { it.name == "ideias" }.count)
+        assertEquals(listOf("ideias", "leituras"), vm.state.value.tagTree.map { it.name })
+
+        repository.setArchived("App.md", true)
+        repository.setArchived("Livro.md", true)
+        val tree = vm.state.value.tagTree
+        assertEquals(listOf("Ideias"), tree.map { it.name })
+        assertEquals(1, tree.single().count)
+        assertEquals(emptyList<String>(), tree.single().children.map { it.name })
+    }
+
+    // Menu-nota ARQ-02 AC 3, 5: a lista usa a regra de visibilidade; "Arquivo" tem o título "Arquivo"
+    @Test
+    fun archivedNotesShowOnlyUnderArchive() = runTest {
+        val vm = loadedViewModel()
+        repository.setArchived("Ideia.md", true)
+        assertEquals(listOf("App.md", "Livro.md", "Solta.md"), vm.names())
+        vm.select(ListSelection.Archived)
+        assertEquals("Arquivo", vm.state.value.title)
+        assertEquals(listOf("Ideia.md"), vm.names())
+    }
 }
