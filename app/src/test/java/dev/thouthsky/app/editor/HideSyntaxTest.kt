@@ -46,6 +46,8 @@ class HideSyntaxTest {
         "#" to ("# Título" to listOf(0)),
         "**" to ("a **negrito** b" to listOf(2, 3, 11, 12)),
         "_" to ("a _itálico_ b" to listOf(2, 10)),
+        // SPEC_DEVIATION em MarkdownHighlighter: o `*` do *itálico* também é símbolo de sintaxe
+        "*" to ("a *itálico* b" to listOf(2, 10)),
         "~~" to ("a ~~riscado~~ b" to listOf(2, 3, 11, 12)),
         "==" to ("a ==marcado== b" to listOf(2, 3, 11, 12)),
         "<u>" to ("a <u>sub</u> b" to listOf(2, 3, 4)),

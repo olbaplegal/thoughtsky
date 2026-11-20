@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.trash
 
+import androidx.compose.ui.test.onRoot
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -148,5 +149,7 @@ class TrashNoteScreenTest {
         assertEquals(20.sp, style.fontSize)
         assertEquals(36f, style.lineHeight.value, 0.01f)
         assertEquals(32f, rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).getBoundsInRoot().left.value, 0.5f)
+        val rootRight = rule.onRoot().getBoundsInRoot().right.value
+        assertEquals(32f, rootRight - rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).getBoundsInRoot().right.value, 0.5f)
     }
 }
