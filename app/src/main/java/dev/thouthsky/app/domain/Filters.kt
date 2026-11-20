@@ -29,6 +29,8 @@ fun visibleNotes(notes: List<Note>, meta: NoteMeta): List<Note> = notes.filter {
  */
 fun inSelection(note: Note, selection: ListSelection, meta: NoteMeta, now: Long, zone: ZoneId): Boolean {
     if (selection == ListSelection.Archived) return meta.isArchived(note.fileName)
+    // The trash lists the notes of `.lixeira/`, never the notes of the folder.
+    if (selection == ListSelection.Trash) return false
     if (!isVisible(note, meta)) return false
     return when (selection) {
         ListSelection.All -> true
@@ -38,7 +40,7 @@ fun inSelection(note: Note, selection: ListSelection, meta: NoteMeta, now: Long,
         ListSelection.Today -> isToday(note.modifiedAt, now, zone)
         ListSelection.Locked -> meta.isLocked(note.fileName)
         ListSelection.Pinned -> meta.isPinned(note.fileName)
-        ListSelection.Archived -> true
+        ListSelection.Archived, ListSelection.Trash -> true
     }
 }
 

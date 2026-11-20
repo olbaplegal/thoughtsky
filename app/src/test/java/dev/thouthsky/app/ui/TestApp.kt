@@ -15,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.data.fileCreationTime
+import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.platform.FakeAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
@@ -36,6 +37,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** Creation time the file system reports for a note file; set it before [launch]. */
     var creationTimeOf: (File) -> Long? = ::fileCreationTime
+
+    /** Replaces the drawer's backup/restore/import when set before [launch]. */
+    var dataActions: DataActions? = null
 
     /** Biometric/PIN prompt seen by the app; configure it before or after [launch]. */
     val authenticator = FakeAuthenticator()
@@ -78,6 +82,7 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             creationTimeOf = creationTimeOf,
         )
         container.authenticator = authenticator
+        dataActions?.let { container.dataActions = it }
         rule.setContent {
             navController = rememberNavController()
             val content = @Composable {

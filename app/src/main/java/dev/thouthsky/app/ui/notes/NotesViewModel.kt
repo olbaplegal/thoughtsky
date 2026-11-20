@@ -33,6 +33,7 @@ const val TODAY_TITLE = "Hoje"
 const val LOCKED_TITLE = "Bloqueadas"
 const val PINNED_TITLE = "Fixado"
 const val ARCHIVED_TITLE = "Arquivo"
+const val TRASH_TITLE = "Lixeira"
 
 data class NotesUiState(
     val selection: ListSelection = ListSelection.All,
@@ -93,6 +94,19 @@ class NotesViewModel(
     fun toggleExpanded(path: String) {
         expandedTags.value = expandedTags.value.let { if (path in it) it - path else it + path }
     }
+
+    /** "Expandir todas as tags": every tag with subtags shows them, at every level. */
+    fun expandAllTags() {
+        expandedTags.value = parentPaths(state.value.tagTree)
+    }
+
+    /** "Recolher todas as tags": every subtag is hidden. */
+    fun collapseAllTags() {
+        expandedTags.value = emptySet()
+    }
+
+    private fun parentPaths(nodes: List<TagNode>): Set<String> =
+        nodes.filter { it.children.isNotEmpty() }.flatMap { listOf(it.path) + parentPaths(it.children) }.toSet()
 
     /** Collapses or expands the 5 subcategories under "Notas". */
     fun toggleNotesExpanded() {
@@ -192,5 +206,6 @@ class NotesViewModel(
         ListSelection.Locked -> LOCKED_TITLE
         ListSelection.Pinned -> PINNED_TITLE
         ListSelection.Archived -> ARCHIVED_TITLE
+        ListSelection.Trash -> TRASH_TITLE
     }
 }

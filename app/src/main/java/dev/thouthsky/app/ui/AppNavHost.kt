@@ -115,6 +115,10 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 editorResult = editorResult?.let(EditorResult::valueOf),
                 onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
                 onUndoArchive = notesViewModel::undoArchive,
+                dataActions = container.dataActions,
+                onTagOrder = { order -> scope.launch { container.settingsStore.update { it.copy(tagOrder = order) } } },
+                onExpandAllTags = notesViewModel::expandAllTags,
+                onCollapseAllTags = notesViewModel::collapseAllTags,
             )
         }
         composable(Routes.SETTINGS) {

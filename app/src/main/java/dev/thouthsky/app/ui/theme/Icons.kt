@@ -55,6 +55,13 @@ object ThouthskyIcons {
     val Check = lineIcon(2f, "M5 12.5l4.5 4.5L19 7.5")
     val Minus = lineIcon(2f, "M6 12h12")
     val Plus = lineIcon(2f, "M12 6v12M6 12h12")
+    val Backup = lineIcon(1.7f, "M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4", "M4 14h4l1 2h6l1-2h4", "M12 3v9", "M8.5 6.5L12 3l3.5 3.5")
+    val Restore = lineIcon(1.7f, "M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4", "M4 14h4l1 2h6l1-2h4", "M12 3v9", "M8.5 8.5L12 12l3.5-3.5")
+    val Import = lineIcon(1.7f, "M8 7H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1", "M12 3v10", "M8.5 9.5L12 13l3.5-3.5")
+    val SortArrows = lineIcon(1.8f, "M8 20V4M4.5 7.5L8 4l3.5 3.5", "M16 4v16M12.5 16.5L16 20l3.5-3.5")
+    val UpDown = lineIcon(1.9f, "M8 9l4-4 4 4", "M8 15l4 4 4-4")
+    val ExpandAll = lineIcon(1.8f, "M9 6h11M12 12h8M12 18h8", circle(4.5f, 6f, 0.6f), circle(7.5f, 12f, 0.6f), circle(7.5f, 18f, 0.6f))
+    val CollapseAll = lineIcon(1.8f, "M9 6h11M9 12h11M9 18h11", circle(4.5f, 6f, 0.6f), circle(4.5f, 12f, 0.6f), circle(4.5f, 18f, 0.6f))
     val More = lineIcon(2.2f, circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f))
 }
 

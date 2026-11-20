@@ -19,6 +19,8 @@ sealed interface ListSelection {
     data class Tag(val path: String) : ListSelection
     /** Archived notes only (they show nowhere else). */
     data object Archived : ListSelection
+    /** The notes in the trash (`.lixeira/`), listed like a category (VIS-04). */
+    data object Trash : ListSelection
 }
 
 private class MutableTagNode(val name: String, val path: String) {

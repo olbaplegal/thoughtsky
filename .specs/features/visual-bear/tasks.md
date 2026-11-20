@@ -126,8 +126,10 @@ T8 → T9 → T10
 **Requirement**: VIS-01, VIS-02, VIS-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: sem "Thouthsky" na gaveta; ⋮ com os itens na ordem; backup/restaurar/importar chamam o `DataActions` (fake); ordem de etiquetas muda a gaveta e persiste; expandir/recolher todas; item selecionado com fundo `selected` (pixel ou semântica) inclusive Lixeira
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: sem "Thouthsky" na gaveta; ⋮ com os itens na ordem; backup/restaurar/importar chamam o `DataActions` (fake); ordem de etiquetas muda a gaveta e persiste; expandir/recolher todas; item selecionado com fundo `selected` (pixel ou semântica) inclusive Lixeira (a Lixeira só vira seleção no T7; o fundo dela é testado lá)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
+
+**Status**: ✅ Complete
 
 **Tests**: ui
 **Gate**: quick

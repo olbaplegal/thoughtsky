@@ -19,6 +19,12 @@ import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
+import dev.thouthsky.app.domain.TagOrder
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import dev.thouthsky.app.ui.notes.DRAWER_MENU_ITEM_TAG
+import dev.thouthsky.app.ui.notes.DRAWER_MORE_DESCRIPTION
+import dev.thouthsky.app.ui.notes.TAG_ORDER_LABEL
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
 import dev.thouthsky.app.domain.TitleIconChoice
@@ -132,5 +138,36 @@ class SettingsRecreateTest {
         rule.onNodeWithText("5 minutos").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Imediatamente").performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
+    }
+
+    /** Grants all files access, comes back to the list and opens the drawer's tag order submenu. */
+    private fun openTagOrders() {
+        shadowOf(app).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Abrir tags").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(DRAWER_MORE_DESCRIPTION).performClick()
+        rule.waitForIdle()
+        menuItem(TAG_ORDER_LABEL).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun menuItem(label: String) = rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText(label))
+
+    // VIS-06 AC 6 (L-002): a ordem das etiquetas fica guardada depois de recriar a activity
+    @Test
+    fun tagOrderSurvivesRecreation() {
+        openTagOrders()
+        menuItem("Número de notas").performClick()
+        assertStored(Settings(tagOrder = TagOrder.COUNT))
+
+        recreate()
+
+        assertEquals(Settings(tagOrder = TagOrder.COUNT), stored)
+        openTagOrders()
+        menuItem("Número de notas").assertIsSelected()
+        menuItem("Título").assertIsNotSelected()
     }
 }

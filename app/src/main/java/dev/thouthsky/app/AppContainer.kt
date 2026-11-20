@@ -12,6 +12,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import dev.thouthsky.app.platform.AndroidStoragePermission
 import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.ComingSoonDataActions
+import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.platform.DocumentCreator
 import dev.thouthsky.app.platform.NoDocumentCreator
 import dev.thouthsky.app.platform.A4PdfWriter
@@ -61,6 +63,9 @@ class AppContainer(
 
     /** "Salvar como" of the exports; set by the activity that can show it. */
     var documentCreator: DocumentCreator = NoDocumentCreator
+
+    /** Backup, restore and import of the drawer ⋮ menu; the `dados` feature replaces the default. */
+    var dataActions: DataActions = ComingSoonDataActions
 
     /** Draws the PDF exports (A4 with Android's PdfDocument). */
     var pdfWriter: PdfWriter = A4PdfWriter

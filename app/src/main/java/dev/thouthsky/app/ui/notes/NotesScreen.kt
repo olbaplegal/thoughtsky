@@ -17,6 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.thouthsky.app.platform.Authenticator
+import dev.thouthsky.app.platform.ComingSoonDataActions
+import dev.thouthsky.app.platform.DataActions
+import dev.thouthsky.app.domain.TagOrder
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.ui.authenticateToUnlock
 import dev.thouthsky.app.ui.openWithUnlock
@@ -121,6 +124,12 @@ fun NotesScreen(
     onEditorResultShown: () -> Unit = {},
     lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
+    /** Backup, restore and import of the drawer ⋮ menu. */
+    dataActions: DataActions = ComingSoonDataActions,
+    /** Saves the chosen order of the drawer tags. */
+    onTagOrder: (TagOrder) -> Unit = {},
+    onExpandAllTags: () -> Unit = {},
+    onCollapseAllTags: () -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -183,6 +192,14 @@ fun NotesScreen(
                 onToggleNotes = onToggleNotes,
                 onOpenTrash = { closeDrawerAnd(onOpenTrash) },
                 onOpenSettings = { closeDrawerAnd(onOpenSettings) },
+                menu = DrawerMenuActions(
+                    onBackup = { closeDrawerAnd { dataActions.backup(::show) } },
+                    onRestore = { closeDrawerAnd { dataActions.restore(::show) } },
+                    onImport = { closeDrawerAnd { dataActions.import(::show) } },
+                    onTagOrder = onTagOrder,
+                    onExpandAllTags = onExpandAllTags,
+                    onCollapseAllTags = onCollapseAllTags,
+                ),
             )
         },
     ) {

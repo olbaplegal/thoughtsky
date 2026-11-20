@@ -178,8 +178,8 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| VIS-01 | P1: Gaveta — topo ⋮ e expandir/recolher (AC 1, 3) | Design | Pending |
-| VIS-02 | P1: Gaveta — seleção preenchida (AC 4 + edge case) | Design | Pending |
+| VIS-01 | P1: Gaveta — topo ⋮ e expandir/recolher (AC 1, 3) | Execute | Implementing |
+| VIS-02 | P1: Gaveta — seleção preenchida (AC 4 + edge case) | Execute | Implementing |
 | SORT-01 | P1: Ordenar notas (AC 1–7 + edge cases) | Execute | Implementing |
 | VIS-03 | P1: Botão redondo (AC 1) | Design | Pending |
 | VIS-04 | P1: Lixeira como categoria (AC 1–6) | Design | Pending |

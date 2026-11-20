@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +29,12 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.TagNode
+import dev.thouthsky.app.domain.TagOrder
+import dev.thouthsky.app.ui.LocalSettings
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
@@ -52,6 +63,21 @@ const val DRAWER_ARCHIVE_TAG = "drawer:archive"
 const val DRAWER_TRASH_TAG = "drawer:trash"
 const val DRAWER_TAG = "drawer"
 const val SETTINGS_DESCRIPTION = "Configurações"
+const val DRAWER_MORE_DESCRIPTION = "Mais opções da gaveta"
+const val DRAWER_MENU_ITEM_TAG = "drawer:menu:item"
+const val DRAWER_MENU_DIVIDER_TAG = "drawer:menu:divider"
+const val TAG_ORDER_LABEL = "Ordem da lista de etiquetas"
+
+/** Label of each tag order in the drawer ⋮ menu (VIS-06 AC 5). */
+val TagOrder.label: String
+    get() = when (this) {
+        TagOrder.TITLE -> "Título"
+        TagOrder.COUNT -> "Número de notas"
+        TagOrder.RECENT -> "Mais usada primeiro"
+    }
+
+/** Background and content colors of a drawer row, exposed to tests (VIS-02). */
+val DrawerRowColorsKey = SemanticsPropertyKey<Pair<Color, Color>>("DrawerRowColors")
 
 /** Icon drawn at the start of a drawer row, exposed to tests (it has no content description). */
 val DrawerIconKey = SemanticsPropertyKey<ImageVector>("DrawerIcon")
@@ -70,9 +96,20 @@ private val NOTE_CATEGORIES = listOf(
 
 private data class Category(val selection: ListSelection, val title: String, val icon: ImageVector, val testTag: String)
 
+/** What the drawer ⋮ menu does (VIS-01, VIS-06). */
+class DrawerMenuActions(
+    val onBackup: () -> Unit = {},
+    val onRestore: () -> Unit = {},
+    val onImport: () -> Unit = {},
+    val onTagOrder: (TagOrder) -> Unit = {},
+    val onExpandAllTags: () -> Unit = {},
+    val onCollapseAllTags: () -> Unit = {},
+)
+
 /**
- * Side drawer: "Notas" with its collapsible categories (Sem tag, Tarefas, Hoje, Bloqueadas,
- * Fixado), then "Arquivo" and "Lixeira", then the tag tree with counts; the settings button in the footer, on the right.
+ * Side drawer: the ⋮ menu at the top, "Notas" with its collapsible categories (Sem tag, Tarefas,
+ * Hoje, Bloqueadas, Fixado), then "Arquivo" and "Lixeira", then the tag tree with counts; the
+ * settings button in the footer, on the right. The selected row is filled (`selected`/`onSelected`).
  */
 @Composable
 fun TagDrawer(
@@ -82,6 +119,7 @@ fun TagDrawer(
     onToggleNotes: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenSettings: () -> Unit,
+    menu: DrawerMenuActions = DrawerMenuActions(),
 ) {
     val colors = ThouthskyTheme.colors
     BoxWithConstraints(
@@ -95,6 +133,7 @@ fun TagDrawer(
     ) {
         // The footer sits at the bottom of a short drawer and after the last tag of a long one.
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
+            DrawerTop(menu)
             DrawerItems(state, onSelect, onToggleTag, onToggleNotes, onOpenTrash)
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
@@ -114,11 +153,6 @@ private fun DrawerItems(
 ) {
     val colors = ThouthskyTheme.colors
     Column(Modifier.padding(bottom = 12.dp)) {
-        Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(ThouthskyIcons.Cloud, contentDescription = null, tint = colors.accent, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(10.dp))
-            Text("Thouthsky", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.text)
-        }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             DrawerRow(
                 ThouthskyIcons.Notes, ALL_NOTES_TITLE,
@@ -145,8 +179,8 @@ private fun DrawerItems(
                 modifier = Modifier.testTag(DRAWER_ARCHIVE_TAG),
             )
             DrawerRow(
-                ThouthskyIcons.Trash, "Lixeira",
-                selected = false,
+                ThouthskyIcons.Trash, TRASH_TITLE,
+                selected = state.selection == ListSelection.Trash,
                 onClick = onOpenTrash,
                 modifier = Modifier.testTag(DRAWER_TRASH_TAG),
             )
@@ -158,6 +192,71 @@ private fun DrawerItems(
             }
         }
     }
+}
+
+/** Top of the drawer: the round ⋮ button on the left and its menu (no logo nor app name). */
+@Composable
+private fun DrawerTop(menu: DrawerMenuActions) {
+    val colors = ThouthskyTheme.colors
+    var open by remember { mutableStateOf(false) }
+    // The menu opens on its main list; "Ordem da lista de etiquetas" swaps it for the orders.
+    var orders by remember(open) { mutableStateOf(false) }
+    val current = LocalSettings.current.tagOrder
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 12.dp)) {
+        Box {
+            CircleIconButton(ThouthskyIcons.More, DRAWER_MORE_DESCRIPTION, { open = true }, containerColor = colors.background)
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
+                fun pick(action: () -> Unit) {
+                    open = false
+                    action()
+                }
+                if (orders) {
+                    DrawerMenuItem(ThouthskyIcons.SortArrows, TAG_ORDER_LABEL, trailing = ThouthskyIcons.ChevronDown, bold = true) { orders = false }
+                    DrawerMenuDivider()
+                    TagOrder.entries.forEach { order ->
+                        DrawerMenuItem(
+                            if (order == current) ThouthskyIcons.Check else null,
+                            order.label,
+                            checked = order == current,
+                        ) { pick { menu.onTagOrder(order) } }
+                    }
+                    return@DropdownMenu
+                }
+                DrawerMenuItem(ThouthskyIcons.Backup, "Fazer backup de todas as notas") { pick(menu.onBackup) }
+                DrawerMenuItem(ThouthskyIcons.Restore, "Restaurar backup") { pick(menu.onRestore) }
+                DrawerMenuItem(ThouthskyIcons.Import, "Importar notas") { pick(menu.onImport) }
+                DrawerMenuDivider()
+                DrawerMenuItem(ThouthskyIcons.SortArrows, TAG_ORDER_LABEL, trailing = ThouthskyIcons.ChevronRight) { orders = true }
+                DrawerMenuItem(ThouthskyIcons.ExpandAll, "Expandir todas as tags") { pick(menu.onExpandAllTags) }
+                DrawerMenuItem(ThouthskyIcons.CollapseAll, "Recolher todas as tags") { pick(menu.onCollapseAllTags) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerMenuDivider() {
+    HorizontalDivider(Modifier.padding(vertical = 4.dp).testTag(DRAWER_MENU_DIVIDER_TAG), color = ThouthskyTheme.colors.divider)
+}
+
+/** One row of a drawer menu; [checked] marks the current choice of a list of options. */
+@Composable
+internal fun DrawerMenuItem(
+    icon: ImageVector?,
+    label: String,
+    trailing: ImageVector? = null,
+    bold: Boolean = false,
+    checked: Boolean? = null,
+    onClick: () -> Unit,
+) {
+    val colors = ThouthskyTheme.colors
+    DropdownMenuItem(
+        text = { Text(label, fontSize = 15.sp, color = colors.text, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal) },
+        leadingIcon = { Icon(icon ?: ThouthskyIcons.Check, contentDescription = null, tint = if (icon == null) Color.Transparent else colors.text, modifier = Modifier.size(20.dp)) },
+        trailingIcon = trailing?.let { { Icon(it, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp)) } },
+        onClick = onClick,
+        modifier = Modifier.testTag(DRAWER_MENU_ITEM_TAG).semantics { if (checked != null) selected = checked },
+    )
 }
 
 /** Arrow that collapses or expands what is under a drawer row. */
@@ -209,12 +308,14 @@ private fun DrawerRow(
 ) {
     val colors = ThouthskyTheme.colors
     val content = if (selected) colors.onSelected else colors.text
+    val background = if (selected) colors.selected else colors.drawer
     Row(
         modifier
+            .semantics { this[DrawerRowColorsKey] = background to content }
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) colors.selected else colors.drawer)
+            .background(background)
             .clickable(onClick = onClick)
             .padding(start = 14.dp + indent, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
