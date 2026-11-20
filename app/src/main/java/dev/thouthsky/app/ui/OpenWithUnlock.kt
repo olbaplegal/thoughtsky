@@ -16,7 +16,7 @@ suspend fun authenticateToUnlock(authenticator: Authenticator, onNoCredential: (
 }
 
 /**
- * Opens [fileName] right away when it is not [locked]. A locked note opens only after
+ * Opens [fileName] right away when it is not [locked] or is still unlocked in [lockSession]. A locked note opens only after
  * [authenticateToUnlock] succeeds, which unlocks it in [lockSession]; otherwise nothing opens.
  * Shared by every screen that opens notes (lesson L-011: one guard, tested in each screen).
  */
@@ -28,7 +28,8 @@ fun CoroutineScope.openWithUnlock(
     onNoCredential: () -> Unit,
     onOpen: (fileName: String) -> Unit,
 ) {
-    if (!locked) return onOpen(fileName)
+    // Still unlocked in this session (left less than the chosen time ago): no new prompt.
+    if (!locked || lockSession.isUnlocked(fileName)) return onOpen(fileName)
     launch {
         if (authenticateToUnlock(authenticator, onNoCredential)) {
             lockSession.unlock(fileName)

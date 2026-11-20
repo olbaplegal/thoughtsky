@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/configuracoes/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -351,11 +351,12 @@ T13 → T14 → T15 → T16
 **Requirement**: PRIV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI (relógio injetável): com 1 minuto, sair e reabrir antes do prazo não pede autenticação e depois pede — no editor, na nota da lixeira e pela busca (L-008/L-011); "Imediatamente" igual ao atual
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI (relógio injetável): com 1 minuto, sair e reabrir antes do prazo não pede autenticação e depois pede — no editor, na nota da lixeira e pela busca (L-008/L-011); "Imediatamente" igual ao atual
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
+**Status**: ✅ Complete
 **Commit**: `feat(platform): aplicar o tempo de rebloqueio nas telas`
 
 ---

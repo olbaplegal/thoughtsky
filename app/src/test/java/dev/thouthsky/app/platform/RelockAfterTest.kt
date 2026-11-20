@@ -87,6 +87,19 @@ class RelockAfterTest {
         assertFalse(session.isUnlocked("Segredo.md"))
     }
 
+    // PRIV-01 AC 3: sair da nota e depois o app ir para segundo plano não recomeça o tempo
+    @Test
+    fun backgroundAfterLeavingKeepsCountingFromLeaving() {
+        session.lockAllOnStop(process.lifecycle)
+        session.unlock("Segredo.md")
+        session.left()
+        now += 30_000
+        goToBackground()
+        comeBack()
+        now += 30_000
+        assertFalse(session.isUnlocked("Segredo.md"))
+    }
+
     // PRIV-01 AC 3: os outros tempos (5 e 15 minutos)
     @Test
     fun fiveAndFifteenMinutesUseTheirTimes() {

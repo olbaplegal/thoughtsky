@@ -49,7 +49,7 @@ const val TRASH_LIST_TAG = "trash_list"
 /**
  * Notes in `.lixeira/`, with "Esvaziar lixeira" (confirmed) and the night sky when empty.
  * A locked note (keyed `.lixeira/<name>` in [meta]) shows the lock and "Nota bloqueada", and
- * opens only after biometrics/PIN, which unlocks it in [lockSession].
+ * opens only after biometrics/PIN (unless still unlocked in [lockSession]), which unlocks it there.
  */
 @Composable
 fun TrashScreen(
@@ -68,7 +68,8 @@ fun TrashScreen(
     val scope = rememberCoroutineScope()
     fun open(fileName: String) {
         val key = TRASH_PREFIX + fileName
-        if (!meta.isLocked(key)) return onOpenNote(fileName)
+        // Still unlocked in this session (left less than the chosen time ago): no new prompt.
+        if (!meta.isLocked(key) || lockSession.isUnlocked(key)) return onOpenNote(fileName)
         scope.launch {
             if (!authenticator.canAuthenticate()) {
                 snackbarHostState.showSnackbar(NO_CREDENTIAL_MESSAGE)

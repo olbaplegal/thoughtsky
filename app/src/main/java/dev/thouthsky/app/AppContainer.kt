@@ -1,6 +1,7 @@
 package dev.thouthsky.app
 
 import android.app.Application
+import android.os.SystemClock
 import android.os.Environment
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
@@ -31,6 +32,8 @@ class AppContainer(
     val searchDispatcher: CoroutineDispatcher = Dispatchers.Default,
     /** The device preferences file (outside the notes folder). */
     settingsFile: File,
+    /** Monotonic clock (ms) that counts the time to lock notes again. */
+    clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     private val store = NoteFileStore(root)
     val repository = NoteRepository(store, ioDispatcher)
@@ -38,8 +41,9 @@ class AppContainer(
     /** The user's preferences; read once here so the first frame already uses them. */
     val settingsStore = SettingsStore(settingsFile, CoroutineScope(ioDispatcher + SupervisorJob()))
 
-    /** Locked notes unlocked right now. */
-    val lockSession = LockSession().apply { lockAllOnStop(processLifecycle) }
+    /** Locked notes unlocked right now; they lock again after the time chosen in Privacidade (read live). */
+    val lockSession = LockSession(clock, relockAfter = { settingsStore.settings.value.relockAfter })
+        .apply { lockAllOnStop(processLifecycle) }
 
     /** Biometric/PIN prompt; set by the activity that can show it (guarded by [lockSession]). */
     var authenticator: Authenticator = NoAuthenticator

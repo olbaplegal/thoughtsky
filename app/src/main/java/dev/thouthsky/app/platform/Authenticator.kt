@@ -117,7 +117,9 @@ class LockSession(
 
     private fun left(at: Long?) {
         if (relockAfter() == RelockAfter.IMMEDIATELY) return lockAll()
-        if (unlocked.isNotEmpty()) leftAt = at ?: clock()
+        // Already counting (left the note, then the app went to the background): the time keeps
+        // counting from the first departure, since no note has been shown again since then.
+        if (unlocked.isNotEmpty() && leftAt == null) leftAt = at ?: clock()
     }
 
     /** Locks everything whenever [lifecycle] stops (for the process: the app went to the background). */
