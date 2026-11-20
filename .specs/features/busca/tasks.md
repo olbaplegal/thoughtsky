@@ -79,12 +79,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-02, SRCH-07
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: palavras dobradas; `#tag` vai para tags; os 4 `@` (com acento/maiúscula) viram escopos; `@outro` vira palavra; espaços extras; vazio
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: palavras dobradas; `#tag` vai para tags; os 4 `@` (com acento/maiúscula) viram escopos; `@outro` vira palavra; espaços extras; vazio
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): interpretar a consulta da busca`
+**Status**: ✅ Complete
 
 ---
 
