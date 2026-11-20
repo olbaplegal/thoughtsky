@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -60,9 +59,9 @@ fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit, mor
                 .testTag(EDITOR_PILL_TAG),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PillHalf(ThouthskyIcons.Info, "Informações", RoundedCornerShape(topStart = PILL_RADIUS, bottomStart = PILL_RADIUS), onInfo)
+            PillHalf(ThouthskyIcons.Info, "Informações", onInfo)
             Box {
-                PillHalf(ThouthskyIcons.More, "Mais opções", RoundedCornerShape(topEnd = PILL_RADIUS, bottomEnd = PILL_RADIUS), onMore)
+                PillHalf(ThouthskyIcons.More, "Mais opções", onMore)
                 moreMenu()
             }
         }
@@ -73,19 +72,26 @@ const val EDITOR_PILL_TAG = "editor_pill"
 private val PILL_HEIGHT = 44.dp
 private val PILL_RADIUS = 22.dp
 
+/** Radius of the circular touch effect of (i) and ⋮: fits inside the 44 dp pill. */
+private val PILL_RIPPLE_RADIUS = 20.dp
+
 /**
- * One half of the (i) ⋮ pill: the whole half is the touch target, and the bounded ripple is
- * clipped to [shape] (rounded on the pill's outer side, square in the middle), so the touch
- * effect never leaks out of the pill on any device.
+ * One half of the (i) ⋮ pill: the whole half is the touch target. The touch effect is a circle of
+ * fixed radius ([PILL_RIPPLE_RADIUS]) centered on the icon, the same on every device; it fits the
+ * pill's height and the pill itself is clipped, so it never leaks out.
  */
 @Composable
-private fun PillHalf(icon: ImageVector, description: String, shape: Shape, onClick: () -> Unit) {
+private fun PillHalf(icon: ImageVector, description: String, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier
             .size(width = 48.dp, height = PILL_HEIGHT)
-            .clip(shape)
-            .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick)
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(bounded = false, radius = PILL_RIPPLE_RADIUS),
+                role = Role.Button,
+                onClick = onClick,
+            )
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
