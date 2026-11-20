@@ -275,11 +275,12 @@ T13 → T14 → T15 → T16
 **Requirement**: PRIV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: 4 opções na ordem; "Imediatamente" marcada por padrão; escolher grava
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de UI: 4 opções na ordem; "Imediatamente" marcada por padrão; escolher grava
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
+**Status**: ✅ Complete
 **Commit**: `feat(ui): configurações de privacidade`
 
 ---

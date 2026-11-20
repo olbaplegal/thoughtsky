@@ -20,6 +20,7 @@ import dev.thouthsky.app.MainActivity
 import dev.thouthsky.app.ThouthskyApplication
 import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
+import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
@@ -118,6 +119,22 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Temas")
         rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.ARDOSIA)))).performScrollTo().assertIsSelected()
         rule.onNode(moon and hasAnyAncestor(hasTestTag(themeCardTag(ThemeId.NOITE)))).performScrollTo().assertIsNotSelected()
+        assertEquals(expected, stored)
+    }
+
+    // CFG-02 AC 6 + PRIV-01: o tempo escolhido continua marcado depois de recriar a activity
+    @Test
+    fun privacyChoiceSurvivesRecreation() {
+        open(SettingsSection.PRIVACY)
+        rule.onNodeWithText("5 minutos").performScrollTo().performClick()
+        val expected = Settings(relockAfter = RelockAfter.FIVE_MINUTES)
+        assertStored(expected)
+
+        recreate()
+
+        rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Privacidade")
+        rule.onNodeWithText("5 minutos").performScrollTo().assertIsSelected()
+        rule.onNodeWithText("Imediatamente").performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 }

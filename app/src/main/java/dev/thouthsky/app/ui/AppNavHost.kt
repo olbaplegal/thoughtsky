@@ -25,7 +25,7 @@ import dev.thouthsky.app.ui.notes.NotesScreen
 import dev.thouthsky.app.ui.notes.NotesViewModel
 import dev.thouthsky.app.ui.search.SearchScreen
 import dev.thouthsky.app.ui.settings.GeneralSettingsScreen
-import dev.thouthsky.app.ui.settings.SettingsScaffold
+import dev.thouthsky.app.ui.settings.PrivacyScreen
 import dev.thouthsky.app.ui.settings.SettingsScreen
 import dev.thouthsky.app.ui.settings.SettingsSection
 import dev.thouthsky.app.ui.settings.ThemesScreen
@@ -117,16 +117,15 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         }
         SettingsSection.entries.forEach { section ->
             composable(Routes.settings(section)) {
-                val onBack = { navController.popBackStack(); Unit }
-                val onClose = { navController.popBackStack(Routes.NOTES, inclusive = false); Unit }
+                val onBack: () -> Unit = { navController.popBackStack() }
+                val onClose: () -> Unit = { navController.popBackStack(Routes.NOTES, inclusive = false) }
                 val settings = LocalSettings.current
                 val onUpdate: ((Settings) -> Settings) -> Unit = { change -> scope.launch { container.settingsStore.update(change) } }
                 when (section) {
                     SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.TYPOGRAPHY -> TypographyScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.PRIVACY ->
-                        SettingsScaffold(section.title, onBack, onClose) {}
+                    SettingsSection.PRIVACY -> PrivacyScreen(settings, onUpdate, onBack, onClose)
                 }
             }
         }
