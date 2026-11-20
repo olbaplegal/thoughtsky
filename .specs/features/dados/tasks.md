@@ -136,12 +136,13 @@ T5 → T6 → T7 → T8
 **Requirement**: BKP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: ⋮ › "Fazer backup de todas as notas" pede `Thouthsky-backup-AAAA-MM-DD.zip` (relógio fixo) e `application/zip`; grava o zip; "Backup concluído"; cancelar sem mensagem; falha "Não foi possível fazer o backup."
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: ⋮ › "Fazer backup de todas as notas" pede `Thouthsky-backup-AAAA-MM-DD.zip` (relógio fixo) e `application/zip`; grava o zip; "Backup concluído"; cancelar sem mensagem; falha "Não foi possível fazer o backup."
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
 **Commit**: `feat(ui): fazer backup pelo menu da gaveta`
+**Status**: ✅ Complete
 
 ---
 

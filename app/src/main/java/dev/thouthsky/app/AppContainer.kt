@@ -3,6 +3,7 @@ package dev.thouthsky.app
 import android.app.Application
 import android.os.SystemClock
 import android.os.Environment
+import dev.thouthsky.app.data.BackupService
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.data.SettingsStore
@@ -12,9 +13,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import dev.thouthsky.app.platform.AndroidStoragePermission
 import dev.thouthsky.app.platform.Authenticator
-import dev.thouthsky.app.platform.ComingSoonDataActions
 import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.platform.DocumentCreator
+import dev.thouthsky.app.platform.DocumentPicker
+import dev.thouthsky.app.platform.NoDocumentPicker
+import dev.thouthsky.app.platform.RealDataActions
 import dev.thouthsky.app.platform.NoDocumentCreator
 import dev.thouthsky.app.platform.A4PdfWriter
 import dev.thouthsky.app.platform.PdfWriter
@@ -27,6 +30,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** Manual dependency injection: one instance per app, created by [ThouthskyApplication]. */
@@ -65,12 +70,24 @@ class AppContainer(
     /** "Salvar como" of the exports; set by the activity that can show it. */
     var documentCreator: DocumentCreator = NoDocumentCreator
 
-    /** Backup, restore and import of the drawer ⋮ menu; the `dados` feature replaces the default. */
-    var dataActions: DataActions = ComingSoonDataActions
+    /** File picker of restore and import; set by the activity that can show it. */
+    var documentPicker: DocumentPicker = NoDocumentPicker
 
-    /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com"). */
+    /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com") and of the backup's name. */
     var wallClock: () -> Long = System::currentTimeMillis
     var zone: () -> ZoneId = ZoneId::systemDefault
+
+    /** Runs the data flows; it outlives the screens (main thread, the I/O moves to [ioDispatcher]). */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Backup, restore and import of the drawer ⋮ menu (feature `dados`). */
+    var dataActions: DataActions = RealDataActions(
+        appScope,
+        ioDispatcher,
+        creator = { documentCreator },
+        backupService = BackupService(root),
+        today = { LocalDate.ofInstant(Instant.ofEpochMilli(wallClock()), zone()) },
+    )
 
     /** Draws the PDF exports (A4 with Android's PdfDocument). */
     var pdfWriter: PdfWriter = A4PdfWriter

@@ -32,14 +32,14 @@ object NoDocumentCreator : DocumentCreator {
 }
 
 /**
- * [DocumentCreator] backed by [ActivityResultContracts.CreateDocument] (one launcher per export mime).
+ * [DocumentCreator] backed by [ActivityResultContracts.CreateDocument] (one launcher per export mime and the backup's).
  * Build it in the activity's `onCreate`, before it starts. A result that arrives after the
  * activity was recreated has no one waiting for it and is ignored.
  */
 class ActivityDocumentCreator(private val activity: ComponentActivity) : DocumentCreator {
     private var pending: CompletableDeferred<Uri?>? = null
-    private val launchers = ExportFormat.entries.associate { format ->
-        format.mime to activity.registerForActivityResult(ActivityResultContracts.CreateDocument(format.mime)) { uri ->
+    private val launchers = (ExportFormat.entries.map { it.mime } + BACKUP_MIME).associateWith { mime ->
+        activity.registerForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
             pending?.complete(uri)
             pending = null
         }
