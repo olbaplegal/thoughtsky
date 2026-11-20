@@ -11,6 +11,15 @@ fun titleOf(text: String): String {
     return line.trimStart('#', ' ', '\t').trimEnd().ifEmpty { UNTITLED }
 }
 
+/**
+ * True when [text] is blank or only a title marker `#` with spaces around it (a new note started
+ * with "Título 1" and left without typing): such a note is not kept. `#tag` or `# a` is content.
+ */
+fun isBlankNote(text: String): Boolean {
+    val content = text.trim()
+    return content.isEmpty() || content == "#"
+}
+
 /** File-system-safe name (without extension) for a [title]; [UNTITLED] if nothing is left. */
 fun baseFileName(title: String): String =
     title.replace(FORBIDDEN_CHARS, "-")

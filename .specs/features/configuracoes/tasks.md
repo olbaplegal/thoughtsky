@@ -161,11 +161,12 @@ T13 → T14 → T15 → T16
 **Requirement**: GER-02, GER-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: "# " e "#" e "  #  " são vazias (repositório não deixa arquivo); "# a" não é; `#tag` não é; ISO `2026-11-19` no fuso dado; não-ISO igual ao atual
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: "# " e "#" e "  #  " são vazias (repositório não deixa arquivo); "# a" não é; `#tag` não é; ISO `2026-11-19` no fuso dado; não-ISO igual ao atual
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(domain): nota só com título vazio e data iso`
 
 ---

@@ -60,4 +60,35 @@ class RelativeDateTest {
 
     @Test
     fun anotherYearShowsTheYear() = assertEquals("15 dez 2025", rel(at(2025, 12, 15, 9, 0)))
+
+    // GER-05 AC 7: com "Usar datas ISO 8601", a data de modificação vira AAAA-MM-DD
+
+    @Test
+    fun isoShowsTheModificationDay() =
+        assertEquals("2026-11-17", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = true))
+
+    @Test
+    fun isoIsUsedEvenForRecentChanges() =
+        assertEquals("2026-11-18", listDate(now - 30_000, now, zone, iso = true))
+
+    @Test
+    fun isoPadsMonthAndDay() =
+        assertEquals("2025-03-05", listDate(at(2025, 3, 5, 9, 0), now, zone, iso = true))
+
+    // O dia é o do fuso dado: 23:30 UTC de 18/11 já é 19/11 em UTC+3
+    @Test
+    fun isoUsesTheGivenZone() {
+        val time = at(2026, 11, 18, 23, 30)
+        assertEquals("2026-11-18", listDate(time, now, zone, iso = true))
+        assertEquals("2026-11-19", listDate(time, now, ZoneOffset.ofHours(3), iso = true))
+    }
+
+    // Desligado: igual à data relativa de hoje
+    @Test
+    fun notIsoIsTheRelativeDate() {
+        for (time in listOf(now - 30_000, at(2026, 11, 18, 12, 0), at(2026, 11, 17, 23, 30), at(2025, 12, 15, 9, 0))) {
+            assertEquals(relativeDate(time, now, zone), listDate(time, now, zone, iso = false))
+        }
+        assertEquals("Ontem", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = false))
+    }
 }

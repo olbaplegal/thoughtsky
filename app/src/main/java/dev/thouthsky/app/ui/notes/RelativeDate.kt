@@ -26,5 +26,9 @@ fun relativeDate(modifiedAt: Long, now: Long, zone: ZoneId = ZoneId.systemDefaul
     }
 }
 
+/** Modification date for the list: ISO 8601 (`2026-11-19`, in [zone]) when [iso], else [relativeDate]. */
+fun listDate(modifiedAt: Long, now: Long, zone: ZoneId = ZoneId.systemDefault(), iso: Boolean): String =
+    if (iso) Instant.ofEpochMilli(modifiedAt).atZone(zone).toLocalDate().toString() else relativeDate(modifiedAt, now, zone)
+
 private fun LocalDate.short(withYear: Boolean) =
     "$dayOfMonth ${MONTHS[monthValue - 1]}" + if (withYear) " $year" else ""

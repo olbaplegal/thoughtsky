@@ -4,6 +4,7 @@ import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.baseFileName
+import dev.thouthsky.app.domain.isBlankNote
 import dev.thouthsky.app.domain.titleOf
 import dev.thouthsky.app.domain.uniqueFileName
 import kotlinx.coroutines.CoroutineDispatcher
@@ -46,13 +47,13 @@ class NoteRepository(
 
     /**
      * Writes [text] to the file named after its title, renaming [currentFileName] when the title
-     * changed. Returns the final file name, or null when [text] is blank (then [currentFileName]
+     * changed. Returns the final file name, or null when [text] is blank ([isBlankNote]: then [currentFileName]
      * is deleted along with its pinned/locked record). Skips the write when name and content are
      * unchanged.
      * @throws java.io.IOException when the file cannot be written.
      */
     suspend fun save(currentFileName: String?, text: String): String? = locked {
-        if (text.isBlank()) {
+        if (isBlankNote(text)) {
             currentFileName?.let { name ->
                 store.delete(name)
                 updateMeta { it.removed(name) }

@@ -468,4 +468,33 @@ class NoteRepositoryTest {
         assertEquals(false, metaFile.exists())
         assertEquals(NoteMeta(), repo.meta.value)
     }
+
+    // GER-02 AC 5: sair de uma nota nova que só tem "# " não deixa arquivo
+    @Test
+    fun newNoteWithOnlyTheTitleMarkerLeavesNoFile() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        assertNull(repo.save(null, "# "))
+        assertNull(repo.save(null, "  #  "))
+        assertEquals(emptyList<String>(), mdNames())
+    }
+
+    // GER-02 AC 5: apagar o texto até sobrar "# " apaga o arquivo da nota
+    @Test
+    fun noteEditedDownToTheTitleMarkerIsDeleted() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        val name = repo.save(null, "# Ideia")
+        assertNull(repo.save(name, "#"))
+        assertEquals(emptyList<String>(), mdNames())
+        assertEquals(emptyList<String>(), repo.notes.value.map { it.fileName })
+    }
+
+    // "# a" e "#tag" são conteúdo: ficam gravados
+    @Test
+    fun titleWithTextOrATagIsKept() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        assertEquals("a.md", repo.save(null, "# a"))
+        assertEquals("tag.md", repo.save(null, "#tag"))
+        assertEquals(listOf("a.md", "tag.md"), mdNames())
+        assertEquals("#tag", fileText("tag.md"))
+    }
 }

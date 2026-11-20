@@ -1,6 +1,8 @@
 package dev.thouthsky.app.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileNamesTest {
@@ -80,5 +82,40 @@ class FileNamesTest {
     fun collisionIgnoresCase() {
         assertEquals("Nota 2.md", uniqueFileName("Nota", setOf("NOTA.md"), current = null))
         assertEquals("nota.md", uniqueFileName("nota", setOf("Nota.md"), current = "Nota.md"))
+    }
+
+    // isBlankNote (GER-02 AC 5: nota nova que só tem "# " é vazia)
+
+    @Test
+    fun onlyTheTitleMarkerIsBlank() {
+        assertTrue(isBlankNote("# "))
+        assertTrue(isBlankNote("#"))
+        assertTrue(isBlankNote("  #  "))
+        assertTrue(isBlankNote("# \n\n"))
+    }
+
+    @Test
+    fun blankTextIsStillBlank() {
+        assertTrue(isBlankNote(""))
+        assertTrue(isBlankNote("  \n "))
+    }
+
+    @Test
+    fun titleWithTextIsNotBlank() {
+        assertFalse(isBlankNote("# a"))
+        assertFalse(isBlankNote("a"))
+    }
+
+    // Uma tag sozinha é conteúdo
+    @Test
+    fun tagIsNotBlank() {
+        assertFalse(isBlankNote("#tag"))
+        assertFalse(isBlankNote("  #ideias  "))
+    }
+
+    @Test
+    fun twoMarkersAreNotTheEmptyTitle() {
+        assertFalse(isBlankNote("##"))
+        assertFalse(isBlankNote("# #"))
     }
 }
