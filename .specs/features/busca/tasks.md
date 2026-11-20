@@ -117,12 +117,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Requirement**: SRCH-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: trecho começa ≤30 chars antes da 1ª ocorrência em início de palavra com "…"; sem markdown; só no título → `previewOf` sem ranges; todas as ocorrências destacadas (título e trecho); ranges corretos com acento no original; bloqueada → trecho vazio
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: trecho começa ≤30 chars antes da 1ª ocorrência em início de palavra com "…"; sem markdown; só no título → `previewOf` sem ranges; todas as ocorrências destacadas (título e trecho); ranges corretos com acento no original; bloqueada → trecho vazio
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(domain): trecho e destaques dos resultados`
+**Status**: ✅ Complete
 
 ---
 
