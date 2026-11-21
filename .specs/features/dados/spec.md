@@ -33,6 +33,7 @@ O usuário quer, como no Bear (`~/dmp/desing-bear2`, fotos 6, 7 e 9), fazer back
 | Zip inválido | "Este arquivo não é um backup do Thouthsky." e nada muda | Erro claro | n |
 | Importar notas | Abre o seletor do Android com várias seleções (`.md` e `.txt`); cada arquivo vira uma nota na pasta com o nome pela regra do título; ao terminar mostra "N notas importadas" | Igual ao Bear | n |
 | Singular nas mensagens de importação | "1 nota importada" e "1 nota importada, 1 com erro" quando o número é 1; plural nos demais casos ("2 notas importadas", "0 notas importadas, 2 com erro") | Português correto | y |
+| Marcas de um backup com `.thouthsky.json` inválido | O app não consegue saber quais notas estavam bloqueadas, então toda nota que o restaurar grava entra bloqueada; as notas já existentes e as marcas atuais não mudam | Nenhuma nota bloqueada pode aparecer desbloqueada; o usuário desbloqueia as que quiser | n |
 | Tipos aceitos ao restaurar | O seletor oferece arquivos `application/zip`, `application/x-zip-compressed` e `application/octet-stream`, porque alguns apps marcam o zip com esses tipos | Garantir que o backup apareça no seletor | y |
 | Opções de importação | Tela Configurações › Importação com "Usar nome do arquivo como título" (padrão desligada: quando ligada, o nome do arquivo sem extensão entra como primeira linha `# Nome`, salvo se a primeira linha já for igual) e "Evitar etiquetas involuntárias" (padrão desligada: quando ligada, todo `#` que formaria uma tag no texto importado vira `\#`, e o app passa a não reconhecer `\#palavra` como tag), mais o atalho "Importar notas" | desing-bear2 foto 9; "Usar primeira linha como título" não entra porque no Thouthsky o título já é sempre a primeira linha | n |
 | Tela Avançado | Configurações › Avançado com "Compartilhar dados do aplicativo" (envia pelo compartilhamento do Android um `thouthsky-configuracoes.json` com todas as opções) e "Excluir dados do aplicativo" (com confirmação, volta todas as configurações ao padrão; não toca em notas, lixeira nem `.thouthsky.json`) | Avançado parcial escolhido pelo usuário | n |
@@ -125,6 +126,7 @@ O usuário quer, como no Bear (`~/dmp/desing-bear2`, fotos 6, 7 e 9), fazer back
 - IF o zip tem caminhos fora da pasta (ex.: `../x.md`) THEN o app SHALL ignorar esses itens (proteção contra zip malicioso).
 - IF um arquivo importado não é UTF-8 válido THEN o app SHALL importá-lo trocando os bytes inválidos por `�`, como na leitura normal.
 - WHEN o mesmo arquivo é importado duas vezes THEN a segunda SHALL entrar com ` 2`.
+- IF a gravação das marcas falha ou o `.thouthsky.json` do backup é inválido THEN nenhuma nota bloqueada no backup SHALL aparecer desbloqueada no app.
 - WHEN o mesmo backup é restaurado mais de uma vez THEN o app SHALL não criar cópias novas: uma nota do backup é ignorada se já existir nota com o mesmo conteúdo com o mesmo nome ou com o nome seguido de ` 2`, ` 3`… (restaurar é idempotente).
 
 ---

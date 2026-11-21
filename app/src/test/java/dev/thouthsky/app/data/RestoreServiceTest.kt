@@ -275,6 +275,79 @@ class RestoreServiceTest {
         assertEquals(listOf("A.md", "Antiga.md", "B.md"), repo.notes.value.map { it.fileName }.sorted())
     }
 
+    // BKP-02 edge case: a gravação das marcas falha → nenhuma nota bloqueada no backup aparece desbloqueada
+    @Test
+    fun failingMarksWriteRestoresNoNote() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Antiga.md", "Antiga\nfica")
+        MetaStore(root).write(NoteMeta(pinned = setOf("Antiga.md")))
+        // .thouthsky.json cannot be written: its temporary file's path is taken by a folder
+        File(root, ".thouthsky.json.tmp").mkdirs()
+        val backup = zip(
+            "Segredo.md" to utf8("Segredo\nprivado"),
+            "Livre.md" to utf8("Livre"),
+            ".thouthsky.json" to metaJson(NoteMeta(locked = setOf("Segredo.md"))),
+        )
+
+        val result = RestoreService(repo, store).restore(ByteArrayInputStream(backup))
+
+        assertEquals(RestoreResult.FAILED, result)
+        assertFalse(File(root, "Segredo.md").exists())
+        assertFalse(File(root, "Livre.md").exists())
+        assertEquals(listOf("Antiga.md"), repo.notes.value.map { it.fileName })
+        assertEquals(NoteMeta(pinned = setOf("Antiga.md")), MetaStore(root).read())
+    }
+
+    // BKP-02 edge case: a cópia falha no meio → as notas bloqueadas já copiadas ficam bloqueadas, sem marcas soltas
+    @Test
+    fun failureMidwayKeepsCopiedLockedNotesLocked() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B\natual")
+        File(root, "B 2.md.tmp").mkdirs()
+        val backup = zip(
+            "A.md" to utf8("A"),
+            "B.md" to utf8("B\nbackup"),
+            ".thouthsky.json" to metaJson(NoteMeta(locked = setOf("A.md", "B.md"))),
+        )
+
+        val result = RestoreService(repo, store).restore(ByteArrayInputStream(backup))
+
+        assertEquals(RestoreResult.FAILED, result)
+        assertArrayEquals(utf8("A"), bytesOf("A.md"))
+        assertEquals(NoteMeta(locked = setOf("A.md")), MetaStore(root).read())
+        assertEquals(setOf("A.md"), repo.meta.value.locked)
+    }
+
+    // BKP-02 edge case: .thouthsky.json do backup inválido → as notas gravadas entram bloqueadas; as marcas atuais ficam
+    @Test
+    fun invalidBackupMarksLockEveryWrittenNote() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Plano.md", "Plano\natual")
+        put("Igual.md", "Igual")
+        MetaStore(root).write(NoteMeta(pinned = setOf("Plano.md"), archived = setOf("Igual.md")))
+        val backup = zip(
+            "Segredo.md" to utf8("Segredo\nprivado"),
+            "Plano.md" to utf8("Plano\nbackup"),
+            "Igual.md" to utf8("Igual"),
+            ".lixeira/Velha.md" to utf8("Velha"),
+            ".thouthsky.json" to utf8("{ isto não é json"),
+        )
+
+        val result = RestoreService(repo, store).restore(ByteArrayInputStream(backup))
+
+        assertEquals(RestoreResult.RESTORED, result)
+        assertArrayEquals(utf8("Segredo\nprivado"), bytesOf("Segredo.md"))
+        assertArrayEquals(utf8("Plano\nbackup"), bytesOf("Plano 2.md"))
+        assertArrayEquals(utf8("Velha"), bytesOf(".lixeira/Velha.md"))
+        val expected = NoteMeta(
+            pinned = setOf("Plano.md"),
+            locked = setOf("Segredo.md", "Plano 2.md", ".lixeira/Velha.md"),
+            archived = setOf("Igual.md"),
+        )
+        assertEquals(expected, MetaStore(root).read())
+        assertEquals(expected, repo.meta.value)
+    }
+
     // BKP-01 + BKP-02: backup → pasta nova → restaurar reproduz a pasta (bytes, inclusive o .thouthsky.json)
     @Test
     fun backupThenRestoreReproducesTheFolder() = runTest {

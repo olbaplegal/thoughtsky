@@ -90,49 +90,91 @@ class RestoreService(
     private fun isNoteName(name: String) =
         name.endsWith(EXTENSION) && name.length > EXTENSION.length && '/' !in name && '\\' !in name
 
+    /**
+     * Plans every final name first, writes the marks, then the notes, so a failed marks write leaves the
+     * folder as it was and no note locked in the backup is ever shown unlocked.
+     */
     private fun copy(backup: Backup) {
         store.ensureRoot()
         val finalNames = mutableMapOf<String, String>()
-        for ((name, bytes) in backup.notes) {
-            finalNames[name] = place(name, bytes, store.noteNames(), "")
-        }
-        for ((name, bytes) in backup.trash) {
-            finalNames[TRASH_PREFIX + name] = TRASH_PREFIX + place(name, bytes, store.trashNames(), TRASH_PREFIX)
-        }
-        val marks = backup.meta?.let(::marksOf) ?: return
-        val restored = marks.filterNames { it in finalNames }.let { m ->
-            NoteMeta(
-                pinned = m.pinned.mapTo(mutableSetOf()) { finalNames.getValue(it) },
-                locked = m.locked.mapTo(mutableSetOf()) { finalNames.getValue(it) },
-                archived = m.archived.mapTo(mutableSetOf()) { finalNames.getValue(it) },
-            )
-        }
+        val writes = linkedMapOf<String, ByteArray>()
+        plan(backup.notes, store.noteNames().toMutableSet(), "", finalNames, writes)
+        plan(backup.trash, store.trashNames().toMutableSet(), TRASH_PREFIX, finalNames, writes)
+        val restored = backup.meta?.let { meta ->
+            // An unreadable `.thouthsky.json` cannot say which notes were locked, so every written note is locked.
+            val marks = marksOf(meta) ?: return@let NoteMeta(locked = writes.keys.toSet())
+            marks.filterNames { it in finalNames }.let { m ->
+                NoteMeta(
+                    pinned = m.pinned.mapTo(mutableSetOf()) { finalNames.getValue(it) },
+                    locked = m.locked.mapTo(mutableSetOf()) { finalNames.getValue(it) },
+                    archived = m.archived.mapTo(mutableSetOf()) { finalNames.getValue(it) },
+                )
+            }
+        } ?: NoteMeta()
         val current = metaStore.read()
-        val merged = NoteMeta(current.pinned + restored.pinned, current.locked + restored.locked, current.archived + restored.archived)
+        val merged = merge(current, restored)
         if (merged != current) metaStore.write(merged)
+        val written = mutableSetOf<String>()
+        try {
+            for ((path, bytes) in writes) {
+                store.writeBytes(path, bytes)
+                written += path
+            }
+        } catch (e: IOException) {
+            // Drops the marks of the notes that were not written, so no stray mark waits for a later note of that name.
+            val kept = merge(current, restored.filterNames { it !in writes || it in written })
+            if (kept != merged) {
+                try {
+                    metaStore.write(kept)
+                } catch (ignored: IOException) {
+                    // The lists only show marks of existing notes, so a stray mark stays harmless until then.
+                }
+            }
+            throw e
+        }
+    }
+
+    private fun merge(a: NoteMeta, b: NoteMeta) = NoteMeta(a.pinned + b.pinned, a.locked + b.locked, a.archived + b.archived)
+
+    /**
+     * Records in [finalNames] the final name of each of [entries] (in the folder [dir], `""` or `.lixeira/`) and
+     * in [writes] the ones to write; [taken] holds the names already there and grows with the planned ones.
+     */
+    private fun plan(
+        entries: Map<String, ByteArray>,
+        taken: MutableSet<String>,
+        dir: String,
+        finalNames: MutableMap<String, String>,
+        writes: MutableMap<String, ByteArray>,
+    ) {
+        for ((name, bytes) in entries) {
+            val existing = sameIn(name, bytes, taken, dir)
+            val target = existing ?: uniqueFileName(name.removeSuffix(EXTENSION), taken, null)
+            if (existing == null) {
+                taken += target
+                writes[dir + target] = bytes
+            }
+            finalNames[dir + name] = dir + target
+        }
     }
 
     /**
-     * Writes [bytes] as [name] in the folder [dir] (`""` or `.lixeira/`) unless the same bytes are already there
-     * as [name] or as one of its ` 2`, ` 3`… copies, so restoring the same backup again adds nothing; returns the final name.
+     * The name under which [bytes] are already in [dir], as [name] or as one of its ` 2`, ` 3`… copies, so
+     * restoring the same backup again adds nothing; null when they are not there.
      */
-    private fun place(name: String, bytes: ByteArray, taken: Set<String>, dir: String): String {
+    private fun sameIn(name: String, bytes: ByteArray, taken: Set<String>, dir: String): String? {
         val base = name.removeSuffix(EXTENSION)
         val copy = Regex(Regex.escape(base) + "( [2-9]|( [1-9][0-9]+))?" + Regex.escape(EXTENSION), RegexOption.IGNORE_CASE)
-        val same = taken.filter { copy.matches(it) }.sortedBy { it.length }
+        return taken.filter { copy.matches(it) }.sortedBy { it.length }
             .firstOrNull { store.readBytes(dir + it)?.contentEquals(bytes) == true }
-        if (same != null) return same
-        val target = uniqueFileName(base, taken, null)
-        store.writeBytes(dir + target, bytes)
-        return target
     }
 
-    /** The marks of the backup; none when its `.thouthsky.json` is not valid. */
-    private fun marksOf(bytes: ByteArray): NoteMeta = try {
+    /** The marks of the backup; null when its `.thouthsky.json` is not valid. */
+    private fun marksOf(bytes: ByteArray): NoteMeta? = try {
         decodeMeta(String(bytes, Charsets.UTF_8))
     } catch (e: SerializationException) {
-        NoteMeta()
+        null
     } catch (e: IllegalArgumentException) {
-        NoteMeta()
+        null
     }
 }
