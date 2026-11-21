@@ -1,11 +1,5 @@
 package dev.thouthsky.app.ui.notes
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -33,14 +27,10 @@ import dev.thouthsky.app.ui.authenticateToUnlock
 import dev.thouthsky.app.ui.openWithUnlock
 import dev.thouthsky.app.ui.LocalSettings
 import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -120,8 +110,6 @@ const val EDITOR_RESULT_KEY = "editor_result"
 
 /** What the editor did before going back to the list, which then offers "Desfazer". */
 enum class EditorResult { TRASHED, ARCHIVED }
-
-private val SWIPE_ACTION_WIDTH = 74.dp
 
 /** Note list of the current selection, newest first, with the tag drawer and the new note button. */
 @Composable
@@ -306,13 +294,12 @@ fun NotesScreen(
                         val locked = state.meta.isLocked(note.fileName)
                         var menuOpen by remember { mutableStateOf(false) }
                         Box {
-                            SwipeActions(pinned, onPin = { onTogglePin(note.fileName) }, onTrash = { trash(note.fileName) }) {
-                                NoteItem(
-                                    note, now, pinned, locked,
-                                    onClick = { open(note.fileName) },
-                                    onLongClick = { menuOpen = true },
-                                )
-                            }
+                            // SEL-04: swiping a note does nothing.
+                            NoteItem(
+                                note, now, pinned, locked,
+                                onClick = { open(note.fileName) },
+                                onLongClick = { menuOpen = true },
+                            )
                             NoteActionsMenu(
                                 expanded = menuOpen,
                                 pinned = pinned,
@@ -436,74 +423,6 @@ fun CircleIconButton(
         colors = IconButtonDefaults.iconButtonColors(containerColor = containerColor, contentColor = colors.text),
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(20.dp))
-    }
-}
-
-/**
- * Swiping the item to the left reveals [Fixar | Lixeira]; releasing past half of them keeps them
- * open. "Fixar" reads "Desafixar" on a pinned note; tapping it closes the row again.
- * SPEC_DEVIATION: the design names SwipeToDismissBox; a reveal (swipe, then tap the trash) is used instead.
- * Reason: LIX-01 AC 1 asks for "desliza … e toca em lixeira", and the approved design shows a revealed button.
- */
-@Composable
-private fun SwipeActions(pinned: Boolean, onPin: () -> Unit, onTrash: () -> Unit, content: @Composable () -> Unit) {
-    val colors = ThouthskyTheme.colors
-    val revealPx = with(LocalDensity.current) { (SWIPE_ACTION_WIDTH * 2).toPx() }
-    val offset = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    Box {
-        if (offset.value < 0f) {
-            Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.End) {
-                SwipeAction(
-                    icon = if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin,
-                    label = if (pinned) "Desafixar" else "Fixar",
-                    background = colors.pinAction,
-                    onClick = {
-                        onPin()
-                        scope.launch { offset.animateTo(0f) }
-                    },
-                )
-                SwipeAction(ThouthskyIcons.Trash, "Lixeira", colors.danger, onTrash, description = "Mover para lixeira")
-            }
-        }
-        Box(
-            Modifier
-                .offset { IntOffset(offset.value.roundToInt(), 0) }
-                .draggable(
-                    orientation = Orientation.Horizontal,
-                    state = rememberDraggableState { delta ->
-                        scope.launch { offset.snapTo((offset.value + delta).coerceIn(-revealPx, 0f)) }
-                    },
-                    onDragStopped = { velocity ->
-                        val open = offset.value < -revealPx / 2 || velocity < -1_000f
-                        offset.animateTo(if (open) -revealPx else 0f)
-                    },
-                ),
-        ) { content() }
-    }
-}
-
-/** One revealed button: icon over a short label, on a full-height colored block. */
-@Composable
-private fun SwipeAction(
-    icon: ImageVector,
-    label: String,
-    background: Color,
-    onClick: () -> Unit,
-    description: String? = null,
-) {
-    Column(
-        Modifier
-            .width(SWIPE_ACTION_WIDTH)
-            .fillMaxHeight()
-            .background(background)
-            .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { if (description != null) contentDescription = description },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        Text(label, fontSize = 12.sp, color = Color.White, modifier = Modifier.padding(top = 4.dp))
     }
 }
 

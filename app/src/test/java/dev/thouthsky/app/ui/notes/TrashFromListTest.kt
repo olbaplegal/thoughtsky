@@ -4,11 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.longClick
 import dev.thouthsky.app.ui.TestApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,8 +22,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 
+/** LIX-01 from the list (SEL-04: no more swiping; the long press reaches the trash). */
 @RunWith(RobolectricTestRunner::class)
-class SwipeToTrashTest {
+class TrashFromListTest {
 
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -39,17 +41,17 @@ class SwipeToTrashTest {
         app.launch()
     }
 
-    private fun swipeAndTapTrash(title: String) {
-        rule.onNode(hasText(title)).performTouchInput { swipeLeft() }
+    private fun trashFromList(title: String) {
+        rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription("Mover para lixeira").performClick()
+        rule.onNodeWithText("Mover para lixeira").performClick()
         rule.waitForIdle()
     }
 
-    // LIX-01 AC 1 + AC 2
+    // LIX-01 AC 1 (SEL-04: pelo toque longo, não por deslizar) + AC 2
     @Test
-    fun swipeAndTrashMovesFileToTrashAndShowsUndoMessage() {
-        swipeAndTapTrash("Ideia")
+    fun trashMovesFileToTrashAndShowsUndoMessage() {
+        trashFromList("Ideia")
 
         assertFalse(File(app.root, "Ideia.md").exists())
         assertEquals("Ideia\nguardar", File(app.trashDir, "Ideia.md").readText())
@@ -61,7 +63,7 @@ class SwipeToTrashTest {
     // LIX-01 AC 3
     @Test
     fun undoPutsFileBackWithSameName() {
-        swipeAndTapTrash("Ideia")
+        trashFromList("Ideia")
         rule.onNodeWithText("Desfazer").performClick()
         rule.waitForIdle()
 
@@ -75,7 +77,7 @@ class SwipeToTrashTest {
     @Test
     fun undoMessageStaysForFourSeconds() {
         rule.mainClock.autoAdvance = false
-        swipeAndTapTrash("Ideia")
+        trashFromList("Ideia")
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNodeWithText("Desfazer").assertIsDisplayed()
 

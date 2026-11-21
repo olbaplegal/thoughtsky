@@ -72,11 +72,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: deslizar para os dois lados não revela botões nem muda nada; testes antigos de deslizar substituídos (listar no relatório)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: deslizar para os dois lados não revela botões nem muda nada; testes antigos de deslizar substituídos (listar no relatório)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): remover ações por deslizar`
 
 ---
