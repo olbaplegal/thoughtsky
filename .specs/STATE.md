@@ -44,11 +44,11 @@
 
 ## Handoff
 
-- **Feature**: editor-categorias (v1.1) (`.specs/features/editor-categorias/`)
-- **Phase / Task**: concluída. T1–T20 e as correções (F0–F5 e o teste S11) foram verificadas (PASS na iteração 3)
-- **Completed**: T1–T20 e todas as correções
+- **Feature**: nenhuma em andamento. Todas as funcionalidades estão concluídas e verificadas (PASS): notas-nucleo, editor-categorias, busca, configuracoes, menu-nota, markdown-vivo, visual-bear, dados, selecao. Também feito o ícone do app (7495c23).
+- **Phase / Task**: concluído. HEAD 68521b4 em main = origin/main; 962 testes; APK debug instalado no celular do usuário (SM-M536B) em 2026-11-21.
+- **Completed**: todas as tarefas de todas as features em `.specs/features/*/tasks.md` (Status: Done)
 - **In-progress** (file:line): none
-- **Next step**: o usuário testa no celular: biometria/PIN (sem loop), rebloqueio em segundo plano, ícones da gaveta comparados com a foto 5, formas e realces
+- **Next step**: o usuário testa no celular a seleção de várias notas (toque longo; barra com seta, Fixar, Lixeira, ⋮; Lixeira com Restaurar/Apagar), o ícone novo, os fluxos reais de Backup/Restaurar/Importar e o PDF exportado; depois escolhe a próxima funcionalidade. Candidatas: imagens e anexos (com miniaturas na lista), Duplicar / Somente leitura / Buscar na nota, links entre notas `[[…]]`, versão release assinada. Syncthing fica fora até o usuário pedir.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
