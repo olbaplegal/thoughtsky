@@ -53,11 +53,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-01, SEL-02, SEL-03, SEL-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: transições; "Fixar" vs "Desafixar" (misto → Fixar); lixeira de N e desfazer devolve todas; arquivar/desarquivar N; bloquear N (misto bloqueia as que faltam); restaurar N com ` 2` e marcas; apagar N remove arquivos e registros; nota que some sai da seleção
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes: transições; "Fixar" vs "Desafixar" (misto → Fixar); lixeira de N e desfazer devolve todas; arquivar/desarquivar N; bloquear N (misto bloqueia as que faltam); restaurar N com ` 2` e marcas; apagar N remove arquivos e registros; nota que some sai da seleção
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): estado de seleção e ações em lote`
 
 ---

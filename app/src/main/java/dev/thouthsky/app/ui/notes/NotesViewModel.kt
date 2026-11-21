@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.editor.SAVE_FAILED_MESSAGE
 import java.io.IOException
@@ -51,7 +52,24 @@ data class NotesUiState(
     val trash: List<Note> = emptyList(),
     /** One-off message for the snackbar (a failed write); cleared by [NotesViewModel.messageShown]. */
     val message: String? = null,
-)
+    /**
+     * Notes marked in the selection mode (SEL-01), in the order they were marked: file names of [notes]
+     * (names inside `.lixeira/` for "Lixeira"). The mode is on while it is not empty.
+     */
+    val selected: Set<String> = emptySet(),
+) {
+    /** The selection mode is on. */
+    val selecting: Boolean get() = selected.isNotEmpty()
+
+    /** Every selected note is pinned: the bar shows "Desafixar" (SEL-02 AC 2). */
+    val allSelectedPinned: Boolean get() = selecting && selected.all(meta::isPinned)
+
+    /** Every selected note is archived: the ⋮ shows "Desarquivar" (SEL-03 AC 4). */
+    val allSelectedArchived: Boolean get() = selecting && selected.all(meta::isArchived)
+
+    /** Every selected note is locked: the ⋮ shows "Desbloquear" (SEL-03 AC 6). */
+    val allSelectedLocked: Boolean get() = selecting && selected.all(meta::isLocked)
+}
 
 /** State of the note list and the tag drawer. */
 class NotesViewModel(
@@ -66,33 +84,123 @@ class NotesViewModel(
     private val expandedTags = MutableStateFlow<Set<String>>(emptySet())
     private val notesExpanded = MutableStateFlow(true)
     private val message = MutableStateFlow<String?>(null)
-    private val ui = combine(expandedTags, notesExpanded, message, settings, ::UiInputs)
+    /** Marked notes; [NotesUiState.selected] keeps only those still in the list shown. */
+    private val selectedNames = MutableStateFlow<Set<String>>(emptySet())
+    private val ui = combine(expandedTags, notesExpanded, message, settings, selectedNames, ::UiInputs)
 
-    /** Trashed name and original name of the last note sent to the trash, for [undoTrash]. */
-    private var lastTrashed: Pair<String, String>? = null
+    /** Trashed name and original name of the last notes sent to the trash together, for [undoTrash]. */
+    private var lastTrashed: List<Pair<String, String>> = emptyList()
 
     val state: StateFlow<NotesUiState> =
-        combine(repository.notes, repository.trash, repository.meta, selection, ui) { notes, trash, meta, sel, (expanded, notesOpen, msg, prefs) ->
+        combine(repository.notes, repository.trash, repository.meta, selection, ui) { notes, trash, meta, sel, (expanded, notesOpen, msg, prefs, marked) ->
             val visible = visibleNotes(notes, meta)
+            val shown = if (sel == ListSelection.Trash) {
+                sortNotes(trash, meta, prefs.noteSort, TRASH_PREFIX)
+            } else {
+                notesIn(notes, sel, meta, clock.millis(), clock.zone, prefs.noteSort)
+            }
+            val shownNames = shown.mapTo(HashSet()) { it.fileName }
             NotesUiState(
                 selection = sel,
                 title = titleOf(sel),
-                notes = if (sel == ListSelection.Trash) {
-                    sortNotes(trash, meta, prefs.noteSort, TRASH_PREFIX)
-                } else {
-                    notesIn(notes, sel, meta, clock.millis(), clock.zone, prefs.noteSort)
-                },
+                notes = shown,
                 meta = meta,
                 notesExpanded = notesOpen,
                 tagTree = orderTags(buildTagTree(visible), prefs.tagOrder, visible),
                 expandedTags = expanded,
                 trash = sortNotes(trash, meta, prefs.noteSort, TRASH_PREFIX),
                 message = msg,
+                selected = marked.filterTo(LinkedHashSet()) { it in shownNames },
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, NotesUiState())
 
+    init {
+        // A marked note that left the list (changed elsewhere, e.g. by Syncthing) leaves the selection for good.
+        viewModelScope.launch {
+            state.collect { shown ->
+                val names = shown.notes.mapTo(HashSet()) { it.fileName }
+                selectedNames.update { marked -> marked.filterTo(LinkedHashSet()) { it in names } }
+            }
+        }
+    }
+
+    /** Shows another list; the selection mode ends (SEL-01 AC 7). */
     fun select(newSelection: ListSelection) {
+        selectedNames.value = emptySet()
         selection.value = newSelection
+    }
+
+    /** Long press: the selection mode starts with [fileName] marked (SEL-01 AC 1, SEL-05 AC 1). */
+    fun startSelection(fileName: String) {
+        selectedNames.value = linkedSetOf(fileName)
+    }
+
+    /** Marks or unmarks [fileName]; unmarking the last one ends the mode (SEL-01 AC 4, 6). */
+    fun toggleSelected(fileName: String) {
+        selectedNames.update { if (fileName in it) it - fileName else it + fileName }
+    }
+
+    /** Leaves the selection mode with nothing marked (SEL-01 AC 6). */
+    fun clearSelection() {
+        selectedNames.value = emptySet()
+    }
+
+    /** The marked notes; the mode ends. */
+    private fun takeSelected(): Set<String> = state.value.selected.also { selectedNames.value = emptySet() }
+
+    /** "Fixar" pins every marked note; "Desafixar" (all pinned) unpins them (SEL-02 AC 1, 2). */
+    fun pinSelected() {
+        val names = takeSelected()
+        val on = !names.all(repository.meta.value::isPinned)
+        writeMeta { names.forEach { repository.setPinned(it, on) } }
+    }
+
+    /** Sends every marked note to the trash; [undoTrash] brings them all back (SEL-02 AC 3, 4). */
+    fun trashSelected() {
+        val names = takeSelected()
+        viewModelScope.launch {
+            lastTrashed = names.map { repository.trash(it) to it }
+        }
+    }
+
+    /**
+     * "Arquivar" archives every marked note ([undoArchive] unarchives them); "Desarquivar" (all archived)
+     * unarchives them (SEL-03 AC 3, 4).
+     */
+    fun archiveSelected() {
+        val names = takeSelected()
+        val meta = repository.meta.value
+        if (names.all(meta::isArchived)) {
+            writeMeta { names.forEach { repository.setArchived(it, false) } }
+        } else {
+            val archiving = names.filterNot(meta::isArchived)
+            lastArchived = archiving
+            writeMeta { archiving.forEach { repository.setArchived(it, true) } }
+        }
+    }
+
+    /** Locks the marked notes that are not locked yet (SEL-03 AC 5). The credential check is up to the caller. */
+    fun lockSelected() {
+        val names = takeSelected().filterNot(repository.meta.value::isLocked)
+        writeMeta { names.forEach { repository.setLocked(it, true) } }
+    }
+
+    /** Unlocks every marked note (SEL-03 AC 6). Authentication is up to the caller. */
+    fun unlockSelected() {
+        val names = takeSelected()
+        writeMeta { names.forEach { repository.setLocked(it, false) } }
+    }
+
+    /** Restores every marked note of the trash (` 2`, ` 3`… if the name is taken; marks kept) (SEL-05 AC 4). */
+    fun restoreSelected() {
+        val names = takeSelected()
+        viewModelScope.launch { names.forEach { repository.restore(it) } }
+    }
+
+    /** Deletes every marked note of the trash and its records (SEL-05 AC 6). */
+    fun deleteSelectedForever() {
+        val names = takeSelected()
+        viewModelScope.launch { names.forEach { repository.deleteForever(it) } }
     }
 
     fun toggleExpanded(path: String) {
@@ -132,20 +240,20 @@ class NotesViewModel(
         writeMeta { repository.setArchived(fileName, !repository.meta.value.isArchived(fileName)) }
     }
 
-    /** Name of the last note archived by [archive], for [undoArchive]. */
-    private var lastArchived: String? = null
+    /** Names of the last notes archived by [archive] or [archiveSelected], for [undoArchive]. */
+    private var lastArchived: List<String> = emptyList()
 
     /** Archives the note (from the editor, which then offers "Desfazer"). */
     fun archive(fileName: String) {
-        lastArchived = fileName
+        lastArchived = listOf(fileName)
         writeMeta { repository.setArchived(fileName, true) }
     }
 
-    /** Unarchives the last note archived by [archive]. */
+    /** Unarchives the last notes archived by [archive] or [archiveSelected]. */
     fun undoArchive() {
-        val name = lastArchived ?: return
-        lastArchived = null
-        writeMeta { repository.setArchived(name, false) }
+        val names = lastArchived
+        lastArchived = emptyList()
+        writeMeta { names.forEach { repository.setArchived(it, false) } }
     }
 
     /** Unarchives the note. */
@@ -174,14 +282,14 @@ class NotesViewModel(
     }
 
     fun trash(fileName: String) {
-        viewModelScope.launch { lastTrashed = repository.trash(fileName) to fileName }
+        viewModelScope.launch { lastTrashed = listOf(repository.trash(fileName) to fileName) }
     }
 
-    /** Puts the last trashed note back with its original name. */
+    /** Puts the last trashed notes back with their original names. */
     fun undoTrash() {
-        val (trashedName, originalName) = lastTrashed ?: return
-        lastTrashed = null
-        viewModelScope.launch { repository.undoTrash(trashedName, originalName) }
+        val trashed = lastTrashed
+        lastTrashed = emptyList()
+        viewModelScope.launch { trashed.forEach { (trashedName, originalName) -> repository.undoTrash(trashedName, originalName) } }
     }
 
     /** Moves a note from the trash back to the folder (` 2`, ` 3`… if the name is taken). */
@@ -199,7 +307,13 @@ class NotesViewModel(
         viewModelScope.launch { repository.emptyTrash() }
     }
 
-    private data class UiInputs(val expanded: Set<String>, val notesOpen: Boolean, val message: String?, val settings: Settings)
+    private data class UiInputs(
+        val expanded: Set<String>,
+        val notesOpen: Boolean,
+        val message: String?,
+        val settings: Settings,
+        val selected: Set<String>,
+    )
 
     private fun titleOf(selection: ListSelection) = when (selection) {
         ListSelection.All -> ALL_NOTES_TITLE

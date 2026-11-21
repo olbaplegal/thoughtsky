@@ -155,11 +155,11 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SEL-01 | P1: Modo de seleção (AC 1–8 + edge case de nota que some) | Design | Pending |
-| SEL-02 | P1: Ações da barra (AC 1–4 + edge case misto de fixar) | Design | Pending |
-| SEL-03 | P1: Menu ⋮ do modo (AC 1–7 + edge case misto de bloquear) | Design | Pending |
+| SEL-01 | P1: Modo de seleção (AC 1–8 + edge case de nota que some) | Execute | Implementing |
+| SEL-02 | P1: Ações da barra (AC 1–4 + edge case misto de fixar) | Execute | Implementing |
+| SEL-03 | P1: Menu ⋮ do modo (AC 1–7 + edge case misto de bloquear) | Execute | Implementing |
 | SEL-04 | P1: Sem ações por deslizar (AC 1) | Design | Pending |
-| SEL-05 | P1: Seleção na Lixeira (AC 1–7) | Design | Pending |
+| SEL-05 | P1: Seleção na Lixeira (AC 1–7) | Execute | Implementing |
 
 **Coverage:** 5 total, 0 mapped to tasks, 5 unmapped ⚠️
 
