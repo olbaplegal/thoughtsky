@@ -132,6 +132,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/domain/NewNote.kt:39 (design)
 - last seen: 2026-11-20T18:45:50Z
 
+### L-021 - When a criterion says an action asks for confirmation, write the dialog title, body and button labels in the spec
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: dados
+- evidence: validation.md note 1: ui/settings/AdvancedSettingsScreen.kt:46-48 (ADV-01 AC3) (spec)
+- last seen: 2026-11-21T04:09:28Z
+
+### L-022 - For every file picker criterion, list the exact MIME types offered and any extension filter in the spec
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: dados
+- evidence: validation.md note 2: platform/RealDataActions.kt:32 (IMP-01 AC1) (spec)
+- last seen: 2026-11-21T04:09:28Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

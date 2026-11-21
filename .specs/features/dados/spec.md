@@ -137,12 +137,12 @@ O usuário quer, como no Bear (`~/dmp/desing-bear2`, fotos 6, 7 e 9), fazer back
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| BKP-01 | P1: Backup (AC 1–5 + edge case) | Execute | Implementing |
-| BKP-02 | P1: Restaurar backup (AC 1–6 + edge case de caminhos) | Execute | Implementing |
-| IMP-01 | P1: Importar notas (AC 1–7 + edge cases) | Execute | Implementing |
-| ADV-01 | P2: Avançado (AC 1–4) | Execute | Implementing |
+| BKP-01 | P1: Backup (AC 1–5 + edge case) | Execute | Verified |
+| BKP-02 | P1: Restaurar backup (AC 1–6 + edge case de caminhos) | Execute | Verified |
+| IMP-01 | P1: Importar notas (AC 1–7 + edge cases) | Execute | Verified |
+| ADV-01 | P2: Avançado (AC 1–4) | Execute | Verified |
 
-**Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
+**Coverage:** 4 total, 4 mapped to tasks, 0 unmapped
 
 ---
 
