@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: inline (sem design.md: estado de seleção no `NotesViewModel`, operações em lote no repositório, barra do topo alternada na `NotesScreen`; reusa `NoteOutput`, `authenticateToUnlock`, snackbar com Desfazer e o diálogo de confirmação da lixeira)
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -148,11 +148,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: cada AC de SEL-05 (strings exatas, "Nota restaurada"/"N notas restauradas", confirmação singular/plural, cancelar mantém modo, arquivos e registros removidos, nenhum texto de nota bloqueada exibido)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes de UI: cada AC de SEL-05 (strings exatas, "Nota restaurada"/"N notas restauradas", confirmação singular/plural, cancelar mantém modo, arquivos e registros removidos, nenhum texto de nota bloqueada exibido)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
+**Status**: ✅ Complete
 **Commit**: `feat(ui): seleção na lixeira para restaurar ou apagar`
 
 ---

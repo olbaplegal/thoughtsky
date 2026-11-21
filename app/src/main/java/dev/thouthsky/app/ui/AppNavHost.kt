@@ -136,6 +136,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onArchiveSelected = notesViewModel::archiveSelected,
                 onLockSelected = notesViewModel::lockSelected,
                 onUnlockSelected = notesViewModel::unlockSelected,
+                onRestoreSelected = notesViewModel::restoreSelected,
+                onDeleteSelected = notesViewModel::deleteSelectedForever,
             )
         }
         composable(Routes.SETTINGS) {

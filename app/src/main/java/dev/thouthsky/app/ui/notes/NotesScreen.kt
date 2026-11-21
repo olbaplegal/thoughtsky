@@ -174,6 +174,10 @@ fun NotesScreen(
     onLockSelected: () -> Unit = {},
     /** "Desbloquear" of the selection ⋮ (once authenticated). */
     onUnlockSelected: () -> Unit = {},
+    /** "Restaurar" of the trash selection bar. */
+    onRestoreSelected: () -> Unit = {},
+    /** "Apagar para sempre" of the trash selection bar, once confirmed. */
+    onDeleteSelected: () -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -263,8 +267,17 @@ fun NotesScreen(
         scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format))?.let(::show) }
     }
     val selecting = state.selecting && !inTrash
-    // SEL-01 AC 6: Android's back leaves the selection mode.
-    BackHandler(enabled = selecting, onBack = onClearSelection)
+    val selectingTrash = state.selecting && inTrash
+    /** Count of the notes "Apagar para sempre" is asking about; null when not asking. */
+    var confirmingDelete by rememberSaveable { mutableStateOf<Int?>(null) }
+    /** SEL-05 AC 4: restores every selected note (no authentication: nothing is shown). */
+    fun restoreSelected() {
+        val count = state.selected.size
+        onRestoreSelected()
+        show(restoredMessage(count))
+    }
+    // SEL-01 AC 6: Android's back leaves the selection mode (of the lists and of the trash).
+    BackHandler(enabled = state.selecting, onBack = onClearSelection)
     // SEL-01 AC 7: opening the drawer (by any gesture) leaves the selection mode.
     val clearSelection by rememberUpdatedState(onClearSelection)
     LaunchedEffect(drawerState) {
@@ -298,7 +311,14 @@ fun NotesScreen(
         Scaffold(
             containerColor = colors.background,
             topBar = {
-                if (selecting) {
+                if (selectingTrash) {
+                    TrashSelectionBar(
+                        state.selected.size,
+                        onExit = onClearSelection,
+                        onRestore = ::restoreSelected,
+                        onDeleteForever = { confirmingDelete = state.selected.size },
+                    )
+                } else if (selecting) {
                     var moreOpen by remember { mutableStateOf(false) }
                     NotesSelectionBar(
                         state,
@@ -354,7 +374,14 @@ fun NotesScreen(
                 LazyColumn(Modifier.padding(padding).fillMaxSize().testTag(TRASH_LIST_TAG)) {
                     items(state.notes, key = { it.fileName }) { note ->
                         val key = TRASH_PREFIX + note.fileName
-                        NoteItem(note, now, state.meta.isPinned(key), state.meta.isLocked(key), onClick = { openTrashed(note.fileName) })
+                        // SEL-05 AC 1, 3: the long press selects; while selecting, a tap marks or unmarks
+                        // the note (never opening it, so no locked text shows).
+                        NoteItem(
+                            note, now, state.meta.isPinned(key), state.meta.isLocked(key),
+                            selected = note.fileName in state.selected,
+                            onClick = { if (selectingTrash) onToggleSelected(note.fileName) else openTrashed(note.fileName) },
+                            onLongClick = { if (selectingTrash) onToggleSelected(note.fileName) else onStartSelection(note.fileName) },
+                        )
                     }
                 }
             } else if (state.notes.isEmpty()) {
@@ -380,6 +407,19 @@ fun NotesScreen(
     val restorePending by dataActions.restorePending.collectAsStateWithLifecycle()
     if (restorePending) {
         RestoreDialog(onConfirm = { dataActions.confirmRestore(::show) }, onDismiss = dataActions::cancelRestore)
+    }
+    confirmingDelete?.let { count ->
+        // SEL-05 AC 5, 6: cancelling keeps the selection mode.
+        ConfirmDialog(
+            title = deleteForeverQuestion(count),
+            text = null,
+            confirmLabel = "Apagar",
+            onConfirm = {
+                confirmingDelete = null
+                onDeleteSelected()
+            },
+            onDismiss = { confirmingDelete = null },
+        )
     }
     if (confirmingEmpty) {
         ConfirmDialog(

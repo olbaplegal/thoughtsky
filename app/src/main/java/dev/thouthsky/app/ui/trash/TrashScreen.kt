@@ -22,15 +22,15 @@ const val NIGHT_SKY_TAG = "night_sky"
 const val EMPTY_TRASH_TEXT = "Oba! A lixeira está vazia!"
 const val EMPTY_TRASH_LABEL = "Esvaziar lixeira"
 
-/** Confirmation for an action that cannot be undone. */
+/** Confirmation for an action that cannot be undone; [text] is left out when null. */
 @Composable
-fun ConfirmDialog(title: String, text: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun ConfirmDialog(title: String, text: String?, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val colors = ThouthskyTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.surface,
         title = { Text(title, fontWeight = FontWeight.SemiBold, color = colors.text) },
-        text = { Text(text, color = colors.secondary) },
+        text = text?.let { { Text(it, color = colors.secondary) } },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel, color = colors.danger, fontWeight = FontWeight.SemiBold) }
         },
