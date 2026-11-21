@@ -171,6 +171,21 @@ class SelectionModeTest {
         assertEquals(0, app.count("senha do cofre"))
     }
 
+    // Premissa "Toque longo no modo": dentro do modo, segurar uma nota alterna a seleção dela (não recomeça a seleção)
+    @Test
+    fun longPressInsideTheModeTogglesTheNote() {
+        launch()
+        longPress("Livro")
+        longPress("Ideia")
+        assertTrue(isMarked("Livro"))
+        assertTrue(isMarked("Ideia"))
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        longPress("Ideia")
+        assertFalse(isMarked("Ideia"))
+        assertTrue(isMarked("Livro"))
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+    }
+
     // SEL-01 AC 6: a seta sai do modo sem nenhuma nota selecionada
     @Test
     fun arrowLeavesTheMode() {

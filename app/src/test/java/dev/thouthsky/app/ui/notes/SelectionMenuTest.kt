@@ -213,6 +213,7 @@ class SelectionMenuTest {
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Arquivar").performClick()
         rule.mainClock.advanceTimeBy(3_800)
+        rule.onNodeWithText("2 notas arquivadas").assertIsDisplayed()
         rule.onNodeWithText("Desfazer").assertIsDisplayed()
         rule.mainClock.advanceTimeBy(1_000)
         rule.mainClock.autoAdvance = true

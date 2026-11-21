@@ -28,6 +28,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 | Barra do topo no modo | Esquerda: seta voltar ("Sair da seleção"); direita, da esquerda para a direita: Fixar, Lixeira, ⋮; a lupa e o ☰ somem | Pedido do usuário | y |
 | Título no modo | No centro, "1 selecionada" / "N selecionadas" | Mostrar quantas estão marcadas | n |
 | Marcar e desmarcar | No modo, tocar numa nota alterna a seleção (não abre); a nota selecionada fica com fundo na cor de seleção e um ✓ à esquerda | Padrão de seleção do Android | n |
+| Toque longo no modo | Dentro do modo, segurar uma nota alterna a seleção dela, como um toque simples (não recomeça a seleção) | Escolha do implementador, aceita na validação | n |
 | Sair do modo | Seta voltar, botão voltar do Android, ou desmarcar a última nota; ao sair, nada fica selecionado | Padrão | n |
 | Botão de nova nota | Some durante o modo de seleção | Não faz sentido criar nota no meio de uma seleção | n |
 | Fixar | "Fixar" fixa todas as selecionadas; se todas já estão fixadas o botão vira "Desafixar" e desafixa todas; depois sai do modo | Comportamento natural | n |
