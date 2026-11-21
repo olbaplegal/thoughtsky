@@ -64,7 +64,7 @@ class ImportFlowTest {
 
         chooseImport()
 
-        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*")), picker.requests)
+        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*", "application/octet-stream")), picker.requests)
         assertEquals(
             mapOf("Plano.md" to "Plano\nantigo", "Ideias soltas.md" to "Ideias soltas\n#casa", "Plano 2.md" to "Plano\nnovo"),
             notes(),
@@ -110,7 +110,7 @@ class ImportFlowTest {
 
         chooseImport()
 
-        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*")), picker.requests)
+        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*", "application/octet-stream")), picker.requests)
         assertEquals(mapOf("Plano.md" to "Plano\nantigo"), notes())
         assertEquals(0, app.count("0 notas importadas"))
     }

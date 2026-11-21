@@ -50,12 +50,20 @@ class ImportService(
     private val store: NoteFileStore,
 ) {
 
-    /** Imports [files] (display name → content, each stream is closed here) with [options]. */
+    /**
+     * Imports [files] (display name → content, each stream is closed here) with [options]; a file whose name
+     * does not end in `.md` or `.txt` (any case) is not imported and counts as failed.
+     */
     suspend fun import(files: List<Pair<String, InputStream>>, options: ImportOptions): ImportResult =
         repository.exclusive {
             var ok = 0
             var failed = 0
             for ((name, input) in files) {
+                if (IMPORTED_EXTENSIONS.none { name.endsWith(it, ignoreCase = true) }) {
+                    input.close()
+                    failed++
+                    continue
+                }
                 try {
                     // Invalid UTF-8 bytes become `�`, as when reading a note.
                     val text = importedText(name, String(input.use { it.readBytes() }, Charsets.UTF_8), options)

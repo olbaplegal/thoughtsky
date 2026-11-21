@@ -168,4 +168,17 @@ class ImportServiceTest {
         assertEquals(listOf("Boa.md"), notes())
         assertFalse(File(root, "Travada.md").exists())
     }
+
+    // IMP-01 (tipos aceitos): só .md e .txt, sem diferenciar maiúsculas; os outros contam como erro e não viram nota
+    @Test
+    fun onlyMdAndTxtFilesAreImported() = runTest {
+        val result = service().import(
+            listOf(file("tabela.csv", "Tabela\na,b"), file("NOTA.MD", "Nota\nmaiúscula"), file("Lista.TXT", "Lista"), file("semextensao", "Sem")),
+            ImportOptions(),
+        )
+
+        assertEquals(ImportResult(ok = 2, failed = 2), result)
+        assertEquals(listOf("Lista.md", "Nota.md"), notes())
+        assertEquals("Nota\nmaiúscula", textOf("Nota.md"))
+    }
 }

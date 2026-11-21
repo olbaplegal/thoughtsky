@@ -136,7 +136,7 @@ class ImportSettingsScreenTest {
         rule.onNodeWithText("Importar notas").performClick()
         rule.waitForIdle()
 
-        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*")), picker.requests)
+        assertEquals(listOf("openMany" to listOf("text/markdown", "text/plain", "text/*", "application/octet-stream")), picker.requests)
         assertEquals(
             mapOf("Antiga.md" to "Antiga", "ideias.md" to "# ideias\npão \\#compras", "plano.md" to "# plano\ntexto"),
             notes(),

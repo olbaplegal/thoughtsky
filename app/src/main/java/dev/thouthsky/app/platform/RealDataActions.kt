@@ -28,8 +28,11 @@ const val RESTORED_MESSAGE = "Backup restaurado"
 const val NOT_A_BACKUP_MESSAGE = "Este arquivo não é um backup do Thouthsky."
 const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 
-/** What the import picker offers (IMP-01 AC 1): `.md` and `.txt`, which some providers only label as any text type. */
-val IMPORT_MIMES = listOf("text/markdown", "text/plain", "text/*")
+/**
+ * What the import picker offers (IMP-01 AC 1): `.md` and `.txt`, which some providers only label as any text
+ * type or as octet-stream; the import keeps only `.md` and `.txt` names.
+ */
+val IMPORT_MIMES = listOf("text/markdown", "text/plain", "text/*", "application/octet-stream")
 
 /** IMP-01 AC 6: "N notas importadas" ("1 nota importada"), plus ", M com erro" when some files failed. */
 fun importMessage(result: ImportResult): String {
