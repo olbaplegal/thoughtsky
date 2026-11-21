@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 23,
+  "next_id": 24,
   "lessons": [
     {
       "id": "L-001",
@@ -408,6 +408,24 @@
       ],
       "created": "2026-11-21T04:09:28Z",
       "last_seen": "2026-11-21T04:09:28Z"
+    },
+    {
+      "id": "L-023",
+      "key": "surviving_mutant::assert count based plural messages at n 2 as well as n 1 and a larger n",
+      "text": "Assert count-based plural messages at N=2 as well as N=1 and a larger N",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "selecao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M10 (SelectionMenuTest.kt:210) (ui)"
+      ],
+      "created": "2026-11-21T05:33:43Z",
+      "last_seen": "2026-11-21T05:33:43Z"
     }
   ]
 }

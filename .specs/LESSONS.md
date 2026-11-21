@@ -144,6 +144,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md note 2: platform/RealDataActions.kt:32 (IMP-01 AC1) (spec)
 - last seen: 2026-11-21T04:09:28Z
 
+### L-023 - Assert count-based plural messages at N=2 as well as N=1 and a larger N
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: selecao
+- evidence: validation.md M10 (SelectionMenuTest.kt:210) (ui)
+- last seen: 2026-11-21T05:33:43Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
