@@ -129,11 +129,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: itens e separador; desabilitados com >1; "Nota arquivada"/"N notas arquivadas" + Desfazer; bloquear sem credencial; desbloquear pede 1 vez, cancelar não muda; 1 nota bloqueada: compartilhar/copiar/exportar cancelado não faz nada e autenticado faz (L-008/L-011); testes antigos do menu de toque longo substituídos (listar)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes de UI: itens e separador; desabilitados com >1; "Nota arquivada"/"N notas arquivadas" + Desfazer; bloquear sem credencial; desbloquear pede 1 vez, cancelar não muda; 1 nota bloqueada: compartilhar/copiar/exportar cancelado não faz nada e autenticado faz (L-008/L-011); testes antigos do menu de toque longo substituídos (listar)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
+**Status**: ✅ Complete
 **Commit**: `feat(ui): menu do modo de seleção`
 
 ---

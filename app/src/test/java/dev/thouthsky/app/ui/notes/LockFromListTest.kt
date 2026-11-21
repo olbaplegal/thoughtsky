@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 
-/** LOCK-01 / LOCK-02: long-press menu and locked notes in the list (with a fake biometric prompt). */
+/** LOCK-01 / LOCK-02: the selection mode's lock actions and locked notes in the list (with a fake biometric prompt). */
 @RunWith(RobolectricTestRunner::class)
 class LockFromListTest {
 
@@ -77,27 +77,22 @@ class LockFromListTest {
     private fun rowDescriptions(title: String) =
         row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
 
-    // LOCK-01 AC 1 (VIS-05 AC 1: "Fixar" passou a "Fixar no topo"): o toque longo abre o menu com Fixar no topo, Bloquear e Mover para lixeira
+    // LOCK-01 AC 1 (SEL-03 AC 1: "Bloquear" está no ⋮ do modo de seleção, ao lado de "Arquivar")
     @Test
-    fun longPressShowsMenuWithThreeActions() {
+    fun selectionMenuShowsLock() {
         givenNotes()
         longPress("Ideia")
-        rule.onNodeWithText("Fixar no topo").assertIsDisplayed()
         rule.onNodeWithText("Bloquear").assertIsDisplayed()
-        rule.onNodeWithText("Mover para lixeira").assertIsDisplayed()
-        assertEquals(0, app.count("Desafixar"))
+        rule.onNodeWithText("Arquivar").assertIsDisplayed()
         assertEquals(0, app.count("Desbloquear"))
     }
 
-    // LOCK-01 AC 1: numa nota fixada e bloqueada os rótulos viram Desafixar e Desbloquear
+    // LOCK-01 AC 1 (SEL-03 AC 6): numa nota bloqueada o item vira "Desbloquear"
     @Test
-    fun longPressOnPinnedLockedNoteShowsUnpinAndUnlock() {
+    fun selectionMenuOnLockedNoteShowsUnlock() {
         givenNotes("""{"version":1,"pinned":["Segredo.md"],"locked":["Segredo.md"]}""")
         longPress("Segredo")
-        rule.onNodeWithText("Desafixar").assertIsDisplayed()
         rule.onNodeWithText("Desbloquear").assertIsDisplayed()
-        rule.onNodeWithText("Mover para lixeira").assertIsDisplayed()
-        assertEquals(0, app.count("Fixar no topo"))
         assertEquals(0, app.count("Bloquear"))
     }
 
@@ -188,16 +183,20 @@ class LockFromListTest {
         assertArrayEquals(secretBytes, secretFile.readBytes())
     }
 
-    // LOCK-01 AC 1: as ações do menu funcionam (Fixar grava; Mover para lixeira move o arquivo)
+    // LOCK-01 AC 1 (SEL-02): Fixar e Mover para lixeira, agora na barra de seleção, funcionam
     @Test
-    fun menuPinAndTrashActionsWork() {
+    fun selectionBarPinAndTrashActionsWork() {
         givenNotes()
-        longPress("Segredo")
-        choose("Fixar no topo")
+        row("Segredo").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Fixar").performClick()
+        rule.waitForIdle()
         assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":[]}""", metaFile.readText())
 
-        longPress("Ideia")
-        choose("Mover para lixeira")
+        row("Ideia").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Mover para lixeira").performClick()
+        rule.waitForIdle()
         assertFalse(File(app.root, "Ideia.md").exists())
         assertEquals("Ideia\nguardar", File(app.trashDir, "Ideia.md").readText())
         rule.onNodeWithText("Nota movida para a lixeira").assertIsDisplayed()

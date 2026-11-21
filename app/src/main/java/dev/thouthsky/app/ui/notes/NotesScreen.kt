@@ -111,6 +111,9 @@ const val UNDO_MILLIS = 4_000L
 const val TRASHED_MESSAGE = "Nota movida para a lixeira"
 const val ARCHIVED_MESSAGE = "Nota arquivada"
 
+/** "Nota arquivada" for one note, "N notas arquivadas" for more (SEL-03 AC 3). */
+fun archivedMessage(count: Int) = if (count == 1) ARCHIVED_MESSAGE else "$count notas arquivadas"
+
 /** "Nota movida para a lixeira" for one note, "N notas movidas para a lixeira" for more (SEL-02 AC 3). */
 fun trashedMessage(count: Int) = if (count == 1) TRASHED_MESSAGE else "$count notas movidas para a lixeira"
 
@@ -131,16 +134,12 @@ fun NotesScreen(
     onOpenSearch: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
-    onTrash: (fileName: String) -> Unit,
     onUndoTrash: () -> Unit,
-    onTogglePin: (fileName: String) -> Unit,
-    onToggleLock: (fileName: String) -> Unit,
-    onToggleArchive: (fileName: String) -> Unit,
     onMessageShown: () -> Unit,
     authenticator: Authenticator,
     /** What the editor just did (shown once with "Desfazer"), then [onEditorResultShown]. */
     editorResult: EditorResult? = null,
-    /** Unarchives the note the editor just archived. */
+    /** Unarchives the notes just archived (by the editor or the selection's "Arquivar"). */
     onUndoArchive: () -> Unit = {},
     onEditorResultShown: () -> Unit = {},
     lockSession: LockSession,
@@ -169,6 +168,12 @@ fun NotesScreen(
     onPinSelected: () -> Unit = {},
     /** "Mover para lixeira" of the selection bar. */
     onTrashSelected: () -> Unit = {},
+    /** "Arquivar"/"Desarquivar" of the selection ⋮. */
+    onArchiveSelected: () -> Unit = {},
+    /** "Bloquear" of the selection ⋮ (once the phone has a credential). */
+    onLockSelected: () -> Unit = {},
+    /** "Desbloquear" of the selection ⋮ (once authenticated). */
+    onUnlockSelected: () -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -183,10 +188,6 @@ fun NotesScreen(
             }
             if (result == SnackbarResult.ActionPerformed) onUndo()
         }
-    }
-    fun trash(fileName: String) {
-        onTrash(fileName)
-        offerUndo(TRASHED_MESSAGE, onUndoTrash)
     }
     /** SEL-02 AC 3, 4: every selected note goes to the trash; "Desfazer" brings them all back. */
     fun trashSelected() {
@@ -223,18 +224,29 @@ fun NotesScreen(
     }
     val inTrash = state.selection == ListSelection.Trash
     var confirmingEmpty by rememberSaveable { mutableStateOf(false) }
-    fun toggleLock(fileName: String) {
-        if (state.meta.isLocked(fileName)) {
-            scope.launch { if (authenticate()) onToggleLock(fileName) }
+    /** SEL-03 AC 3, 4: "Arquivar" offers "Desfazer" for every archived note; "Desarquivar" just unarchives. */
+    fun archiveSelected() {
+        val count = state.selected.size
+        val archiving = !state.allSelectedArchived
+        onArchiveSelected()
+        if (archiving) offerUndo(archivedMessage(count), onUndoArchive)
+    }
+    /**
+     * SEL-03 AC 5, 6: "Bloquear" locks without asking (not at all without a credential on the phone);
+     * "Desbloquear" asks for the authentication once for every note, and a cancel changes nothing.
+     */
+    fun lockSelected() {
+        if (state.allSelectedLocked) {
+            scope.launch { if (authenticate()) onUnlockSelected() }
         } else if (authenticator.canAuthenticate()) {
-            onToggleLock(fileName)
+            onLockSelected()
         } else {
             show(NO_CREDENTIAL_MESSAGE)
         }
     }
     val context = LocalContext.current
     /**
-     * Compartilhar, Copiar como and Exportar of the long press (VIS-05 AC 2, 3): a locked note asks for
+     * Compartilhar, Copiar como and Exportar of the selection ⋮ (SEL-03 AC 7): a locked note asks for
      * the authentication first and nothing happens when it is cancelled (L-008).
      */
     fun withNoteText(note: Note, action: (text: String) -> Unit) {
@@ -295,28 +307,20 @@ fun NotesScreen(
                         onTrash = ::trashSelected,
                         onMore = { moreOpen = true },
                     ) {
-                        val note = state.notes.firstOrNull { it.fileName == state.selected.first() }
-                        if (note != null) {
-                            /** Each action ends the selection mode first. */
-                            fun ending(action: () -> Unit): () -> Unit = {
-                                onClearSelection()
-                                action()
-                            }
-                            NoteActionsMenu(
-                                expanded = moreOpen,
-                                pinned = state.meta.isPinned(note.fileName),
-                                locked = state.meta.isLocked(note.fileName),
-                                archived = state.meta.isArchived(note.fileName),
-                                onDismiss = { moreOpen = false },
-                                onShare = ending { share(note) },
-                                onCopy = { format -> ending { copy(note, format) }() },
-                                onExport = { format -> ending { export(note, format) }() },
-                                onTogglePin = ending { onTogglePin(note.fileName) },
-                                onToggleArchive = ending { onToggleArchive(note.fileName) },
-                                onToggleLock = ending { toggleLock(note.fileName) },
-                                onTrash = ending { trash(note.fileName) },
-                            )
-                        }
+                        // Content actions work on exactly one note (SEL-03 AC 2).
+                        val note = state.selected.singleOrNull()?.let { name -> state.notes.firstOrNull { it.fileName == name } }
+                        SelectionMenu(
+                            expanded = moreOpen,
+                            archived = state.allSelectedArchived,
+                            locked = state.allSelectedLocked,
+                            single = note != null,
+                            onDismiss = { moreOpen = false },
+                            onArchive = ::archiveSelected,
+                            onLock = ::lockSelected,
+                            onShare = { note?.let(::share) },
+                            onCopy = { format -> note?.let { copy(it, format) } },
+                            onExport = { format -> note?.let { export(it, format) } },
+                        )
                     }
                 } else {
                     TopBar(

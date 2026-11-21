@@ -113,11 +113,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
-                onTrash = notesViewModel::trash,
                 onUndoTrash = notesViewModel::undoTrash,
-                onTogglePin = notesViewModel::togglePin,
-                onToggleLock = notesViewModel::toggleLock,
-                onToggleArchive = notesViewModel::toggleArchive,
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
                 lockSession = container.lockSession,
@@ -137,6 +133,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onClearSelection = notesViewModel::clearSelection,
                 onPinSelected = notesViewModel::pinSelected,
                 onTrashSelected = notesViewModel::trashSelected,
+                onArchiveSelected = notesViewModel::archiveSelected,
+                onLockSelected = notesViewModel::lockSelected,
+                onUnlockSelected = notesViewModel::unlockSelected,
             )
         }
         composable(Routes.SETTINGS) {

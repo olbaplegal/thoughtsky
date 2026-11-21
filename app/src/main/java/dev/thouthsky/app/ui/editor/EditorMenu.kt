@@ -101,7 +101,7 @@ fun EditorMenu(
 const val BACK_LABEL = "‹ Voltar"
 
 @Composable
-private fun MenuDivider() {
+internal fun MenuDivider() {
     HorizontalDivider(Modifier.padding(vertical = 4.dp).testTag(EDITOR_MENU_DIVIDER_TAG), color = ThouthskyTheme.colors.divider)
 }
 
@@ -111,17 +111,20 @@ internal fun EditorMenuItem(
     label: String,
     color: Color = ThouthskyTheme.colors.text,
     submenu: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val shown = if (enabled) color else ThouthskyTheme.colors.syntax
     DropdownMenuItem(
-        text = { Text(label, fontSize = 15.sp, color = color) },
-        leadingIcon = icon?.let { { Icon(it, contentDescription = null, tint = color, modifier = Modifier.size(20.dp)) } },
+        text = { Text(label, fontSize = 15.sp, color = shown) },
+        leadingIcon = icon?.let { { Icon(it, contentDescription = null, tint = shown, modifier = Modifier.size(20.dp)) } },
         trailingIcon = if (submenu) {
             { Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = ThouthskyTheme.colors.secondary, modifier = Modifier.size(16.dp)) }
         } else {
             null
         },
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.testTag(EDITOR_MENU_ITEM_TAG).semantics { this[MenuLabelColorKey] = color },
     )
 }
