@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.ui.notes.MORE_OPTIONS_DESCRIPTION
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -69,6 +70,9 @@ class ExportTagsTest {
     /** Opens the long-press menu of the note in the list. */
     private fun longPressMenu() {
         row().performTouchInput { longClick() }
+        rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
         rule.waitForIdle()
     }
 

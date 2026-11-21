@@ -132,6 +132,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
                 onEmptyTrash = notesViewModel::emptyTrash,
                 onExport = export,
+                onStartSelection = notesViewModel::startSelection,
+                onToggleSelected = notesViewModel::toggleSelected,
+                onClearSelection = notesViewModel::clearSelection,
+                onPinSelected = notesViewModel::pinSelected,
+                onTrashSelected = notesViewModel::trashSelected,
             )
         }
         composable(Routes.SETTINGS) {

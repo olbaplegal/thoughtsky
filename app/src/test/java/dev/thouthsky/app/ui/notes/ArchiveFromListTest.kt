@@ -73,6 +73,9 @@ class ArchiveFromListTest {
     private fun longPress(title: String, item: String) {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
+        rule.waitForIdle()
         rule.onNodeWithText(item).performClick()
         rule.waitForIdle()
     }
@@ -133,6 +136,9 @@ class ArchiveFromListTest {
         selectInDrawer(DRAWER_ARCHIVE_TAG)
         assertEquals(listOf("Velha"), listedTitles())
         rule.onNode(hasText("Velha") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
+        rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
         rule.waitForIdle()
         assertEquals(0, app.count("Arquivar"))
         rule.onNodeWithText("Desarquivar").performClick()

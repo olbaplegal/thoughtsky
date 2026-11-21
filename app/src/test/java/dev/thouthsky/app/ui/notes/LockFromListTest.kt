@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.notes
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -55,6 +56,9 @@ class LockFromListTest {
 
     private fun longPress(title: String) {
         row(title).performTouchInput { longClick() }
+        rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
         rule.waitForIdle()
     }
 

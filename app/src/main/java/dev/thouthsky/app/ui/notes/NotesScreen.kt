@@ -6,7 +6,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.foundation.combinedClickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +96,9 @@ const val TOP_TITLE_ICON_TAG = "top_title_icon"
 /** Icon drawn before the list title (# for a tag, the trash can for "Lixeira"), exposed to tests. */
 val TitleIconKey = SemanticsPropertyKey<ImageVector>("TitleIcon")
 
+/** Background of a note row (the theme's selection color when the note is selected), exposed to tests. */
+val NoteBackgroundKey = SemanticsPropertyKey<Color>("NoteBackground")
+
 /** Content description of the pin shown beside the date of a pinned note. */
 const val PINNED_DESCRIPTION = "Fixada"
 
@@ -150,6 +156,16 @@ fun NotesScreen(
     onEmptyTrash: () -> Unit = {},
     /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"), as the editor does. */
     onExport: suspend (text: String, format: ExportFormat) -> ExportResult = { _, _ -> ExportResult.CANCELLED },
+    /** Long press: the selection mode starts with this note (SEL-01 AC 1). */
+    onStartSelection: (fileName: String) -> Unit = {},
+    /** A tap in the selection mode marks or unmarks the note (SEL-01 AC 4). */
+    onToggleSelected: (fileName: String) -> Unit = {},
+    /** Leaves the selection mode (SEL-01 AC 6, 7). */
+    onClearSelection: () -> Unit = {},
+    /** "Fixar"/"Desafixar" of the selection bar. */
+    onPinSelected: () -> Unit = {},
+    /** "Mover para lixeira" of the selection bar. */
+    onTrashSelected: () -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -225,6 +241,14 @@ fun NotesScreen(
     fun export(note: Note, format: ExportFormat) = withNoteText(note) { text ->
         scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format))?.let(::show) }
     }
+    val selecting = state.selecting && !inTrash
+    // SEL-01 AC 6: Android's back leaves the selection mode.
+    BackHandler(enabled = selecting, onBack = onClearSelection)
+    // SEL-01 AC 7: opening the drawer (by any gesture) leaves the selection mode.
+    val clearSelection by rememberUpdatedState(onClearSelection)
+    LaunchedEffect(drawerState) {
+        snapshotFlow { drawerState.targetValue }.collect { if (it == DrawerValue.Open) clearSelection() }
+    }
     fun closeDrawerAnd(action: () -> Unit) {
         action()
         scope.launch { drawerState.close() }
@@ -253,19 +277,54 @@ fun NotesScreen(
         Scaffold(
             containerColor = colors.background,
             topBar = {
-                TopBar(
-                    state,
-                    onOpenDrawer = { scope.launch { drawerState.open() } },
-                    onOpenSearch = onOpenSearch,
-                    onNoteSort = onNoteSort,
-                    onEmptyTrash = { confirmingEmpty = true },
-                )
+                if (selecting) {
+                    var moreOpen by remember { mutableStateOf(false) }
+                    NotesSelectionBar(
+                        state,
+                        onExit = onClearSelection,
+                        onPin = onPinSelected,
+                        onTrash = onTrashSelected,
+                        onMore = { moreOpen = true },
+                    ) {
+                        val note = state.notes.firstOrNull { it.fileName == state.selected.first() }
+                        if (note != null) {
+                            /** Each action ends the selection mode first. */
+                            fun ending(action: () -> Unit): () -> Unit = {
+                                onClearSelection()
+                                action()
+                            }
+                            NoteActionsMenu(
+                                expanded = moreOpen,
+                                pinned = state.meta.isPinned(note.fileName),
+                                locked = state.meta.isLocked(note.fileName),
+                                archived = state.meta.isArchived(note.fileName),
+                                onDismiss = { moreOpen = false },
+                                onShare = ending { share(note) },
+                                onCopy = { format -> ending { copy(note, format) }() },
+                                onExport = { format -> ending { export(note, format) }() },
+                                onTogglePin = ending { onTogglePin(note.fileName) },
+                                onToggleArchive = ending { onToggleArchive(note.fileName) },
+                                onToggleLock = ending { toggleLock(note.fileName) },
+                                onTrash = ending { trash(note.fileName) },
+                            )
+                        }
+                    }
+                } else {
+                    TopBar(
+                        state,
+                        onOpenDrawer = { scope.launch { drawerState.open() } },
+                        onOpenSearch = onOpenSearch,
+                        onNoteSort = onNoteSort,
+                        onEmptyTrash = { confirmingEmpty = true },
+                    )
+                }
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 // VIS-04 AC 7: no new note from the trash (photo 3).
                 // VIS-03: a 56 dp circle in the accent color with the pencil.
-                if (!inTrash) FloatingActionButton(
+                // SEL-01 AC 3: no new note while selecting.
+                if (!inTrash && !selecting) FloatingActionButton(
                     onClick = onNewNote,
                     shape = CircleShape,
                     containerColor = colors.accent,
@@ -292,29 +351,14 @@ fun NotesScreen(
                     items(state.notes, key = { it.fileName }) { note ->
                         val pinned = state.meta.isPinned(note.fileName)
                         val locked = state.meta.isLocked(note.fileName)
-                        var menuOpen by remember { mutableStateOf(false) }
-                        Box {
-                            // SEL-04: swiping a note does nothing.
-                            NoteItem(
-                                note, now, pinned, locked,
-                                onClick = { open(note.fileName) },
-                                onLongClick = { menuOpen = true },
-                            )
-                            NoteActionsMenu(
-                                expanded = menuOpen,
-                                pinned = pinned,
-                                locked = locked,
-                                archived = state.meta.isArchived(note.fileName),
-                                onDismiss = { menuOpen = false },
-                                onShare = { share(note) },
-                                onCopy = { copy(note, it) },
-                                onExport = { export(note, it) },
-                                onTogglePin = { onTogglePin(note.fileName) },
-                                onToggleArchive = { onToggleArchive(note.fileName) },
-                                onToggleLock = { toggleLock(note.fileName) },
-                                onTrash = { trash(note.fileName) },
-                            )
-                        }
+                        // SEL-04: swiping a note does nothing. SEL-01: the long press selects; while
+                        // selecting, a tap marks or unmarks the note instead of opening it.
+                        NoteItem(
+                            note, now, pinned, locked,
+                            selected = note.fileName in state.selected,
+                            onClick = { if (selecting) onToggleSelected(note.fileName) else open(note.fileName) },
+                            onLongClick = { if (selecting) onToggleSelected(note.fileName) else onStartSelection(note.fileName) },
+                        )
                     }
                 }
             }
@@ -429,6 +473,7 @@ fun CircleIconButton(
 /**
  * Row of a note: title, preview in up to 2 lines and the relative date (with a pin when pinned).
  * A locked note shows a lock beside the title and "Nota bloqueada" instead of the preview.
+ * A [selected] note has the theme's selection color behind it and a ✓ before the title (SEL-01 AC 5).
  */
 @Composable
 internal fun NoteItem(
@@ -436,15 +481,18 @@ internal fun NoteItem(
     now: Long,
     pinned: Boolean = false,
     locked: Boolean = false,
+    selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
+    val background = if (selected) colors.selected else colors.background
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.background)
+            .background(background)
             .combinedClickable(onLongClick = onLongClick, onClick = onClick)
+            .semantics { this[NoteBackgroundKey] = background }
             .padding(start = 24.dp),
     ) {
         Column(
@@ -452,6 +500,10 @@ internal fun NoteItem(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (selected) {
+                    Icon(ThouthskyIcons.Check, contentDescription = SELECTED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
                 if (locked) {
                     Icon(ThouthskyIcons.Lock, contentDescription = LOCKED_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))

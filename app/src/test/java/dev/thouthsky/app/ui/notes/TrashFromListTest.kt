@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.notes
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -44,6 +45,11 @@ class TrashFromListTest {
     private fun trashFromList(title: String) {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
+        rule.waitForIdle()
+        // With the clock paused, let the menu open.
+        if (!rule.mainClock.autoAdvance) rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText("Mover para lixeira").performClick()
         rule.waitForIdle()
     }

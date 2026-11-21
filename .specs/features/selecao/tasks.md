@@ -91,11 +91,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: cada AC de SEL-01 (strings e ordem exatas, botões escondidos, alternar, ✓ e fundo, saídas)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: cada AC de SEL-01 (strings e ordem exatas, botões escondidos, alternar, ✓ e fundo, saídas)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): modo de seleção na lista`
 
 ---

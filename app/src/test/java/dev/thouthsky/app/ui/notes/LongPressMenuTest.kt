@@ -66,6 +66,9 @@ class LongPressMenuTest {
     private fun longPress(title: String = "Título") {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
+        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
+        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
+        rule.waitForIdle()
     }
 
     private fun tap(item: String) {
