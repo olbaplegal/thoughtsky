@@ -135,6 +135,9 @@ class AdvancedSettingsScreenTest {
         rule.onNodeWithText("Excluir dados do aplicativo").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Excluir dados do aplicativo?").assertIsDisplayed()
+        rule.onNodeWithText("Todas as configurações voltam ao padrão. As notas não mudam.").assertIsDisplayed()
+        rule.onNodeWithText("Excluir").assertIsDisplayed()
+        rule.onNodeWithText("Cancelar").assertIsDisplayed()
         assertEquals(changed, stored)
 
         rule.onNodeWithText("Excluir").performClick()
