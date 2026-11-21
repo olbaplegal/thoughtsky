@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 
-/** PIN-01: pinning and unpinning from the list (SEL-04: no more swiping; the long press reaches "Fixar"). */
+/** PIN-01: pinning and unpinning from the list (SEL-04: no more swiping; SEL-02: "Fixar" of the selection bar). */
 @RunWith(RobolectricTestRunner::class)
 class PinFromListTest {
 
@@ -52,12 +52,13 @@ class PinFromListTest {
     private fun longPress(title: String) {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
-        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
-        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
-        rule.waitForIdle()
     }
 
-    private val pinLabel = "Fixar no topo"
+    /** "Fixar"/"Desafixar" of the selection bar (SEL-02). */
+    private fun tapBar(description: String) {
+        rule.onNodeWithContentDescription(description).performClick()
+        rule.waitForIdle()
+    }
 
     /** Number of pins shown in the row of [title]. */
     private fun pinsIn(title: String) =
@@ -71,8 +72,7 @@ class PinFromListTest {
         givenNotes()
         assertEquals(listOf("Ideia", "Livro", "Antiga"), listedTitles())
         longPress("Antiga")
-        rule.onNodeWithText(pinLabel).performClick()
-        rule.waitForIdle()
+        tapBar("Fixar")
 
         assertEquals("""{"version":1,"pinned":["Antiga.md"],"locked":[]}""", metaFile.readText())
         assertEquals(listOf("Antiga", "Ideia", "Livro"), listedTitles())
@@ -88,9 +88,8 @@ class PinFromListTest {
         assertEquals(listOf("Antiga", "Ideia", "Livro"), listedTitles())
         assertEquals(1, pinsIn("Antiga"))
         longPress("Antiga")
-        assertEquals(0, app.count(pinLabel))
-        rule.onNodeWithText("Desafixar").performClick()
-        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Fixar").assertDoesNotExist()
+        tapBar("Desafixar")
 
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
         assertEquals(listOf("Ideia", "Livro", "Antiga"), listedTitles())
@@ -104,8 +103,7 @@ class PinFromListTest {
         app.root.setWritable(false)
         try {
             longPress("Antiga")
-            rule.onNodeWithText(pinLabel).performClick()
-            rule.waitForIdle()
+            tapBar("Fixar")
 
             rule.onNodeWithText("Não foi possível salvar. Tentaremos de novo.").assertIsDisplayed()
             assertFalse(metaFile.exists())

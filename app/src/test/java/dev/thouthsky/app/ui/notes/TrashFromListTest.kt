@@ -45,16 +45,12 @@ class TrashFromListTest {
     private fun trashFromList(title: String) {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
-        // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
-        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
-        rule.waitForIdle()
-        // With the clock paused, let the menu open.
-        if (!rule.mainClock.autoAdvance) rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithText("Mover para lixeira").performClick()
+        // SEL-02 AC 3: "Mover para lixeira" of the selection bar.
+        rule.onNodeWithContentDescription(TRASH_DESCRIPTION).performClick()
         rule.waitForIdle()
     }
 
-    // LIX-01 AC 1 (SEL-04: pelo toque longo, não por deslizar) + AC 2
+    // LIX-01 AC 1 (SEL-04/SEL-02: pela barra de seleção, não por deslizar) + AC 2
     @Test
     fun trashMovesFileToTrashAndShowsUndoMessage() {
         trashFromList("Ideia")

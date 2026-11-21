@@ -111,6 +111,9 @@ const val UNDO_MILLIS = 4_000L
 const val TRASHED_MESSAGE = "Nota movida para a lixeira"
 const val ARCHIVED_MESSAGE = "Nota arquivada"
 
+/** "Nota movida para a lixeira" for one note, "N notas movidas para a lixeira" for more (SEL-02 AC 3). */
+fun trashedMessage(count: Int) = if (count == 1) TRASHED_MESSAGE else "$count notas movidas para a lixeira"
+
 /** Key, in the list's SavedStateHandle, of what the editor just did to the note it left ([EditorResult] name). */
 const val EDITOR_RESULT_KEY = "editor_result"
 
@@ -184,6 +187,12 @@ fun NotesScreen(
     fun trash(fileName: String) {
         onTrash(fileName)
         offerUndo(TRASHED_MESSAGE, onUndoTrash)
+    }
+    /** SEL-02 AC 3, 4: every selected note goes to the trash; "Desfazer" brings them all back. */
+    fun trashSelected() {
+        val count = state.selected.size
+        onTrashSelected()
+        offerUndo(trashedMessage(count), onUndoTrash)
     }
     LaunchedEffect(editorResult) {
         when (editorResult ?: return@LaunchedEffect) {
@@ -283,7 +292,7 @@ fun NotesScreen(
                         state,
                         onExit = onClearSelection,
                         onPin = onPinSelected,
-                        onTrash = onTrashSelected,
+                        onTrash = ::trashSelected,
                         onMore = { moreOpen = true },
                     ) {
                         val note = state.notes.firstOrNull { it.fileName == state.selected.first() }

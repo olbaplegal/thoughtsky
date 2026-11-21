@@ -110,11 +110,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 **Requirement**: SEL-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes de UI: Fixar/Desafixar; "Nota movida para a lixeira" vs "N notas movidas para a lixeira"; Desfazer devolve todas; arquivos conferidos
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest`
+- [x] Testes de UI: Fixar/Desafixar; "Nota movida para a lixeira" vs "N notas movidas para a lixeira"; Desfazer devolve todas; arquivos conferidos
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): fixar e mandar para a lixeira em lote`
 
 ---
