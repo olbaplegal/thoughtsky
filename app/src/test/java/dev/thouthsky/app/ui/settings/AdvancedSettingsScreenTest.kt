@@ -56,7 +56,7 @@ class AdvancedSettingsScreenTest {
     /** Every option away from its default. */
     private val changed = Settings(
         titleIcon = TitleIconChoice.HASH,
-        newNoteStart = NewNoteStart.H2,
+        newNoteStart = NewNoteStart.DATE_ISO,
         hideMarkdown = false,
         autocompleteTags = false,
         isoDates = true,

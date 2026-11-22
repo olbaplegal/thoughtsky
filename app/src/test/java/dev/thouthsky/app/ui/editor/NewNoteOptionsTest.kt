@@ -78,14 +78,6 @@ class NewNoteOptionsTest {
         assertEquals(TextRange(cursor), cursor())
     }
 
-    // GER-07 AC 2: "Título 2" começa com "## " e o cursor depois dele
-    @Test
-    fun heading2StartsWithItsMarker() = assertNewNoteStarts(NewNoteStart.H2, "## ", 3)
-
-    // GER-07 AC 2: "Título 4" começa com "#### " e o cursor depois dele
-    @Test
-    fun heading4StartsWithItsMarker() = assertNewNoteStarts(NewNoteStart.H4, "#### ", 5)
-
     // GER-07 AC 3: "Data (ISO 8601)" começa com "2026-11-20" e o cursor no início da linha seguinte
     @Test
     fun isoDateStartsWithTheDateLine() = assertNewNoteStarts(NewNoteStart.DATE_ISO, "2026-11-20\n", 11)
@@ -112,15 +104,6 @@ class NewNoteOptionsTest {
         field.assertTextEquals("2026-11-20 15:21\n")
         pressBack()
         assertEquals(Routes.NOTES, app.route)
-        assertEquals(emptyList<File>(), mdFiles())
-    }
-
-    // GER-07 AC 4: sair de uma nota nova só com "#### " não deixa arquivo
-    @Test
-    fun leavingANewNoteWithOnlyTheHeading4LeavesNoFile() {
-        launch { it.copy(newNoteStart = NewNoteStart.H4) }
-        openNewNote()
-        pressBack()
         assertEquals(emptyList<File>(), mdFiles())
     }
 

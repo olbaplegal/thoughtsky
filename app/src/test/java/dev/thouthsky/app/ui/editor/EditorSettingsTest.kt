@@ -120,55 +120,25 @@ class EditorSettingsTest {
         assertEquals(TitleIconStyle.PILCROW, titleIconStyle())
     }
 
-    // GER-02 AC 4: com "Título 1", a nota nova começa com "# " e o cursor depois dele
+    // Ajuste de uso 2026-11-22: o título é texto puro; a nota nova (padrão) não ganha "# " e é gravada como digitada
     @Test
-    fun newNoteWithHeading1StartsWithHashAndCursorAfterIt() {
+    fun newNoteTitleIsPlainText() {
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.H1) }
         openNewNote()
         val field = rule.onNodeWithTag(EDITOR_FIELD_TAG)
-        field.assertTextEquals("# ")
-        assertEquals(TextRange(2), field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
-
         field.performTextInput("Ideia")
-        field.assertTextEquals("# Ideia")
+        field.assertTextEquals("Ideia")
         pressBack()
-        assertEquals(listOf("# Ideia"), mdFiles().map { it.readText() })
+        assertEquals(listOf("Ideia"), mdFiles().map { it.readText() })
+        assertEquals(listOf("Ideia.md"), mdFiles().map { it.name })
     }
 
-    // GER-02 AC 5: sair de uma nota nova que só tem "# " não deixa arquivo
+    // GER-02 AC 3/4: o início da nota nova vale só para nota nova; uma nota existente abre como está
     @Test
-    fun leavingANewNoteWithOnlyTheHeadingLeavesNoFile() {
-        app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.H1) }
-        openNewNote()
-        pressBack()
-        assertEquals(Routes.NOTES, app.route)
-        assertEquals(emptyList<File>(), mdFiles())
-    }
-
-    // GER-02 AC 5: apagar o que foi digitado e voltar a só "# " também não deixa arquivo
-    @Test
-    fun newNoteEditedBackToOnlyTheHeadingLeavesNoFile() {
-        app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.H1) }
-        openNewNote()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("a")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        rule.waitForIdle()
-        assertEquals(1, mdFiles().size)
-        rule.onNodeWithContentDescription("Desfazer").performClick()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("# ")
-        pressBack()
-        assertEquals(emptyList<File>(), mdFiles())
-    }
-
-    // GER-02 AC 3/4: "Título 1" vale só para nota nova; uma nota existente abre como está
-    @Test
-    fun heading1DoesNotChangeAnExistingNote() {
+    fun newNoteStartDoesNotChangeAnExistingNote() {
         app.note("Ideia.md", "Ideia\ntexto")
         app.launch()
-        settings { it.copy(newNoteStart = NewNoteStart.H1) }
+        settings { it.copy(newNoteStart = NewNoteStart.DATE) }
         openNote("Ideia.md")
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Ideia\ntexto")
     }

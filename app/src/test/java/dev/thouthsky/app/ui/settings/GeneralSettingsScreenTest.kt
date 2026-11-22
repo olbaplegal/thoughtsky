@@ -48,7 +48,7 @@ class GeneralSettingsScreenTest {
     private val stored get() = app.container.settingsStore.settings.value
 
     private val newNoteLabels = listOf(
-        "Título 1", "Título 2", "Título 3", "Título 4", "Data", "Data (ISO 8601)", "Data e hora", "Data e hora (ISO 8601)", "Vazio",
+        "Data", "Data (ISO 8601)", "Data e hora", "Data e hora (ISO 8601)", "Vazio",
     )
 
     @Before
@@ -121,13 +121,13 @@ class GeneralSettingsScreenTest {
         }
     }
 
-    // GER-02 AC 3 (GER-07 AC 1: "Texto" passou a "Vazio"): "Título 1" e de volta "Vazio" gravam no store
+    // GER-02 AC 3 (GER-07 AC 1: "Texto" passou a "Vazio"): "Data" e de volta "Vazio" gravam no store
     @Test
     fun choosingNewNoteStartSavesIt() {
-        row("Título 1").performClick()
-        assertStored(Settings(newNoteStart = NewNoteStart.H1))
+        row("Data").performClick()
+        assertStored(Settings(newNoteStart = NewNoteStart.DATE))
         rule.waitForIdle()
-        row("Título 1").assertIsSelected()
+        row("Data").assertIsSelected()
         row("Vazio").assertIsNotSelected()
 
         row("Vazio").performClick()
@@ -136,9 +136,11 @@ class GeneralSettingsScreenTest {
         row("Vazio").assertIsSelected()
     }
 
-    // GER-07 AC 1: "Criar novas notas com" lista as 9 opções, nesta ordem
+    // GER-07 AC 1: "Criar novas notas com" lista as 5 opções (sem Título 1–4), nesta ordem
     @Test
-    fun newNoteStartListsTheNineOptionsInOrder() {
+    fun newNoteStartListsTheFiveOptionsInOrder() {
+        rule.onNodeWithText("Criar novas notas com").performScrollTo()
+        listOf("Título 1", "Título 2", "Título 3", "Título 4").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
         rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
         newNoteLabels.forEach { row(it).assertIsDisplayed() }
         // Positions read without scrolling in between
@@ -151,8 +153,7 @@ class GeneralSettingsScreenTest {
     @Test
     fun choosingEachNewNoteStartSavesIt() {
         val expected = listOf(
-            "Título 1" to NewNoteStart.H1, "Título 2" to NewNoteStart.H2, "Título 3" to NewNoteStart.H3,
-            "Título 4" to NewNoteStart.H4, "Data" to NewNoteStart.DATE, "Data (ISO 8601)" to NewNoteStart.DATE_ISO,
+            "Data" to NewNoteStart.DATE, "Data (ISO 8601)" to NewNoteStart.DATE_ISO,
             "Data e hora" to NewNoteStart.DATE_TIME, "Data e hora (ISO 8601)" to NewNoteStart.DATE_TIME_ISO,
             "Vazio" to NewNoteStart.EMPTY,
         )

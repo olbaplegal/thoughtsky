@@ -35,10 +35,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 /** Label of each option of "Criar novas notas com" (GER-07 AC 1), in the order of the list. */
 val NewNoteStart.label: String
     get() = when (this) {
-        NewNoteStart.H1 -> "Título 1"
-        NewNoteStart.H2 -> "Título 2"
-        NewNoteStart.H3 -> "Título 3"
-        NewNoteStart.H4 -> "Título 4"
         NewNoteStart.DATE -> "Data"
         NewNoteStart.DATE_ISO -> "Data (ISO 8601)"
         NewNoteStart.DATE_TIME -> "Data e hora"

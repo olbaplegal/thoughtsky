@@ -30,7 +30,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 | Topo da gaveta | Some o logo e o nome "Thouthsky"; fica um botão circular ⋮ ("Mais opções da gaveta") à esquerda, com: "Fazer backup de todas as notas", "Restaurar backup", "Importar notas", separador, "Ordem da lista de etiquetas" ▸, "Expandir todas as tags" e "Recolher todas as tags" (sem "Trocar tema") | desing-bear2 fotos 7–8; escolha do usuário; nuvem fora | y |
 | Ordem da lista de etiquetas | "Título" (padrão, A–Z sem acento/maiúscula), "Número de notas" (mais notas primeiro, empate por título) e "Mais usada primeiro" (tag cuja nota mais recente foi modificada por último vem primeiro); vale para as tags de cada nível; guardada no aparelho | desing-bear2 foto 8 | n |
 | Backup, restaurar e importar no ⋮ | Os itens abrem os fluxos definidos na funcionalidade `dados` | Separar o escopo | y |
-| Criar novas notas com (lista completa) | Título 1 (`# `), Título 2 (`## `), Título 3 (`### `), Título 4 (`#### `), Data (`20/11/2026`), Data (ISO 8601) (`2026-11-20`), Data e hora (`20/11/2026 15:21`), Data e hora (ISO 8601) (`2026-11-20 15:21`) e Vazio (padrão); nas opções de data a primeira linha é a data e o cursor vai para a linha seguinte; quem tinha "Texto" passa a "Vazio" e quem tinha "Título 1" continua em "Título 1"; o editor passa a desenhar `####` como título 4 | desing-bear2 foto 2; escolha do usuário | n |
+| Criar novas notas com (lista completa) | (Título 1–4 removidos em 2026-11-22: o título é texto puro) Data (`20/11/2026`), Data (ISO 8601) (`2026-11-20`), Data e hora (`20/11/2026 15:21`), Data e hora (ISO 8601) (`2026-11-20 15:21`) e Vazio (padrão); nas opções de data a primeira linha é a data e o cursor vai para a linha seguinte; quem tinha "Texto" passa a "Vazio" e quem tinha "Título 1" continua em "Título 1"; o editor passa a desenhar `####` como título 4 | desing-bear2 foto 2; escolha do usuário | n |
 | Manter etiquetas na exportação | Ligado por padrão; desligado, as `#tags` são removidas do texto exportado (.md, .txt, PDF) e do "Copiar como" (markdown e texto puro); linhas que só tinham tags somem | desing-bear2 fotos 1–3; escolha do usuário | n |
 | Adicionar tags em | "No cursor" (padrão, comportamento atual), "No início da nota" (linha logo depois do título) e "No final da nota" (nova última linha): onde o botão # da barra do editor coloca o `#` | Mantém o comportamento atual como padrão | n |
 | Seleção na gaveta | O item selecionado tem fundo inteiro na cor de seleção do tema e texto/ícone na cor sobre a seleção (`selected`/`onSelected` da paleta) | Fotos 1 e 4 | n |
@@ -151,8 +151,8 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 
 **Acceptance Criteria**:
 
-1. The opção "Criar novas notas com" SHALL listar Título 1, Título 2, Título 3, Título 4, Data, Data (ISO 8601), Data e hora, Data e hora (ISO 8601) e Vazio, com "Vazio" como padrão.
-2. WHILE uma opção de título está escolhida uma nota nova SHALL começar com o marcador (`# `, `## `, `### ` ou `#### `) e o cursor depois dele.
+1. The opção "Criar novas notas com" SHALL listar Data, Data (ISO 8601), Data e hora, Data e hora (ISO 8601) e Vazio, com "Vazio" como padrão.
+2. ~~WHILE uma opção de título está escolhida…~~ Removido em 2026-11-22 (ajuste de uso): nenhuma opção põe marcador de título; a nota nova SHALL começar sem `#` e o título é a primeira linha em texto puro.
 3. WHILE uma opção de data está escolhida uma nota nova SHALL começar com a data do momento no formato da opção (`20/11/2026`, `2026-11-20`, `20/11/2026 15:21` ou `2026-11-20 15:21`) na primeira linha e o cursor no início da linha seguinte.
 4. IF o usuário sai de uma nota nova sem digitar nada além do que foi inserido automaticamente THEN o app SHALL não deixar arquivo.
 5. The editor SHALL desenhar uma linha `#### ` como título de nível 4.
@@ -160,7 +160,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 7. WHILE "Manter etiquetas na exportação" está desligada, exportar (.md, .txt, PDF) e "Copiar como" SHALL remover as `#tags` do texto, e linhas que só tinham tags SHALL sumir.
 8. The tela Geral SHALL mostrar "Adicionar tags em" com "No cursor" (padrão), "No início da nota" e "No final da nota".
 9. WHILE "No início da nota" está escolhido o botão # SHALL inserir `#` numa linha nova logo depois do título, com o cursor depois do `#`; WHILE "No final da nota", numa nova última linha.
-10. The app SHALL guardar essas opções no aparelho; quem tinha "Texto" SHALL ficar com "Vazio" e quem tinha "Título 1" SHALL ficar com "Título 1".
+10. The app SHALL guardar essas opções no aparelho; quem tinha "Texto" ou um dos antigos "Título 1–4" SHALL ficar com "Vazio" (ajuste de uso 2026-11-22: o título é texto puro, sem `#`).
 
 **Independent Test**: Escolher "Data (ISO 8601)" e criar uma nota (primeira linha `2026-11-20`); desligar "Manter etiquetas na exportação" e copiar como texto puro uma nota com `#tag` (sem a tag); escolher "No final da nota" e tocar em # (o `#` vai para a última linha).
 

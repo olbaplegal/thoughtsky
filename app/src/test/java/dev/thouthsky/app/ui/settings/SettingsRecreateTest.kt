@@ -85,9 +85,9 @@ class SettingsRecreateTest {
     fun generalChoicesSurviveRecreation() {
         open(SettingsSection.GENERAL)
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().performClick()
-        rule.onNodeWithText("Título 1").performScrollTo().performClick()
+        rule.onNodeWithText("Data e hora").performScrollTo().performClick()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().performClick()
-        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.H1, hideMarkdown = false)
+        val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.DATE_TIME, hideMarkdown = false)
         assertStored(expected)
 
         recreate()
@@ -95,7 +95,7 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Geral")
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().assertIsSelected()
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.THIN_BARS)).performScrollTo().assertIsNotSelected()
-        rule.onNodeWithText("Título 1").performScrollTo().assertIsSelected()
+        rule.onNodeWithText("Data e hora").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOff()
         assertEquals(expected, stored)
     }

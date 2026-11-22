@@ -87,24 +87,26 @@ class SettingsTest {
         assertEquals(Settings(), Settings().reset())
     }
 
-    // GER-07 AC 1: as 9 opções, nesta ordem
+    // GER-07 AC 1: as 5 opções (o título é texto puro, sem Título 1–4), nesta ordem
     @Test
-    fun newNoteStartHasTheNineSpecOptionsInOrder() {
+    fun newNoteStartHasTheFiveSpecOptionsInOrder() {
         assertEquals(
-            listOf("H1", "H2", "H3", "H4", "DATE", "DATE_ISO", "DATE_TIME", "DATE_TIME_ISO", "EMPTY"),
+            listOf("DATE", "DATE_ISO", "DATE_TIME", "DATE_TIME_ISO", "EMPTY"),
             NewNoteStart.entries.map { it.name },
         )
     }
 
-    // GER-07 AC 10: quem tinha "Texto" fica com Vazio; quem tinha "Título 1" fica com Título 1
+    // GER-07 AC 10: quem tinha "Texto" fica com Vazio; quem tinha um Título 1–4 também (o título é texto puro)
     @Test
     fun oldTextStartReadsAsEmpty() {
         assertEquals(changed.copy(newNoteStart = NewNoteStart.EMPTY), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "TEXT")))
     }
 
     @Test
-    fun oldHeading1StartReadsAsH1() {
-        assertEquals(changed.copy(newNoteStart = NewNoteStart.H1), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, "HEADING1")))
+    fun oldTitleStartsReadAsEmpty() {
+        listOf("HEADING1", "H1", "H2", "H3", "H4").forEach { old ->
+            assertEquals(old, changed.copy(newNoteStart = NewNoteStart.EMPTY), settingsFrom(storedWith(SettingsKeys.NEW_NOTE_START, old)))
+        }
     }
 
     @Test

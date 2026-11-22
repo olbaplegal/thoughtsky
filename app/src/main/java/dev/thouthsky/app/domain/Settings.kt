@@ -10,11 +10,10 @@ import kotlin.math.roundToInt
 enum class TitleIconChoice { BARS, THIN_BARS, H1_TEXT, H_SUB_1, HASH, LETTER_T, H1_CHIP, PILCROW }
 
 /**
- * What a new note starts with: a title marker (`# ` to `#### `), the date of the moment in one of
- * four formats, or nothing ([EMPTY], the default). The stored "TEXT" reads as [EMPTY] and the
- * stored "HEADING1" as [H1] (values of before GER-07).
+ * What a new note starts with: the date of the moment in one of four formats, or nothing
+ * ([EMPTY], the default). The title is plain text: there is no title-marker start.
  */
-enum class NewNoteStart { H1, H2, H3, H4, DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
+enum class NewNoteStart { DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
 
 /** Order of the notes in every list: last modified, created, or title A–Z (pinned always on top). */
 enum class NoteSort { MODIFIED, CREATED, TITLE }
@@ -180,10 +179,12 @@ private val PrettyJson = Json { prettyPrint = true }
 /** Every option back to its default ("Excluir dados do aplicativo", ADV-01 AC 3). */
 fun Settings.reset(): Settings = Settings()
 
-/** The stored start of new notes, reading the values of before GER-07 ("TEXT" → EMPTY, "HEADING1" → H1). */
+/**
+ * The stored start of new notes. Values of before GER-07 ("TEXT") and the removed title starts
+ * ("HEADING1", "H1"…"H4": the title is plain text since 2026-11-22) read as EMPTY.
+ */
 private fun newNoteStartFrom(value: Any?): NewNoteStart? = when (value) {
-    "TEXT" -> NewNoteStart.EMPTY
-    "HEADING1" -> NewNoteStart.H1
+    "TEXT", "HEADING1", "H1", "H2", "H3", "H4" -> NewNoteStart.EMPTY
     is String -> NewNoteStart.entries.firstOrNull { it.name == value }
     else -> null
 }

@@ -14,13 +14,10 @@ class NewNoteTest {
 
     private fun start(s: NewNoteStart) = newNoteText(s, now, zone)
 
-    // GER-07 AC 2: título → marcador e cursor depois dele
+    // Ajuste de uso 2026-11-22: nenhum início põe marcador de título (o título é texto puro)
     @Test
-    fun titleStartsHaveTheMarkerAndTheCursorAfterIt() {
-        assertEquals(StartText("# ", 2), start(NewNoteStart.H1))
-        assertEquals(StartText("## ", 3), start(NewNoteStart.H2))
-        assertEquals(StartText("### ", 4), start(NewNoteStart.H3))
-        assertEquals(StartText("#### ", 5), start(NewNoteStart.H4))
+    fun noStartPutsATitleMarker() {
+        NewNoteStart.entries.forEach { s -> assertFalse(s.name, start(s).text.startsWith("#")) }
     }
 
     // GER-07 AC 3: data do momento na primeira linha e cursor no início da seguinte
@@ -59,8 +56,7 @@ class NewNoteTest {
     // GER-07 AC 4: qualquer coisa digitada além disso não é descartável
     @Test
     fun anythingTypedIsTouched() {
-        assertFalse(isUntouchedNewNote("# a", NewNoteStart.H1))
-        assertFalse(isUntouchedNewNote("#### Quatro", NewNoteStart.H4))
+        assertFalse(isUntouchedNewNote("# a", NewNoteStart.EMPTY))
         assertFalse(isUntouchedNewNote("x", NewNoteStart.EMPTY))
         assertFalse(isUntouchedNewNote("2026-11-20\nx", NewNoteStart.DATE_ISO))
         assertFalse(isUntouchedNewNote("20/11/2026 15:21 a", NewNoteStart.DATE_TIME))
@@ -69,8 +65,7 @@ class NewNoteTest {
     // L-001: o texto de outro início não conta como intocado (cada regra sozinha)
     @Test
     fun anotherStartsTextIsTouched() {
-        assertFalse(isUntouchedNewNote("## ", NewNoteStart.H1))
-        assertFalse(isUntouchedNewNote("# ", NewNoteStart.H2))
+        assertFalse(isUntouchedNewNote("# ", NewNoteStart.DATE))
         assertFalse(isUntouchedNewNote("2026-11-20\n", NewNoteStart.DATE))
         assertFalse(isUntouchedNewNote("20/11/2026\n", NewNoteStart.DATE_TIME))
         assertFalse(isUntouchedNewNote("20/11/2026 15:21\n", NewNoteStart.DATE))
@@ -80,7 +75,7 @@ class NewNoteTest {
     // GER-07 AC 4: espaços e quebras de linha depois do inserido continuam intocados
     @Test
     fun spacesAroundTheInsertedTextAreUntouched() {
-        assertTrue(isUntouchedNewNote("##  \n\n", NewNoteStart.H2))
+        assertTrue(isUntouchedNewNote("  \n\n", NewNoteStart.EMPTY))
         assertTrue(isUntouchedNewNote("2026-11-20 15:21\n  \n", NewNoteStart.DATE_TIME_ISO))
     }
 
