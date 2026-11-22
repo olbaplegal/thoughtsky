@@ -18,13 +18,15 @@ const val TITLE_BREAK = '​'
  *
  * The title becomes its own paragraph. On Android a paragraph that ends with '\n', or one that
  * starts with it, gets an extra empty line, so the title's '\n' is drawn as [TITLE_BREAK]
- * (zero width, same length: the offset mapping stays the identity).
+ * (zero width, same length: the offset mapping stays the identity). When nothing follows the
+ * title's '\n' (Enter just typed after the title), it stays a real line break, so the cursor is
+ * drawn on the new line right below the title.
  */
 fun withTitleIndent(text: AnnotatedString, indent: TextUnit): AnnotatedString {
     if (text.isEmpty()) return text
     val newline = text.text.indexOf('\n')
     val end = if (newline < 0) text.length else newline + 1
-    val shown = if (newline < 0) text.text else text.text.replaceRange(newline, newline + 1, TITLE_BREAK.toString())
+    val shown = if (newline < 0 || newline == text.length - 1) text.text else text.text.replaceRange(newline, newline + 1, TITLE_BREAK.toString())
     return AnnotatedString(
         shown,
         spanStyles = text.spanStyles,

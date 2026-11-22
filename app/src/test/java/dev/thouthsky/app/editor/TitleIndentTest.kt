@@ -28,6 +28,15 @@ class TitleIndentTest {
         assertEquals("ola\nisso\n\nfim".length, out.length)
     }
 
+    // Enter typed after the title with nothing below: the break stays real, so the cursor goes one line down.
+    @Test
+    fun keepsTheTitleBreakWhenNothingFollowsIt() {
+        val out = withTitleIndent(AnnotatedString("ola\n"), 20.sp)
+        assertEquals("ola\n", out.text)
+        assertEquals(0, out.paragraphStyles.single().start)
+        assertEquals("ola\n".length, out.paragraphStyles.single().end)
+    }
+
     @Test
     fun singleLineNoteIsIndentedWhole() {
         val out = withTitleIndent(AnnotatedString("so o titulo"), 20.sp)
