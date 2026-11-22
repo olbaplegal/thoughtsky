@@ -36,7 +36,7 @@ class ThemeChangeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky")
+    private val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thoughtsky")
 
     /** Grants all files access and comes back to the app, which then shows the list. */
     private fun grantAndReturn() {

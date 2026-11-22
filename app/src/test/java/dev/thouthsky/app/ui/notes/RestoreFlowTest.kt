@@ -37,7 +37,7 @@ class RestoreFlowTest {
     private val app by lazy { TestApp(rule, File(tmp.root, "Thouthsky")) }
     private val picker = FakeDocumentPicker()
 
-    private val messages = listOf("Backup restaurado", "Este arquivo não é um backup do Thouthsky.", "Não foi possível restaurar o backup.")
+    private val messages = listOf("Backup restaurado", "Este arquivo não é um backup do Thoughtsky.", "Não foi possível restaurar o backup.")
 
     private fun zip(vararg entries: Pair<String, String>): ByteArray {
         val out = ByteArrayOutputStream()
@@ -117,7 +117,7 @@ class RestoreFlowTest {
         assertTrue(picker.opened.single().closed)
     }
 
-    // BKP-02 AC 5: arquivo que não é backup → "Este arquivo não é um backup do Thouthsky." e nada muda
+    // BKP-02 AC 5: arquivo que não é backup → "Este arquivo não é um backup do Thoughtsky." e nada muda
     @Test
     fun invalidFileSaysItIsNotABackup() {
         launch()
@@ -126,7 +126,7 @@ class RestoreFlowTest {
 
         tap("Restaurar")
 
-        rule.onNodeWithText("Este arquivo não é um backup do Thouthsky.").assertIsDisplayed()
+        rule.onNodeWithText("Este arquivo não é um backup do Thoughtsky.").assertIsDisplayed()
         assertEquals(mapOf("Plano.md" to "Plano\nmudado"), files())
         assertEquals(0, app.count("Backup restaurado"))
     }

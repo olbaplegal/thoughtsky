@@ -93,7 +93,7 @@ class DrawerMenuTest {
         val drawer = rule.onNodeWithTag(DRAWER_TAG).getBoundsInRoot()
         assertTrue(more.left - drawer.left < (drawer.right - drawer.left) / 4)
         assertEquals(more.right - more.left, more.bottom - more.top)
-        assertEquals(0, app.count("Thouthsky"))
+        assertEquals(0, app.count("Thoughtsky"))
         assertTrue(more.bottom < rule.onNodeWithTag(DRAWER_ALL_TAG).getBoundsInRoot().top)
     }
 

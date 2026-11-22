@@ -6,6 +6,7 @@ import android.os.Environment
 import dev.thouthsky.app.data.BackupService
 import dev.thouthsky.app.data.ImportOptions
 import dev.thouthsky.app.data.ImportService
+import dev.thouthsky.app.data.resolveNotesFolder
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.data.RestoreService
@@ -107,7 +108,7 @@ class AppContainer(
 
 open class ThouthskyApplication : Application() {
     val container: AppContainer by lazy {
-        val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky")
+        val root = resolveNotesFolder(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS))
         AppContainer(
             root,
             AndroidStoragePermission(this, root),

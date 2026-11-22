@@ -25,7 +25,7 @@ val RESTORE_MIMES = listOf(BACKUP_MIME, "application/x-zip-compressed", "applica
 const val BACKUP_DONE_MESSAGE = "Backup concluído"
 const val BACKUP_FAILED_MESSAGE = "Não foi possível fazer o backup."
 const val RESTORED_MESSAGE = "Backup restaurado"
-const val NOT_A_BACKUP_MESSAGE = "Este arquivo não é um backup do Thouthsky."
+const val NOT_A_BACKUP_MESSAGE = "Este arquivo não é um backup do Thoughtsky."
 const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 
 /**
@@ -40,8 +40,8 @@ fun importMessage(result: ImportResult): String {
     return if (result.failed == 0) imported else "$imported, ${result.failed} com erro"
 }
 
-/** Suggested name of a backup made on [date]: `Thouthsky-backup-AAAA-MM-DD.zip` (BKP-01 AC 1). */
-fun backupFileName(date: LocalDate): String = "Thouthsky-backup-$date.zip"
+/** Suggested name of a backup made on [date]: `Thoughtsky-backup-AAAA-MM-DD.zip` (BKP-01 AC 1). */
+fun backupFileName(date: LocalDate): String = "Thoughtsky-backup-$date.zip"
 
 /** A file could not be chosen, opened or written: the provider failed, refused it or there is no app for it. */
 private fun Exception.isFileError() = this is IOException || this is SecurityException || this is ActivityNotFoundException
@@ -65,7 +65,7 @@ class RealDataActions(
     private val today: () -> LocalDate,
 ) : DataActions {
 
-    /** BKP-01: "Salvar como" `Thouthsky-backup-AAAA-MM-DD.zip`, then the zip; nothing when cancelled. */
+    /** BKP-01: "Salvar como" `Thoughtsky-backup-AAAA-MM-DD.zip`, then the zip; nothing when cancelled. */
     override fun backup(show: (String) -> Unit) {
         scope.launch { backupMessage()?.let(show) }
     }

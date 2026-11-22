@@ -36,12 +36,12 @@ fun PermissionScreen(onAllow: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(ThouthskyIcons.Cloud, contentDescription = null, tint = colors.accent, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.size(10.dp))
-                Text("Thouthsky", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.text)
+                Text("Thoughtsky", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.text)
             }
             Spacer(Modifier.weight(1f))
             Text("Permitir acesso às notas", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = colors.text)
             Text(
-                "Cada nota é um arquivo .md na pasta Documents/Thouthsky, " +
+                "Cada nota é um arquivo .md na pasta Documents/Thoughtsky, " +
                     "para você sincronizar e abrir no Obsidian. Para ler e gravar nessa pasta, " +
                     "o Android pede o acesso a todos os arquivos.",
                 fontSize = 15.sp,

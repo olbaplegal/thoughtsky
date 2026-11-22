@@ -38,7 +38,7 @@ class BackupFlowTest {
 
     /** 01:30 UTC on 2026-03-05 is still 2026-03-04 in São Paulo (UTC-3). */
     private val now = Instant.parse("2026-03-05T01:30:00Z").toEpochMilli()
-    private val backupName = "Thouthsky-backup-2026-03-04.zip"
+    private val backupName = "Thoughtsky-backup-2026-03-04.zip"
 
     private val meta = """{"version":1,"pinned":["Ideia.md"],"locked":[]}"""
 

@@ -16,6 +16,6 @@ class MainActivitySmokeTest {
 
     @Test
     fun mainActivityStartsAndShowsContent() {
-        composeRule.onNodeWithText("Thouthsky").assertIsDisplayed()
+        composeRule.onNodeWithText("Thoughtsky").assertIsDisplayed()
     }
 }

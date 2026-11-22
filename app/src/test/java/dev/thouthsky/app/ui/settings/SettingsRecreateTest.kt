@@ -221,7 +221,7 @@ class SettingsRecreateTest {
     // SORT-01 AC 6 (L-002): a ordem das notas fica guardada e vale ao reabrir
     @Test
     fun noteSortSurvivesRecreation() {
-        val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky").apply { mkdirs() }
+        val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thoughtsky").apply { mkdirs() }
         File(root, "Casa.md").apply { writeText("Casa") }.setLastModified(3_000_000L)
         File(root, "banana.md").apply { writeText("banana") }.setLastModified(2_000_000L)
         File(root, "Árvore.md").apply { writeText("Árvore") }.setLastModified(1_000_000L)

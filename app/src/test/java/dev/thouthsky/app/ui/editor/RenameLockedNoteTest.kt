@@ -37,7 +37,7 @@ class RenameLockedNoteTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thouthsky")
+    private val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thoughtsky")
     private val container get() = ApplicationProvider.getApplicationContext<ThouthskyApplication>().container
     private val authenticator = FakeAuthenticator()
 
