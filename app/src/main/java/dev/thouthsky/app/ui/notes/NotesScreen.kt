@@ -31,6 +31,7 @@ import dev.thouthsky.app.ui.openWithUnlock
 import dev.thouthsky.app.ui.LocalSettings
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import kotlinx.coroutines.withTimeoutOrNull
@@ -526,7 +527,7 @@ fun CircleIconButton(
 /**
  * Row of a note: title, preview in up to 2 lines and the relative date (with a pin when pinned).
  * A locked note shows a lock beside the title and "Nota bloqueada" instead of the preview.
- * A [selected] note has the theme's selection color behind it and a ✓ before the title (SEL-01 AC 5).
+ * A [selected] note has only the theme's selection color behind it, no ✓ (SEL-01 AC 5).
  */
 @Composable
 internal fun NoteItem(
@@ -545,7 +546,10 @@ internal fun NoteItem(
             .fillMaxWidth()
             .background(background)
             .combinedClickable(onLongClick = onLongClick, onClick = onClick)
-            .semantics { this[NoteBackgroundKey] = background }
+            .semantics {
+                this[NoteBackgroundKey] = background
+                this.selected = selected
+            }
             .padding(start = 24.dp),
     ) {
         Column(
@@ -553,10 +557,6 @@ internal fun NoteItem(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (selected) {
-                    Icon(ThouthskyIcons.Check, contentDescription = SELECTED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                }
                 if (locked) {
                     Icon(ThouthskyIcons.Lock, contentDescription = LOCKED_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))

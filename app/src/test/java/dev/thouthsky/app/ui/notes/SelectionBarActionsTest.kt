@@ -74,7 +74,7 @@ class SelectionBarActionsTest {
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertDoesNotExist()
         rule.onNodeWithTag(TOP_TITLE_TAG).assertIsDisplayed()
         assertEquals(0, rule.onAllNodes(hasAnyAncestor(hasTestTag(NOTE_LIST_TAG)) and hasText("Ideia"))
-            .fetchSemanticsNodes().count { SELECTED_DESCRIPTION in it.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() } })
+            .fetchSemanticsNodes().count { it.config.getOrElse(SemanticsProperties.Selected) { false } })
     }
 
     // SEL-02 AC 1 + edge case misto: "Fixar" fixa todas (também a já fixada) e sai do modo

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,11 +28,13 @@ const val UNPIN_DESCRIPTION = "Desafixar"
 const val TRASH_DESCRIPTION = "Mover para lixeira"
 const val MORE_OPTIONS_DESCRIPTION = "Mais opções"
 
-/** Content description of the ✓ of a selected note in the list. */
-const val SELECTED_DESCRIPTION = "Selecionada"
-
 /** "1 selecionada" / "N selecionadas". */
 fun selectedCountLabel(count: Int) = if (count == 1) "1 selecionada" else "$count selecionadas"
+
+/** A button of the selection bar: the icon alone, with no circle behind it. */
+@Composable
+internal fun BarIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) =
+    CircleIconButton(icon, description, onClick, containerColor = Color.Transparent)
 
 /**
  * Top bar of the selection mode (SEL-01 AC 2, SEL-05 AC 2): the arrow "Sair da seleção" on the left,
@@ -75,10 +78,10 @@ internal fun NotesSelectionBar(
 ) {
     SelectionBar(state.selected.size, onExit) {
         val unpin = state.allSelectedPinned
-        CircleIconButton(if (unpin) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (unpin) UNPIN_DESCRIPTION else PIN_DESCRIPTION, onPin)
-        CircleIconButton(ThouthskyIcons.Trash, TRASH_DESCRIPTION, onTrash)
+        BarIconButton(if (unpin) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (unpin) UNPIN_DESCRIPTION else PIN_DESCRIPTION, onPin)
+        BarIconButton(ThouthskyIcons.Trash, TRASH_DESCRIPTION, onTrash)
         Box {
-            CircleIconButton(ThouthskyIcons.More, MORE_OPTIONS_DESCRIPTION, onMore)
+            BarIconButton(ThouthskyIcons.More, MORE_OPTIONS_DESCRIPTION, onMore)
             moreMenu()
         }
     }

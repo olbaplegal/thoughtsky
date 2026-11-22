@@ -23,7 +23,6 @@ import dev.thouthsky.app.ui.notes.EXIT_SELECTION_DESCRIPTION
 import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import dev.thouthsky.app.ui.notes.NoteBackgroundKey
 import dev.thouthsky.app.ui.notes.SEARCH_DESCRIPTION
-import dev.thouthsky.app.ui.notes.SELECTED_DESCRIPTION
 import dev.thouthsky.app.ui.notes.SELECTION_TITLE_TAG
 import dev.thouthsky.app.ui.notes.TOP_TITLE_BUTTON_TAG
 import dev.thouthsky.app.ui.theme.PapelColors
@@ -82,8 +81,7 @@ class TrashSelectionTest {
         rule.waitForIdle()
     }
 
-    private fun isMarked(title: String) = SELECTED_DESCRIPTION in
-        row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+    private fun isMarked(title: String) = row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.Selected) { false }
 
     private fun trashed() = app.trashDir.list()!!.sorted()
     private fun listedTitles() = rule.onNodeWithTag(TRASH_LIST_TAG).onChildren().fetchSemanticsNodes()

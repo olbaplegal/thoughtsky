@@ -27,7 +27,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 | Entrar no modo | Toque longo numa nota entra no modo de seleção com essa nota já selecionada | Pedido do usuário | y |
 | Barra do topo no modo | Esquerda: seta voltar ("Sair da seleção"); direita, da esquerda para a direita: Fixar, Lixeira, ⋮; a lupa e o ☰ somem | Pedido do usuário | y |
 | Título no modo | No centro, "1 selecionada" / "N selecionadas" | Mostrar quantas estão marcadas | n |
-| Marcar e desmarcar | No modo, tocar numa nota alterna a seleção (não abre); a nota selecionada fica com fundo na cor de seleção e um ✓ à esquerda | Padrão de seleção do Android | n |
+| Marcar e desmarcar | No modo, tocar numa nota alterna a seleção (não abre); a nota selecionada fica com fundo na cor de seleção (sem ✓; ajuste de uso 2026-11-22) | Padrão de seleção do Android | n |
 | Toque longo no modo | Dentro do modo, segurar uma nota alterna a seleção dela, como um toque simples (não recomeça a seleção) | Escolha do implementador, aceita na validação | n |
 | Sair do modo | Seta voltar, botão voltar do Android, ou desmarcar a última nota; ao sair, nada fica selecionado | Padrão | n |
 | Botão de nova nota | Some durante o modo de seleção | Não faz sentido criar nota no meio de uma seleção | n |
@@ -64,7 +64,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 2. WHILE o modo de seleção está ativo a barra do topo SHALL mostrar à esquerda a seta "Sair da seleção", no centro "1 selecionada" ou "N selecionadas", e à direita, nesta ordem, os botões "Fixar" (ou "Desafixar"), "Mover para lixeira" e "Mais opções".
 3. WHILE o modo de seleção está ativo o app SHALL esconder a lupa, o ☰ e o botão "Nova nota".
 4. WHILE o modo de seleção está ativo, WHEN o usuário toca numa nota THEN o app SHALL alternar a seleção dela sem abri-la.
-5. The nota selecionada SHALL aparecer com o fundo na cor de seleção do tema e um ✓.
+5. The nota selecionada SHALL aparecer com o fundo na cor de seleção do tema, sem ✓ (ajuste de uso 2026-11-22). Os botões à direita da barra de seleção não têm círculo de fundo.
 6. WHEN o usuário toca na seta, aperta o voltar do Android ou desmarca a última nota THEN o app SHALL sair do modo sem nenhuma nota selecionada.
 7. WHEN o usuário abre a gaveta ou troca de lista THEN o app SHALL sair do modo de seleção.
 8. WHEN o usuário segura o dedo numa nota da Lixeira THEN o app SHALL entrar no modo de seleção da Lixeira (história "Seleção na Lixeira").

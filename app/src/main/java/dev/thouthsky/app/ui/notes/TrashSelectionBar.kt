@@ -19,7 +19,7 @@ fun deleteForeverQuestion(count: Int) = if (count == 1) "Apagar 1 nota para semp
 @Composable
 internal fun TrashSelectionBar(count: Int, onExit: () -> Unit, onRestore: () -> Unit, onDeleteForever: () -> Unit) {
     SelectionBar(count, onExit) {
-        CircleIconButton(ThouthskyIcons.Restore, RESTORE_DESCRIPTION, onRestore)
-        CircleIconButton(ThouthskyIcons.Trash, DELETE_FOREVER_DESCRIPTION, onDeleteForever)
+        BarIconButton(ThouthskyIcons.Restore, RESTORE_DESCRIPTION, onRestore)
+        BarIconButton(ThouthskyIcons.Trash, DELETE_FOREVER_DESCRIPTION, onDeleteForever)
     }
 }

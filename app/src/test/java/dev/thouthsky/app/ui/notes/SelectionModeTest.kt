@@ -72,7 +72,7 @@ class SelectionModeTest {
     private fun descriptions(title: String) =
         row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
 
-    private fun isMarked(title: String) = SELECTED_DESCRIPTION in descriptions(title)
+    private fun isMarked(title: String) = row(title).fetchSemanticsNode().config.getOrElse(SemanticsProperties.Selected) { false }
     private fun background(title: String) = row(title).fetchSemanticsNode().config[NoteBackgroundKey]
     private fun bounds(description: String) = rule.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
 
@@ -91,7 +91,7 @@ class SelectionModeTest {
         }
     }
 
-    // SEL-01 AC 1 + AC 5: o toque longo entra no modo com a nota selecionada, com ✓ e fundo de seleção
+    // SEL-01 AC 1 + AC 5: o toque longo entra no modo com a nota selecionada, só com o fundo de seleção (sem ✓)
     @Test
     fun longPressStartsTheModeWithTheNoteSelected() {
         launch()
@@ -99,6 +99,7 @@ class SelectionModeTest {
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
         assertTrue(isMarked("Livro"))
         assertEquals(PapelColors.selected, background("Livro"))
+        assertTrue(descriptions("Livro").none { it == "Selecionada" })
         assertFalse(isMarked("Ideia"))
         assertEquals(PapelColors.background, background("Ideia"))
         assertEquals(Routes.NOTES, app.route)
