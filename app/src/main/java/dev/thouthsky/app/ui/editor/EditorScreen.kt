@@ -8,6 +8,9 @@ import androidx.compose.ui.text.style.TextIndent
 import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -108,7 +111,7 @@ const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
  * closes keeps EDIT-02 AC 8 ("enquanto o teclado está aberto") on a device. That bridge is
  * tested with simulated IME insets (EditorScreenTest.toolbarHidesWhenKeyboardCloses).
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun EditorScreen(
     viewModel: EditorViewModel,
@@ -293,6 +296,15 @@ fun EditorScreen(
             focusManager.clearFocus()
         }
     }
+    // The screen follows the cursor while typing: after each change of the text, the cursor or the
+    // keyboard, the line under the cursor (and a line below it) is scrolled above the keyboard.
+    val cursorView = remember { BringIntoViewRequester() }
+    LaunchedEffect(layout, value.selection, focused, imeVisible) {
+        val textLayout = layout ?: return@LaunchedEffect
+        if (!focused) return@LaunchedEffect
+        val rect = textLayout.getCursorRect(value.selection.end.coerceIn(0, textLayout.layoutInput.text.length))
+        cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
+    }
 
     Scaffold(
         containerColor = colors.background,
@@ -388,6 +400,7 @@ fun EditorScreen(
                         modifier = Modifier
                             .weight(1f)
                             .focusRequester(focusRequester)
+                            .bringIntoViewRequester(cursorView)
                             .onFocusChanged {
                                 focused = it.isFocused
                                 if (!it.isFocused) panel = null
