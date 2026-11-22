@@ -42,13 +42,19 @@
 - **Date**: 2026-11-20
 - **Status**: active
 
+### AD-006
+- **Decision**: O nome do app é Thoughtsky (rótulo, telas, backups `Thoughtsky-backup-*.zip`) e a pasta das notas é Documents/Thoughtsky. Na abertura, uma Documents/Thouthsky antiga é renomeada para Thoughtsky só quando a nova não existe ou está vazia; se as duas têm arquivos, o app continua em Thouthsky sem misturar nada (o usuário limpa a Thoughtsky antiga do Flutter antes). O pacote `dev.thouthsky.app` e o `.thouthsky.json` não mudam.
+- **Reason**: Ajuste de uso do usuário (2026-11-22): "o correto é thoughtsky". A Documents/Thoughtsky do celular é a pasta antiga do app Flutter, sincronizada pelo Syncthing.
+- **Trade-off**: Enquanto a Thoughtsky antiga tiver arquivos, as notas seguem em Thouthsky.
+- **Scope**: `data/NotesFolder.kt`, `AppContainer`.
+- **Date**: 2026-11-22
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: nenhuma em andamento. Todas as funcionalidades estão concluídas e verificadas (PASS): notas-nucleo, editor-categorias, busca, configuracoes, menu-nota, markdown-vivo, visual-bear, dados, selecao. Também feito o ícone do app (7495c23).
-- **Phase / Task**: concluído. HEAD 68521b4 em main = origin/main; 962 testes; APK debug instalado no celular do usuário (SM-M536B) em 2026-11-21.
-- **Completed**: todas as tarefas de todas as features em `.specs/features/*/tasks.md` (Status: Done)
-- **In-progress** (file:line): none
-- **Next step**: o usuário testa no celular a seleção de várias notas (toque longo; barra com seta, Fixar, Lixeira, ⋮; Lixeira com Restaurar/Apagar), o ícone novo, os fluxos reais de Backup/Restaurar/Importar e o PDF exportado; depois escolhe a próxima funcionalidade. Candidatas: imagens e anexos (com miniaturas na lista), Duplicar / Somente leitura / Buscar na nota, links entre notas `[[…]]`, versão release assinada. Syncthing fica fora até o usuário pedir.
+- **Feature**: nenhuma em andamento. Ajustes de uso de 2026-11-22 concluídos (c8a92a9..8e1377e): Enter após o título desce uma linha; o editor rola para manter o cursor acima do teclado; seleção sem ✓ e botões da direita da barra sem círculo; nota nova sem as opções Título 1–4 (título em texto puro, valores antigos viram Vazio); `---`/`***`/`___` desenhados como linha (traços aparecem só com o cursor na linha) e fora da prévia da lista; nome Thoughtsky + pasta Documents/Thoughtsky (AD-006).
+- **Phase / Task**: concluído; 970 testes passando. Conferido no emulador (Enter, rolagem, seleção, divisória, migração da pasta).
+- **Next step**: o usuário limpa a Documents/Thoughtsky antiga (Flutter) no celular, instala o APK e confere. Depois escolhe a próxima funcionalidade (imagens e anexos, Duplicar / Somente leitura / Buscar na nota, links `[[…]]`, release assinada).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
