@@ -8,6 +8,8 @@ import androidx.compose.ui.text.style.TextIndent
 import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import dev.thouthsky.app.editor.dividersToDraw
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -401,6 +403,16 @@ fun EditorScreen(
                             .weight(1f)
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
+                            // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
+                            .drawBehind {
+                                val textLayout = layout ?: return@drawBehind
+                                val shown = textLayout.layoutInput.text.length
+                                dividersToDraw(value.text, cursor).filter { it <= shown }.forEach { start ->
+                                    val line = textLayout.getLineForOffset(start)
+                                    val y = (textLayout.getLineTop(line) + textLayout.getLineBottom(line)) / 2
+                                    drawLine(colors.syntax, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                                }
+                            }
                             .onFocusChanged {
                                 focused = it.isFocused
                                 if (!it.isFocused) panel = null

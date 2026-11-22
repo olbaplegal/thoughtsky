@@ -49,6 +49,21 @@ private val UNDERLINE_OPEN = Regex("""<u>(?=\S)""")
 private val CODE_OPEN = Regex("""`(?=[^`\s])""")
 private val HIGHLIGHT_OPEN = Regex("""==(?=[^=\s])""")
 
+/** A divider line: three or more `-`, `*` or `_` (spaces between allowed), nothing else. */
+private val DIVIDER = Regex("""^ {0,3}([-*_])(?: *\1){2,} *$""", RegexOption.MULTILINE)
+
+/** Start offsets of the divider lines (`---`, `***`, `___`) of [text]. */
+fun dividerLines(text: String): List<Int> = DIVIDER.findAll(text).map { it.range.first }.toList()
+
+/**
+ * Start offsets of the dividers drawn as a line: all of them, except the one under [cursor]
+ * (its dashes show instead, to be edited). [cursor] is null when the editor is not focused or
+ * "Ocultar markdown" is off.
+ */
+fun dividersToDraw(text: String, cursor: TextRange?): List<Int> = dividerLines(text).filter { start ->
+    cursor == null || cursor.max < start || cursor.min > lineEnd(text, start)
+}
+
 /** `- [ ] ` or `- [x] ` at line start; group 1 is the box state. */
 internal val TASK = Regex("""^- \[([ x])] """, RegexOption.MULTILINE)
 
@@ -133,6 +148,13 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
             syntax(inner.last + 1, match.range.last + 1, show)
         }
 
+        // A divider is drawn as a line by the editor; its dashes are invisible (same height) unless
+        // the cursor is on it.
+        dividerLines(text).forEach { start ->
+            val end = lineEnd(text, start)
+            val underCursor = cursor != null && cursor.min <= end && cursor.max >= start
+            addStyle(if (underCursor) syntaxStyle else SpanStyle(color = Color.Transparent), start, end)
+        }
         HEADING.findAll(text).forEach { match ->
             val hashes = match.groups[1]!!.range
             val end = lineEnd(text, match.range.first)
