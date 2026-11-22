@@ -61,4 +61,31 @@ class NotesFolderTest {
         File(dir("Thoughtsky"), "Ideia.md").writeText("Ideia")
         assertEquals(dir("Thoughtsky"), resolveNotesFolder(documents))
     }
+
+    // A Thoughtsky que só tem as marcas do Syncthing conta como vazia; as marcas ficam
+    @Test
+    fun syncthingMarkersAloneDoNotBlockTheMove() {
+        dir("Thouthsky").mkdirs()
+        File(dir("Thouthsky"), "Ideia.md").writeText("Ideia")
+        File(dir("Thouthsky"), ".lixeira").mkdirs()
+        File(dir("Thoughtsky"), ".stfolder").mkdirs()
+        File(dir("Thoughtsky"), ".stversions/velho.md").apply { parentFile!!.mkdirs() }.writeText("v")
+
+        assertEquals(dir("Thoughtsky"), resolveNotesFolder(documents))
+        assertFalse(dir("Thouthsky").exists())
+        assertEquals(listOf(".lixeira", ".stfolder", ".stversions", "Ideia.md"), dir("Thoughtsky").list()!!.sorted())
+        assertEquals("v", File(dir("Thoughtsky"), ".stversions/velho.md").readText())
+    }
+
+    // Os dados antigos do Flutter (pastas) junto das marcas ainda bloqueiam: nada se mistura
+    @Test
+    fun syncthingMarkersWithOldDataStillBlock() {
+        dir("Thouthsky").mkdirs()
+        File(dir("Thouthsky"), "Ideia.md").writeText("Ideia")
+        File(dir("Thoughtsky"), ".stfolder").mkdirs()
+        File(dir("Thoughtsky"), "rin").mkdirs()
+
+        assertEquals(dir("Thouthsky"), resolveNotesFolder(documents))
+        assertEquals(listOf(".stfolder", "rin"), dir("Thoughtsky").list()!!.sorted())
+    }
 }
