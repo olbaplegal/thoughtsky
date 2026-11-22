@@ -45,4 +45,10 @@ class PreviewTest {
         assertEquals("", previewOf("Só o título\n\n"))
         assertEquals("", previewOf(""))
     }
+
+    // Ajuste de uso 2026-11-22: a linha divisória não aparece como traços na prévia
+    @Test
+    fun dividerLinesAreLeftOut() {
+        assertEquals("acima abaixo", previewOf("Divisor\nacima\n\n---\nabaixo\n***\n- - -"))
+    }
 }
