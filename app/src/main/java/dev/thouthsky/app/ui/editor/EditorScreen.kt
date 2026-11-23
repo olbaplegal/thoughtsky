@@ -100,6 +100,7 @@ import dev.thouthsky.app.data.AttachmentStore
 import dev.thouthsky.app.domain.attachmentMarkdown
 import dev.thouthsky.app.domain.cameraPhotoName
 import dev.thouthsky.app.editor.insertAttachmentLink
+import dev.thouthsky.app.editor.removeAttachmentLine
 import dev.thouthsky.app.platform.AttachmentPicker
 import dev.thouthsky.app.platform.AttachmentSource
 import dev.thouthsky.app.platform.FileOpener
@@ -541,7 +542,8 @@ fun EditorScreen(
                         onOpen = { entry ->
                             if (!fileOpener.open(attachments.file(entry.line.path))) notify(NO_APP_TO_OPEN_MESSAGE)
                         },
-                        onRemove = {},
+                        // "Remover da nota" deletes the link's line as one undo step; the file stays in anexos/.
+                        onRemove = { entry -> update(removeAttachmentLine(value, entry.line), action = true) },
                     )
                 }
             }

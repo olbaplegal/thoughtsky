@@ -279,11 +279,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: remover tira a linha do texto salvo e o arquivo continua; Desfazer devolve a linha e a imagem aparece de novo
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: remover tira a linha do texto salvo e o arquivo continua; Desfazer devolve a linha e a imagem aparece de novo
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
+**Status**: ✅ Complete
 **Commit**: `feat(editor): remover anexo da nota pelo toque longo`
 
 ---
