@@ -203,11 +203,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: sem cursor na linha, texto transformado tem o mesmo tamanho, a linha usa `hiddenSyntax` e o `ParagraphStyle` com a altura; com cursor, texto + 2 caracteres, `originalToTransformed`/`transformedToOriginal` corretos antes, dentro, nos inseridos e depois; vários blocos; sem blocos = igual ao `inner`
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: sem cursor na linha, texto transformado tem o mesmo tamanho, a linha usa `hiddenSyntax` e o `ParagraphStyle` com a altura; com cursor, texto + 2 caracteres, `originalToTransformed`/`transformedToOriginal` corretos antes, dentro, nos inseridos e depois; vários blocos; sem blocos = igual ao `inner`
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): espaço reservado para imagens e cartões no texto`
 
 ---
