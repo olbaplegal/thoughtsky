@@ -203,6 +203,9 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             ) {
                 TrashNoteScreen(
                     note = state.trash.find { it.fileName == fileName },
+                    attachments = container.attachments,
+                    attachmentImages = container.attachmentImages,
+                    fileOpener = container.fileOpener,
                     onBack = ::leave,
                     onRestore = {
                         container.lockSession.left()

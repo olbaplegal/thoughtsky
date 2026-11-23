@@ -1,5 +1,21 @@
 package dev.thouthsky.app.ui.trash
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.TextStyle
+import dev.thouthsky.app.data.AttachmentStore
+import dev.thouthsky.app.domain.AttachmentLine
+import dev.thouthsky.app.domain.attachmentLines
+import dev.thouthsky.app.platform.FileOpener
+import dev.thouthsky.app.ui.attachments.AttachmentBlock
+import dev.thouthsky.app.ui.attachments.AttachmentImages
+import dev.thouthsky.app.ui.attachments.AttachmentKind
+import dev.thouthsky.app.ui.editor.NO_APP_TO_OPEN_MESSAGE
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,12 +61,18 @@ fun TrashNoteScreen(
     onBack: () -> Unit,
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
+    attachments: AttachmentStore,
+    attachmentImages: AttachmentImages,
+    fileOpener: FileOpener,
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
     var confirming by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     Scaffold(
         containerColor = colors.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
@@ -87,16 +109,45 @@ fun TrashNoteScreen(
         },
     ) { padding ->
         if (note != null) {
+            val lines = remember(note.text) { attachmentLines(note.text) }
+            val typography = TextStyle(
+                // The note typography of the settings, as in the editor.
+                fontFamily = settings.font.family(),
+                fontSize = settings.fontSize.sp,
+                lineHeight = (settings.fontSize * settings.lineHeight).sp,
+                color = colors.text,
+            )
+            val textModifier = Modifier.padding(horizontal = settings.margin.dp, vertical = 8.dp)
             SelectionContainer(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-                Text(
-                    note.text,
-                    // The note typography of the settings, as in the editor.
-                    fontFamily = settings.font.family(),
-                    fontSize = settings.fontSize.sp,
-                    lineHeight = (settings.fontSize * settings.lineHeight).sp,
-                    color = colors.text,
-                    modifier = Modifier.padding(horizontal = settings.margin.dp, vertical = 8.dp).testTag(TRASH_NOTE_TEXT_TAG),
-                )
+                if (lines.isEmpty()) {
+                    Text(note.text, style = typography, modifier = textModifier.testTag(TRASH_NOTE_TEXT_TAG))
+                } else {
+                    Column {
+                        // The text around the attachment lines stays; each of those lines is a block (tap opens it).
+                        var from = 0
+                        var index = 0
+                        @Composable
+                        fun text(until: Int, next: Int) {
+                            val part = note.text.substring(from, until).trim('\n')
+                            if (part.isNotEmpty()) {
+                                Text(part, style = typography, modifier = textModifier.testTag("$TRASH_NOTE_TEXT_TAG:${index++}"))
+                            }
+                            from = next
+                        }
+                        for (line in lines) {
+                            text(line.start, line.end)
+                            TrashAttachment(
+                                line, attachments, attachmentImages,
+                                Modifier.padding(horizontal = settings.margin.dp, vertical = 8.dp),
+                            ) {
+                                if (!fileOpener.open(attachments.file(line.path))) {
+                                    scope.launch { snackbarHostState.showSnackbar(NO_APP_TO_OPEN_MESSAGE) }
+                                }
+                            }
+                        }
+                        text(note.text.length, note.text.length)
+                    }
+                }
             }
         }
     }
@@ -110,6 +161,29 @@ fun TrashNoteScreen(
                 onDeleteForever()
             },
             onDismiss = { confirming = false },
+        )
+    }
+}
+
+/** An attachment line of a trashed note: image, file card or "not found" card; a tap opens it, nothing else. */
+@Composable
+private fun TrashAttachment(
+    line: AttachmentLine,
+    attachments: AttachmentStore,
+    images: AttachmentImages,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+) {
+    val file = attachments.file(line.path)
+    val kind by produceState<AttachmentKind?>(null, line.path, line.image) { value = images.kind(file, line.image) }
+    kind?.let {
+        AttachmentBlock(
+            kind = it,
+            name = file.name,
+            bitmap = { width -> images.bitmap(file, width) },
+            onOpen = onOpen,
+            onRemove = null,
+            modifier = modifier,
         )
     }
 }

@@ -336,11 +336,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nota da lixeira com imagem mostra a imagem e o texto em volta; o toque longo não mostra menu; o toque abre
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: nota da lixeira com imagem mostra a imagem e o texto em volta; o toque longo não mostra menu; o toque abre
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(lixeira): imagens e cartões na nota da lixeira`
 
 ---
