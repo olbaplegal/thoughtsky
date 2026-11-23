@@ -317,11 +317,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nota com imagem mostra a miniatura (tag) de 48×48dp; nota sem imagem não; nota com link para imagem inexistente não; nota bloqueada não
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: nota com imagem mostra a miniatura (tag) de 48×48dp; nota sem imagem não; nota com link para imagem inexistente não; nota bloqueada não
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(lista): miniatura da primeira imagem da nota`
 
 ---

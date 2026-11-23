@@ -1,5 +1,14 @@
 package dev.thouthsky.app.ui.notes
 
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import dev.thouthsky.app.data.AttachmentStore
+import dev.thouthsky.app.domain.firstImagePath
+import dev.thouthsky.app.ui.attachments.AttachmentImages
+import dev.thouthsky.app.ui.attachments.AttachmentKind
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -138,6 +147,9 @@ fun NotesScreen(
     onUndoTrash: () -> Unit,
     onMessageShown: () -> Unit,
     authenticator: Authenticator,
+    /** Folder and decoder of the attachments, for the thumbnail of the first image. */
+    attachments: AttachmentStore,
+    attachmentImages: AttachmentImages,
     /** What the editor just did (shown once with "Desfazer"), then [onEditorResultShown]. */
     editorResult: EditorResult? = null,
     /** Unarchives the notes just archived (by the editor or the selection's "Arquivar"). */
@@ -382,6 +394,7 @@ fun NotesScreen(
                             selected = note.fileName in state.selected,
                             onClick = { if (selectingTrash) onToggleSelected(note.fileName) else openTrashed(note.fileName) },
                             onLongClick = { if (selectingTrash) onToggleSelected(note.fileName) else onStartSelection(note.fileName) },
+                            thumbnail = if (state.meta.isLocked(key)) null else ({ NoteThumbnail(note.text, attachments, attachmentImages) }),
                         )
                     }
                 }
@@ -399,6 +412,7 @@ fun NotesScreen(
                             selected = note.fileName in state.selected,
                             onClick = { if (selecting) onToggleSelected(note.fileName) else open(note.fileName) },
                             onLongClick = { if (selecting) onToggleSelected(note.fileName) else onStartSelection(note.fileName) },
+                            thumbnail = if (locked) null else ({ NoteThumbnail(note.text, attachments, attachmentImages) }),
                         )
                     }
                 }
@@ -537,6 +551,7 @@ internal fun NoteItem(
     locked: Boolean = false,
     selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    thumbnail: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
@@ -552,8 +567,9 @@ internal fun NoteItem(
             }
             .padding(start = 24.dp),
     ) {
+        Row(Modifier.padding(end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
-            Modifier.padding(top = 16.dp, bottom = 16.dp, end = 24.dp),
+            Modifier.weight(1f).padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -589,7 +605,36 @@ internal fun NoteItem(
                 Text(listDate(note.modifiedAt, now, iso = LocalSettings.current.isoDates), fontSize = 12.sp, color = colors.secondary)
             }
         }
+        if (thumbnail != null) {
+            Spacer(Modifier.width(12.dp))
+            thumbnail()
+        }
+        }
         HorizontalDivider(color = colors.divider)
+    }
+}
+
+const val NOTE_THUMBNAIL_TAG = "note_thumbnail"
+
+/** Side of the square thumbnail of the first image of a note (ANX-05). */
+val NOTE_THUMBNAIL_SIZE = 48.dp
+
+/** The first image of [text] as a 48dp square, center-cropped; nothing when it is missing or cannot be decoded. */
+@Composable
+internal fun NoteThumbnail(text: String, attachments: AttachmentStore, images: AttachmentImages) {
+    val path = remember(text) { firstImagePath(text) } ?: return
+    val sizePx = with(LocalDensity.current) { NOTE_THUMBNAIL_SIZE.roundToPx() }
+    val bitmap by produceState<ImageBitmap?>(null, path, sizePx) {
+        val file = attachments.file(path)
+        value = if (images.kind(file, true) is AttachmentKind.Image) images.bitmap(file, sizePx * 2) else null
+    }
+    bitmap?.let {
+        Image(
+            it,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(NOTE_THUMBNAIL_SIZE).clip(RoundedCornerShape(6.dp)).testTag(NOTE_THUMBNAIL_TAG),
+        )
     }
 }
 

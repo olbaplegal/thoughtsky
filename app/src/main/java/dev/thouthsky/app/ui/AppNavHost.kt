@@ -116,6 +116,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onUndoTrash = notesViewModel::undoTrash,
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
+                attachments = container.attachments,
+                attachmentImages = container.attachmentImages,
                 lockSession = container.lockSession,
                 editorResult = editorResult?.let(EditorResult::valueOf),
                 onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
