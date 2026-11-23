@@ -2,7 +2,6 @@ package dev.thouthsky.app.editor
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import dev.thouthsky.app.domain.AddTagsAt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -128,40 +127,5 @@ class FormatActionsTest {
         assertEquals(v, toggleTask(v, 0))
         assertEquals(v, toggleTask(v, 1))
         assertEquals(v, toggleTask(v, 5))
-    }
-
-    // GER-09 AC 9: "No cursor" (padrão) é o comportamento de sempre
-    @Test
-    fun tagAtCursorInsertsAtTheCursor() {
-        assertValue("a #b c", TextRange(3), insertTagAt(value("a b c", 2), AddTagsAt.CURSOR))
-    }
-
-    // GER-09 AC 9: "No início da nota" → linha nova logo depois do título, cursor depois do #
-    @Test
-    fun tagAtStartGoesOnANewLineAfterTheTitle() {
-        assertValue("Título\n#\ncorpo\nfim", TextRange(8), insertTagAt(value("Título\ncorpo\nfim", 15), AddTagsAt.START))
-        assertValue("# Título\n#\ncorpo", TextRange(10), insertTagAt(value("# Título\ncorpo", 0), AddTagsAt.START))
-        assertValue("\nTítulo\n#\ncorpo", TextRange(9), insertTagAt(value("\nTítulo\ncorpo", 3), AddTagsAt.START))
-    }
-
-    // GER-09 AC 9: "No final da nota" → nova última linha, cursor depois do #
-    @Test
-    fun tagAtEndGoesOnANewLastLine() {
-        assertValue("Título\ncorpo\n#", TextRange(14), insertTagAt(value("Título\ncorpo", 2), AddTagsAt.END))
-        assertValue("Título\ncorpo\n#", TextRange(14), insertTagAt(value("Título\ncorpo\n", 2), AddTagsAt.END))
-    }
-
-    // GER-09 AC 9: nota só com título
-    @Test
-    fun tagInANoteWithOnlyTheTitle() {
-        assertValue("Título\n#", TextRange(8), insertTagAt(value("Título", 3), AddTagsAt.START))
-        assertValue("Título\n#", TextRange(8), insertTagAt(value("Título", 3), AddTagsAt.END))
-    }
-
-    // GER-09 AC 9: nota vazia → o # no começo
-    @Test
-    fun tagInAnEmptyNote() {
-        assertValue("#", TextRange(1), insertTagAt(value("", 0), AddTagsAt.START))
-        assertValue("#", TextRange(1), insertTagAt(value("", 0), AddTagsAt.END))
     }
 }

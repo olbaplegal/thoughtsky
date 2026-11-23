@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -13,11 +14,11 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TitleIconChoice
@@ -98,11 +99,8 @@ class GeneralSettingsScreenTest {
         // GER-07 AC 1 (antes GER-02 AC 3, "Texto"): o padrão passou a ser "Vazio"
         row("Vazio").assertIsSelected()
         newNoteLabels.filter { it != "Vazio" }.forEach { row(it).assertIsNotSelected() }
-        // GER-08 AC 6 / GER-09 AC 8: ligada e "No cursor" por padrão
+        // GER-08 AC 6: ligada por padrão
         row("Manter etiquetas na exportação").assertIsOn()
-        row("No cursor").assertIsSelected()
-        row("No início da nota").assertIsNotSelected()
-        row("No final da nota").assertIsNotSelected()
         row("Ocultar markdown").assertIsOn()
         row("Autocompletar tags").assertIsOn()
         row("Usar datas ISO 8601").assertIsOff()
@@ -179,17 +177,11 @@ class GeneralSettingsScreenTest {
         row("Manter etiquetas na exportação").assertIsOn()
     }
 
-    // GER-09 AC 8 + GER-07 AC 10: cada opção de "Adicionar tags em" grava no store e fica marcada
+    // ANX-07 AC 5: a tela não tem mais "Adicionar tags em" nem as opções dele
     @Test
-    fun choosingEachAddTagsAtSavesIt() {
-        rule.onNodeWithText("Adicionar tags em").performScrollTo().assertIsDisplayed()
-        val expected = listOf("No final da nota" to AddTagsAt.END, "No início da nota" to AddTagsAt.START, "No cursor" to AddTagsAt.CURSOR)
-        for ((label, place) in expected) {
-            row(label).performClick()
-            assertStored(Settings(addTagsAt = place))
-            rule.waitForIdle()
-            row(label).assertIsSelected()
-            expected.map { it.first }.filter { it != label }.forEach { row(it).assertIsNotSelected() }
+    fun addTagsAtOptionIsGone() {
+        listOf("Adicionar tags em", "No cursor", "No início da nota", "No final da nota").forEach {
+            rule.onAllNodesWithText(it).assertCountEquals(0)
         }
     }
 

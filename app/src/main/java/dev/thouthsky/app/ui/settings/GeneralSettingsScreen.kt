@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.ui.editor.TitleIcon
@@ -42,20 +41,11 @@ val NewNoteStart.label: String
         NewNoteStart.EMPTY -> "Vazio"
     }
 
-/** Label of each option of "Adicionar tags em" (GER-09 AC 8). */
-val AddTagsAt.label: String
-    get() = when (this) {
-        AddTagsAt.CURSOR -> "No cursor"
-        AddTagsAt.START -> "No início da nota"
-        AddTagsAt.END -> "No final da nota"
-    }
-
 /** Test tag of the option of [style] in "Ícone de título". */
 fun titleIconOptionTag(style: TitleIconStyle) = "settings:titleIcon:${style.name}"
 
 /**
- * "Geral": the editor switches, what new notes start with, keeping tags on export, where the #
- * button adds a tag, the title icon (its 8 drawings) and the list dates. Each change is saved right away with [onUpdate].
+ * "Geral": the editor switches, what new notes start with, keeping tags on export, the title icon (its 8 drawings) and the list dates. Each change is saved right away with [onUpdate].
  */
 @Composable
 fun GeneralSettingsScreen(
@@ -80,12 +70,6 @@ fun GeneralSettingsScreen(
         }
         SettingsGroup("Etiquetas") {
             SwitchRow("Manter etiquetas na exportação", settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
-        }
-        SettingsGroup("Adicionar tags em") {
-            AddTagsAt.entries.forEachIndexed { index, place ->
-                if (index > 0) GroupDivider()
-                ChoiceRow(place.label, settings.addTagsAt == place, { onUpdate { it.copy(addTagsAt = place) } })
-            }
         }
         SettingsGroup("Ícone de título") {
             val chosen = settings.titleIcon.style()

@@ -28,7 +28,6 @@ class SettingsTest {
         noteSort = NoteSort.TITLE,
         tagOrder = TagOrder.RECENT,
         keepTagsOnExport = false,
-        addTagsAt = AddTagsAt.END,
         importUseFileName = true,
         importAvoidAccidentalTags = true,
     )
@@ -48,11 +47,10 @@ class SettingsTest {
         assertEquals(16, defaults.margin)
         assertEquals(ThemeId.PAPEL, defaults.theme)
         assertEquals(RelockAfter.IMMEDIATELY, defaults.relockAfter)
-        // visual-bear: SORT-01, VIS-06 AC 5, GER-08 AC 6, GER-09 AC 8
+        // visual-bear: SORT-01, VIS-06 AC 5, GER-08 AC 6
         assertEquals(NoteSort.MODIFIED, defaults.noteSort)
         assertEquals(TagOrder.TITLE, defaults.tagOrder)
         assertTrue(defaults.keepTagsOnExport)
-        assertEquals(AddTagsAt.CURSOR, defaults.addTagsAt)
         // dados IMP-01 AC 7: as duas chaves de importação começam desligadas
         assertFalse(defaults.importUseFileName)
         assertFalse(defaults.importAvoidAccidentalTags)
@@ -142,9 +140,11 @@ class SettingsTest {
         assertEquals(changed.copy(keepTagsOnExport = true), settingsFrom(storedWith(SettingsKeys.KEEP_TAGS_ON_EXPORT, "false")))
     }
 
+    // ANX-07 AC 5: um addTagsAt salvo por uma versão antiga é lido sem erro e ignorado
     @Test
-    fun unknownAddTagsAtIsCursor() {
-        assertEquals(changed.copy(addTagsAt = AddTagsAt.CURSOR), settingsFrom(storedWith(SettingsKeys.ADD_TAGS_AT, "MIDDLE")))
+    fun oldAddTagsAtValueIsIgnored() {
+        assertEquals(changed, settingsFrom(storedWith("addTagsAt", "END")))
+        assertFalse(changed.toRaw().containsKey("addTagsAt"))
     }
 
     // SORT-01 AC 6, VIS-06 AC 6, GER-07..09 AC 10: cada valor novo volta igual
@@ -152,7 +152,6 @@ class SettingsTest {
     fun eachNewChoiceRoundTrips() {
         NoteSort.entries.forEach { assertEquals(it, settingsFrom(Settings(noteSort = it).toRaw()).noteSort) }
         TagOrder.entries.forEach { assertEquals(it, settingsFrom(Settings(tagOrder = it).toRaw()).tagOrder) }
-        AddTagsAt.entries.forEach { assertEquals(it, settingsFrom(Settings(addTagsAt = it).toRaw()).addTagsAt) }
         assertEquals(false, settingsFrom(Settings(keepTagsOnExport = false).toRaw()).keepTagsOnExport)
     }
 

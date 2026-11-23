@@ -1,7 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -10,6 +10,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -25,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 
-/** BAR-01 and BAR-02: the editor bar (undo, redo, #, hide keyboard, Formatação, BIU). */
+/** BAR-01 and ANX-07: the editor bar (undo, redo, Anexar, Formatação, BIU). */
 @RunWith(RobolectricTestRunner::class)
 class EditorToolbarTest {
 
@@ -39,8 +41,8 @@ class EditorToolbarTest {
 
     private val field get() = rule.onNodeWithTag(EDITOR_FIELD_TAG)
 
-    private fun openNewNote(keyboard: SoftwareKeyboardController? = null) {
-        app.launch(keyboard)
+    private fun openNewNote() {
+        app.launch()
         rule.onNodeWithContentDescription("Nova nota").performClick()
         rule.waitForIdle()
     }
@@ -55,16 +57,44 @@ class EditorToolbarTest {
         rule.waitForIdle()
     }
 
-    // BAR-02 AC 1: da esquerda para a direita: Desfazer, Refazer, #, Esconder teclado, Formatação, BIU
+    // ANX-07 AC 1, 2: da esquerda para a direita: Desfazer, Refazer, Anexar, Formatação, Estilos; sem Tag nem Esconder teclado
     @Test
-    fun barShowsTheSixButtonsInOrder() {
+    fun barShowsTheFiveButtonsInOrder() {
         openNewNote()
-        val lefts = listOf("Desfazer", "Refazer", "Tag", "Esconder teclado", "Formatação", "Estilos").map {
+        assertEquals(listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos"), TOOLBAR_BUTTONS)
+        val lefts = TOOLBAR_BUTTONS.map {
             rule.onNode(hasContentDescription(it) and hasAnyAncestor(hasTestTag(FORMAT_TOOLBAR_TAG)))
                 .fetchSemanticsNode().boundsInRoot.left
         }
         assertEquals(lefts.sorted(), lefts)
-        assertEquals(6, lefts.distinct().size)
+        assertEquals(5, lefts.distinct().size)
+        rule.onAllNodesWithContentDescription("Tag").assertCountEquals(0)
+        rule.onAllNodesWithContentDescription("Esconder teclado").assertCountEquals(0)
+    }
+
+    // ANX-07 AC 4 / spec: Anexar abre o cartão; tocar de novo fecha
+    @Test
+    fun attachButtonTogglesItsCard() {
+        openNewNote()
+        rule.onAllNodesWithTag(ATTACH_PANEL_TAG).assertCountEquals(0)
+        tap("Anexar")
+        rule.onAllNodesWithTag(ATTACH_PANEL_TAG).assertCountEquals(1)
+        tap("Anexar")
+        rule.onAllNodesWithTag(ATTACH_PANEL_TAG).assertCountEquals(0)
+    }
+
+    // ANX-07 AC 4: com o cartão de anexar aberto, Formatação ou Estilos o troca pelo painel tocado
+    @Test
+    fun formattingAndStylesReplaceTheAttachCard() {
+        openNewNote()
+        tap("Anexar")
+        tap("Formatação")
+        rule.onAllNodesWithTag(ATTACH_PANEL_TAG).assertCountEquals(0)
+        rule.onAllNodesWithTag(BLOCK_PANEL_TAG).assertCountEquals(1)
+        tap("Anexar")
+        tap("Estilos")
+        rule.onAllNodesWithTag(ATTACH_PANEL_TAG).assertCountEquals(0)
+        rule.onAllNodesWithTag(STYLE_PANEL_TAG).assertCountEquals(1)
     }
 
     // BAR-01 AC 4: sem histórico, Desfazer e Refazer ficam desabilitados
@@ -109,38 +139,6 @@ class EditorToolbarTest {
         rule.onNodeWithContentDescription("Refazer").assertIsNotEnabled()
         pressBack()
         assertEquals("Plano novo", File(app.root, "Plano novo.md").readText())
-    }
-
-    // BAR-02 AC 5: # insere `#` no cursor; como ação da barra, é um passo próprio do desfazer
-    @Test
-    fun hashInsertsHashAtTheCursorAsItsOwnStep() {
-        openNewNote()
-        field.performTextInput("Ideia\n")
-        field.performTextInput("a")
-        tap("Tag")
-        field.assertTextEquals("Ideia\na#")
-
-        tap("Desfazer")
-        field.assertTextEquals("Ideia\na")
-        tap("Refazer")
-        pressBack()
-        assertEquals("Ideia\na#", File(app.root, "Ideia.md").readText())
-    }
-
-    /** Records the keyboard requests the editor makes. */
-    private class FakeKeyboard : SoftwareKeyboardController {
-        var hides = 0
-        override fun show() {}
-        override fun hide() { hides++ }
-    }
-
-    // BAR-02 AC 6: Esconder teclado fecha o teclado
-    @Test
-    fun hideKeyboardClosesTheKeyboard() {
-        val keyboard = FakeKeyboard()
-        openNewNote(keyboard)
-        tap("Esconder teclado")
-        assertEquals(1, keyboard.hides)
     }
 
     // BAR-01 edge case: fechar e reabrir a nota começa com o histórico vazio

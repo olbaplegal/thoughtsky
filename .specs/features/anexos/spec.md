@@ -202,7 +202,7 @@ Hoje uma nota só guarda texto. O usuário quer pôr fotos e arquivos (PDF, áud
 | -------------- | ----- | ----- | ------ |
 | ANX-01 | P1: Inserir e ver uma imagem da galeria | - | In Design |
 | ANX-02 | P1: Anexar outros arquivos como cartão | - | In Design |
-| ANX-07 | P1: Barra do editor mais enxuta | - | In Design |
+| ANX-07 | P1: Barra do editor mais enxuta | - | Implementing |
 | ANX-03 | P1: Abrir e remover um anexo | - | In Design |
 | ANX-04 | P2: Foto da câmera | - | In Design |
 | ANX-05 | P2: Miniatura e prévia na lista | - | In Design |

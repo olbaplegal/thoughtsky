@@ -36,20 +36,19 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val FORMAT_TOOLBAR_TAG = "format_toolbar"
 
 /** Names of the bar's buttons, left to right. */
-val TOOLBAR_BUTTONS = listOf("Desfazer", "Refazer", "Tag", "Esconder teclado", "Formatação", "Estilos")
+val TOOLBAR_BUTTONS = listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos")
 
 /** Panels opened from the bar, shown above it. */
-enum class EditorPanel { BLOCKS, STYLES }
+enum class EditorPanel { BLOCKS, STYLES, ATTACH }
 
-/** Pill bar above the keyboard: Desfazer, Refazer, # | Esconder teclado | Formatação, BIU. */
+/** Pill bar above the keyboard: Desfazer, Refazer, Anexar, Formatação, BIU. */
 @Composable
 fun EditorToolbar(
     canUndo: Boolean,
     canRedo: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onTag: () -> Unit,
-    onHideKeyboard: () -> Unit,
+    onAttach: () -> Unit,
     onBlocks: () -> Unit,
     onStyles: () -> Unit,
     modifier: Modifier = Modifier,
@@ -70,12 +69,10 @@ fun EditorToolbar(
         val disabled = icon.copy(alpha = 0.35f)
         ToolButton(TOOLBAR_BUTTONS[0], ThouthskyIcons.Undo, if (canUndo) icon else disabled, canUndo, onUndo)
         ToolButton(TOOLBAR_BUTTONS[1], ThouthskyIcons.Redo, if (canRedo) icon else disabled, canRedo, onRedo)
-        ToolButton(TOOLBAR_BUTTONS[2], ThouthskyIcons.Hash, colors.accent, true, onTag)
+        ToolButton(TOOLBAR_BUTTONS[2], ThouthskyIcons.Paperclip, icon, true, onAttach)
         Spacer(Modifier.weight(1f))
-        ToolButton(TOOLBAR_BUTTONS[3], ThouthskyIcons.HideKeyboard, icon, true, onHideKeyboard)
-        Spacer(Modifier.weight(1f))
-        ToolButton(TOOLBAR_BUTTONS[4], ThouthskyIcons.Document, icon, true, onBlocks)
-        BiuButton(TOOLBAR_BUTTONS[5], icon, onStyles)
+        ToolButton(TOOLBAR_BUTTONS[3], ThouthskyIcons.Document, icon, true, onBlocks)
+        BiuButton(TOOLBAR_BUTTONS[4], icon, onStyles)
     }
 }
 

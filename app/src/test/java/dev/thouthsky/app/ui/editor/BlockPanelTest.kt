@@ -125,8 +125,7 @@ class BlockPanelTest {
         tap("Formatação")
         choose("Tarefa")
         field.performTextInput(" ")
-        tap("Tag")
-        field.performTextInput("casa\nver")
+        field.performTextInput("#casa\nver")
         tap("Formatação")
         choose("Lista")
 

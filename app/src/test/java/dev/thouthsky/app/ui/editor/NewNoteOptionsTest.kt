@@ -9,9 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
-import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.ui.Routes
@@ -29,7 +27,7 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** GER-07 AC 2–4 and GER-09 AC 9 in the editor: how a new note starts and where the # button puts the tag. */
+/** GER-07 AC 2–4 in the editor: how a new note starts. */
 @RunWith(RobolectricTestRunner::class)
 class NewNoteOptionsTest {
 
@@ -121,30 +119,4 @@ class NewNoteOptionsTest {
         pressBack()
         assertEquals(emptyList<File>(), mdFiles())
     }
-
-    /** Types "Ideia\ncorpo\nfim", puts the cursor before "corpo", taps # and types "casa"; returns the saved file. */
-    private fun tagWith(place: AddTagsAt): String {
-        launch { it.copy(addTagsAt = place) }
-        openNewNote()
-        field.performTextInput("Ideia\ncorpo\nfim")
-        field.performTextInputSelection(TextRange(6))
-        rule.waitForIdle()
-        rule.onNodeWithContentDescription("Tag").performClick()
-        rule.waitForIdle()
-        field.performTextInput("casa")
-        pressBack()
-        return File(app.root, "Ideia.md").readText()
-    }
-
-    // GER-09 AC 8 (padrão "No cursor"): # insere no cursor
-    @Test
-    fun hashAtTheCursor() = assertEquals("Ideia\n#casacorpo\nfim", tagWith(AddTagsAt.CURSOR))
-
-    // GER-09 AC 9: "No início da nota" insere numa linha nova logo depois do título, com o cursor depois do #
-    @Test
-    fun hashAtTheStartOfTheNote() = assertEquals("Ideia\n#casa\ncorpo\nfim", tagWith(AddTagsAt.START))
-
-    // GER-09 AC 9: "No final da nota" insere numa nova última linha, com o cursor depois do #
-    @Test
-    fun hashAtTheEndOfTheNote() = assertEquals("Ideia\ncorpo\nfim\n#casa", tagWith(AddTagsAt.END))
 }

@@ -21,9 +21,6 @@ enum class NoteSort { MODIFIED, CREATED, TITLE }
 /** Order of the tags of each level in the drawer: title A–Z, number of notes, or most recently used. */
 enum class TagOrder { TITLE, COUNT, RECENT }
 
-/** Where the # button of the editor puts the `#`: at the cursor, after the title, or on a new last line. */
-enum class AddTagsAt { CURSOR, START, END }
-
 /** Font of the note text. */
 enum class TextFont(val label: String) {
     LITERATA("Literata"),
@@ -77,7 +74,6 @@ data class Settings(
     val tagOrder: TagOrder = TagOrder.TITLE,
     /** "Manter etiquetas na exportação": on by default. */
     val keepTagsOnExport: Boolean = true,
-    val addTagsAt: AddTagsAt = AddTagsAt.CURSOR,
     /** "Usar nome do arquivo como título" (Importação): off by default. */
     val importUseFileName: Boolean = false,
     /** "Evitar etiquetas involuntárias" (Importação): off by default. */
@@ -110,7 +106,6 @@ object SettingsKeys {
     const val NOTE_SORT = "noteSort"
     const val TAG_ORDER = "tagOrder"
     const val KEEP_TAGS_ON_EXPORT = "keepTagsOnExport"
-    const val ADD_TAGS_AT = "addTagsAt"
     const val IMPORT_USE_FILE_NAME = "importUseFileName"
     const val IMPORT_AVOID_ACCIDENTAL_TAGS = "importAvoidAccidentalTags"
 }
@@ -132,7 +127,6 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.NOTE_SORT to noteSort.name,
     SettingsKeys.TAG_ORDER to tagOrder.name,
     SettingsKeys.KEEP_TAGS_ON_EXPORT to keepTagsOnExport,
-    SettingsKeys.ADD_TAGS_AT to addTagsAt.name,
     SettingsKeys.IMPORT_USE_FILE_NAME to importUseFileName,
     SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS to importAvoidAccidentalTags,
 )
@@ -156,7 +150,6 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         noteSort = raw.enum(SettingsKeys.NOTE_SORT) ?: d.noteSort,
         tagOrder = raw.enum(SettingsKeys.TAG_ORDER) ?: d.tagOrder,
         keepTagsOnExport = raw[SettingsKeys.KEEP_TAGS_ON_EXPORT] as? Boolean ?: d.keepTagsOnExport,
-        addTagsAt = raw.enum(SettingsKeys.ADD_TAGS_AT) ?: d.addTagsAt,
         importUseFileName = raw[SettingsKeys.IMPORT_USE_FILE_NAME] as? Boolean ?: d.importUseFileName,
         importAvoidAccidentalTags = raw[SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS] as? Boolean ?: d.importAvoidAccidentalTags,
     )

@@ -69,12 +69,13 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-07
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: 5 botões na ordem exata, sem "Tag" e "Esconder teclado"; Anexar abre o cartão, tocar de novo fecha; Formatação com o cartão aberto troca de painel; digitar `#ide` mostra as sugestões; Configurações sem "Adicionar tags em"; preferência antiga `addTagsAt=END` é lida sem erro
-- [ ] Testes antigos do botão Tag e de "Adicionar tags em" removidos, cada um com o motivo citado (AC ANX-07.2/.5) no commit
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: 5 botões na ordem exata, sem "Tag" e "Esconder teclado"; Anexar abre o cartão, tocar de novo fecha; Formatação com o cartão aberto troca de painel; digitar `#ide` mostra as sugestões; Configurações sem "Adicionar tags em"; preferência antiga `addTagsAt=END` é lida sem erro
+- [x] Testes antigos do botão Tag e de "Adicionar tags em" removidos, cada um com o motivo citado (AC ANX-07.2/.5) no commit
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): barra com Anexar e sem Tag e Esconder teclado`
 
 ---

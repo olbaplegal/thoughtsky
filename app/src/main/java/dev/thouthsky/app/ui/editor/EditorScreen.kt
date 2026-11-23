@@ -73,7 +73,6 @@ import dev.thouthsky.app.editor.EditorColors
 import dev.thouthsky.app.editor.MarkdownVisualTransformation
 import dev.thouthsky.app.editor.TASK
 import dev.thouthsky.app.editor.continueList
-import dev.thouthsky.app.editor.insertTagAt
 import dev.thouthsky.app.editor.lineStartOf
 import dev.thouthsky.app.editor.moveDoneTaskToEnd
 import dev.thouthsky.app.editor.toggleTask
@@ -347,6 +346,7 @@ fun EditorScreen(
                         panel = null
                     }
                 }
+                if (panel == EditorPanel.ATTACH) AttachPanel()
                 val suggestions = if (settings.autocompleteTags) editorTagSuggestions(value, notes, state.fileName, meta) else null
                 if (suggestions != null) {
                     TagSuggestionsBar(suggestions.options) { option ->
@@ -358,8 +358,7 @@ fun EditorScreen(
                     canRedo = canRedo,
                     onUndo = ::undo,
                     onRedo = ::redo,
-                    onTag = { update(insertTagAt(value, settings.addTagsAt), action = true) },
-                    onHideKeyboard = { keyboard?.hide() },
+                    onAttach = { panel = if (panel == EditorPanel.ATTACH) null else EditorPanel.ATTACH },
                     onBlocks = { panel = if (panel == EditorPanel.BLOCKS) null else EditorPanel.BLOCKS },
                     onStyles = { panel = if (panel == EditorPanel.STYLES) null else EditorPanel.STYLES },
                 )

@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.content.IntentCompat
-import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.NoteSort
 import dev.thouthsky.app.domain.RelockAfter
@@ -70,7 +69,6 @@ class AdvancedSettingsScreenTest {
         noteSort = NoteSort.TITLE,
         tagOrder = TagOrder.COUNT,
         keepTagsOnExport = false,
-        addTagsAt = AddTagsAt.END,
         importUseFileName = true,
         importAvoidAccidentalTags = true,
     )
@@ -114,7 +112,7 @@ class AdvancedSettingsScreenTest {
             setOf(
                 "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "isoDates", "moveDoneTasks",
                 "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "noteSort", "tagOrder",
-                "keepTagsOnExport", "addTagsAt", "importUseFileName", "importAvoidAccidentalTags",
+                "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags",
             ),
             values.keys,
         )

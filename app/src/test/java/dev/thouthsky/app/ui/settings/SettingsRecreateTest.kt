@@ -17,7 +17,6 @@ import androidx.test.core.app.ApplicationProvider
 import dev.thouthsky.app.MainActivity
 import dev.thouthsky.app.ThouthskyApplication
 import dev.thouthsky.app.domain.Adjustment
-import dev.thouthsky.app.domain.AddTagsAt
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
@@ -106,8 +105,7 @@ class SettingsRecreateTest {
         open(SettingsSection.GENERAL)
         rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().performClick()
         rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().performClick()
-        rule.onNodeWithText("No final da nota").performScrollTo().performClick()
-        val expected = Settings(newNoteStart = NewNoteStart.DATE_TIME_ISO, keepTagsOnExport = false, addTagsAt = AddTagsAt.END)
+        val expected = Settings(newNoteStart = NewNoteStart.DATE_TIME_ISO, keepTagsOnExport = false)
         assertStored(expected)
 
         recreate()
@@ -116,8 +114,6 @@ class SettingsRecreateTest {
         rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().assertIsSelected()
         rule.onNodeWithText("Vazio").performScrollTo().assertIsNotSelected()
         rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().assertIsOff()
-        rule.onNodeWithText("No final da nota").performScrollTo().assertIsSelected()
-        rule.onNodeWithText("No cursor").performScrollTo().assertIsNotSelected()
         assertEquals(expected, stored)
     }
 
