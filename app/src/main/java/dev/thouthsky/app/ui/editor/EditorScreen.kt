@@ -109,6 +109,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.input.OffsetMapping
+import dev.thouthsky.app.domain.attachmentLines
+import dev.thouthsky.app.editor.AttachmentLayout
+import dev.thouthsky.app.editor.AttachmentTransformation
+import dev.thouthsky.app.ui.attachments.AttachmentEntry
+import dev.thouthsky.app.ui.attachments.AttachmentKind
+import dev.thouthsky.app.ui.attachments.AttachmentOverlay
+import dev.thouthsky.app.ui.attachments.attachmentBlockHeight
 
 const val EDITOR_FIELD_TAG = "editor_field"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
@@ -203,8 +213,34 @@ fun EditorScreen(
     // "Ocultar markdown": the symbols show only in the markup under the cursor, none while the
     // editor is not focused. Off, the selection does not matter, so the transformation is kept.
     val cursor = if (settings.hideMarkdown && focused) value.selection else null
-    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor) {
-        TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp)
+    // Attachments (ANX-01..03): the lines that are only a link, with the kind of their file (loaded
+    // off the main thread; until it is known the line is plain text). Each one reserves the height
+    // of its block in the text, and the overlay draws the block there.
+    val density = LocalDensity.current
+    var fieldWidthPx by remember { mutableIntStateOf(0) }
+    val attachmentLines = remember(value.text) { attachmentLines(value.text) }
+    val attachmentKeys = attachmentLines.map { it.path to it.image }.distinct()
+    val kinds by produceState(emptyMap<Pair<String, Boolean>, AttachmentKind>(), attachmentKeys) {
+        this.value = attachmentKeys.associateWith { (path, image) -> attachmentImages.kind(attachments.file(path), image) }
+    }
+    val attachmentEntries = attachmentLines.mapNotNull { line ->
+        kinds[line.path to line.image]?.let { line.start to AttachmentEntry(line, it) }
+    }.toMap()
+    val blockHeights = if (fieldWidthPx == 0) emptyMap() else with(density) {
+        val width = fieldWidthPx.toDp()
+        attachmentEntries.mapValues { (_, entry) -> attachmentBlockHeight(entry.kind, width).value / fontScale }
+    }
+    // The markup of an attachment line shows while the cursor is on it ("Ocultar markdown" or not).
+    val attachmentCursor = if (focused) value.selection else null
+    val attachmentLayout = remember(value.text, blockHeights, attachmentCursor) { AttachmentLayout.of(value.text, blockHeights, attachmentCursor) }
+    // The layout below was made with this one: offsets of the text go through its mapping.
+    var layoutAttachments by remember { mutableStateOf(attachmentLayout) }
+    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor, blockHeights, attachmentCursor) {
+        AttachmentTransformation(
+            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp),
+            blockHeights,
+            attachmentCursor,
+        )
     }
 
     fun notify(message: String) {
@@ -353,7 +389,8 @@ fun EditorScreen(
     LaunchedEffect(layout, value.selection, focused, imeVisible) {
         val textLayout = layout ?: return@LaunchedEffect
         if (!focused) return@LaunchedEffect
-        val rect = textLayout.getCursorRect(value.selection.end.coerceIn(0, textLayout.layoutInput.text.length))
+        val offset = layoutAttachments.mapping.originalToTransformed(value.selection.end)
+        val rect = textLayout.getCursorRect(offset.coerceIn(0, textLayout.layoutInput.text.length))
         cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
     }
 
@@ -447,16 +484,21 @@ fun EditorScreen(
                         ),
                         cursorBrush = SolidColor(colors.accent),
                         visualTransformation = transformation,
-                        onTextLayout = { layout = it },
+                        onTextLayout = {
+                            layout = it
+                            layoutAttachments = attachmentLayout
+                        },
                         modifier = Modifier
                             .weight(1f)
+                            .onSizeChanged { fieldWidthPx = it.width }
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
                             .drawBehind {
                                 val textLayout = layout ?: return@drawBehind
                                 val shown = textLayout.layoutInput.text.length
-                                dividersToDraw(value.text, cursor).filter { it <= shown }.forEach { start ->
+                                val mapping = layoutAttachments.mapping
+                                dividersToDraw(value.text, cursor).map(mapping::originalToTransformed).filter { it <= shown }.forEach { start ->
                                     val line = textLayout.getLineForOffset(start)
                                     val y = (textLayout.getLineTop(line) + textLayout.getLineBottom(line)) / 2
                                     drawLine(colors.syntax, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
@@ -471,7 +513,7 @@ fun EditorScreen(
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                     emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
-                                    val line = taskLineAt(down.position, value.text, layout, slop) ?: return@awaitEachGesture
+                                    val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop) ?: return@awaitEachGesture
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
                                     up.consume()
@@ -490,6 +532,14 @@ fun EditorScreen(
                 val textLayout = layout
                 if (textLayout != null) {
                     TitleIndicator(textLayout, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    AttachmentOverlay(
+                        layout = textLayout,
+                        blocks = layoutAttachments,
+                        entries = attachmentEntries,
+                        bitmap = { entry, width -> attachmentImages.bitmap(attachments.file(entry.line.path), width) },
+                        onOpen = {},
+                        onRemove = null,
+                    )
                 }
             }
         }
@@ -513,14 +563,18 @@ internal fun placeOnEmptyTitle(old: TextFieldValue, new: TextFieldValue, tapAt: 
 
 private const val EMPTY_TITLE_TAP_WINDOW_MS = 1000L
 
-/** Index of the task line whose box is at [position], or null when the tap is elsewhere. */
-private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, slop: Float): Int? {
+/**
+ * Index of the task line whose box is at [position], or null when the tap is elsewhere. [mapping]
+ * goes from the offsets of [text] to the ones of [layout] (attachment blocks insert characters).
+ */
+private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, mapping: OffsetMapping, slop: Float): Int? {
     if (layout == null || text.isEmpty()) return null
     // By the visual line under the tap (not getOffsetForPosition, which can land on another line
     // next to the near zero-width hidden characters of the task markers).
-    val start = lineStartOf(text, layout.getLineStart(layout.getLineForVerticalPosition(position.y)))
+    val shownStart = layout.getLineStart(layout.getLineForVerticalPosition(position.y))
+    val start = lineStartOf(text, mapping.transformedToOriginal(shownStart).coerceIn(0, text.length))
     if (TASK.matchAt(text, start) == null) return null
-    val box = layout.getBoundingBox(start + 2)
+    val box = layout.getBoundingBox(mapping.originalToTransformed(start + 2).coerceAtMost(layout.layoutInput.text.length - 1))
     val hit = position.x <= box.right + slop && position.y in box.top..box.bottom
     return if (hit) text.substring(0, start).count { it == '\n' } else null
 }

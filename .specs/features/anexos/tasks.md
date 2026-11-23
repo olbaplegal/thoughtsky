@@ -241,11 +241,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nota com `![](anexos/a.png)` mostra a imagem (tag) e não mostra o texto do link; cursor na linha mostra o texto e a imagem continua; `veja ![](anexos/a.png)` não desenha; link para arquivo inexistente → cartão não encontrado; com o cursor na linha da imagem, tocar na caixa de uma tarefa abaixo marca a tarefa certa; divisória abaixo da imagem continua na linha certa
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: nota com `![](anexos/a.png)` mostra a imagem (tag) e não mostra o texto do link; cursor na linha mostra o texto e a imagem continua; `veja ![](anexos/a.png)` não desenha; link para arquivo inexistente → cartão não encontrado; com o cursor na linha da imagem, tocar na caixa de uma tarefa abaixo marca a tarefa certa; divisória abaixo da imagem continua na linha certa
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): imagens e cartões desenhados no texto`
 
 ---

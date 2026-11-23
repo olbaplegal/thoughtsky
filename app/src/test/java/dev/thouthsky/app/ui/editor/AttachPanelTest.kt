@@ -25,12 +25,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 /** ANX-01, ANX-02, ANX-04: the attach card inserts an image, a photo or a file. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE) // the inserted image is drawn with a real bitmap
 class AttachPanelTest {
 
     @get:Rule
