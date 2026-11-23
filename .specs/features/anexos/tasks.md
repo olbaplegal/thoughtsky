@@ -127,11 +127,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: cria `anexos/` na primeira cópia; bytes idênticos; nome repetido → `nome 2.ext`; stream que lança `IOException` → exceção e nenhum arquivo (nem `.tmp`) sobra; `deleteUnreferenced` apaga só candidatos não citados
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: cria `anexos/` na primeira cópia; bytes idênticos; nome repetido → `nome 2.ext`; stream que lança `IOException` → exceção e nenhum arquivo (nem `.tmp`) sobra; `deleteUnreferenced` apaga só candidatos não citados
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(data): pasta de anexos com cópia atômica`
 
 ---
