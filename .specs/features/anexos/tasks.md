@@ -260,11 +260,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (fake opener): tocar na imagem abre `anexos/a.png`; tocar no cartão abre o PDF; opener devolve false → mensagem exata; "Abrir" do menu abre
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes (fake opener): tocar na imagem abre `anexos/a.png`; tocar no cartão abre o PDF; opener devolve false → mensagem exata; "Abrir" do menu abre
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): tocar no anexo abre no app do sistema`
 
 ---

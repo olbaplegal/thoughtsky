@@ -125,6 +125,7 @@ const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
 const val COPIED_MESSAGE = "Copiado"
 const val EXPORTED_MESSAGE = "Exportado"
 const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
+const val NO_APP_TO_OPEN_MESSAGE = "Nenhum app para abrir este arquivo"
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -537,8 +538,10 @@ fun EditorScreen(
                         blocks = layoutAttachments,
                         entries = attachmentEntries,
                         bitmap = { entry, width -> attachmentImages.bitmap(attachments.file(entry.line.path), width) },
-                        onOpen = {},
-                        onRemove = null,
+                        onOpen = { entry ->
+                            if (!fileOpener.open(attachments.file(entry.line.path))) notify(NO_APP_TO_OPEN_MESSAGE)
+                        },
+                        onRemove = {},
                     )
                 }
             }
