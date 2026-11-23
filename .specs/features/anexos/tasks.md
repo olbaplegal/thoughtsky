@@ -165,11 +165,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: arquivo inexistente → `Missing`; extensão não imagem → `File`; bytes que não são imagem com extensão `.jpg` → `File`; PNG válido gerado no teste → `Image(w, h)` (se o Robolectric não decodificar, o teste fica no fake e a decodificação real vai para a UAT, registrada no commit)
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: arquivo inexistente → `Missing`; extensão não imagem → `File`; bytes que não são imagem com extensão `.jpg` → `File`; PNG válido gerado no teste → `Image(w, h)` (se o Robolectric não decodificar, o teste fica no fake e a decodificação real vai para a UAT, registrada no commit)
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
+**Status**: ✅ Complete
 **Commit**: `feat(ui): tipo e imagem dos anexos`
 
 ---

@@ -33,6 +33,8 @@ import dev.thouthsky.app.platform.PdfWriter
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.platform.NoAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
+import dev.thouthsky.app.ui.attachments.AttachmentImages
+import dev.thouthsky.app.ui.attachments.BitmapAttachmentImages
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -89,6 +91,9 @@ class AppContainer(
 
     /** Opens an attachment in the system app for its type; set by the activity. */
     var fileOpener: FileOpener = NoFileOpener
+
+    /** Type, size and bitmap of the attachments shown in the editor and the lists. */
+    var attachmentImages: AttachmentImages = BitmapAttachmentImages(ioDispatcher)
 
     /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com") and of the backup's name. */
     var wallClock: () -> Long = System::currentTimeMillis

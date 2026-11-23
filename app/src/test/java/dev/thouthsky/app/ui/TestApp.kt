@@ -27,6 +27,7 @@ import dev.thouthsky.app.platform.FakeAttachmentPicker
 import dev.thouthsky.app.platform.FakeAuthenticator
 import dev.thouthsky.app.platform.FakeFileOpener
 import dev.thouthsky.app.platform.StoragePermission
+import dev.thouthsky.app.ui.attachments.FakeAttachmentImages
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.Dispatchers
 import java.io.File
@@ -55,6 +56,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** Gallery, document picker and camera seen by the app; script `result` before tapping an "Anexar" item. */
     val attachmentPicker = FakeAttachmentPicker()
+
+    /** Types and sizes of the attachments seen by the app; replace it before [launch] to set sizes. */
+    var attachmentImages = FakeAttachmentImages()
 
     /** Opens attachments for the app: records the files and answers `opens`. */
     val fileOpener = FakeFileOpener()
@@ -99,6 +103,7 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
         container.authenticator = authenticator
         container.attachmentPicker = attachmentPicker
         container.fileOpener = fileOpener
+        container.attachmentImages = attachmentImages
         dataActions?.let { container.dataActions = it }
         rule.setContent {
             navController = rememberNavController()
