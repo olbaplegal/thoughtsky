@@ -75,4 +75,4 @@ private fun insertLink(value: TextFieldValue): TextFieldValue {
     return TextFieldValue(text, selection)
 }
 
-private fun lineEndOf(text: String, offset: Int) = text.indexOf('\n', offset).let { if (it == -1) text.length else it }
+internal fun lineEndOf(text: String, offset: Int) = text.indexOf('\n', offset).let { if (it == -1) text.length else it }

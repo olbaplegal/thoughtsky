@@ -108,11 +108,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: cursor em linha vazia → link nela; cursor em linha com texto → link na linha de baixo; cursor no fim do texto → cria a linha seguinte; cursor termina no início da linha depois do link; remover apaga a linha e a quebra dela (no meio e no fim do texto)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: cursor em linha vazia → link nela; cursor em linha com texto → link na linha de baixo; cursor no fim do texto → cria a linha seguinte; cursor termina no início da linha depois do link; remover apaga a linha e a quebra dela (no meio e no fim do texto)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): inserir e remover a linha de um anexo`
 
 ---
