@@ -95,9 +95,9 @@ class RestoreService(
     private fun isNoteName(name: String) =
         name.endsWith(EXTENSION) && name.length > EXTENSION.length && '/' !in name && '\\' !in name
 
-    /** A plain file name for `anexos/`: no folder part, no `\\`, no `..`, so it cannot point outside it. */
+    /** A plain file name for `anexos/`: no folder part, no `\\`, not `.` or `..`, so it cannot point outside it (`a..b.jpg` is fine). */
     private fun isAttachmentName(name: String) =
-        name.isNotEmpty() && '/' !in name && '\\' !in name && ".." !in name
+        name.isNotEmpty() && '/' !in name && '\\' !in name && name != "." && name != ".."
 
     /** Copies the attachments of the backup that are not in `anexos/`; one that is there stays as it is. */
     private fun copyAttachments(attachments: Map<String, ByteArray>) {

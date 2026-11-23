@@ -432,9 +432,12 @@ class RestoreServiceTest {
                 "anexos/..\\fora2.jpg" to utf8("3"),
                 "anexos/a\\b.jpg" to utf8("4"),
                 "anexos/bom.jpg" to utf8("5"),
+                "anexos/.." to utf8("6"),
+                "anexos/a..b.jpg" to utf8("7"),
             ),
         )
-        assertEquals(listOf("bom.jpg"), File(root, "anexos").list()!!.toList())
+        // `a..b.jpg` is a legit name (the backup writes it): only `..` as the whole name is a way out.
+        assertEquals(listOf("a..b.jpg", "bom.jpg"), File(root, "anexos").list()!!.sorted())
         assertFalse(File(root, "fora.jpg").exists())
         assertFalse(File(tmp.root, "fora.jpg").exists())
     }
