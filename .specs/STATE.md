@@ -68,9 +68,9 @@
 
 ## Handoff
 
-- **Feature**: nenhuma em andamento. `anexos` (imagens e anexos) concluída: 17 tarefas + correções da verificação, Verifier PASS (iteração 2), UAT no celular aprovada pelo usuário em 2026-11-23. Ajuste de uso no mesmo dia: o botão Anexar fica no grupo da direita da barra (a3a2e1c).
-- **Phase / Task**: concluído; 1075 testes passando.
-- **Next step**: o usuário escolhe a próxima funcionalidade: Duplicar / Somente leitura / Buscar na nota, links `[[…]]` ou release assinada.
+- **Feature**: `links` (links entre notas `[[…]]`): spec, design (AD-008) e tasks aprovados em 2026-11-23; nenhuma tarefa implementada.
+- **Phase / Task**: Execute, ainda não iniciado (0 de 22 tarefas). Linha de base: 1075 testes passando.
+- **Next step**: oferecer 3 lotes de subagentes (lote 1: fases 1 e 2, T1–T9, `opus`; lote 2: fase 3, T10–T19, `opus`; lote 3: fase 4, T20–T22, `sonnet`) e, aceitos, começar pelo lote 1. Depois do último lote, o Verifier roda sozinho em `opus`. O usuário aprovou os lotes e os modelos; falta só o aceite de começar.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
