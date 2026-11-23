@@ -89,11 +89,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-04, ANX-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: as 8 extensões de imagem (maiúsculas também) e `pdf` não; `%20` para espaços e decodificação de volta; linha só com link vira `AttachmentLine`, linha com texto junto não; o título nunca; `![[x.png]]` e `http(s)://` não; `[a.pdf](anexos/a.pdf)` é arquivo; `nome 2.ext`/`nome 3.ext` sem diferenciar maiúsculas; `Foto 2026-11-23 14-05-33.jpg` na zona dada; `referencedAttachments` acha links no meio do texto também
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: as 8 extensões de imagem (maiúsculas também) e `pdf` não; `%20` para espaços e decodificação de volta; linha só com link vira `AttachmentLine`, linha com texto junto não; o título nunca; `![[x.png]]` e `http(s)://` não; `[a.pdf](anexos/a.pdf)` é arquivo; `nome 2.ext`/`nome 3.ext` sem diferenciar maiúsculas; `Foto 2026-11-23 14-05-33.jpg` na zona dada; `referencedAttachments` acha links no meio do texto também
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(domain): regras de nomes e links de anexos`
 
 ---
