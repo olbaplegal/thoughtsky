@@ -222,11 +222,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: imagem 1000×500 numa largura de 300dp → 300×150dp; imagem 500×2000 → altura 400dp; cartão mostra o nome; não encontrado mostra "Arquivo não encontrado" + nome e o toque não chama nada; o toque longo mostra "Abrir" e "Remover da nota" nessa ordem; sem `onRemove`, o toque longo não mostra menu
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: imagem 1000×500 numa largura de 300dp → 300×150dp; imagem 500×2000 → altura 400dp; cartão mostra o nome; não encontrado mostra "Arquivo não encontrado" + nome e o toque não chama nada; o toque longo mostra "Abrir" e "Remover da nota" nessa ordem; sem `onRemove`, o toque longo não mostra menu
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(ui): desenho de imagem e cartão de anexo`
 
 ---
