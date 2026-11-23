@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files sent through the share sheet (Avançado › Compartilhar dados do aplicativo). -->
+<!-- Files handed to other apps: the data share (Avançado), a note's attachment opened in a viewer
+     (the notes folder, or its old spelling), and the camera's photo before it is copied into the note. -->
 <paths>
     <cache-path name="compartilhar" path="compartilhar/" />
+    <cache-path name="camera" path="camera/" />
+    <external-path name="notas" path="Documents/Thoughtsky/" />
+    <external-path name="notas_antigas" path="Documents/Thouthsky/" />
 </paths>

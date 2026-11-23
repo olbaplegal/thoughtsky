@@ -3,6 +3,7 @@ package dev.thouthsky.app
 import android.app.Application
 import android.os.SystemClock
 import android.os.Environment
+import dev.thouthsky.app.data.AttachmentStore
 import dev.thouthsky.app.data.BackupService
 import dev.thouthsky.app.data.ImportOptions
 import dev.thouthsky.app.data.ImportService
@@ -19,7 +20,11 @@ import dev.thouthsky.app.platform.AndroidStoragePermission
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.platform.DocumentCreator
+import dev.thouthsky.app.platform.AttachmentPicker
 import dev.thouthsky.app.platform.DocumentPicker
+import dev.thouthsky.app.platform.FileOpener
+import dev.thouthsky.app.platform.NoAttachmentPicker
+import dev.thouthsky.app.platform.NoFileOpener
 import dev.thouthsky.app.platform.NoDocumentPicker
 import dev.thouthsky.app.platform.RealDataActions
 import dev.thouthsky.app.platform.NoDocumentCreator
@@ -57,6 +62,9 @@ class AppContainer(
     private val store = NoteFileStore(root, creationTimeOf)
     val repository = NoteRepository(store, ioDispatcher)
 
+    /** The `anexos/` folder inside the notes folder. */
+    val attachments = AttachmentStore(root)
+
     /** The user's preferences; read once here so the first frame already uses them. */
     val settingsStore = SettingsStore(settingsFile, CoroutineScope(ioDispatcher + SupervisorJob()))
 
@@ -75,6 +83,12 @@ class AppContainer(
 
     /** File picker of restore and import; set by the activity that can show it. */
     var documentPicker: DocumentPicker = NoDocumentPicker
+
+    /** Gallery, document picker and camera of "Anexar"; set by the activity that can show them. */
+    var attachmentPicker: AttachmentPicker = NoAttachmentPicker
+
+    /** Opens an attachment in the system app for its type; set by the activity. */
+    var fileOpener: FileOpener = NoFileOpener
 
     /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com") and of the backup's name. */
     var wallClock: () -> Long = System::currentTimeMillis

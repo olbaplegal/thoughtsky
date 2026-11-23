@@ -23,7 +23,9 @@ import androidx.navigation.compose.rememberNavController
 import dev.thouthsky.app.AppContainer
 import dev.thouthsky.app.data.fileCreationTime
 import dev.thouthsky.app.platform.DataActions
+import dev.thouthsky.app.platform.FakeAttachmentPicker
 import dev.thouthsky.app.platform.FakeAuthenticator
+import dev.thouthsky.app.platform.FakeFileOpener
 import dev.thouthsky.app.platform.StoragePermission
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +52,12 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** Biometric/PIN prompt seen by the app; configure it before or after [launch]. */
     val authenticator = FakeAuthenticator()
+
+    /** Gallery, document picker and camera seen by the app; script `result` before tapping an "Anexar" item. */
+    val attachmentPicker = FakeAttachmentPicker()
+
+    /** Opens attachments for the app: records the files and answers `opens`. */
+    val fileOpener = FakeFileOpener()
 
     /**
      * Stand-in for the whole app's lifecycle (ProcessLifecycleOwner is not started by Robolectric).
@@ -89,6 +97,8 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             creationTimeOf = creationTimeOf,
         )
         container.authenticator = authenticator
+        container.attachmentPicker = attachmentPicker
+        container.fileOpener = fileOpener
         dataActions?.let { container.dataActions = it }
         rule.setContent {
             navController = rememberNavController()

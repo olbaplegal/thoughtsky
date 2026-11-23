@@ -146,11 +146,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-03, ANX-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Build verde; o `AppContainer` dos testes usa os fakes
-- [ ] Gate check passes: `./gradlew :app:lintDebug :app:assembleDebug` + quick das telas que usam o `AppContainer` (`*EditorScreenTest*`, `*DataSettings*`)
+- [x] Build verde; o `AppContainer` dos testes usa os fakes
+- [x] Gate check passes: `./gradlew :app:lintDebug :app:assembleDebug` + quick das telas que usam o `AppContainer` (`*EditorScreenTest*`, `*DataSettings*`)
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Complete
 **Commit**: `feat(platform): seletor de anexos, câmera e abrir arquivo`
 
 ---
