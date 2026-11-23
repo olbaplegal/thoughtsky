@@ -5,6 +5,7 @@ import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.baseFileName
 import dev.thouthsky.app.domain.isBlankNote
+import dev.thouthsky.app.domain.referencedAttachments
 import dev.thouthsky.app.domain.titleOf
 import dev.thouthsky.app.domain.uniqueFileName
 import kotlinx.coroutines.CoroutineDispatcher
@@ -25,6 +26,7 @@ class NoteRepository(
     private val store: NoteFileStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val metaStore: MetaStore = MetaStore(store.root),
+    private val attachments: AttachmentStore = AttachmentStore(store.root),
 ) {
     private val mutex = Mutex()
 
@@ -129,16 +131,29 @@ class NoteRepository(
         }
     }
 
+    /** Deletes a trashed note for good, and from `anexos/` the files only it cited (ANX-06). */
     suspend fun deleteForever(fileName: String) = locked {
+        val cited = store.listTrash().filter { it.fileName == fileName }.flatMap { referencedAttachments(it.text) }.toSet()
         store.deleteFromTrash(fileName)
         updateMeta { it.removed(TRASH_PREFIX + fileName) }
         reload()
+        deleteOrphans(cited)
     }
 
+    /** Deletes every trashed note, and from `anexos/` the files that no remaining note cites (ANX-06). */
     suspend fun emptyTrash() = locked {
+        val cited = store.listTrash().flatMap { referencedAttachments(it.text) }.toSet()
         store.emptyTrash()
         updateMeta { meta -> meta.filterNames { !it.startsWith(TRASH_PREFIX) } }
         reload()
+        deleteOrphans(cited)
+    }
+
+    /** Deletes the [cited] attachments that no note of the folder or the trash cites any more. */
+    private fun deleteOrphans(cited: Set<String>) {
+        if (cited.isEmpty()) return
+        val remaining = (store.listNotes() + store.listTrash()).flatMap { referencedAttachments(it.text) }.toSet()
+        attachments.deleteUnreferenced(cited, remaining)
     }
 
     /**

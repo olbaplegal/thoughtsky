@@ -608,4 +608,85 @@ class NoteRepositoryTest {
         repo.refresh()
         assertEquals(NoteMeta(archived = setOf("Real.md")), repo.meta.value)
     }
+
+    // ANX-06: anexos órfãos
+    private fun attachment(name: String) = File(root, "anexos").apply { mkdirs() }.resolve(name).apply { writeText("x") }
+
+    private fun attachmentNames() = File(root, "anexos").listFiles()!!.map { it.name }.sorted()
+
+    private fun repo(scope: kotlinx.coroutines.test.TestScope) = NoteRepository(store, StandardTestDispatcher(scope.testScheduler))
+
+    @Test
+    fun trashingAndRestoringKeepAttachments() = runTest {
+        val repo = repo(this)
+        attachment("a.jpg")
+        val name = repo.save(null, "N\n![](anexos/a.jpg)")!!
+        val trashed = repo.trash(name)
+        assertEquals(listOf("a.jpg"), attachmentNames())
+        repo.restore(trashed)
+        assertEquals(listOf("a.jpg"), attachmentNames())
+    }
+
+    @Test
+    fun deleteForeverRemovesAttachmentOnlyThatNoteCited() = runTest {
+        val repo = repo(this)
+        attachment("a.jpg")
+        File(trashDir, "A.md").apply { parentFile.mkdirs() }.writeText("A\n![](anexos/a.jpg)")
+        repo.refresh()
+        repo.deleteForever("A.md")
+        assertEquals(emptyList<String>(), attachmentNames())
+    }
+
+    @Test
+    fun deleteForeverKeepsAttachmentCitedByAFolderNote() = runTest {
+        val repo = repo(this)
+        attachment("a.jpg")
+        File(root, "Viva.md").writeText("Viva\n[a.jpg](anexos/a.jpg)")
+        File(trashDir, "A.md").apply { parentFile.mkdirs() }.writeText("A\n![](anexos/a.jpg)")
+        repo.refresh()
+        repo.deleteForever("A.md")
+        assertEquals(listOf("a.jpg"), attachmentNames())
+    }
+
+    @Test
+    fun deleteForeverKeepsAttachmentCitedByAnotherTrashedNote() = runTest {
+        val repo = repo(this)
+        attachment("a.jpg")
+        File(trashDir, "A.md").apply { parentFile.mkdirs() }.writeText("A\n![](anexos/a.jpg)")
+        File(trashDir, "B.md").writeText("B\n![](anexos/a.jpg)")
+        repo.refresh()
+        repo.deleteForever("A.md")
+        assertEquals(listOf("a.jpg"), attachmentNames())
+        repo.deleteForever("B.md")
+        assertEquals(emptyList<String>(), attachmentNames())
+    }
+
+    @Test
+    fun emptyTrashRemovesOrphansOfBothNotesAndKeepsTheCitedOnes() = runTest {
+        val repo = repo(this)
+        attachment("a.jpg")
+        attachment("b.pdf")
+        attachment("c.png")
+        File(root, "Viva.md").writeText("Viva\n![](anexos/c.png)")
+        File(trashDir, "A.md").apply { parentFile.mkdirs() }.writeText("A\n![](anexos/a.jpg)\n![](anexos/c.png)")
+        File(trashDir, "B.md").writeText("B\n[b.pdf](anexos/b.pdf)")
+        repo.refresh()
+        repo.emptyTrash()
+        assertEquals(listOf("c.png"), attachmentNames())
+    }
+
+    @Test
+    fun neverCitedAttachmentIsNotDeleted() = runTest {
+        val repo = repo(this)
+        attachment("solta.jpg")
+        attachment("a.jpg")
+        File(trashDir, "A.md").apply { parentFile.mkdirs() }.writeText("A\n![](anexos/a.jpg)")
+        repo.refresh()
+        repo.deleteForever("A.md")
+        assertEquals(listOf("solta.jpg"), attachmentNames())
+        File(trashDir, "B.md").writeText("B")
+        repo.refresh()
+        repo.emptyTrash()
+        assertEquals(listOf("solta.jpg"), attachmentNames())
+    }
 }

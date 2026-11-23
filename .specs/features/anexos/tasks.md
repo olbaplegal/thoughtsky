@@ -355,11 +355,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: mandar para a lixeira mantém; apagar para sempre a única nota que cita → arquivo apagado; citado por outra nota (da pasta ou da lixeira) → mantido; esvaziar lixeira com 2 notas; anexo nunca citado (posto à mão) não é apagado
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: mandar para a lixeira mantém; apagar para sempre a única nota que cita → arquivo apagado; citado por outra nota (da pasta ou da lixeira) → mantido; esvaziar lixeira com 2 notas; anexo nunca citado (posto à mão) não é apagado
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(data): apagar para sempre remove anexos órfãos`
 
 ---
