@@ -58,6 +58,14 @@
 - **Date**: 2026-11-23
 - **Status**: active
 
+### AD-008
+- **Decision**: Links entre notas são `[[nome]]` e `[[nome|texto]]` no `.md`; o nome é comparado, sem diferenciar maiúsculas, com o nome do arquivo sem `.md` (`baseFileName` do alvo). Quando um salvamento renomeia o arquivo, `NoteRepository.save` reescreve, sob o `Mutex`, os links de todas as notas (inclusive bloqueadas, arquivadas e na lixeira), mantendo a data de modificação delas. Não há índice nem cache de links.
+- **Reason**: Spec links (2026-11-23): o `.md` fica compatível com o Obsidian e nenhum link quebra ao mudar um título.
+- **Trade-off**: Renomear mexe em vários `.md` de uma vez (o Syncthing sincroniza todos); uma nota que falhar ao gravar fica com o link antigo; links para `Nota#Seção` não funcionam.
+- **Scope**: `domain/Links.kt`, `data/NoteRepository.kt`, e qualquer funcionalidade futura que leia ou renomeie notas.
+- **Date**: 2026-11-23
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: nenhuma em andamento. `anexos` (imagens e anexos) concluída: 17 tarefas + correções da verificação, Verifier PASS (iteração 2), UAT no celular aprovada pelo usuário em 2026-11-23. Ajuste de uso no mesmo dia: o botão Anexar fica no grupo da direita da barra (a3a2e1c).
