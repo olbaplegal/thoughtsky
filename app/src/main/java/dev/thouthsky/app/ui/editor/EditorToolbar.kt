@@ -69,8 +69,9 @@ fun EditorToolbar(
         val disabled = icon.copy(alpha = 0.35f)
         ToolButton(TOOLBAR_BUTTONS[0], ThouthskyIcons.Undo, if (canUndo) icon else disabled, canUndo, onUndo)
         ToolButton(TOOLBAR_BUTTONS[1], ThouthskyIcons.Redo, if (canRedo) icon else disabled, canRedo, onRedo)
-        ToolButton(TOOLBAR_BUTTONS[2], ThouthskyIcons.Paperclip, icon, true, onAttach)
+        // Anexar sits on the right, with Formatação and Estilos (user's choice, 2026-11-23).
         Spacer(Modifier.weight(1f))
+        ToolButton(TOOLBAR_BUTTONS[2], ThouthskyIcons.Paperclip, icon, true, onAttach)
         ToolButton(TOOLBAR_BUTTONS[3], ThouthskyIcons.Document, icon, true, onBlocks)
         BiuButton(TOOLBAR_BUTTONS[4], icon, onStyles)
     }

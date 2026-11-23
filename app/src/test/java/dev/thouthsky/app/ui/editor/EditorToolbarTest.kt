@@ -68,6 +68,10 @@ class EditorToolbarTest {
         }
         assertEquals(lefts.sorted(), lefts)
         assertEquals(5, lefts.distinct().size)
+        // Anexar fica no grupo da direita, junto de Formatação e Estilos (o espaço vazio fica entre Refazer e Anexar).
+        val bar = rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).fetchSemanticsNode().boundsInRoot
+        assertTrue(lefts[2] > bar.center.x)
+        assertTrue(lefts[1] < bar.center.x)
         rule.onAllNodesWithContentDescription("Tag").assertCountEquals(0)
         rule.onAllNodesWithContentDescription("Esconder teclado").assertCountEquals(0)
     }

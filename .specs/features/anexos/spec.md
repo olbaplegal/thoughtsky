@@ -36,7 +36,7 @@ Hoje uma nota só guarda texto. O usuário quer pôr fotos e arquivos (PDF, áud
 | Mesmo arquivo anexado duas vezes | Gera uma segunda cópia (`nome 2.ext`); não há deduplicação | Simples e previsível | n |
 | Cópia | Byte a byte, sem compressão | Fora de escopo comprimir | n |
 | O que é imagem | Extensões `png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `heic`, `heif` (sem diferenciar maiúsculas); qualquer outra vira cartão | Formatos que o Android decodifica | n |
-| Onde inserir no app | Botão novo "Anexar" (ícone de clipe) na barra do editor, entre Refazer e Formatação; tocar abre um cartão acima da barra com "Imagem" (galeria), "Câmera" e "Arquivo". Tocar em Anexar de novo, ou abrir Formatação/Estilos, fecha o cartão | Escolha do usuário (opção B): anexar tem botão próprio, separado da formatação | y |
+| Onde inserir no app | Botão novo "Anexar" (ícone de clipe) na barra do editor, entre Refazer e Formatação, no grupo da direita junto de Formatação e Estilos (ajuste de uso 2026-11-23); tocar abre um cartão acima da barra com "Imagem" (galeria), "Câmera" e "Arquivo". Tocar em Anexar de novo, ou abrir Formatação/Estilos, fecha o cartão | Escolha do usuário (opção B): anexar tem botão próprio, separado da formatação | y |
 | Barra do editor | Saem "Tag" e "Esconder teclado"; a barra fica Desfazer, Refazer, Anexar, Formatação, Estilos | Pedido do usuário | y |
 | Tags sem o botão | Digitar `#` pelo teclado continua criando a tag e mostrando as sugestões (já funciona hoje: as sugestões dependem só do texto) | Pedido do usuário | y |
 | Esconder o teclado sem o botão | O gesto/botão Voltar do Android esconde o teclado, e o editor perde o foco como hoje | O botão era redundante | n |
