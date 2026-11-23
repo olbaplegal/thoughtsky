@@ -298,11 +298,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `![](anexos/a.jpg)` some; `[contrato.pdf](anexos/contrato.pdf)` vira `contrato.pdf`; texto em volta continua
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `![](anexos/a.jpg)` some; `[contrato.pdf](anexos/contrato.pdf)` vira `contrato.pdf`; texto em volta continua
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(domain): prévia sem links de anexo`
 
 ---

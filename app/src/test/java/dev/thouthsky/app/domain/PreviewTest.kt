@@ -51,4 +51,16 @@ class PreviewTest {
     fun dividerLinesAreLeftOut() {
         assertEquals("acima abaixo", previewOf("Divisor\nacima\n\n---\nabaixo\n***\n- - -"))
     }
+
+    @Test
+    fun imageLinksDisappear() {
+        assertEquals("antes depois", previewOf("T\nantes\n![](anexos/a.jpg)\ndepois"))
+        assertEquals("", previewOf("T\n![](anexos/a.jpg)"))
+    }
+
+    @Test
+    fun fileLinksShowTheirText() {
+        assertEquals("contrato.pdf", previewOf("T\n[contrato.pdf](anexos/contrato.pdf)"))
+        assertEquals("veja contrato.pdf agora", plainBodyOf("T\nveja [contrato.pdf](anexos/contrato.pdf) agora"))
+    }
 }
