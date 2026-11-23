@@ -50,6 +50,14 @@
 - **Date**: 2026-11-22
 - **Status**: active
 
+### AD-007
+- **Decision**: Anexos ficam em `anexos/` dentro da pasta das notas, com o nome original (` 2`, ` 3`… se repetido). A nota cita com markdown padrão relativo à pasta das notas: imagem `![](anexos/<nome>)`, outro arquivo `[<nome>](anexos/<nome>)`, espaços como `%20`. `![[…]]` e URLs não são anexos.
+- **Reason**: Spec anexos (2026-11-23): o `.md` continua legível em qualquer leitor, e o Obsidian mostra as imagens.
+- **Trade-off**: O app ignora os embeds `![[…]]` do Obsidian.
+- **Scope**: `domain/Attachments.kt`, `data/AttachmentStore.kt`, e qualquer funcionalidade futura que leia links.
+- **Date**: 2026-11-23
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: nenhuma em andamento. Ajustes de uso de 2026-11-22 concluídos (c8a92a9..8e1377e): Enter após o título desce uma linha; o editor rola para manter o cursor acima do teclado; seleção sem ✓ e botões da direita da barra sem círculo; nota nova sem as opções Título 1–4 (título em texto puro, valores antigos viram Vazio); `---`/`***`/`___` desenhados como linha (traços aparecem só com o cursor na linha) e fora da prévia da lista; nome Thoughtsky + pasta Documents/Thoughtsky (AD-006). Ajustes de 2026-11-23: ícone novo (silhueta branca em fundo preto), barra de seleção mostra só o número, e tocar na linha do título vazio (corpo escrito primeiro) põe o cursor no título.
