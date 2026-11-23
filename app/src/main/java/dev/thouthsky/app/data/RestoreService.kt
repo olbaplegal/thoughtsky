@@ -1,11 +1,13 @@
 package dev.thouthsky.app.data
 
+import dev.thouthsky.app.domain.ATTACHMENTS_DIR
 import dev.thouthsky.app.domain.NoteMeta
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.uniqueFileName
 import kotlinx.serialization.SerializationException
 import java.io.ByteArrayInputStream
 import java.io.EOFException
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipException
@@ -21,7 +23,7 @@ private const val MAX_COMMENT = 0xFFFF
 /**
  * Restores a backup made by [BackupService] into the notes folder of [store] without deleting or
  * overwriting anything (BKP-02): a note whose bytes are already there under its name or a ` 2`, ` 3`… copy is skipped, one with
- * different bytes enters as ` 2`, ` 3`…; trashed notes go back to `.lixeira/`. The pinned, locked and
+ * different bytes enters as ` 2`, ` 3`…; trashed notes go back to `.lixeira/`; the files of `anexos/` that are missing are copied and the existing ones stay unchanged. The pinned, locked and
  * archived marks of the backup are added to the current ones under the final names.
  * Runs under the [repository] lock, which re-reads the lists afterwards.
  */
@@ -50,7 +52,7 @@ class RestoreService(
         }
     }
 
-    private class Backup(val notes: Map<String, ByteArray>, val trash: Map<String, ByteArray>, val meta: ByteArray?)
+    private class Backup(val notes: Map<String, ByteArray>, val trash: Map<String, ByteArray>, val meta: ByteArray?, val attachments: Map<String, ByteArray>)
 
     /** The accepted entries of the zip, or null when it has no note and no `.thouthsky.json`. */
     private fun readBackup(input: InputStream): Backup? {
@@ -59,6 +61,7 @@ class RestoreService(
         if (!hasEndRecord(bytes)) return null
         val notes = sortedMapOf<String, ByteArray>()
         val trash = sortedMapOf<String, ByteArray>()
+        val attachments = sortedMapOf<String, ByteArray>()
         var meta: ByteArray? = null
         val zip = ZipInputStream(ByteArrayInputStream(bytes), Charsets.UTF_8)
         while (true) {
@@ -70,11 +73,13 @@ class RestoreService(
                 name.startsWith(TRASH_PREFIX) && isNoteName(name.removePrefix(TRASH_PREFIX)) ->
                     trash[name.removePrefix(TRASH_PREFIX)] = zip.readBytes()
                 isNoteName(name) -> notes[name] = zip.readBytes()
+                name.startsWith("$ATTACHMENTS_DIR/") && isAttachmentName(name.removePrefix("$ATTACHMENTS_DIR/")) ->
+                    attachments[name.removePrefix("$ATTACHMENTS_DIR/")] = zip.readBytes()
                 // Anything else, including paths outside the folder (`../x.md`, `/x.md`), is ignored.
             }
         }
         if (notes.isEmpty() && trash.isEmpty() && meta == null) return null
-        return Backup(notes, trash, meta)
+        return Backup(notes, trash, meta, attachments)
     }
 
     /** True when [bytes] ends with a zip "end of central directory" record (signature `PK 5 6`, then up to 64 KiB of comment). */
@@ -89,6 +94,20 @@ class RestoreService(
     /** A plain `<name>.md` file name: no folder part, so it cannot point outside the folder. */
     private fun isNoteName(name: String) =
         name.endsWith(EXTENSION) && name.length > EXTENSION.length && '/' !in name && '\\' !in name
+
+    /** A plain file name for `anexos/`: no folder part, no `\\`, no `..`, so it cannot point outside it. */
+    private fun isAttachmentName(name: String) =
+        name.isNotEmpty() && '/' !in name && '\\' !in name && ".." !in name
+
+    /** Copies the attachments of the backup that are not in `anexos/`; one that is there stays as it is. */
+    private fun copyAttachments(attachments: Map<String, ByteArray>) {
+        val dir = File(store.root, ATTACHMENTS_DIR)
+        for ((name, bytes) in attachments) {
+            if (File(dir, name).exists()) continue
+            dir.mkdirs()
+            store.writeBytes("$ATTACHMENTS_DIR/$name", bytes)
+        }
+    }
 
     /**
      * Plans every final name first, writes the marks, then the notes, so a failed marks write leaves the
@@ -132,6 +151,7 @@ class RestoreService(
             }
             throw e
         }
+        copyAttachments(backup.attachments)
     }
 
     private fun merge(a: NoteMeta, b: NoteMeta) = NoteMeta(a.pinned + b.pinned, a.locked + b.locked, a.archived + b.archived)

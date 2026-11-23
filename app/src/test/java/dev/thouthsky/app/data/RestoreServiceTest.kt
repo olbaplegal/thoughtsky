@@ -401,4 +401,41 @@ class RestoreServiceTest {
         assertEquals("Nova.md", saving.await())
         assertEquals(listOf("A.md", "Nova.md"), repo.notes.value.map { it.fileName }.sorted())
     }
+
+    // ANX-06: anexos na restauração
+    private fun restore(bytes: ByteArray) = runBlocking {
+        RestoreService(NoteRepository(store, Dispatchers.IO), store).restore(ByteArrayInputStream(bytes))
+    }
+
+    @Test
+    fun restoreCreatesMissingAttachment() {
+        val photo = byteArrayOf(0, 1, 2, -1, -2)
+        assertEquals(RestoreResult.RESTORED, restore(zip("A.md" to utf8("A"), "anexos/foto.jpg" to photo)))
+        assertArrayEquals(photo, bytesOf("anexos/foto.jpg"))
+    }
+
+    @Test
+    fun restoreKeepsExistingAttachmentWithDifferentContent() {
+        put("anexos/foto.jpg", "meu")
+        restore(zip("A.md" to utf8("A"), "anexos/foto.jpg" to utf8("do backup"), "anexos/outra.png" to utf8("o")))
+        assertEquals("meu", File(root, "anexos/foto.jpg").readText())
+        assertEquals("o", File(root, "anexos/outra.png").readText())
+    }
+
+    @Test
+    fun restoreIgnoresAttachmentNamesWithFoldersOrDotDot() {
+        restore(
+            zip(
+                "A.md" to utf8("A"),
+                "anexos/sub/x.jpg" to utf8("1"),
+                "anexos/../fora.jpg" to utf8("2"),
+                "anexos/..\\fora2.jpg" to utf8("3"),
+                "anexos/a\\b.jpg" to utf8("4"),
+                "anexos/bom.jpg" to utf8("5"),
+            ),
+        )
+        assertEquals(listOf("bom.jpg"), File(root, "anexos").list()!!.toList())
+        assertFalse(File(root, "fora.jpg").exists())
+        assertFalse(File(tmp.root, "fora.jpg").exists())
+    }
 }

@@ -130,4 +130,16 @@ class BackupServiceTest {
 
         assertThrows(IOException::class.java) { BackupService(root).writeBackup(broken) }
     }
+
+    // ANX-06: anexos no backup
+    @Test
+    fun zipHasEveryAttachmentByteForByte() {
+        val photo = byteArrayOf(0, 1, 2, -1, -2, 127)
+        put("A.md", "A")
+        put("anexos/foto.jpg", photo)
+        put("anexos/meu contrato.pdf", "pdf")
+        val entries = backup()
+        assertEquals(listOf("A.md", "anexos/foto.jpg", "anexos/meu contrato.pdf"), entries.keys.sorted())
+        assertArrayEquals(photo, entries["anexos/foto.jpg"])
+    }
 }

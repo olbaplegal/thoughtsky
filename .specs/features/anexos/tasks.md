@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/anexos/design.md`
-**Status**: Approved
+**Status**: Done
 
 ---
 
@@ -374,11 +374,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: zip contém `anexos/foto.jpg` byte a byte; restaurar cria o anexo que falta; restaurar não sobrescreve um existente de conteúdo diferente; nomes com `/` ou `..` no zip são ignorados
-- [ ] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes: zip contém `anexos/foto.jpg` byte a byte; restaurar cria o anexo que falta; restaurar não sobrescreve um existente de conteúdo diferente; nomes com `/` ou `..` no zip são ignorados
+- [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Complete
 **Commit**: `feat(dados): anexos no backup e na restauração`
 
 ---
