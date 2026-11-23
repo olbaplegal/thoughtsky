@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 24,
+  "next_id": 29,
   "lessons": [
     {
       "id": "L-001",
@@ -426,6 +426,96 @@
       ],
       "created": "2026-11-21T05:33:43Z",
       "last_seen": "2026-11-21T05:33:43Z"
+    },
+    {
+      "id": "L-024",
+      "key": "surviving_mutant::assert how an image is cropped or fitted pixel sample not only the size of its container",
+      "text": "Assert how an image is cropped or fitted (pixel sample), not only the size of its container",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "anexos"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M13 NotesScreen.kt:635 (ui)"
+      ],
+      "created": "2026-11-23T15:36:22Z",
+      "last_seen": "2026-11-23T15:36:22Z"
+    },
+    {
+      "id": "L-025",
+      "key": "surviving_mutant::when a privacy gate is applied in several list views test it in each view",
+      "text": "When a privacy gate is applied in several list views, test it in each view",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "anexos"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M14 NotesScreen.kt:397 (ui)"
+      ],
+      "created": "2026-11-23T15:36:22Z",
+      "last_seen": "2026-11-23T15:36:22Z"
+    },
+    {
+      "id": "L-026",
+      "key": "surviving_mutant::assert the drawn content s proportion and alignment not only the bounding node height",
+      "text": "Assert the drawn content's proportion and alignment, not only the bounding node height",
+      "signal": "surviving_mutant",
+      "scope": "ui",
+      "status": "candidate",
+      "features": [
+        "anexos"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 AttachmentBlock.kt Image ContentScale (ui)"
+      ],
+      "created": "2026-11-23T15:36:22Z",
+      "last_seen": "2026-11-23T15:36:22Z"
+    },
+    {
+      "id": "L-027",
+      "key": "spec_precision_gap::expose platform contract values mime filters permissions as testable constants or assert them in an instrumented test",
+      "text": "Expose platform contract values (mime filters, permissions) as testable constants or assert them in an instrumented test",
+      "signal": "spec_precision_gap",
+      "scope": "platform",
+      "status": "candidate",
+      "features": [
+        "anexos"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "G4 AttachmentPicker.kt:68-69 (platform)"
+      ],
+      "created": "2026-11-23T15:36:22Z",
+      "last_seen": "2026-11-23T15:36:22Z"
+    },
+    {
+      "id": "L-028",
+      "key": "spec_deviation::update design md when the implementation changes a declared mechanism so the deviation does not outlive the task",
+      "text": "Update design.md when the implementation changes a declared mechanism, so the deviation does not outlive the task",
+      "signal": "spec_deviation",
+      "scope": "editor",
+      "status": "candidate",
+      "features": [
+        "anexos"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "AttachmentTransformation.kt:30 (editor)"
+      ],
+      "created": "2026-11-23T15:36:22Z",
+      "last_seen": "2026-11-23T15:36:22Z"
     }
   ]
 }

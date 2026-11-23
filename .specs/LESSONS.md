@@ -150,6 +150,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M10 (SelectionMenuTest.kt:210) (ui)
 - last seen: 2026-11-21T05:33:43Z
 
+### L-024 - Assert how an image is cropped or fitted (pixel sample), not only the size of its container
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: anexos
+- evidence: M13 NotesScreen.kt:635 (ui)
+- last seen: 2026-11-23T15:36:22Z
+
+### L-025 - When a privacy gate is applied in several list views, test it in each view
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: anexos
+- evidence: M14 NotesScreen.kt:397 (ui)
+- last seen: 2026-11-23T15:36:22Z
+
+### L-026 - Assert the drawn content's proportion and alignment, not only the bounding node height
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `ui` · harmful: 0
+- features: anexos
+- evidence: M15 AttachmentBlock.kt Image ContentScale (ui)
+- last seen: 2026-11-23T15:36:22Z
+
+### L-027 - Expose platform contract values (mime filters, permissions) as testable constants or assert them in an instrumented test
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `platform` · harmful: 0
+- features: anexos
+- evidence: G4 AttachmentPicker.kt:68-69 (platform)
+- last seen: 2026-11-23T15:36:22Z
+
+### L-028 - Update design.md when the implementation changes a declared mechanism, so the deviation does not outlive the task
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `editor` · harmful: 0
+- features: anexos
+- evidence: AttachmentTransformation.kt:30 (editor)
+- last seen: 2026-11-23T15:36:22Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

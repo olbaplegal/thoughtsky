@@ -200,13 +200,13 @@ Hoje uma nota só guarda texto. O usuário quer pôr fotos e arquivos (PDF, áud
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ANX-01 | P1: Inserir e ver uma imagem da galeria | - | Implementing |
-| ANX-02 | P1: Anexar outros arquivos como cartão | - | Implementing |
-| ANX-07 | P1: Barra do editor mais enxuta | - | Implementing |
-| ANX-03 | P1: Abrir e remover um anexo | - | Implementing |
-| ANX-04 | P2: Foto da câmera | - | Implementing |
-| ANX-05 | P2: Miniatura e prévia na lista | - | In Design |
-| ANX-06 | P2: Anexos no backup e na lixeira | - | Implementing |
+| ANX-01 | P1: Inserir e ver uma imagem da galeria | - | Verified |
+| ANX-02 | P1: Anexar outros arquivos como cartão | - | Verified |
+| ANX-07 | P1: Barra do editor mais enxuta | - | Verified |
+| ANX-03 | P1: Abrir e remover um anexo | - | Verified |
+| ANX-04 | P2: Foto da câmera | - | Verified |
+| ANX-05 | P2: Miniatura e prévia na lista | - | Verified |
+| ANX-06 | P2: Anexos no backup e na lixeira | - | Verified |
 
 **Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
 

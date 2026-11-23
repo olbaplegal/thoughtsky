@@ -60,9 +60,9 @@
 
 ## Handoff
 
-- **Feature**: nenhuma em andamento. Ajustes de uso de 2026-11-22 concluídos (c8a92a9..8e1377e): Enter após o título desce uma linha; o editor rola para manter o cursor acima do teclado; seleção sem ✓ e botões da direita da barra sem círculo; nota nova sem as opções Título 1–4 (título em texto puro, valores antigos viram Vazio); `---`/`***`/`___` desenhados como linha (traços aparecem só com o cursor na linha) e fora da prévia da lista; nome Thoughtsky + pasta Documents/Thoughtsky (AD-006). Ajustes de 2026-11-23: ícone novo (silhueta branca em fundo preto), barra de seleção mostra só o número, e tocar na linha do título vazio (corpo escrito primeiro) põe o cursor no título.
-- **Phase / Task**: concluído; 973 testes passando. Conferido no emulador (Enter, rolagem, seleção, divisória, migração da pasta).
-- **Next step**: o usuário limpa a Documents/Thoughtsky antiga (Flutter) no celular, instala o APK e confere. Depois escolhe a próxima funcionalidade (imagens e anexos, Duplicar / Somente leitura / Buscar na nota, links `[[…]]`, release assinada).
-- **Blockers**: none
+- **Feature**: anexos (imagens e anexos), concluída e verificada: 17 tarefas (ac89f5b..75404ec), mais as correções da verificação (afb255c, 8f24c73). Verifier PASS na iteração 2, `validation.md` escrito.
+- **Phase / Task**: Execute concluído; 1075 testes passando, lint OK. Requisitos ANX-01..07 em Verified.
+- **Next step**: UAT no celular com o APK novo. A lista de 7 itens está em `.specs/features/anexos/validation.md` (seção "Device UAT list"): seletores reais, câmera, PDF, foto de 12 MP, miniatura, cursor na linha da imagem, backup/restauração. Abrir o mesmo `.md` no Obsidian. Depois disso, a próxima funcionalidade: Duplicar / Somente leitura / Buscar na nota, links `[[…]]` ou release assinada.
+- **Blockers**: none (o celular não estava conectado ao adb no fim da sessão)
 - **Uncommitted files**: none
 - **Branch**: main
