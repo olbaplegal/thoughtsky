@@ -268,3 +268,7 @@ The real working tree was never edited. `git status --porcelain` after cleanup i
 ### Lessons
 
 L-024..L-028 stay as candidates: the lessons layer has no resolve action, and each has one feature of evidence. No new grounded failure in this iteration, so none added.
+
+## Device UAT
+
+**Result**: PASS. O usuário conferiu no celular (Galaxy M53, Android 16) em 2026-11-23 e aprovou ("esta tudo certo").

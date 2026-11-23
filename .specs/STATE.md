@@ -60,9 +60,9 @@
 
 ## Handoff
 
-- **Feature**: anexos (imagens e anexos), concluída e verificada: 17 tarefas (ac89f5b..75404ec), mais as correções da verificação (afb255c, 8f24c73). Verifier PASS na iteração 2, `validation.md` escrito.
-- **Phase / Task**: Execute concluído; 1075 testes passando, lint OK. Requisitos ANX-01..07 em Verified.
-- **Next step**: UAT no celular com o APK novo. A lista de 7 itens está em `.specs/features/anexos/validation.md` (seção "Device UAT list"): seletores reais, câmera, PDF, foto de 12 MP, miniatura, cursor na linha da imagem, backup/restauração. Abrir o mesmo `.md` no Obsidian. Depois disso, a próxima funcionalidade: Duplicar / Somente leitura / Buscar na nota, links `[[…]]` ou release assinada.
-- **Blockers**: none (o celular não estava conectado ao adb no fim da sessão)
+- **Feature**: nenhuma em andamento. `anexos` (imagens e anexos) concluída: 17 tarefas + correções da verificação, Verifier PASS (iteração 2), UAT no celular aprovada pelo usuário em 2026-11-23. Ajuste de uso no mesmo dia: o botão Anexar fica no grupo da direita da barra (a3a2e1c).
+- **Phase / Task**: concluído; 1075 testes passando.
+- **Next step**: o usuário escolhe a próxima funcionalidade: Duplicar / Somente leitura / Buscar na nota, links `[[…]]` ou release assinada.
+- **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
