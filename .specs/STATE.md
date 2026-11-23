@@ -52,8 +52,8 @@
 
 ## Handoff
 
-- **Feature**: nenhuma em andamento. Ajustes de uso de 2026-11-22 concluídos (c8a92a9..8e1377e): Enter após o título desce uma linha; o editor rola para manter o cursor acima do teclado; seleção sem ✓ e botões da direita da barra sem círculo; nota nova sem as opções Título 1–4 (título em texto puro, valores antigos viram Vazio); `---`/`***`/`___` desenhados como linha (traços aparecem só com o cursor na linha) e fora da prévia da lista; nome Thoughtsky + pasta Documents/Thoughtsky (AD-006).
-- **Phase / Task**: concluído; 970 testes passando. Conferido no emulador (Enter, rolagem, seleção, divisória, migração da pasta).
+- **Feature**: nenhuma em andamento. Ajustes de uso de 2026-11-22 concluídos (c8a92a9..8e1377e): Enter após o título desce uma linha; o editor rola para manter o cursor acima do teclado; seleção sem ✓ e botões da direita da barra sem círculo; nota nova sem as opções Título 1–4 (título em texto puro, valores antigos viram Vazio); `---`/`***`/`___` desenhados como linha (traços aparecem só com o cursor na linha) e fora da prévia da lista; nome Thoughtsky + pasta Documents/Thoughtsky (AD-006). Ajustes de 2026-11-23: ícone novo (silhueta branca em fundo preto), barra de seleção mostra só o número, e tocar na linha do título vazio (corpo escrito primeiro) põe o cursor no título.
+- **Phase / Task**: concluído; 973 testes passando. Conferido no emulador (Enter, rolagem, seleção, divisória, migração da pasta).
 - **Next step**: o usuário limpa a Documents/Thoughtsky antiga (Flutter) no celular, instala o APK e confere. Depois escolhe a próxima funcionalidade (imagens e anexos, Duplicar / Somente leitura / Buscar na nota, links `[[…]]`, release assinada).
 - **Blockers**: none
 - **Uncommitted files**: none

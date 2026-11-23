@@ -47,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import android.os.SystemClock
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -164,6 +165,8 @@ fun EditorScreen(
         mutableStateOf(if (start != null) TextFieldValue(start.text, TextRange(start.cursor)) else TextFieldValue(opened.text))
     }
     var focused by remember { mutableStateOf(false) }
+    // When the last tap landed on an empty title line (text starting with '\n'): its uptime, else null.
+    var emptyTitleTapAt by remember { mutableStateOf<Long?>(null) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
     // A new history per opening: undo starts empty every time the note is (re)opened.
@@ -387,7 +390,7 @@ fun EditorScreen(
                 Row(Modifier.fillMaxWidth()) {
                     BasicTextField(
                         value = value,
-                        onValueChange = { new -> update(continueList(value, new)) },
+                        onValueChange = { new -> update(continueList(value, placeOnEmptyTitle(value, new, emptyTitleTapAt))) },
                         textStyle = TextStyle(
                             fontFamily = settings.font.family(),
                             fontSize = settings.fontSize.sp,
@@ -421,6 +424,7 @@ fun EditorScreen(
                                 val slop = 12.dp.toPx()
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                                    emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
                                     val line = taskLineAt(down.position, value.text, layout, slop) ?: return@awaitEachGesture
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
@@ -445,6 +449,23 @@ fun EditorScreen(
         }
     }
 }
+
+/** True when [position] is on the first line and the title is empty (the text starts with '\n'). */
+private fun isOnEmptyTitle(position: Offset, text: String, layout: TextLayoutResult?): Boolean =
+    layout != null && text.startsWith('\n') && layout.getLineForVerticalPosition(position.y) == 0
+
+/**
+ * An empty title is drawn as a zero-width character (see [TITLE_BREAK]), so a tap on its line
+ * places the cursor at 1, the start of the body. Right after such a tap, a cursor placed there
+ * goes to 0 instead, inside the title.
+ */
+internal fun placeOnEmptyTitle(old: TextFieldValue, new: TextFieldValue, tapAt: Long?): TextFieldValue {
+    val recentTap = tapAt != null && SystemClock.uptimeMillis() - tapAt < EMPTY_TITLE_TAP_WINDOW_MS
+    val cursorAtBody = new.text == old.text && new.text.startsWith('\n') && new.selection == TextRange(1)
+    return if (recentTap && cursorAtBody) new.copy(selection = TextRange(0)) else new
+}
+
+private const val EMPTY_TITLE_TAP_WINDOW_MS = 1000L
 
 /** Index of the task line whose box is at [position], or null when the tap is elsewhere. */
 private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?, slop: Float): Int? {

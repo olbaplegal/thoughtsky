@@ -241,6 +241,23 @@ class EditorScreenTest {
         rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()
     }
 
+    // Pular o título e escrever o corpo primeiro: tocar depois na linha do título vazio põe o cursor nela
+    @Test
+    fun tappingTheEmptyTitleLinePutsTheCursorInTheTitle() {
+        openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("\nCorpo")
+        rule.waitForIdle()
+
+        val layout = fieldLayout()
+        val titleLine = androidx.compose.ui.geometry.Offset(layout.size.width * 0.5f, (layout.getLineTop(0) + layout.getLineBottom(0)) / 2)
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(titleLine) }
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Título")
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Título\nCorpo")
+    }
+
     // EDIT-01 AC 4 + AC 5: a linha de tarefa aparece como caixa; tocar nela grava [x] no arquivo
     @Test
     fun tappingTaskBoxChecksItAndSavesTheFile() {
