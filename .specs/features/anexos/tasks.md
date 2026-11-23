@@ -184,11 +184,12 @@ T13 → T14 → T15 → T16 → T17
 **Requirement**: ANX-01, ANX-02, ANX-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (fake picker): itens na ordem exata; Imagem → `anexos/praia.jpg` com os bytes e `![](anexos/praia.jpg)` no `.md`; nome repetido → `praia 2.jpg`; Arquivo PDF → `[contrato.pdf](anexos/contrato.pdf)`; Arquivo PNG → link de imagem; Câmera → `Foto <data>.jpg`; cancelar → texto igual e nenhum arquivo; stream falha → mensagem exata e texto igual; câmera `NoApp` → "Nenhum app de câmera"; Desfazer tira o link
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes (fake picker): itens na ordem exata; Imagem → `anexos/praia.jpg` com os bytes e `![](anexos/praia.jpg)` no `.md`; nome repetido → `praia 2.jpg`; Arquivo PDF → `[contrato.pdf](anexos/contrato.pdf)`; Arquivo PNG → link de imagem; Câmera → `Foto <data>.jpg`; cancelar → texto igual e nenhum arquivo; stream falha → mensagem exata e texto igual; câmera `NoApp` → "Nenhum app de câmera"; Desfazer tira o link
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
+**Status**: ✅ Complete
 **Commit**: `feat(editor): anexar imagem, foto ou arquivo pela barra`
 
 ---

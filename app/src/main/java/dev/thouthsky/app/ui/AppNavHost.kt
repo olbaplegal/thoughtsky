@@ -242,6 +242,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onExport = export,
                 now = { container.wallClock() },
                 zone = { container.zone() },
+                attachments = container.attachments,
+                attachmentPicker = container.attachmentPicker,
+                fileOpener = container.fileOpener,
+                attachmentImages = container.attachmentImages,
+                io = container.ioDispatcher,
             )
         }
     }

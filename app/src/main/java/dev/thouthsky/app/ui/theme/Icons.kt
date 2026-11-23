@@ -37,6 +37,8 @@ object ThouthskyIcons {
     val Undo = lineIcon(1.8f, "M9 14L4 9l5-5", "M4 9h10.5a5.5 5.5 0 0 1 0 11H11")
     val Redo = lineIcon(1.8f, "M15 14l5-5-5-5", "M20 9H9.5a5.5 5.5 0 0 0 0 11H13")
     val Paperclip = lineIcon(1.8f, "M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.4-8.4")
+    val Image = lineIcon(1.7f, "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M4 16l4.5-4.5 4 4 2.5-2.5L20 18", circle(15.5f, 8.5f, 1.2f))
+    val Camera = lineIcon(1.7f, "M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z", circle(12f, 12.5f, 3.5f))
     val Document = lineIcon(1.7f, "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5M9 12h6M9 16h4")
     val Search = lineIcon(1.9f, circle(11f, 11f, 6.5f), "M20 20l-4.4-4.4")
     val Clear = lineIcon(2f, "M7 7l10 10M17 7L7 17")

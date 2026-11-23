@@ -96,6 +96,19 @@ import androidx.compose.ui.text.TextRange
 import dev.thouthsky.app.ui.theme.NoiteColors
 import dev.thouthsky.app.ui.theme.ThouthskyColors
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
+import dev.thouthsky.app.data.AttachmentStore
+import dev.thouthsky.app.domain.attachmentMarkdown
+import dev.thouthsky.app.domain.cameraPhotoName
+import dev.thouthsky.app.editor.insertAttachmentLink
+import dev.thouthsky.app.platform.AttachmentPicker
+import dev.thouthsky.app.platform.AttachmentSource
+import dev.thouthsky.app.platform.FileOpener
+import dev.thouthsky.app.platform.PickResult
+import dev.thouthsky.app.ui.attachments.AttachmentImages
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 const val EDITOR_FIELD_TAG = "editor_field"
 const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
@@ -138,6 +151,16 @@ fun EditorScreen(
     /** Wall clock (ms) and time zone of the date a new note may start with ("Criar novas notas com"). */
     now: () -> Long = System::currentTimeMillis,
     zone: () -> ZoneId = ZoneId::systemDefault,
+    /** The `anexos/` folder where "Anexar" copies the chosen files. */
+    attachments: AttachmentStore,
+    /** Gallery, document picker and camera of "Anexar". */
+    attachmentPicker: AttachmentPicker,
+    /** Opens an attachment in the system app for its type. */
+    fileOpener: FileOpener,
+    /** Type, size and bitmap of the attachments drawn in the text. */
+    attachmentImages: AttachmentImages,
+    /** Where the attachment files are copied. */
+    io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
@@ -245,6 +268,30 @@ fun EditorScreen(
         show(new)
     }
 
+    /**
+     * "Anexar" → [source]: copies the chosen file into `anexos/` and puts its link on a line of its own,
+     * as one undo step. Cancelling changes nothing; a failed copy changes nothing and says so.
+     */
+    fun attach(source: AttachmentSource) {
+        panel = null
+        scope.launch {
+            when (val picked = attachmentPicker.pick(source)) {
+                PickResult.Cancelled -> Unit
+                PickResult.NoApp -> notify(if (source == AttachmentSource.CAMERA) NO_CAMERA_MESSAGE else ATTACH_FAILED_MESSAGE)
+                is PickResult.Picked -> try {
+                    val name = picked.displayName ?: cameraPhotoName(now(), zone())
+                    val path = withContext(io) { attachments.copyIn(name, picked.open) }
+                    update(insertAttachmentLink(value, attachmentMarkdown(path.substringAfter('/'))), action = true)
+                    viewModel.saveNow()
+                } catch (e: IOException) {
+                    notify(ATTACH_FAILED_MESSAGE)
+                } finally {
+                    picked.cleanup()
+                }
+            }
+        }
+    }
+
     fun undo() {
         history.undo(value)?.let(::show)
     }
@@ -346,7 +393,7 @@ fun EditorScreen(
                         panel = null
                     }
                 }
-                if (panel == EditorPanel.ATTACH) AttachPanel()
+                if (panel == EditorPanel.ATTACH) AttachPanel(::attach)
                 val suggestions = if (settings.autocompleteTags) editorTagSuggestions(value, notes, state.fileName, meta) else null
                 if (suggestions != null) {
                     TagSuggestionsBar(suggestions.options) { option ->
