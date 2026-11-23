@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-/** The "N selecionadas" title of the selection bar. */
+/** The count of selected notes, the title of the selection bar. */
 const val SELECTION_TITLE_TAG = "selection_title"
 const val EXIT_SELECTION_DESCRIPTION = "Sair da seleção"
 const val PIN_DESCRIPTION = "Fixar"
@@ -28,8 +28,8 @@ const val UNPIN_DESCRIPTION = "Desafixar"
 const val TRASH_DESCRIPTION = "Mover para lixeira"
 const val MORE_OPTIONS_DESCRIPTION = "Mais opções"
 
-/** "1 selecionada" / "N selecionadas". */
-fun selectedCountLabel(count: Int) = if (count == 1) "1 selecionada" else "$count selecionadas"
+/** Just the number of selected notes: "1", "2"... */
+fun selectedCountLabel(count: Int) = count.toString()
 
 /** A button of the selection bar: the icon alone, with no circle behind it. */
 @Composable
@@ -38,7 +38,7 @@ internal fun BarIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * Top bar of the selection mode (SEL-01 AC 2, SEL-05 AC 2): the arrow "Sair da seleção" on the left,
- * "N selecionadas" in the middle and the [actions] on the right, in order. No ☰ and no magnifier.
+ * the count of selected notes in the middle and the [actions] on the right, in order. No ☰ and no magnifier.
  */
 @Composable
 internal fun SelectionBar(count: Int, onExit: () -> Unit, actions: @Composable RowScope.() -> Unit) {

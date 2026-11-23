@@ -285,7 +285,7 @@ class SelectionMenuTest {
         assertEquals(meta, metaFile.readText())
         assertEquals(2, app.count(LOCKED_PREVIEW))
         assertEquals(0, rule.onAllNodes(hasText("negrito", substring = true)).fetchSemanticsNodes().size)
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
     }
 
     // SEL-03 AC 7 (antes VIS-05 AC 2): Compartilhar faz o mesmo que no editor (markdown da nota, título como assunto)

@@ -26,7 +26,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 | --------------------- | -------------- | --------- | ---------- |
 | Entrar no modo | Toque longo numa nota entra no modo de seleção com essa nota já selecionada | Pedido do usuário | y |
 | Barra do topo no modo | Esquerda: seta voltar ("Sair da seleção"); direita, da esquerda para a direita: Fixar, Lixeira, ⋮; a lupa e o ☰ somem | Pedido do usuário | y |
-| Título no modo | No centro, "1 selecionada" / "N selecionadas" | Mostrar quantas estão marcadas | n |
+| Título no modo | No centro, só o número de notas marcadas ("1", "3") | Mostrar quantas estão marcadas | n |
 | Marcar e desmarcar | No modo, tocar numa nota alterna a seleção (não abre); a nota selecionada fica com fundo na cor de seleção (sem ✓; ajuste de uso 2026-11-22) | Padrão de seleção do Android | n |
 | Toque longo no modo | Dentro do modo, segurar uma nota alterna a seleção dela, como um toque simples (não recomeça a seleção) | Escolha do implementador, aceita na validação | n |
 | Sair do modo | Seta voltar, botão voltar do Android, ou desmarcar a última nota; ao sair, nada fica selecionado | Padrão | n |
@@ -61,7 +61,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 **Acceptance Criteria**:
 
 1. WHEN o usuário segura o dedo numa nota (fora da Lixeira) THEN o app SHALL entrar no modo de seleção com essa nota selecionada.
-2. WHILE o modo de seleção está ativo a barra do topo SHALL mostrar à esquerda a seta "Sair da seleção", no centro "1 selecionada" ou "N selecionadas", e à direita, nesta ordem, os botões "Fixar" (ou "Desafixar"), "Mover para lixeira" e "Mais opções".
+2. WHILE o modo de seleção está ativo a barra do topo SHALL mostrar à esquerda a seta "Sair da seleção", no centro só o número de notas selecionadas ("1", "3"), e à direita, nesta ordem, os botões "Fixar" (ou "Desafixar"), "Mover para lixeira" e "Mais opções".
 3. WHILE o modo de seleção está ativo o app SHALL esconder a lupa, o ☰ e o botão "Nova nota".
 4. WHILE o modo de seleção está ativo, WHEN o usuário toca numa nota THEN o app SHALL alternar a seleção dela sem abri-la.
 5. The nota selecionada SHALL aparecer com o fundo na cor de seleção do tema, sem ✓ (ajuste de uso 2026-11-22). Os botões à direita da barra de seleção não têm círculo de fundo.
@@ -69,7 +69,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 7. WHEN o usuário abre a gaveta ou troca de lista THEN o app SHALL sair do modo de seleção.
 8. WHEN o usuário segura o dedo numa nota da Lixeira THEN o app SHALL entrar no modo de seleção da Lixeira (história "Seleção na Lixeira").
 
-**Independent Test**: Segurar uma nota, tocar em outras duas, ver "3 selecionadas" e a barra; tocar na seta e voltar à lista normal.
+**Independent Test**: Segurar uma nota, tocar em outras duas, ver "3" e a barra; tocar na seta e voltar à lista normal.
 
 ---
 
@@ -119,7 +119,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 **Acceptance Criteria**:
 
 1. WHEN o usuário segura o dedo numa nota da Lixeira THEN o app SHALL entrar no modo de seleção com essa nota selecionada.
-2. WHILE o modo de seleção da Lixeira está ativo a barra do topo SHALL mostrar à esquerda a seta "Sair da seleção", no centro "1 selecionada" ou "N selecionadas", e à direita, nesta ordem, "Restaurar" e "Apagar para sempre", sem ⋮, lupa ou ☰.
+2. WHILE o modo de seleção da Lixeira está ativo a barra do topo SHALL mostrar à esquerda a seta "Sair da seleção", no centro só o número de notas selecionadas ("1", "3"), e à direita, nesta ordem, "Restaurar" e "Apagar para sempre", sem ⋮, lupa ou ☰.
 3. WHILE o modo está ativo, tocar numa nota da lixeira SHALL alternar a seleção dela sem abri-la, e o menu do título ("Esvaziar lixeira") SHALL ficar indisponível.
 4. WHEN o usuário toca em "Restaurar" THEN o app SHALL restaurar todas as selecionadas (nome livre com ` 2`, ` 3`… e marcas mantidas), sair do modo e mostrar "Nota restaurada" ou "N notas restauradas".
 5. WHEN o usuário toca em "Apagar para sempre" THEN o app SHALL pedir "Apagar 1 nota para sempre?" ou "Apagar N notas para sempre?" com "Apagar" e "Cancelar".

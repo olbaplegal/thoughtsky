@@ -99,19 +99,19 @@ class TrashSelectionTest {
     fun longPressStartsTheTrashModeWithTheNoteSelected() {
         launch()
         select("Antiga")
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1")
         assertTrue(isMarked("Antiga"))
         assertEquals(PapelColors.selected, row("Antiga").fetchSemanticsNode().config[NoteBackgroundKey])
         assertFalse(isMarked("Velha"))
         app.assertOnTrashListRoute()
     }
 
-    // SEL-05 AC 2: seta à esquerda, "N selecionadas", e Restaurar e Apagar para sempre nessa ordem; sem ⋮, lupa ou ☰
+    // SEL-05 AC 2: seta à esquerda, o número de notas selecionadas, e Restaurar e Apagar para sempre nessa ordem; sem ⋮, lupa ou ☰
     @Test
     fun barShowsArrowCountRestoreAndDeleteOnly() {
         launch()
         select("Antiga", "Velha")
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         fun bounds(description: String) = rule.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
         val exit = bounds(EXIT_SELECTION_DESCRIPTION)
         val title = rule.onNodeWithTag(SELECTION_TITLE_TAG).fetchSemanticsNode().boundsInRoot
@@ -135,11 +135,11 @@ class TrashSelectionTest {
         row("Segredo").performClick()
         rule.waitForIdle()
         assertTrue(isMarked("Segredo"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         row("Antiga").performClick()
         rule.waitForIdle()
         assertFalse(isMarked("Antiga"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1")
         app.assertOnTrashListRoute()
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         assertEquals(0, secretShown())
@@ -238,7 +238,7 @@ class TrashSelectionTest {
         rule.onNode(isDialog()).assertDoesNotExist()
         assertEquals(listOf("Antiga.md", "Segredo.md", "Velha.md"), trashed())
         assertEquals("""{"version":1,"pinned":[".lixeira/Segredo.md"],"locked":[".lixeira/Segredo.md"]}""", metaFile.readText())
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         assertTrue(isMarked("Segredo"))
         assertTrue(isMarked("Antiga"))
         assertEquals(1, app.count(LOCKED_PREVIEW))

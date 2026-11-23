@@ -96,7 +96,7 @@ class SelectionModeTest {
     fun longPressStartsTheModeWithTheNoteSelected() {
         launch()
         longPress("Livro")
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1")
         assertTrue(isMarked("Livro"))
         assertEquals(PapelColors.selected, background("Livro"))
         assertTrue(descriptions("Livro").none { it == "Selecionada" })
@@ -105,14 +105,14 @@ class SelectionModeTest {
         assertEquals(Routes.NOTES, app.route)
     }
 
-    // SEL-01 AC 2: seta à esquerda, "N selecionadas" no centro, e Fixar, Mover para lixeira, Mais opções nessa ordem
+    // SEL-01 AC 2: seta à esquerda, o número de notas selecionadas no centro, e Fixar, Mover para lixeira, Mais opções nessa ordem
     @Test
     fun barShowsArrowCountAndTheThreeButtonsInOrder() {
         launch()
         longPress("Livro")
         tap("Ideia")
         tap("Solta")
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("3 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("3")
         val exit = bounds(EXIT_SELECTION_DESCRIPTION)
         val title = rule.onNodeWithTag(SELECTION_TITLE_TAG).fetchSemanticsNode().boundsInRoot
         val pin = bounds("Fixar")
@@ -158,15 +158,15 @@ class SelectionModeTest {
         longPress("Livro")
         tap("Ideia")
         assertTrue(isMarked("Ideia"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         tap("Segredo")
         assertTrue(isMarked("Segredo"))
         assertEquals(PapelColors.selected, background("Segredo"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("3 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("3")
         tap("Ideia")
         assertFalse(isMarked("Ideia"))
         assertEquals(PapelColors.background, background("Ideia"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         assertEquals(Routes.NOTES, app.route)
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         assertEquals(0, app.count("senha do cofre"))
@@ -180,11 +180,11 @@ class SelectionModeTest {
         longPress("Ideia")
         assertTrue(isMarked("Livro"))
         assertTrue(isMarked("Ideia"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2 selecionadas")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         longPress("Ideia")
         assertFalse(isMarked("Ideia"))
         assertTrue(isMarked("Livro"))
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1")
     }
 
     // SEL-01 AC 6: a seta sai do modo sem nenhuma nota selecionada
@@ -221,7 +221,7 @@ class SelectionModeTest {
         longPress("Livro")
         tap("Ideia")
         tap("Livro")
-        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1 selecionada")
+        rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("1")
         tap("Ideia")
         assertNotSelecting()
     }
