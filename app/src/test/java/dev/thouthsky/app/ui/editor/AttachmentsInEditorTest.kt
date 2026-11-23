@@ -199,7 +199,9 @@ class AttachmentsInEditorTest {
         val dividerY = (layout.getLineTop(dividerLine) + layout.getLineBottom(dividerLine)) / 2
         assertTrue("no divider on its line", (-1..1).any { pixel(dividerY + it) != background })
         val blockY = (layout.getLineTop(blockLine) + layout.getLineBottom(blockLine)) / 2
-        assertTrue("divider drawn over the image", (-1..1).all { pixel(blockY + it) == background })
+        // The fake image is solid, so no divider means the same color as just above the middle of the block.
+        val imageColor = pixel(blockY - 5)
+        assertTrue("divider drawn over the image", (-1..1).all { pixel(blockY + it) == imageColor })
     }
 
     private fun screenshot(): Bitmap {

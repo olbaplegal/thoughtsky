@@ -43,8 +43,10 @@ título). Para cada uma, com o bloco já medido (`AttachmentKind` conhecido):
 - **Cursor fora da linha**: o texto da linha recebe `hiddenSyntax` (transparente e quase sem largura,
   já usado pelo markdown vivo), então cabe numa linha só. O parágrafo da linha recebe
   `ParagraphStyle(lineHeight = altura do bloco)`. O mapeamento continua identidade.
-- **Cursor na linha**: o texto fica visível, e a transformação **insere** `"\n" + ZWSP` logo depois do
-  fim da linha. Esse parágrafo inserido recebe `lineHeight = altura do bloco`, então a imagem fica
+- **Cursor na linha**: o texto fica visível, e a transformação **insere** dois ZWSP logo depois do
+  fim da linha (implementado assim em vez de `"\n" + ZWSP`: as quebras `\n` na borda do parágrafo do bloco são
+  desenhadas como ZWSP, como o `TITLE_BREAK`, porque no Android um parágrafo que começa ou termina em `\n` ganha uma
+  linha vazia extra). Esse parágrafo inserido recebe `lineHeight = altura do bloco`, então a imagem fica
   embaixo do texto `![](…)` (AC ANX-01.7). O `OffsetMapping` desloca em +2 os offsets depois do ponto
   de inserção; os dois caracteres inseridos voltam para o fim da linha.
 

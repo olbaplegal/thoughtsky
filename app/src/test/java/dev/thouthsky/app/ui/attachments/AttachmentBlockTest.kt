@@ -4,6 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import android.view.View
+import androidx.compose.ui.platform.LocalView
+import dev.thouthsky.app.ui.ViewPixels
+import kotlinx.coroutines.runBlocking
+import java.io.File
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -33,9 +38,11 @@ class AttachmentBlockTest {
 
     private var opens = 0
     private var removes = 0
+    private var view: View? = null
 
     private fun show(kind: AttachmentKind, name: String, removable: Boolean = true, bitmap: ImageBitmap? = ImageBitmap(10, 10)) {
         rule.setContent {
+            view = LocalView.current.rootView
             ThouthskyTheme {
                 Box(Modifier.width(300.dp)) {
                     AttachmentBlock(
@@ -63,6 +70,20 @@ class AttachmentBlockTest {
     fun tallImageIsAtMost400dp() {
         show(AttachmentKind.Image(500, 2000), "alta.jpg")
         rule.onNodeWithTag("attachment_image:alta.jpg").assertHeightIsEqualTo(400.dp)
+    }
+
+    // ANX-01 AC 6: a imagem alta reduzida para 400dp mantém a proporção e fica centralizada (faixas dos lados, sem esticar)
+    @Test
+    fun tallImageKeepsItsProportionCentered() {
+        val file = File.createTempFile("alta", ".jpg").apply { deleteOnExit() }
+        val bitmap = runBlocking { FakeAttachmentImages(sizes = mapOf(file.name to (500 to 2000))).bitmap(file, 64) }
+        show(AttachmentKind.Image(500, 2000), "alta.jpg", bitmap = bitmap)
+        val pixels = ViewPixels(view!!, rule.onNodeWithTag("attachment_image:alta.jpg").fetchSemanticsNode().boundsInWindow)
+        val middle = pixels.height / 2
+        // 300×400dp com uma imagem 1:4 → 100dp de largura no centro: as bordas ficam sem imagem.
+        assertEquals(FAKE_IMAGE_COLOR, pixels[pixels.width / 2, middle])
+        assertTrue(pixels[pixels.width / 20, middle] != FAKE_IMAGE_COLOR)
+        assertTrue(pixels[pixels.width * 19 / 20, middle] != FAKE_IMAGE_COLOR)
     }
 
     @Test
@@ -110,6 +131,18 @@ class AttachmentBlockTest {
         rule.waitForIdle()
         assertEquals(0, opens)
         rule.onNodeWithText("Abrir").assertDoesNotExist()
+    }
+
+    // Desvio aceito na validação: o cartão "Arquivo não encontrado" tem toque longo só com "Remover da nota"
+    @Test
+    fun missingCardLongPressOffersOnlyRemove() {
+        show(AttachmentKind.Missing, "sumiu.pdf")
+        rule.onNodeWithTag("attachment_missing:sumiu.pdf").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithText("Abrir").assertDoesNotExist()
+        rule.onNodeWithText("Remover da nota").performClick()
+        assertEquals(1, removes)
+        assertEquals(0, opens)
     }
 
     // ANX-03 AC 3: o toque longo mostra "Abrir" e "Remover da nota", nessa ordem

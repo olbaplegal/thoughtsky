@@ -185,6 +185,27 @@ class AttachPanelTest {
         assertEquals(1, app.attachmentPicker.cleanups)
     }
 
+    // Desvio aceito na validação: sem app de galeria ou de arquivos → "Não foi possível anexar o arquivo"
+    @Test
+    fun noGalleryOrFilesAppCannotAttach() {
+        openCard()
+        app.attachmentPicker.result = PickResult.NoApp
+        choose("Imagem")
+        rule.onNodeWithText("Não foi possível anexar o arquivo").assertIsDisplayed()
+        field.assertTextEquals("Nota")
+        assertEquals(emptyList<String>(), files())
+    }
+
+    @Test
+    fun noFilesAppCannotAttach() {
+        openCard()
+        app.attachmentPicker.result = PickResult.NoApp
+        choose("Arquivo")
+        rule.onNodeWithText("Não foi possível anexar o arquivo").assertIsDisplayed()
+        field.assertTextEquals("Nota")
+        assertEquals(emptyList<String>(), files())
+    }
+
     // ANX-04 AC 4: sem app de câmera → "Nenhum app de câmera"
     @Test
     fun noCameraAppSaysSo() {

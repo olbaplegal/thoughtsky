@@ -2,6 +2,8 @@ package dev.thouthsky.app.ui.notes
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import dev.thouthsky.app.ui.ViewPixels
+import dev.thouthsky.app.ui.attachments.FAKE_IMAGE_COLOR
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -50,6 +52,19 @@ class NoteThumbnailTest {
         rule.onNodeWithTag(NOTE_THUMBNAIL_TAG, useUnmergedTree = true).assertWidthIsEqualTo(48.dp).assertHeightIsEqualTo(48.dp)
     }
 
+    // ANX-05 AC 1: a miniatura é recortada no centro: uma foto 2:1 preenche o quadrado todo (sem faixas)
+    @Test
+    fun thumbnailIsCenterCropped() {
+        attachment("foto.jpg")
+        app.note("Com.md", "Com\ntexto\n![](anexos/foto.jpg)")
+        launchAndWait()
+        val node = rule.onNodeWithTag(NOTE_THUMBNAIL_TAG, useUnmergedTree = true).fetchSemanticsNode()
+        val pixels = ViewPixels(rule.activity.window.decorView, node.boundsInWindow)
+        // Topo e base no meio da largura: fora dos cantos arredondados, e onde o "Fit" deixaria faixas vazias.
+        assertEquals(FAKE_IMAGE_COLOR, pixels[pixels.width / 2, pixels.height / 10])
+        assertEquals(FAKE_IMAGE_COLOR, pixels[pixels.width / 2, pixels.height * 9 / 10])
+    }
+
     @Test
     fun noteWithoutImageHasNoThumbnail() {
         app.note("Sem.md", "Sem\ntexto")
@@ -80,5 +95,18 @@ class NoteThumbnailTest {
         File(app.root, ".thouthsky.json").writeText("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""")
         launchAndWait()
         assertEquals(0, thumbnails())
+    }
+
+    // ANX-05 AC 2: nota bloqueada na Lixeira também não mostra miniatura (a desbloqueada mostra)
+    @Test
+    fun lockedNoteInTheTrashHasNoThumbnail() {
+        attachment("foto.jpg")
+        app.trashedNote("Segredo.md", "Segredo\n![](anexos/foto.jpg)")
+        app.trashedNote("Aberta.md", "Aberta\n![](anexos/foto.jpg)")
+        File(app.root, ".thouthsky.json").writeText("""{"version":1,"pinned":[],"locked":[".lixeira/Segredo.md"]}""")
+        launchAndWait()
+        app.openTrash()
+        rule.waitForIdle()
+        assertEquals(1, thumbnails())
     }
 }

@@ -1,11 +1,16 @@
 package dev.thouthsky.app.ui.attachments
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import java.io.File
 
 /**
  * Test [AttachmentImages]: a missing file is `Missing`, a non-image link is `File`, and an image link
- * has a fixed size ([sizes] by file name, else [defaultSize]). The bitmap is a solid color.
+ * has a fixed size ([sizes] by file name, else [defaultSize]). The bitmap is solid [FAKE_IMAGE_COLOR],
+ * at most 64px wide, with the image's proportion (so tests can see how it is scaled or cropped).
  */
 class FakeAttachmentImages(
     private val sizes: Map<String, Pair<Int, Int>> = emptyMap(),
@@ -22,6 +27,13 @@ class FakeAttachmentImages(
 
     override suspend fun bitmap(file: File, targetWidthPx: Int): ImageBitmap? {
         if (!file.isFile || file.name in undecodable) return null
-        return ImageBitmap(maxOf(targetWidthPx, 1).coerceAtMost(64), 32)
+        val (w, h) = sizes[file.name] ?: defaultSize
+        val width = maxOf(targetWidthPx, 1).coerceAtMost(64)
+        val height = maxOf(width * h / w, 1)
+        return ImageBitmap(width, height).also { bitmap ->
+            Canvas(bitmap).drawRect(Rect(0f, 0f, width.toFloat(), height.toFloat()), Paint().apply { color = FAKE_IMAGE_COLOR })
+        }
     }
 }
+
+val FAKE_IMAGE_COLOR = Color.Red
