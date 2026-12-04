@@ -49,6 +49,8 @@ data class ThouthskyColors(
     val danger: Color,
     /** Background of the pin swipe action (dark blue). */
     val pinAction: Color,
+    /** Links between notes (Obsidian-like purple), at least 4.5:1 on [background] and [surface]. */
+    val link: Color,
 )
 
 val PapelColors = ThouthskyColors(
@@ -65,6 +67,7 @@ val PapelColors = ThouthskyColors(
     divider = Color(0xFFECE9E2),
     danger = Color(0xFFB5473F),
     pinAction = Color(0xFF2C3E8C),
+    link = Color(0xFF7C4DDB),
 )
 
 val NoiteColors = ThouthskyColors(
@@ -81,6 +84,7 @@ val NoiteColors = ThouthskyColors(
     divider = Color(0xFF2A2C31),
     danger = Color(0xFFB5473F),
     pinAction = Color(0xFF34479E),
+    link = Color(0xFFA88BFA),
 )
 
 val ArdosiaColors = ThouthskyColors(
@@ -97,6 +101,7 @@ val ArdosiaColors = ThouthskyColors(
     divider = Color(0xFF2F3E3D),
     danger = Color(0xFFF2857B),
     pinAction = Color(0xFF2B4A46),
+    link = Color(0xFFB9A4FF),
 )
 
 val AltoContrasteColors = ThouthskyColors(
@@ -113,6 +118,7 @@ val AltoContrasteColors = ThouthskyColors(
     divider = Color(0xFFBDBDBD),
     danger = Color(0xFFB3261E),
     pinAction = Color(0xFF1C3FBF),
+    link = Color(0xFF5B2AB8),
 )
 
 /** The palette of this theme. */

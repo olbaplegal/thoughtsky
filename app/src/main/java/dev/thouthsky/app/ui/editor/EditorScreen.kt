@@ -584,10 +584,11 @@ private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?
     return if (hit) text.substring(0, start).count { it == '\n' } else null
 }
 
-private fun ThouthskyColors.toEditorColors() = EditorColors(
+internal fun ThouthskyColors.toEditorColors() = EditorColors(
     text = text,
     secondary = secondary,
     syntax = syntax,
     accent = accent,
     tagBackground = accent.copy(alpha = if (this == NoiteColors) 0.12f else 0.08f),
+    link = link,
 )

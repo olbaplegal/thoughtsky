@@ -277,12 +277,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01, LINK-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: para cada tema, `link` tem contraste ≥ 4,5:1 com `background` e com `surface`; `link` é diferente de `accent` e de `text`; `toEditorColors()` leva `link` adiante
-- [ ] Gate check passes: quick
+- [x] Testes: para cada tema, `link` tem contraste ≥ 4,5:1 com `background` e com `surface`; `link` é diferente de `accent` e de `text`; `toEditorColors()` leva `link` adiante
+- [x] Gate check passes: quick
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(tema): cor do link em cada tema`
 
 ---

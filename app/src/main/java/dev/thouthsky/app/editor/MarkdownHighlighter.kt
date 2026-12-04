@@ -26,6 +26,8 @@ data class EditorColors(
     val tagBackground: Color,
     /** Background of `==highlighted==` text. */
     val highlight: Color = Color(0x59FFD54F),
+    /** Links between notes. */
+    val link: Color = Color(0xFF7C4DDB),
 )
 
 const val UNCHECKED_BOX = '☐'
