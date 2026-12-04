@@ -133,3 +133,22 @@ fun backlinksOf(note: Note, notes: List<Note>): List<Note> =
         .filter { it.fileName != note.fileName }
         .filter { other -> noteLinks(other.text).any { resolveLink(it.target, notes)?.fileName == note.fileName } }
         .sortedByDescending { it.modifiedAt }
+
+/**
+ * Where [cursor] goes when [old] is replaced by [new] from outside (e.g. links rewritten by a rename).
+ * The change is what lies between the common prefix and suffix: a cursor before it stays, after it
+ * moves by the change in length, inside it goes to the end of the new part.
+ */
+fun mapCursor(old: String, new: String, cursor: Int): Int {
+    val shortest = minOf(old.length, new.length)
+    var prefix = 0
+    while (prefix < shortest && old[prefix] == new[prefix]) prefix++
+    var suffix = 0
+    while (suffix < shortest - prefix && old[old.length - 1 - suffix] == new[new.length - 1 - suffix]) suffix++
+    val mapped = when {
+        cursor <= prefix -> cursor
+        cursor >= old.length - suffix -> cursor + new.length - old.length
+        else -> new.length - suffix
+    }
+    return mapped.coerceIn(0, new.length)
+}

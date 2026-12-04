@@ -239,12 +239,12 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: troca depois do cursor não move; troca antes do cursor move pela diferença (positiva e negativa); cursor dentro do trecho trocado vai ao fim do novo; textos iguais devolvem o mesmo cursor; resultado sempre entre 0 e `new.length`
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: troca depois do cursor não move; troca antes do cursor move pela diferença (positiva e negativa); cursor dentro do trecho trocado vai ao fim do novo; textos iguais devolvem o mesmo cursor; resultado sempre entre 0 e `new.length`
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): posição do cursor depois de troca externa do texto`
 
 ---

@@ -357,4 +357,49 @@ class LinksTest {
         val a = Note("A.md", "A\nsem links", 1)
         assertEquals(emptyList<Note>(), backlinksOf(b, listOf(a, b)))
     }
+
+    @Test
+    fun changeAfterTheCursorDoesNotMoveIt() {
+        assertEquals(3, mapCursor("abc [[Velho]]", "abc [[Novo]]", 3))
+        assertEquals(4, mapCursor("abc [[Velho]]", "abc [[Novo]]", 4))
+    }
+
+    @Test
+    fun changeBeforeTheCursorMovesItByTheDifference() {
+        assertEquals(12, mapCursor("[[Velho]] fim", "[[Novo]] fim", 13))
+        assertEquals(10, mapCursor("[[Velho]] fim", "[[Novo]] fim", 11))
+        assertEquals(17, mapCursor("[[A]] fim", "[[Ab cd e f]] fim", 9))
+    }
+
+    @Test
+    fun cursorInsideTheChangeGoesToTheEndOfTheNewPart() {
+        // "Velho" -> "Novo": the change is "Velh" -> "Nov" (common suffix "o]]")
+        val old = "x [[Velho]] y"
+        val new = "x [[Novo]] y"
+        assertEquals(7, mapCursor(old, new, 6))
+        assertEquals("o]] y", new.substring(7))
+    }
+
+    @Test
+    fun equalTextsKeepTheCursor() {
+        assertEquals(5, mapCursor("igual texto", "igual texto", 5))
+        assertEquals(0, mapCursor("", "", 0))
+    }
+
+    @Test
+    fun resultStaysInsideTheNewText() {
+        listOf(
+            Triple("abcdef", "", 3),
+            Triple("", "abc", 0),
+            Triple("aaaa", "aa", 4),
+            Triple("aa", "aaaa", 2),
+            Triple("abc", "xyz", 3),
+            Triple("abc", "ab", 99),
+        ).forEach { (old, new, cursor) ->
+            assertTrue("$old -> $new", mapCursor(old, new, cursor) in 0..new.length)
+        }
+        assertEquals(2, mapCursor("aaaa", "aa", 4))
+        // Ambiguous insertion: it counts as made after the common prefix, so the cursor stays.
+        assertEquals(2, mapCursor("aa", "aaaa", 2))
+    }
 }
