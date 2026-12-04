@@ -9,6 +9,10 @@ import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import dev.thouthsky.app.domain.NoteLink
+import dev.thouthsky.app.domain.noteLinks
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -134,6 +138,8 @@ const val COPIED_MESSAGE = "Copiado"
 const val EXPORTED_MESSAGE = "Exportado"
 const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
 const val NO_APP_TO_OPEN_MESSAGE = "Nenhum app para abrir este arquivo"
+/** Label of the accessibility action that opens a link, followed by the link's shown text. */
+const val OPEN_LINK_ACTION = "Abrir link"
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -180,6 +186,11 @@ fun EditorScreen(
     attachmentImages: AttachmentImages,
     /** Where the attachment files are copied. */
     io: CoroutineDispatcher = Dispatchers.IO,
+    /**
+     * Opens the note a link points at, on top of this one ([fileName]), or a new note titled [title]
+     * when the link finds none (LINK-01 AC 5, 6). The current note is saved first.
+     */
+    onOpenLink: (fileName: String?, title: String) -> Unit = { _, _ -> },
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
@@ -269,6 +280,16 @@ fun EditorScreen(
     /** Saves first (the title may rename the file), then runs [action] on the note's file; a blank note has none. */
     fun withSavedNote(action: suspend (fileName: String) -> Unit) {
         scope.launch { viewModel.flush()?.let { action(it) } }
+    }
+
+    /** Saves, then opens the note [link] points at; a link to this very note does nothing (LINK-01 AC 7). */
+    fun openLink(link: NoteLink) {
+        val target = resolveLink(link.target, notes)
+        if (target != null && target.fileName == state.fileName) return
+        scope.launch {
+            viewModel.flush()
+            onOpenLink(target?.fileName, link.target)
+        }
     }
 
     /** The same rules as the list: unlocking asks for biometrics/PIN; without a credential, explains how to set one. */
@@ -562,7 +583,19 @@ fun EditorScreen(
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                     emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
-                                    val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop) ?: return@awaitEachGesture
+                                    val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop)
+                                    if (line == null) {
+                                        // A quick tap on a link opens it without moving the cursor; a long
+                                        // press or a drag is left to the field (select, scroll).
+                                        val link = linkUnderTap(down.position, value.text, layout, layoutAttachments.mapping) ?: return@awaitEachGesture
+                                        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                            waitForUpOrCancellation(PointerEventPass.Initial)
+                                        } ?: return@awaitEachGesture
+                                        if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                                        up.consume()
+                                        openLink(link)
+                                        return@awaitEachGesture
+                                    }
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
                                     up.consume()
@@ -577,6 +610,11 @@ fun EditorScreen(
                             .semantics {
                                 editableText = AnnotatedString(value.text)
                                 shownBrokenLinks = brokenLinks
+                                // Each link can be opened without aiming at it (TalkBack's actions menu).
+                                customActions = noteLinks(value.text).map { link ->
+                                    val shownText = value.text.substring(link.shownStart, link.shownEnd)
+                                    CustomAccessibilityAction("$OPEN_LINK_ACTION $shownText") { openLink(link); true }
+                                }
                             }
                             .testTag(EDITOR_FIELD_TAG),
                     )

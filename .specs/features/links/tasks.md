@@ -391,12 +391,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: tocar em `[[Plano]]` salva e chama `onOpenLink("Plano.md", "Plano")`; em link quebrado chama `onOpenLink(null, "Ideia nova")`; link para a própria nota não chama nada; o cursor não se move com o toque no link; tocar fora do link posiciona o cursor como antes; toque longo no link seleciona o texto como no texto comum; o texto não salvo é salvo antes de navegar
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: tocar em `[[Plano]]` salva e chama `onOpenLink("Plano.md", "Plano")`; em link quebrado chama `onOpenLink(null, "Ideia nova")`; link para a própria nota não chama nada; o cursor não se move com o toque no link; tocar fora do link posiciona o cursor como antes; toque longo no link seleciona o texto como no texto comum; o texto não salvo é salvo antes de navegar
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): tocar no link abre a nota`
 
 ---
