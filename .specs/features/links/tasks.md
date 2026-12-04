@@ -466,12 +466,12 @@ T20 → T21 → T22
 **Requirement**: LINK-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nota com `Veja [[Plano]]` mostra `Veja Plano` na prévia, com `Plano` na cor `link` (asserção no `AnnotatedString` da prévia, test tag) e sem colchetes; alias mostra só o texto; nota bloqueada mostra "Nota bloqueada" e nenhum span de link; nota sem link tem prévia igual à de antes; `NoteTest` cobre `previewLinks`
-- [ ] Build gate da spec passa: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [x] Testes: nota com `Veja [[Plano]]` mostra `Veja Plano` na prévia, com `Plano` na cor `link` (asserção no `AnnotatedString` da prévia, test tag) e sem colchetes; alias mostra só o texto; nota bloqueada mostra "Nota bloqueada" e nenhum span de link; nota sem link tem prévia igual à de antes; `NoteTest` cobre `previewLinks`
+- [x] Build gate da spec passa: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui
 **Gate**: build
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(lista): links roxos na prévia das notas`
 
 ---

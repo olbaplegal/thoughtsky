@@ -79,6 +79,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -586,7 +589,8 @@ internal fun NoteItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val preview = if (locked) LOCKED_PREVIEW else note.preview
+            // Links show their text in the link color, without brackets (LINK-05); a locked note shows none.
+            val preview = if (locked) AnnotatedString(LOCKED_PREVIEW) else previewWithLinks(note, colors.link)
             if (preview.isNotEmpty()) {
                 Text(
                     preview,
@@ -595,6 +599,7 @@ internal fun NoteItem(
                     color = colors.secondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag(NOTE_PREVIEW_TAG),
                 )
             }
             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -615,6 +620,13 @@ internal fun NoteItem(
 }
 
 const val NOTE_THUMBNAIL_TAG = "note_thumbnail"
+const val NOTE_PREVIEW_TAG = "note_preview"
+
+/** The [Note.preview] of [note] with its links in [linkColor]. */
+internal fun previewWithLinks(note: Note, linkColor: Color): AnnotatedString = buildAnnotatedString {
+    append(note.preview)
+    note.previewLinks.forEach { addStyle(SpanStyle(color = linkColor), it.first, it.last + 1) }
+}
 
 /** Side of the square thumbnail of the first image of a note (ANX-05). */
 val NOTE_THUMBNAIL_SIZE = 48.dp

@@ -24,4 +24,20 @@ class NoteTest {
         assertEquals(listOf("trabalho/reuniões", "Trabalho"), note.tags)
         assertEquals("Pauta importante #trabalho/reuniões enviar ata #Trabalho", note.preview)
     }
+
+    // LINK-05: a prévia mostra o texto dos links e onde eles estão
+    @Test
+    fun previewLinksMarkTheShownTextOfTheLinks() {
+        val note = Note("A.md", "A\nVeja [[Plano]] e [[X|meu texto]]", 0L)
+        assertEquals("Veja Plano e meu texto", note.preview)
+        assertEquals(listOf(5..9, 13..21), note.previewLinks)
+        assertEquals(listOf("Plano", "meu texto"), note.previewLinks.map { note.preview.substring(it) })
+    }
+
+    @Test
+    fun noteWithoutLinksHasNoPreviewLinks() {
+        val note = Note("A.md", "A\n**texto** comum", 0L)
+        assertEquals("texto comum", note.preview)
+        assertEquals(emptyList<IntRange>(), note.previewLinks)
+    }
 }
