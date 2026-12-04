@@ -9,6 +9,8 @@ import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.backlinksOf
 import dev.thouthsky.app.ui.openWithUnlock
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -283,20 +285,30 @@ fun EditorScreen(
         scope.launch { viewModel.flush()?.let { action(it) } }
     }
 
+    /**
+     * Saves, then opens [fileName] on top of this note; a locked note asks for biometrics/PIN first,
+     * as from the list (LINK-01 AC 8).
+     */
+    fun openNote(fileName: String, title: String) {
+        scope.launch {
+            viewModel.flush()
+            openWithUnlock(fileName, isLocked(fileName), authenticator, lockSession, { notify(NO_CREDENTIAL_MESSAGE) }) {
+                onOpenLink(it, title)
+            }
+        }
+    }
+
     /** Saves, then opens the note [link] points at; a link to this very note does nothing (LINK-01 AC 7). */
     fun openLink(link: NoteLink) {
         val target = resolveLink(link.target, notes)
         if (target != null && target.fileName == state.fileName) return
-        scope.launch {
-            viewModel.flush()
-            if (target == null) {
+        if (target == null) {
+            scope.launch {
+                viewModel.flush()
                 onOpenLink(null, link.target)
-            } else {
-                // A locked note asks for biometrics/PIN first, as from the list (LINK-01 AC 8).
-                openWithUnlock(target.fileName, isLocked(target.fileName), authenticator, lockSession, { notify(NO_CREDENTIAL_MESSAGE) }) {
-                    onOpenLink(it, link.target)
-                }
             }
+        } else {
+            openNote(target.fileName, link.target)
         }
     }
 
@@ -529,6 +541,12 @@ fun EditorScreen(
                 createdAt = createdAt,
                 modifiedAt = notes.find { it.fileName == name }?.modifiedAt,
                 onDismiss = { infoOpen = false },
+                // The notes outside the trash that link to this one (LINK-04).
+                citedBy = name?.let { backlinksOf(Note(it, value.text, 0), notes) }.orEmpty(),
+                onOpenNote = { file ->
+                    infoOpen = false
+                    openNote(file, notes.find { it.fileName == file }?.title.orEmpty())
+                },
             )
         }
         Column(

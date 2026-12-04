@@ -447,12 +447,12 @@ T20 → T21 → T22
 **Requirement**: LINK-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: abrir informações de B (citada por A) mostra "Citada por" com A; tocar em A salva e chama `onOpenLink("A.md", ...)`; nota sem citações não mostra a seção; uma nota na lixeira que cita B não aparece
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: abrir informações de B (citada por A) mostra "Citada por" com A; tocar em A salva e chama `onOpenLink("A.md", ...)`; nota sem citações não mostra a seção; uma nota na lixeira que cita B não aparece
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): ligar Citada por ao editor`
 
 ---
