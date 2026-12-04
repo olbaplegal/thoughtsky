@@ -39,11 +39,17 @@ class EditorViewModel(
     fileName: String?,
     /** Called when a save gives the note a new file name (its title changed). */
     private val onRenamed: (from: String, to: String) -> Unit = { _, _ -> },
+    /**
+     * Text a new note ([fileName] null) starts with, e.g. the title of a broken link (LINK-01 AC 6).
+     * It is content: it is saved like typed text, even if nothing else is typed.
+     */
+    initialText: String? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         EditorUiState(
-            text = fileName?.let { name -> repository.notes.value.find { it.fileName == name }?.text }.orEmpty(),
+            text = fileName?.let { name -> repository.notes.value.find { it.fileName == name }?.text }
+                ?: initialText.orEmpty(),
             fileName = fileName,
         ),
     )
@@ -59,7 +65,7 @@ class EditorViewModel(
     val meta: StateFlow<NoteMeta> = repository.meta
 
     /** Text last written to (or read from) the file; unchanged text is never rewritten. */
-    private var savedText = _state.value.text
+    private var savedText = if (fileName == null) "" else _state.value.text
     private val saveMutex = Mutex()
     private var pendingSave: Job? = null
     private var externalSerial = 0

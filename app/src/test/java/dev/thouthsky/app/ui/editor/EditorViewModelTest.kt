@@ -282,4 +282,41 @@ class EditorViewModelTest {
         assertEquals(afterRename, File(root, "A.md").lastModified())
         assertEquals(names, mdNames())
     }
+
+    // LINK-01 AC 6: link quebrado abre uma nota nova com o alvo como título
+
+    @Test
+    fun initialTextStartsANewNote() = runTest {
+        val vm = EditorViewModel(repository, fileName = null, initialText = "Ideia nova")
+        assertEquals("Ideia nova", vm.state.value.text)
+        assertNull(vm.state.value.fileName)
+        assertEquals(emptyList<String>(), mdNames())
+    }
+
+    @Test
+    fun initialTextIsSavedAsTheTitle() = runTest {
+        val vm = EditorViewModel(repository, fileName = null, initialText = "Ideia nova")
+        vm.onTextChange("Ideia nova\ncorpo")
+        wait(1_000)
+        assertEquals(listOf("Ideia nova.md"), mdNames())
+        assertEquals("Ideia nova\ncorpo", File(root, "Ideia nova.md").readText())
+        assertEquals("Ideia nova.md", vm.state.value.fileName)
+    }
+
+    @Test
+    fun leavingWithOnlyTheTitleKeepsTheNote() = runTest {
+        val vm = EditorViewModel(repository, fileName = null, initialText = "Ideia nova")
+        vm.saveNow()
+        advanceUntilIdle()
+        assertEquals(listOf("Ideia nova.md"), mdNames())
+        assertEquals("Ideia nova", File(root, "Ideia nova.md").readText())
+    }
+
+    @Test
+    fun newNoteWithoutInitialTextStillSavesNothing() = runTest {
+        val vm = EditorViewModel(repository, fileName = null)
+        vm.saveNow()
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), mdNames())
+    }
 }

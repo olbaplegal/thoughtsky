@@ -203,7 +203,15 @@ fun EditorScreen(
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         val opened = viewModel.state.value
         val start = if (newNote) newNoteText(newNoteStart, now(), zone()) else null
-        mutableStateOf(if (start != null) TextFieldValue(start.text, TextRange(start.cursor)) else TextFieldValue(opened.text))
+        // A new note with a text of its own (the title of a broken link) starts with the cursor at its end.
+        val cursorAtEnd = opened.fileName == null
+        mutableStateOf(
+            when {
+                start != null -> TextFieldValue(start.text, TextRange(start.cursor))
+                cursorAtEnd -> TextFieldValue(opened.text, TextRange(opened.text.length))
+                else -> TextFieldValue(opened.text)
+            },
+        )
     }
     var focused by remember { mutableStateOf(false) }
     // When the last tap landed on an empty title line (text starting with '\n'): its uptime, else null.

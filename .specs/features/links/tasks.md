@@ -372,12 +372,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `EditorViewModel(repo, null, initialText = "Ideia nova")` começa com esse texto e sem `fileName`; salvar grava `Ideia nova.md`; sair sem digitar mais nada mantém a nota (título é conteúdo)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `EditorViewModel(repo, null, initialText = "Ideia nova")` começa com esse texto e sem `fileName`; salvar grava `Ideia nova.md`; sair sem digitar mais nada mantém a nota (título é conteúdo)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): nota nova que nasce com o título do link`
 
 ---
