@@ -26,7 +26,12 @@ data class EditorUiState(
     val fileName: String? = null,
     /** True after a failed write; the next save tries again. */
     val saveFailed: Boolean = false,
+    /** Last text adopted from the file (changed outside the editor), for the screen to apply. */
+    val external: ExternalText? = null,
 )
+
+/** Text the note's file got from outside the editor (e.g. links rewritten by a rename); [serial] grows. */
+data class ExternalText(val text: String, val serial: Int)
 
 /** Editor state with auto-save 1 s after typing stops and [saveNow] when leaving. */
 class EditorViewModel(
@@ -57,6 +62,27 @@ class EditorViewModel(
     private var savedText = _state.value.text
     private val saveMutex = Mutex()
     private var pendingSave: Job? = null
+    private var externalSerial = 0
+
+    init {
+        viewModelScope.launch {
+            repository.notes.collect { notes -> saveMutex.withLock { adopt(notes) } }
+        }
+    }
+
+    /**
+     * Takes the text of the note's file when it differs from [savedText] and nothing typed is waiting
+     * to be saved, so a stale editor never writes old links back (LINK-03). Nothing is written here.
+     */
+    private fun adopt(notes: List<Note>) {
+        val current = _state.value
+        val name = current.fileName ?: return
+        if (current.text != savedText || current.saveFailed) return
+        val fileText = notes.find { it.fileName == name }?.text ?: return
+        if (fileText == savedText) return
+        savedText = fileText
+        _state.update { it.copy(text = fileText, external = ExternalText(fileText, ++externalSerial)) }
+    }
 
     fun onTextChange(text: String) {
         _state.update { it.copy(text = text) }
@@ -91,6 +117,8 @@ class EditorViewModel(
             savedText = current.text
             if (current.fileName != null && name != null && name != current.fileName) onRenamed(current.fileName, name)
             _state.update { it.copy(fileName = name, saveFailed = false) }
+            // A rename may have rewritten the note's own links while saving.
+            adopt(repository.notes.value)
         } catch (e: IOException) {
             _state.update { it.copy(saveFailed = true) }
         }

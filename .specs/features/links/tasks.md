@@ -258,12 +258,12 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: outro salvamento reescreve o arquivo da nota aberta → `state.text`, `savedText` e `external` mudam; com digitação pendente (`text != savedText`) nada é adotado; depois do `save()` que renomeia e reescreve o auto-link, `state.text` é o texto reescrito; sem mudança de arquivo `external` fica null; nada é regravado por adoção (nenhuma escrita extra no repositório)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: outro salvamento reescreve o arquivo da nota aberta → `state.text`, `savedText` e `external` mudam; com digitação pendente (`text != savedText`) nada é adotado; depois do `save()` que renomeia e reescreve o auto-link, `state.text` é o texto reescrito; sem mudança de arquivo `external` fica null; nada é regravado por adoção (nenhuma escrita extra no repositório)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): adotar o texto que mudou no arquivo da nota`
 
 ---

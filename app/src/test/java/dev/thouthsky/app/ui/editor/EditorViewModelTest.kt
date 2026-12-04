@@ -189,4 +189,97 @@ class EditorViewModelTest {
         advanceUntilIdle()
         assertEquals("Ruim\na\uFFFDbc", file.readText())
     }
+
+    // LINK-03: o editor aberto adota o texto reescrito no arquivo
+
+    private fun put(name: String, text: String) = File(root, name).writeText(text)
+
+    @Test
+    fun anotherSaveRewritingTheOpenNoteIsAdopted() = runTest {
+        put("A.md", "A\nVeja [[B]]")
+        put("B.md", "B")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = "A.md")
+        runCurrent()
+        assertNull(vm.state.value.external)
+
+        repository.save("B.md", "C")
+        runCurrent()
+
+        assertEquals("A\nVeja [[C]]", vm.state.value.text)
+        assertEquals(ExternalText("A\nVeja [[C]]", 1), vm.state.value.external)
+        // Adopted text counts as saved: leaving writes nothing.
+        val before = File(root, "A.md").lastModified()
+        vm.saveNow()
+        advanceUntilIdle()
+        assertEquals(before, File(root, "A.md").lastModified())
+    }
+
+    @Test
+    fun pendingTypingIsNotReplaced() = runTest {
+        put("A.md", "A\nVeja [[B]]")
+        put("B.md", "B")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = "A.md")
+        runCurrent()
+        vm.onTextChange("A\nVeja [[B]] e mais")
+
+        repository.save("B.md", "C")
+        runCurrent()
+
+        assertEquals("A\nVeja [[B]] e mais", vm.state.value.text)
+        assertNull(vm.state.value.external)
+    }
+
+    @Test
+    fun renamingSaveAdoptsTheRewrittenSelfLink() = runTest {
+        put("B.md", "B\nveja [[B]]")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = "B.md")
+        runCurrent()
+
+        vm.onTextChange("C\nveja [[B]]")
+        wait(1_000)
+        advanceUntilIdle()
+
+        assertEquals("C.md", vm.state.value.fileName)
+        assertEquals("C\nveja [[C]]", vm.state.value.text)
+        assertEquals("C\nveja [[C]]", vm.state.value.external?.text)
+        assertEquals("C\nveja [[C]]", File(root, "C.md").readText())
+    }
+
+    @Test
+    fun withoutFileChangesExternalStaysNull() = runTest {
+        put("A.md", "A\ntexto")
+        put("Z.md", "Z")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = "A.md")
+        runCurrent()
+
+        vm.onTextChange("A\ntexto novo")
+        wait(1_000)
+        repository.save("Z.md", "Z\noutra coisa")
+        advanceUntilIdle()
+
+        assertEquals("A\ntexto novo", vm.state.value.text)
+        assertNull(vm.state.value.external)
+    }
+
+    @Test
+    fun adoptingWritesNothing() = runTest {
+        put("A.md", "A\n[[B]]")
+        put("B.md", "B")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = "A.md")
+        runCurrent()
+        repository.save("B.md", "C")
+        val afterRename = File(root, "A.md").lastModified()
+        val names = mdNames()
+
+        advanceUntilIdle()
+
+        assertEquals("A\n[[C]]", vm.state.value.text)
+        assertEquals(afterRename, File(root, "A.md").lastModified())
+        assertEquals(names, mdNames())
+    }
 }
