@@ -57,6 +57,13 @@ class EditHistory(private val limit: Int = 100) {
         return next
     }
 
+    /** Forgets every step, e.g. after the text changed from outside (undo must not bring old links back). */
+    fun clear() {
+        undoStack.clear()
+        redoStack.clear()
+        typedEnd = -1
+    }
+
     private fun isSingleInsertion(old: TextFieldValue, new: TextFieldValue): Boolean {
         val at = old.selection.start
         return old.selection.collapsed &&

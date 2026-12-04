@@ -334,12 +334,12 @@ T20 → T21 → T22
 **Requirement**: LINK-02, LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: digitar `[[` mostra a barra com as 5 notas recentes; `[[pl` filtra; tocar em `Plano` deixa `[[Plano]]` e o cursor depois; Desfazer volta a `[[pl`; digitar `]]` fecha a barra; sem match não há barra; com `autocompleteTags` desligado a barra de link ainda aparece; mudança externa do arquivo com texto limpo atualiza o campo e o cursor e desabilita Desfazer; o link existente aparece roxo e o quebrado tracejado (por test tag)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: digitar `[[` mostra a barra com as 5 notas recentes; `[[pl` filtra; tocar em `Plano` deixa `[[Plano]]` e o cursor depois; Desfazer volta a `[[pl`; digitar `]]` fecha a barra; sem match não há barra; com `autocompleteTags` desligado a barra de link ainda aparece; mudança externa do arquivo com texto limpo atualiza o campo e o cursor e desabilita Desfazer; o link existente aparece roxo e o quebrado tracejado (por test tag)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): sugestões de link ao digitar [[`
 
 ---

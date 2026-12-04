@@ -9,6 +9,13 @@ import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import dev.thouthsky.app.domain.completeLink
+import dev.thouthsky.app.domain.mapCursor
+import dev.thouthsky.app.domain.resolveLink
+import dev.thouthsky.app.editor.brokenLinkRanges
 import dev.thouthsky.app.editor.dividersToDraw
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -245,6 +252,8 @@ fun EditorScreen(
         )
     }
 
+    val brokenLinks = remember(value.text, notes) { brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null } }
+
     fun notify(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
@@ -344,6 +353,21 @@ fun EditorScreen(
         lockSession.left()
         onBack()
     }
+    // Text the file got from outside (links rewritten by a rename, LINK-03): shown with the cursor
+    // kept in place, and undo starts over so it cannot bring the old links back.
+    LaunchedEffect(state.external) {
+        val external = state.external ?: return@LaunchedEffect
+        if (external.text == value.text) return@LaunchedEffect
+        val old = value.text
+        val selection = TextRange(
+            mapCursor(old, external.text, value.selection.start),
+            mapCursor(old, external.text, value.selection.end),
+        )
+        value = TextFieldValue(external.text, selection)
+        history.clear()
+        canUndo = false
+        canRedo = false
+    }
     BackHandler(onBack = ::leave)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNow() }
     LaunchedEffect(Unit) { if (refused) leave() }
@@ -439,6 +463,14 @@ fun EditorScreen(
                         update(applySuggestion(value, suggestions, option), action = true)
                     }
                 }
+                // Links (LINK-02) do not depend on "Autocompletar tags".
+                val links = editorLinkSuggestions(value, notes, state.fileName)
+                if (links != null) {
+                    LinkSuggestionsBar(links.options) { name ->
+                        val edit = completeLink(value.text, links, name)
+                        update(TextFieldValue(edit.text, TextRange(edit.cursor)), action = true)
+                    }
+                }
                 EditorToolbar(
                     canUndo = canUndo,
                     canRedo = canRedo,
@@ -505,6 +537,13 @@ fun EditorScreen(
                                     val y = (textLayout.getLineTop(line) + textLayout.getLineBottom(line)) / 2
                                     drawLine(colors.syntax, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                                 }
+                                // A link whose target finds no note is underlined with dashes (LINK-01 AC 4).
+                                val dashes = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))
+                                brokenLinks.forEach { range ->
+                                    linkUnderlines(textLayout, range, mapping).forEach { (from, to) ->
+                                        drawLine(colors.link, from, to, strokeWidth = 1.dp.toPx(), pathEffect = dashes)
+                                    }
+                                }
                             }
                             .onFocusChanged {
                                 focused = it.isFocused
@@ -527,7 +566,10 @@ fun EditorScreen(
                             }
                             // Accessibility and tests read the note's real text, not the drawn one
                             // (the title's line break is drawn as a zero-width character).
-                            .semantics { editableText = AnnotatedString(value.text) }
+                            .semantics {
+                                editableText = AnnotatedString(value.text)
+                                shownBrokenLinks = brokenLinks
+                            }
                             .testTag(EDITOR_FIELD_TAG),
                     )
                 }
@@ -592,3 +634,20 @@ internal fun ThouthskyColors.toEditorColors() = EditorColors(
     tagBackground = accent.copy(alpha = if (this == NoiteColors) 0.12f else 0.08f),
     link = link,
 )
+
+/** Shown parts of the links whose target finds no note, for tests and accessibility tools. */
+val BrokenLinkRanges = SemanticsPropertyKey<List<IntRange>>("BrokenLinkRanges")
+private var SemanticsPropertyReceiver.shownBrokenLinks by BrokenLinkRanges
+
+/**
+ * Segments (start, end) under the characters of [range] of the note's text, one per visual line,
+ * just below the baseline. [mapping] goes from the note's offsets to the ones of [layout].
+ */
+private fun linkUnderlines(layout: TextLayoutResult, range: IntRange, mapping: OffsetMapping): List<Pair<Offset, Offset>> {
+    val shown = layout.layoutInput.text.length
+    val boxes = range.map(mapping::originalToTransformed).filter { it < shown }.map { it to layout.getBoundingBox(it) }
+    return boxes.groupBy { (offset, _) -> layout.getLineForOffset(offset) }.map { (line, inLine) ->
+        val y = layout.getLineBaseline(line) + 2f
+        Offset(inLine.minOf { it.second.left }, y) to Offset(inLine.maxOf { it.second.right }, y)
+    }
+}
