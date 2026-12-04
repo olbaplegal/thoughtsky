@@ -98,7 +98,7 @@ private fun Note.matches(
     if (!query.tags.all { matchesTag(this, it) }) return false
     if (!query.scopes.all { inScope(it, meta, now, zone) }) return false
     val title = fold(title)
-    val body = if (meta.isLocked(fileName) || filter == SearchFilter.TITLES) null else fold(text)
+    val body = if (meta.isLocked(fileName) || filter == SearchFilter.TITLES) null else fold(withLinksShown(text))
     return query.words.all { title.contains(it) || body?.contains(it) == true }
 }
 

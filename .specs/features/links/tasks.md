@@ -164,12 +164,12 @@ T20 → T21 → T22
 **Requirement**: LINK-05
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `Veja [[Plano]]` → `Veja Plano` com faixa 5..9; `[[Plano|meu plano]]` → `meu plano`; link quebrado também; dois links com faixas certas; faixa cortada pelo limite de 200 caracteres some ou é truncada; `**[[A]]**` tem a faixa de `A`; `plainBodyOf` sem links não muda (testes antigos de `PreviewTest`); busca por `meu plano` acha nota com `[[Plano|meu plano]]` e por `[[` não acha nota só por colchetes (`SearchTest`)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `Veja [[Plano]]` → `Veja Plano` com faixa 5..9; `[[Plano|meu plano]]` → `meu plano`; link quebrado também; dois links com faixas certas; faixa cortada pelo limite de 200 caracteres some ou é truncada; `**[[A]]**` tem a faixa de `A`; `plainBodyOf` sem links não muda (testes antigos de `PreviewTest`); busca por `meu plano` acha nota com `[[Plano|meu plano]]` e por `[[` não acha nota só por colchetes (`SearchTest`)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): prévia e busca mostram o texto dos links`
 
 ---

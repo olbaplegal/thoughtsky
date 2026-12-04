@@ -196,4 +196,25 @@ class SearchTest {
         assertEquals(listOf("Viva.md"), names(listOf(old, live), "#trabalho", archived))
         assertEquals(listOf("Velha.md", "Viva.md"), names(listOf(old, live), "plano"))
     }
+
+    // LINK-05 AC 4 e 5: a busca vê os links sem colchetes
+    @Test
+    fun searchFindsTheAliasOfALink() {
+        val linked = note("A", "A\nVeja [[Plano|meu plano]]")
+        assertEquals(listOf("A.md"), names(listOf(linked), "meu plano"))
+    }
+
+    @Test
+    fun searchDoesNotFindLinkBrackets() {
+        val linked = note("A", "A\nVeja [[Plano]]")
+        assertEquals(emptyList<String>(), names(listOf(linked), "[["))
+        assertEquals(emptyList<String>(), names(listOf(linked), "Plano]]"))
+        assertEquals(listOf("A.md"), names(listOf(linked), "Plano"))
+    }
+
+    @Test
+    fun searchStillFindsBracketsThatAreNotLinks() {
+        val code = note("C", "C\nUse `[[x]]` assim")
+        assertEquals(listOf("C.md"), names(listOf(code), "[["))
+    }
 }

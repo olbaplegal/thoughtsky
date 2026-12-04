@@ -63,4 +63,66 @@ class PreviewTest {
         assertEquals("contrato.pdf", previewOf("T\n[contrato.pdf](anexos/contrato.pdf)"))
         assertEquals("veja contrato.pdf agora", plainBodyOf("T\nveja [contrato.pdf](anexos/contrato.pdf) agora"))
     }
+
+    // LINK-05: links na prévia
+    @Test
+    fun linkShowsItsTargetWithARange() {
+        assertEquals(PreviewText("Veja Plano", listOf(5..9)), previewParts("T\nVeja [[Plano]]"))
+        assertEquals("Veja Plano", previewOf("T\nVeja [[Plano]]"))
+    }
+
+    @Test
+    fun aliasLinkShowsTheAlias() {
+        assertEquals(PreviewText("meu plano", listOf(0..8)), previewParts("T\n[[Plano|meu plano]]"))
+    }
+
+    @Test
+    fun brokenLinkFollowsTheSameRule() {
+        // previewParts knows no notes: a link that finds no note is shown the same way.
+        assertEquals(PreviewText("Ideia nova!", listOf(0..9)), previewParts("T\n[[Ideia nova]]!"))
+    }
+
+    @Test
+    fun twoLinksHaveTheirOwnRanges() {
+        val parts = previewParts("T\n- [[A]] e [[B|bê]]\n> [[Cê]]")
+        assertEquals("A e bê Cê", parts.text)
+        assertEquals(listOf(0..0, 4..5, 7..8), parts.links)
+    }
+
+    @Test
+    fun rangeCutByTheLimitIsTruncatedOrDropped() {
+        val cut = previewParts("T\n" + "a".repeat(195) + " [[Planejamento]] [[Depois]]")
+        assertEquals(200, cut.text.length)
+        assertEquals(listOf(196..199), cut.links)
+    }
+
+    @Test
+    fun markersAroundALinkAreRemoved() {
+        assertEquals(PreviewText("A", listOf(0..0)), previewParts("T\n**[[A]]**"))
+        assertEquals(PreviewText("x A y", listOf(2..2)), previewParts("T\nx _[[A]]_ y"))
+    }
+
+    @Test
+    fun titleLinkAndCodeLinkAreNotRanges() {
+        val parts = previewParts("# Sobre [[Plano]]\nveja `[[x]]` e ![[y]]")
+        assertEquals("veja [[x]] e ![[y]]", parts.text)
+        assertEquals(emptyList<IntRange>(), parts.links)
+    }
+
+    @Test
+    fun textWithoutLinksHasNoRanges() {
+        val text = "T\n**negrito** e [contrato.pdf](anexos/contrato.pdf)"
+        assertEquals(PreviewText(previewOf(text), emptyList()), previewParts(text))
+    }
+
+    @Test
+    fun plainBodyShowsLinksWithoutBrackets() {
+        assertEquals("ver Plano e meu texto", plainBodyOf("T\nver [[Plano]] e [[X|meu texto]]"))
+    }
+
+    @Test
+    fun withLinksShownKeepsEverythingElse() {
+        assertEquals("# T\n**Plano** e texto", withLinksShown("# T\n**[[Plano]]** e [[X|texto]]"))
+        assertEquals("sem links", withLinksShown("sem links"))
+    }
 }
