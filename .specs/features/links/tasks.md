@@ -183,12 +183,12 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (TemporaryFolder): gravar em `x.md` e em `.lixeira/x.md` preserva o `modifiedAt` dado; o texto novo está lido de volta; sem sobra de `.tmp`; falha de escrita lança `IOException`
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes (TemporaryFolder): gravar em `x.md` e em `.lixeira/x.md` preserva o `modifiedAt` dado; o texto novo está lido de volta; sem sobra de `.tmp`; falha de escrita lança `IOException`
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(dados): gravar nota mantendo a data de modificação`
 
 ---

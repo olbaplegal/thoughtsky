@@ -4,12 +4,14 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 
 class NoteFileStoreTest {
 
@@ -251,5 +253,42 @@ class NoteFileStoreTest {
         assertEquals(1_800_000_000_000L, notes.getValue("Com.md").modifiedAt)
         assertEquals(1_900_000_000_000L, notes.getValue("Sem.md").createdAt)
         assertEquals(1_600_000_000_000L, withSome.listTrash().single().createdAt)
+    }
+
+    // LINK-03 AC 6: reescrever um link não muda a data de modificação
+    @Test
+    fun writeKeepingTimePreservesTheGivenModificationTime() {
+        store.ensureRoot()
+        val time = 1_700_000_000_000L
+        File(root, "x.md").writeText("velho")
+        store.writeKeepingTime("x.md", "[[Novo]] ação", time)
+
+        assertEquals("[[Novo]] ação", store.read("x.md"))
+        assertEquals(time, File(root, "x.md").lastModified())
+        assertEquals(listOf(".lixeira", "x.md"), namesIn(root))
+    }
+
+    @Test
+    fun writeKeepingTimeWorksInTheTrash() {
+        store.ensureRoot()
+        val time = 1_600_000_000_000L
+        File(trash, "x.md").writeText("velho")
+        store.writeKeepingTime(".lixeira/x.md", "novo", time)
+
+        assertEquals("novo", File(trash, "x.md").readText())
+        assertEquals(time, File(trash, "x.md").lastModified())
+        assertEquals(time, store.listTrash().single().modifiedAt)
+        assertEquals(listOf("x.md"), namesIn(trash))
+    }
+
+    @Test
+    fun writeKeepingTimeFailureThrows() {
+        store.ensureRoot()
+        File(root, "x.md").writeText("velho")
+        // A folder in the way of the temporary file makes the write fail.
+        File(root, "x.md.tmp/bloqueio").mkdirs()
+
+        assertThrows(IOException::class.java) { store.writeKeepingTime("x.md", "novo", 1_000L) }
+        assertEquals("velho", store.read("x.md"))
     }
 }

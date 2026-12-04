@@ -78,6 +78,15 @@ class NoteFileStore(
         }
     }
 
+    /**
+     * Writes [text] to [path] (relative to [root], e.g. `x.md` or `.lixeira/x.md`) like [writeBytes] and
+     * sets its modification time back to [modifiedAt], so the note keeps its place in the list.
+     */
+    fun writeKeepingTime(path: String, text: String, modifiedAt: Long) {
+        writeBytes(path, text.toByteArray(Charsets.UTF_8))
+        File(root, path).setLastModified(modifiedAt)
+    }
+
     fun rename(from: String, to: String) = move(File(root, from), File(root, to))
 
     fun delete(fileName: String) = deleteFile(File(root, fileName))
