@@ -221,11 +221,11 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: nota B com `[[B]]` na segunda linha, título muda para `C` → `C.md` tem `[[C]]`; `repository.notes` mostra o texto reescrito; nota sem auto-link grava o texto como está; nota nova (sem `currentFileName`) não reescreve nada; `Full gate` da fase passa: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: nota B com `[[B]]` na segunda linha, título muda para `C` → `C.md` tem `[[C]]`; `repository.notes` mostra o texto reescrito; nota sem auto-link grava o texto como está; nota nova (sem `currentFileName`) não reescreve nada; `Full gate` da fase passa: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: unit
 **Gate**: full
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(dados): renomear atualiza os links da própria nota`
 
 ---

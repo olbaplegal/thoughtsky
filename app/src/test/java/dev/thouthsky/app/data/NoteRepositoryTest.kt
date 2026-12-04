@@ -795,4 +795,54 @@ class NoteRepositoryTest {
         assertEquals("A\n[[B]]", fileText("A.md"))
         assertEquals(1_000_000L, timeOf("A.md"))
     }
+
+    // LINK-03 AC 4: a nota renomeada que cita a si mesma
+    @Test
+    fun renameRetargetsTheNotesOwnLinks() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B\nveja [[B]]", 1_000_000L)
+        repo.refresh()
+
+        assertEquals("C.md", repo.save("B.md", "C\nveja [[B]] e [[B|eu]]"))
+
+        assertEquals("C\nveja [[C]] e [[C|eu]]", fileText("C.md"))
+        assertEquals("C\nveja [[C]] e [[C|eu]]", repo.notes.value.single().text)
+    }
+
+    @Test
+    fun renameWithoutSelfLinkWritesTheTextAsItIs() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B", 1_000_000L)
+        repo.refresh()
+
+        repo.save("B.md", "C\n[[Outro]] e [[B 2]]")
+
+        assertEquals("C\n[[Outro]] e [[B 2]]", fileText("C.md"))
+    }
+
+    @Test
+    fun newNoteRewritesNothing() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[Rascunho]]", 1_000_000L)
+        repo.refresh()
+
+        assertEquals("Rascunho.md", repo.save(null, "Rascunho\n[[Rascunho]] [[A]]"))
+
+        assertEquals("Rascunho\n[[Rascunho]] [[A]]", fileText("Rascunho.md"))
+        assertEquals("A\n[[Rascunho]]", fileText("A.md"))
+        assertEquals(1_000_000L, timeOf("A.md"))
+    }
+
+    @Test
+    fun nameWithBracketsLeavesTheLinksAlone() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[B]]", 1_000_000L)
+        put("B.md", "B\n[[B]]", 2_000_000L)
+        repo.refresh()
+
+        assertEquals("C [[x]].md", repo.save("B.md", "C [[x]]\n[[B]]"))
+
+        assertEquals("A\n[[B]]", fileText("A.md"))
+        assertEquals("C [[x]]\n[[B]]", fileText("C [[x]].md"))
+    }
 }

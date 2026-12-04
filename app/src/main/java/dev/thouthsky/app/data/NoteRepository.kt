@@ -59,7 +59,7 @@ class NoteRepository(
      * changed. Returns the final file name, or null when [text] is blank ([isBlankNote]: then [currentFileName]
      * is deleted along with its pinned/locked record). Skips the write when name and content are
      * unchanged. A rename points the `[[…]]` links of every other note (folder and trash) at the new
-     * name ([retargetAll]).
+     * name ([retargetAll]), its own text included.
      * @throws java.io.IOException when the file cannot be written.
      */
     suspend fun save(currentFileName: String?, text: String): String? = locked {
@@ -74,13 +74,20 @@ class NoteRepository(
         val target = uniqueFileName(baseFileName(titleOf(text)), store.noteNames(), currentFileName)
         if (target == currentFileName && store.read(target) == text) return@locked target
 
-        if (currentFileName != null && target != currentFileName && store.read(currentFileName) != null) {
+        val renamed = currentFileName != null && target != currentFileName
+        val oldBase = currentFileName?.removeSuffix(MD).orEmpty()
+        val newBase = target.removeSuffix(MD)
+        // A name with brackets cannot be a link target: such a rename leaves the links alone.
+        val retarget = renamed && newBase.none { it == '[' || it == ']' }
+        val saved = if (retarget) retargetLinks(text, oldBase, newBase).text else text
+
+        if (renamed && store.read(currentFileName!!) != null) {
             store.rename(currentFileName, target)
         }
-        store.write(target, text)
-        if (currentFileName != null && target != currentFileName) {
-            updateMeta { it.renamed(currentFileName, target) }
-            retargetAll(currentFileName.removeSuffix(MD), target.removeSuffix(MD), target)
+        store.write(target, saved)
+        if (renamed) {
+            updateMeta { it.renamed(currentFileName!!, target) }
+            if (retarget) retargetAll(oldBase, newBase, target)
         }
         reload()
         target
