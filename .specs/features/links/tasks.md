@@ -126,12 +126,12 @@ T20 → T21 → T22
 **Requirement**: LINK-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `[[` vazio lista as 5 mais recentes (com 7 notas); `[[pla` acha `Plano` e `Explicação` não, `[[acao` acha `Ação`; ordem começa-com antes de contém, cada grupo por recência; a própria nota nunca aparece; nenhum achado devolve null; `[[Plano]]` já fechado devolve null; `]]` digitado depois do cursor na linha devolve null; dentro de código devolve null; cursor em outra linha devolve null; `completeLink` troca `[[pla` por `[[Plano]]`, cursor após `]]`, e um `]]` já existente logo depois não duplica
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `[[` vazio lista as 5 mais recentes (com 7 notas); `[[pla` acha `Plano` e `Explicação` não, `[[acao` acha `Ação`; ordem começa-com antes de contém, cada grupo por recência; a própria nota nunca aparece; nenhum achado devolve null; `[[Plano]]` já fechado devolve null; `]]` digitado depois do cursor na linha devolve null; dentro de código devolve null; cursor em outra linha devolve null; `completeLink` troca `[[pla` por `[[Plano]]`, cursor após `]]`, e um `]]` já existente logo depois não duplica
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): sugestões e conclusão de links`
 
 ---

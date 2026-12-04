@@ -76,3 +76,50 @@ fun retargetLinks(text: String, oldBase: String, newBase: String): Retargeted {
     out.append(text, last, text.length)
     return Retargeted(out.toString(), changed = true)
 }
+
+private const val MAX_LINK_SUGGESTIONS = 5
+
+/** Note names to offer for the open `[[` that starts at [start]; [end] is the cursor. */
+data class LinkSuggestions(val start: Int, val end: Int, val options: List<String>)
+
+/**
+ * Suggestions while the cursor's line has an open `[[` before the cursor (nothing but the typed name
+ * between them, no `]]` after the cursor before the next `[[`), outside code. Up to five note names
+ * (file name without `.md`) holding the typed text, ignoring case and accents: those that start with
+ * it first, each group from the most recently modified. Nothing typed: the five most recent. [self]
+ * (the open note's file name) is never offered. No option: null (LINK-02).
+ */
+fun linkSuggestions(text: String, cursor: Int, notes: List<Note>, self: String?): LinkSuggestions? {
+    if (cursor !in 0..text.length) return null
+    val masked = maskCode(text)
+    val lineStart = masked.lastIndexOf('\n', cursor - 1) + 1
+    val lineEnd = masked.indexOf('\n', cursor).let { if (it < 0) masked.length else it }
+    val start = masked.lastIndexOf("[[", cursor - 2)
+    if (start < lineStart) return null
+    if (start > 0 && masked[start - 1] in "!\\") return null
+    val typed = masked.substring(start + 2, cursor)
+    if (typed.any { it in "[]|" }) return null
+    val next = masked.indexOf("[[", cursor).let { if (it < 0 || it > lineEnd) lineEnd else it }
+    if (masked.substring(cursor, next).contains("]]")) return null
+
+    val query = fold(typed.trim())
+    val candidates = notes
+        .filterNot { self != null && it.fileName.equals(self, ignoreCase = true) }
+        .sortedByDescending { it.modifiedAt }
+        .map { it.fileName.removeSuffix(".md") }
+    val options = if (query.isEmpty()) {
+        candidates
+    } else {
+        val matching = candidates.filter { fold(it).contains(query) }
+        val (prefix, rest) = matching.partition { fold(it).startsWith(query) }
+        prefix + rest
+    }.take(MAX_LINK_SUGGESTIONS)
+    return if (options.isEmpty()) null else LinkSuggestions(start, cursor, options)
+}
+
+/** Replaces the open `[[typed` with `[[name]]` (eating a `]]` right after it) and puts the cursor after `]]`. */
+fun completeLink(text: String, suggestions: LinkSuggestions, name: String): SuggestionEdit {
+    val before = text.substring(0, suggestions.start) + "[[$name]]"
+    val rest = text.substring(suggestions.end).removePrefix("]]")
+    return SuggestionEdit(before + rest, before.length)
+}

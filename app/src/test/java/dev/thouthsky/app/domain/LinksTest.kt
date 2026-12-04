@@ -213,4 +213,101 @@ class LinksTest {
             retargetLinks("[[Velho]] e [[Plano]]", "Velho", "Plano 2").text,
         )
     }
+
+    private val seven = listOf(
+        Note("Plano.md", "", 70),
+        Note("Explicação.md", "", 60),
+        Note("Ação.md", "", 50),
+        Note("Meu plano.md", "", 40),
+        Note("Compras.md", "", 30),
+        Note("Planilha.md", "", 20),
+        Note("Diário.md", "", 10),
+    )
+
+    private fun options(text: String, cursor: Int = text.length, self: String? = null) =
+        linkSuggestions(text, cursor, seven, self)?.options
+
+    @Test
+    fun emptyOpenLinkListsTheFiveMostRecent() {
+        assertEquals(listOf("Plano", "Explicação", "Ação", "Meu plano", "Compras"), options("Veja [["))
+        assertEquals(LinkSuggestions(5, 7, options("Veja [[")!!), linkSuggestions("Veja [[", 7, seven, null))
+    }
+
+    @Test
+    fun typedTextIsFoundIgnoringCaseAndAccents() {
+        val pla = options("[[pla")!!
+        assertTrue("Plano" in pla)
+        assertFalse("Explicação" in pla)
+        // "Explicação" folds to "explicacao", which contains "acao" but does not start with it.
+        assertEquals(listOf("Ação", "Explicação"), options("[[acao"))
+        assertEquals(listOf("Ação", "Explicação"), options("[[AÇÃO"))
+    }
+
+    @Test
+    fun startsWithComesBeforeContainsEachByRecency() {
+        assertEquals(listOf("Plano", "Planilha", "Meu plano"), options("[[pla"))
+    }
+
+    @Test
+    fun theOpenNoteIsNeverOffered() {
+        assertEquals(listOf("Planilha", "Meu plano"), options("[[pla", self = "Plano.md"))
+        assertFalse("Plano" in options("[[", self = "plano.md")!!)
+    }
+
+    @Test
+    fun noMatchIsNull() {
+        assertNull(options("[[xyz"))
+        assertNull(linkSuggestions("[[", 2, emptyList(), null))
+    }
+
+    @Test
+    fun closedLinkIsNull() {
+        assertNull(options("[[Plano]]"))
+        assertNull(options("[[Plano]] e mais"))
+    }
+
+    @Test
+    fun closingAfterTheCursorIsNull() {
+        val text = "[[pla]] fim"
+        assertNull(options(text, cursor = 5))
+        assertNull(options("[[pla e ]]", cursor = 5))
+    }
+
+    @Test
+    fun anotherLinkLaterOnTheLineDoesNotClose() {
+        assertEquals(listOf("Plano", "Planilha", "Meu plano"), options("[[pla e [[Compras]]", cursor = 5))
+    }
+
+    @Test
+    fun insideCodeIsNull() {
+        assertNull(options("`[[pla`", cursor = 6))
+        assertNull(options("```\n[[pla"))
+    }
+
+    @Test
+    fun cursorOnAnotherLineIsNull() {
+        assertNull(options("[[pla\nfim"))
+        assertNull(options("[[pla\n"))
+    }
+
+    @Test
+    fun embedEscapeAndAliasAreNull() {
+        assertNull(options("![[pla"))
+        assertNull(options("\\[[pla"))
+        assertNull(options("[[Plano|meu"))
+    }
+
+    @Test
+    fun completeLinkReplacesTheOpenPart() {
+        val text = "Veja [[pla hoje"
+        val s = linkSuggestions(text, 10, seven, null)!!
+        assertEquals(SuggestionEdit("Veja [[Plano]] hoje", 14), completeLink(text, s, "Plano"))
+    }
+
+    @Test
+    fun completeLinkDoesNotDuplicateAClosingRightAfter() {
+        val text = "Veja [[pla]] hoje"
+        val s = LinkSuggestions(5, 10, listOf("Plano"))
+        assertEquals(SuggestionEdit("Veja [[Plano]] hoje", 14), completeLink(text, s, "Plano"))
+    }
 }
