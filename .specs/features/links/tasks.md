@@ -410,11 +410,11 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `Routes.editor(null, "Ideia nova")` codifica o título (com `%`, `/`, `?` e espaços) e decodifica de volta; abrir link navega para o editor da nota citada e Voltar retorna à de origem; link quebrado abre editor com o título; link para nota bloqueada pede o desbloqueio; `Full gate` da fase passa: `./gradlew :app:testDebugUnitTest :app:lintDebug`
+- [x] Testes: `Routes.editor(null, "Ideia nova")` codifica o título (com `%`, `/`, `?` e espaços) e decodifica de volta; abrir link navega para o editor da nota citada e Voltar retorna à de origem; link quebrado abre editor com o título; link para nota bloqueada pede o desbloqueio; `Full gate` da fase passa: `./gradlew :app:testDebugUnitTest :app:lintDebug`
 
 **Tests**: ui
 **Gate**: full
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(navegacao): abrir links entre notas`
 
 ---

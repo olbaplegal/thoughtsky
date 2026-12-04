@@ -9,6 +9,7 @@ import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import dev.thouthsky.app.ui.openWithUnlock
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import dev.thouthsky.app.domain.NoteLink
@@ -288,7 +289,14 @@ fun EditorScreen(
         if (target != null && target.fileName == state.fileName) return
         scope.launch {
             viewModel.flush()
-            onOpenLink(target?.fileName, link.target)
+            if (target == null) {
+                onOpenLink(null, link.target)
+            } else {
+                // A locked note asks for biometrics/PIN first, as from the list (LINK-01 AC 8).
+                openWithUnlock(target.fileName, isLocked(target.fileName), authenticator, lockSession, { notify(NO_CREDENTIAL_MESSAGE) }) {
+                    onOpenLink(it, link.target)
+                }
+            }
         }
     }
 
