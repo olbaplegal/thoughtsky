@@ -68,13 +68,13 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `[[Plano]]` e `[[Plano|meu plano]]` com offsets exatos; espaços nas pontas do alvo e do texto ignorados; cada forma inválida do AC 11 devolve lista vazia; link dentro de `` `…` `` e de bloco ``` ``` ``` não conta; `![[x]]` e `\[[x]]` não contam; dois links na mesma linha; link em linha de título
-- [ ] Teste que falharia se `maskCode` não fosse aplicado (um link dentro de código que casaria sem a máscara)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `[[Plano]]` e `[[Plano|meu plano]]` com offsets exatos; espaços nas pontas do alvo e do texto ignorados; cada forma inválida do AC 11 devolve lista vazia; link dentro de `` `…` `` e de bloco ``` ``` ``` não conta; `![[x]]` e `\[[x]]` não contam; dois links na mesma linha; link em linha de título
+- [x] Teste que falharia se `maskCode` não fosse aplicado (um link dentro de código que casaria sem a máscara)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): achar links [[…]] no texto`
 
 ---
