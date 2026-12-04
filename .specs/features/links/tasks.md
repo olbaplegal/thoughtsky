@@ -315,12 +315,12 @@ T20 → T21 → T22
 **Requirement**: LINK-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `editorLinkSuggestions` com seleção colapsada devolve as opções; com seleção estendida devolve null; barra mostra as opções na ordem e tocar chama `onPick` com o nome; a barra de tags continua com o mesmo `TAG_SUGGESTIONS_TAG` e comportamento (`TagSuggestions*Test` passam)
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `editorLinkSuggestions` com seleção colapsada devolve as opções; com seleção estendida devolve null; barra mostra as opções na ordem e tocar chama `onPick` com o nome; a barra de tags continua com o mesmo `TAG_SUGGESTIONS_TAG` e comportamento (`TagSuggestions*Test` passam)
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): barra de sugestões de links`
 
 ---
