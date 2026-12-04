@@ -13,6 +13,8 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.domain.NoteLink
+import dev.thouthsky.app.domain.noteLinks
 import dev.thouthsky.app.domain.tagRanges
 
 /** Colors used to paint the markdown in the editor. */
@@ -110,11 +112,8 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
     fun visible(start: Int, end: Int) = !hideSyntax || (cursor != null && cursor.min <= end && cursor.max >= start)
 
     val code = CODE.findAll(text).toList()
-    val closedCode = code.map { it.range }
-    // A backtick left open makes the rest of its line code too.
-    val openCode = CODE_OPEN.findAll(text).map { it.range.first }.filter { i -> closedCode.none { i in it } }
-        .map { it until lineEnd(text, it) }.toList()
-    val codeZones = closedCode + openCode
+    val openCode = openCodeZones(text, code)
+    val codeZones = code.map { it.range } + openCode
     fun inCode(i: Int) = codeZones.any { i in it }
     val symbolZones = mutableListOf<IntRange>()
     /** Closed markups of [regex] whose symbols are not code text. */
@@ -197,6 +196,20 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
                 )
             }
         }
+        // Links between notes: the shown part in the link color; `[[`, `target|` and `]]` only under the
+        // cursor, whatever "Ocultar markdown" says (LINK-01 AC 1-3).
+        editorLinks(text, codeZones).forEach { link ->
+            val show = cursor != null && cursor.min <= link.end && cursor.max >= link.start
+            if (show) {
+                addStyle(SpanStyle(color = colors.link), link.start + 2, link.end - 2)
+                syntax(link.start, link.start + 2, show = true)
+                syntax(link.end - 2, link.end, show = true)
+            } else {
+                addStyle(SpanStyle(color = colors.link), link.shownStart, link.shownEnd)
+                syntax(link.start, link.shownStart, show = false)
+                syntax(link.shownEnd, link.end, show = false)
+            }
+        }
         tagRanges(text).forEach { range ->
             addStyle(
                 SpanStyle(color = colors.accent, background = colors.tagBackground, fontWeight = FontWeight.Medium),
@@ -206,6 +219,29 @@ fun highlight(text: String, colors: EditorColors, hideSyntax: Boolean = false, c
         }
     }
 }
+
+/** Code zones the highlighter paints: closed `` `code` `` and, for a backtick left open, the rest of its line. */
+private fun openCodeZones(text: String, closed: List<MatchResult>): List<IntRange> {
+    val closedRanges = closed.map { it.range }
+    return CODE_OPEN.findAll(text).map { it.range.first }.filter { i -> closedRanges.none { i in it } }
+        .map { it until lineEnd(text, it) }.toList()
+}
+
+private fun codeZonesOf(text: String): List<IntRange> {
+    val closed = CODE.findAll(text).toList()
+    return closed.map { it.range } + openCodeZones(text, closed)
+}
+
+/** The [noteLinks] the editor paints: also none inside a backtick left open on its line. */
+private fun editorLinks(text: String, codeZones: List<IntRange>): List<NoteLink> =
+    noteLinks(text).filter { link -> codeZones.none { link.start in it } }
+
+/**
+ * Shown parts of the links whose target finds no note ([linkExists] false), to be underlined with
+ * dashes by the editor (LINK-01 AC 4).
+ */
+fun brokenLinkRanges(text: String, linkExists: (NoteLink) -> Boolean): List<IntRange> =
+    editorLinks(text, codeZonesOf(text)).filterNot(linkExists).map { it.shownStart until it.shownEnd }
 
 private fun lineEnd(text: String, from: Int) = text.indexOf('\n', from).let { if (it == -1) text.length else it }
 

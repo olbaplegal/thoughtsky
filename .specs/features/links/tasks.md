@@ -296,12 +296,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: link resolvido tem `link` só no trecho exibido e marcas escondidas sem cursor; link com alias esconde `Plano|`; cursor dentro/encostado mostra tudo com o conteúdo roxo; link quebrado tem a decoração tracejada e o resolvido não; vale com `hideSyntax` ligado e desligado; link em código não é pintado; `highlight(...).length == text.length`; testes antigos de `MarkdownHighlighterTest`/`HideSyntaxTest` passam
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: link resolvido tem `link` só no trecho exibido e marcas escondidas sem cursor; link com alias esconde `Plano|`; cursor dentro/encostado mostra tudo com o conteúdo roxo; link quebrado tem a decoração tracejada e o resolvido não; vale com `hideSyntax` ligado e desligado; link em código não é pintado; `highlight(...).length == text.length`; testes antigos de `MarkdownHighlighterTest`/`HideSyntaxTest` passam
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): realce dos links entre notas`
 
 ---
