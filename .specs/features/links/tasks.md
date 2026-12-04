@@ -88,12 +88,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `[[plano]]` acha `Plano.md`; `[[A: b]]` acha `A- b.md`; `[[Plano 2]]` acha `Plano 2.md` e `[[Plano]]` continua achando `Plano.md`; alvo inexistente devolve null; a lista de notas recebida já exclui a lixeira (nota só na lixeira não é achada); `linkAt` no início, no meio e no fim do texto exibido acha o link, fora dele devolve null; com alias, só o `texto` conta como exibido
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `[[plano]]` acha `Plano.md`; `[[A: b]]` acha `A- b.md`; `[[Plano 2]]` acha `Plano 2.md` e `[[Plano]]` continua achando `Plano.md`; alvo inexistente devolve null; a lista de notas recebida já exclui a lixeira (nota só na lixeira não é achada); `linkAt` no início, no meio e no fim do texto exibido acha o link, fora dele devolve null; com alias, só o `texto` conta como exibido
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): resolver o alvo de um link para uma nota`
 
 ---

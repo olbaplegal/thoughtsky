@@ -1,6 +1,7 @@
 package dev.thouthsky.app.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -91,5 +92,66 @@ class LinksTest {
     @Test
     fun accentedTargetKeepsItsSpelling() {
         assertEquals("Ação: já", noteLinks("[[Ação: já]]").single().target)
+    }
+
+    private val notes = listOf(
+        Note("Plano.md", "Plano", 1),
+        Note("A- b.md", "A: b", 2),
+        Note("Plano 2.md", "Plano", 3),
+    )
+
+    @Test
+    fun targetIsResolvedIgnoringCase() {
+        assertEquals("Plano.md", resolveLink("plano", notes)?.fileName)
+        assertEquals("Plano.md", resolveLink(" PLANO ", notes)?.fileName)
+    }
+
+    @Test
+    fun targetIsResolvedByTheSanitizedName() {
+        assertEquals("A- b.md", resolveLink("A: b", notes)?.fileName)
+    }
+
+    @Test
+    fun repeatedNameSuffixResolvesToItsOwnNote() {
+        assertEquals("Plano 2.md", resolveLink("Plano 2", notes)?.fileName)
+        assertEquals("Plano.md", resolveLink("Plano", notes)?.fileName)
+    }
+
+    @Test
+    fun missingTargetResolvesToNull() {
+        assertNull(resolveLink("Ideia nova", notes))
+        assertNull(resolveLink("Plan", notes))
+    }
+
+    @Test
+    fun noteOnlyInTheTrashIsNotFound() {
+        // The caller passes the notes outside the trash; a note that is only in the trash is absent.
+        val outside = notes.filterNot { it.fileName == "A- b.md" }
+        assertNull(resolveLink("A: b", outside))
+    }
+
+    @Test
+    fun linkAtFindsTheShownPart() {
+        val text = "Veja [[Plano]] hoje"
+        val link = noteLinks(text).single()
+        assertEquals(link, linkAt(text, 7))
+        assertEquals(link, linkAt(text, 9))
+        assertEquals(link, linkAt(text, 11))
+        assertNull(linkAt(text, 12))
+        assertNull(linkAt(text, 6))
+        assertNull(linkAt(text, 2))
+        assertNull(linkAt(text, 16))
+    }
+
+    @Test
+    fun withAliasOnlyTheAliasIsShown() {
+        val text = "[[Plano|meu plano]]"
+        val link = noteLinks(text).single()
+        assertNull(linkAt(text, 2))
+        assertNull(linkAt(text, 6))
+        assertNull(linkAt(text, 7))
+        assertEquals(link, linkAt(text, 8))
+        assertEquals(link, linkAt(text, 16))
+        assertNull(linkAt(text, 17))
     }
 }

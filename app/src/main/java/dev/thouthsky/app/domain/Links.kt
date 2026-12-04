@@ -40,3 +40,16 @@ fun noteLinks(text: String): List<NoteLink> =
             shownEnd = shownEnd,
         )
     }.toList()
+
+/**
+ * The note [target] points at: `baseFileName(target)` against the file name without `.md`, ignoring
+ * case. [notes] must already exclude the trash (LINK-01 AC 10).
+ */
+fun resolveLink(target: String, notes: List<Note>): Note? {
+    val base = baseFileName(target.trim()).lowercase()
+    return notes.firstOrNull { it.fileName.removeSuffix(".md").lowercase() == base }
+}
+
+/** The link whose shown part holds the character at [offset], or null. */
+fun linkAt(text: String, offset: Int): NoteLink? =
+    noteLinks(text).firstOrNull { offset >= it.shownStart && offset < it.shownEnd }
