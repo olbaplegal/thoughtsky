@@ -145,12 +145,12 @@ T20 → T21 → T22
 **Requirement**: LINK-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: A cita `[[B]]` → `backlinksOf(B)` = [A]; A com dois links para B aparece uma vez; B citando a si mesma não aparece; ordem por modificação; nota que cita `[[Outro]]` não aparece; link com alias conta; nota sem nenhuma citação devolve lista vazia
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: A cita `[[B]]` → `backlinksOf(B)` = [A]; A com dois links para B aparece uma vez; B citando a si mesma não aparece; ordem por modificação; nota que cita `[[Outro]]` não aparece; link com alias conta; nota sem nenhuma citação devolve lista vazia
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): notas que citam uma nota`
 
 ---

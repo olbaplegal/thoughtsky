@@ -123,3 +123,13 @@ fun completeLink(text: String, suggestions: LinkSuggestions, name: String): Sugg
     val rest = text.substring(suggestions.end).removePrefix("]]")
     return SuggestionEdit(before + rest, before.length)
 }
+
+/**
+ * The other [notes] with a link that resolves to [note], from the most recently modified, each once.
+ * [notes] must already exclude the trash (LINK-04).
+ */
+fun backlinksOf(note: Note, notes: List<Note>): List<Note> =
+    notes
+        .filter { it.fileName != note.fileName }
+        .filter { other -> noteLinks(other.text).any { resolveLink(it.target, notes)?.fileName == note.fileName } }
+        .sortedByDescending { it.modifiedAt }

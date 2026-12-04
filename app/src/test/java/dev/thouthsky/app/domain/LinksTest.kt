@@ -310,4 +310,51 @@ class LinksTest {
         val s = LinkSuggestions(5, 10, listOf("Plano"))
         assertEquals(SuggestionEdit("Veja [[Plano]] hoje", 14), completeLink(text, s, "Plano"))
     }
+
+    private val b = Note("B.md", "B\ncorpo", 5)
+
+    @Test
+    fun noteCitingIsABacklink() {
+        val a = Note("A.md", "A\nVeja [[B]]", 1)
+        assertEquals(listOf(a), backlinksOf(b, listOf(a, b)))
+    }
+
+    @Test
+    fun twoLinksToTheSameNoteCountOnce() {
+        val a = Note("A.md", "A\n[[B]] e [[b|bê]]", 1)
+        assertEquals(listOf(a), backlinksOf(b, listOf(a, b)))
+    }
+
+    @Test
+    fun selfCitationIsNotABacklink() {
+        val self = Note("B.md", "B\n[[B]]", 5)
+        assertEquals(emptyList<Note>(), backlinksOf(self, listOf(self)))
+    }
+
+    @Test
+    fun backlinksComeFromTheMostRecent() {
+        val old = Note("Velha.md", "[[B]]", 1)
+        val new = Note("Nova.md", "[[B]]", 9)
+        val mid = Note("Meio.md", "[[B]]", 4)
+        assertEquals(listOf(new, mid, old), backlinksOf(b, listOf(old, b, new, mid)))
+    }
+
+    @Test
+    fun noteCitingAnotherNoteIsNotABacklink() {
+        val a = Note("A.md", "[[Outro]] [[Bê]]", 1)
+        val outro = Note("Outro.md", "Outro", 2)
+        assertEquals(emptyList<Note>(), backlinksOf(b, listOf(a, b, outro)))
+    }
+
+    @Test
+    fun aliasLinkCounts() {
+        val a = Note("A.md", "[[B|o bê]]", 1)
+        assertEquals(listOf(a), backlinksOf(b, listOf(a, b)))
+    }
+
+    @Test
+    fun noCitationIsAnEmptyList() {
+        val a = Note("A.md", "A\nsem links", 1)
+        assertEquals(emptyList<Note>(), backlinksOf(b, listOf(a, b)))
+    }
 }
