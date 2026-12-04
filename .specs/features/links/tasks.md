@@ -107,12 +107,12 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: `[[Velho]]` vira `[[Novo]]`; `[[Velho|meu texto]]` vira `[[Novo|meu texto]]`; `[[velho]]` (caixa diferente) também; `[[Outro]]` e `[[Velho 2]]` ficam; link dentro de código não muda; texto sem link devolve `changed = false` e o mesmo texto; vários links no mesmo texto; `Plano 2` como novo nome aponta para `Plano 2` sem tocar em `[[Plano]]` de outra nota
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: `[[Velho]]` vira `[[Novo]]`; `[[Velho|meu texto]]` vira `[[Novo|meu texto]]`; `[[velho]]` (caixa diferente) também; `[[Outro]]` e `[[Velho 2]]` ficam; link dentro de código não muda; texto sem link devolve `changed = false` e o mesmo texto; vários links no mesmo texto; `Plano 2` como novo nome aponta para `Plano 2` sem tocar em `[[Plano]]` de outra nota
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(domain): reescrever links para o nome novo da nota`
 
 ---

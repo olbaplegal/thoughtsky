@@ -53,3 +53,26 @@ fun resolveLink(target: String, notes: List<Note>): Note? {
 /** The link whose shown part holds the character at [offset], or null. */
 fun linkAt(text: String, offset: Int): NoteLink? =
     noteLinks(text).firstOrNull { offset >= it.shownStart && offset < it.shownEnd }
+
+/** Text after [retargetLinks]; [changed] is false when no link pointed at the old name. */
+data class Retargeted(val text: String, val changed: Boolean)
+
+/**
+ * Points every link whose `baseFileName(target)` is [oldBase] (ignoring case) at [newBase]: `[[newBase]]`,
+ * or `[[newBase|alias]]` keeping the alias. Other links and links inside code stay as they are (LINK-03).
+ */
+fun retargetLinks(text: String, oldBase: String, newBase: String): Retargeted {
+    val hits = noteLinks(text).filter { baseFileName(it.target).equals(oldBase, ignoreCase = true) }
+    if (hits.isEmpty()) return Retargeted(text, changed = false)
+    val out = StringBuilder()
+    var last = 0
+    for (link in hits) {
+        out.append(text, last, link.start)
+        out.append("[[").append(newBase)
+        if (link.alias != null) out.append('|').append(link.alias)
+        out.append("]]")
+        last = link.end
+    }
+    out.append(text, last, text.length)
+    return Retargeted(out.toString(), changed = true)
+}

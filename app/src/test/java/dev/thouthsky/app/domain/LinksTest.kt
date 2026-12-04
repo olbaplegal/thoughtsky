@@ -1,7 +1,9 @@
 package dev.thouthsky.app.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -153,5 +155,62 @@ class LinksTest {
         assertEquals(link, linkAt(text, 8))
         assertEquals(link, linkAt(text, 16))
         assertNull(linkAt(text, 17))
+    }
+
+    @Test
+    fun retargetChangesThePlainLink() {
+        assertEquals(Retargeted("Veja [[Novo]].", true), retargetLinks("Veja [[Velho]].", "Velho", "Novo"))
+    }
+
+    @Test
+    fun retargetKeepsTheAlias() {
+        assertEquals("[[Novo|meu texto]]", retargetLinks("[[Velho|meu texto]]", "Velho", "Novo").text)
+    }
+
+    @Test
+    fun retargetIgnoresCase() {
+        assertEquals("[[Novo]]", retargetLinks("[[velho]]", "Velho", "Novo").text)
+    }
+
+    @Test
+    fun retargetUsesTheSanitizedTarget() {
+        assertEquals("[[Novo]]", retargetLinks("[[A: b]]", "A- b", "Novo").text)
+    }
+
+    @Test
+    fun otherLinksStay() {
+        val text = "[[Outro]] [[Velho 2]] [[Velh]]"
+        assertEquals(Retargeted(text, false), retargetLinks(text, "Velho", "Novo"))
+    }
+
+    @Test
+    fun linkInsideCodeDoesNotChange() {
+        val text = "`[[Velho]]`\n```\n[[Velho]]\n```"
+        assertEquals(Retargeted(text, false), retargetLinks(text, "Velho", "Novo"))
+    }
+
+    @Test
+    fun textWithoutLinksIsUnchanged() {
+        val text = "Só texto [ e ] aqui"
+        val result = retargetLinks(text, "Velho", "Novo")
+        assertFalse(result.changed)
+        assertSame(text, result.text)
+    }
+
+    @Test
+    fun manyLinksInTheSameText() {
+        val text = "# T\n[[Velho]] e [[Outro]]\n- [[VELHO|v]] fim [[Velho]]"
+        assertEquals(
+            "# T\n[[Novo]] e [[Outro]]\n- [[Novo|v]] fim [[Novo]]",
+            retargetLinks(text, "Velho", "Novo").text,
+        )
+    }
+
+    @Test
+    fun newNameWithRepeatSuffixLeavesTheOtherNoteAlone() {
+        assertEquals(
+            "[[Plano 2]] e [[Plano]]",
+            retargetLinks("[[Velho]] e [[Plano]]", "Velho", "Plano 2").text,
+        )
     }
 }
