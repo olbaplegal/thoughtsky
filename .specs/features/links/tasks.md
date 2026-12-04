@@ -202,12 +202,12 @@ T20 → T21 → T22
 **Requirement**: LINK-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: A com `[[B]]`, renomear B para C → A tem `[[C]]` e continua na mesma posição da lista (modifiedAt igual); alias mantido; nota bloqueada, arquivada e na lixeira reescritas; sem nenhum link a mudar nenhuma outra nota é gravada (modifiedAt e conteúdo iguais); falha ao gravar A (arquivo somente leitura) não impede a renomeação nem a atualização de D; link para outra nota `Plano` não muda quando B vira `Plano 2`; salvar sem renomear não reescreve ninguém
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: A com `[[B]]`, renomear B para C → A tem `[[C]]` e continua na mesma posição da lista (modifiedAt igual); alias mantido; nota bloqueada, arquivada e na lixeira reescritas; sem nenhum link a mudar nenhuma outra nota é gravada (modifiedAt e conteúdo iguais); falha ao gravar A (arquivo somente leitura) não impede a renomeação nem a atualização de D; link para outra nota `Plano` não muda quando B vira `Plano 2`; salvar sem renomear não reescreve ninguém
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: unit
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(dados): renomear nota atualiza os links das outras`
 
 ---
