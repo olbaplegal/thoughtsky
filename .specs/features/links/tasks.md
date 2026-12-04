@@ -428,12 +428,12 @@ T20 → T21 → T22
 **Requirement**: LINK-04
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes: com 2 notas citando aparecem os 2 títulos na ordem dada; tocar chama `onOpenNote` com o arquivo certo; sem citações não há o rótulo "Citada por"; título de nota bloqueada aparece (só o título); as linhas antigas da folha não mudam
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes: com 2 notas citando aparecem os 2 títulos na ordem dada; tocar chama `onOpenNote` com o arquivo certo; sem citações não há o rótulo "Citada por"; título de nota bloqueada aparece (só o título); as linhas antigas da folha não mudam
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): seção Citada por na folha de informações`
 
 ---

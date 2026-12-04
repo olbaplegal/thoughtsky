@@ -1,6 +1,10 @@
 package dev.thouthsky.app.ui.editor
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import dev.thouthsky.app.domain.Note
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +34,10 @@ import java.time.ZoneId
 
 const val INFO_ROW_TAG = "info:row"
 const val INFO_SHEET_TAG = "info:sheet"
+const val CITED_BY_TAG = "info:cited_by"
+
+/** Label of the section listing the notes that link to this one (LINK-04). */
+const val CITED_BY_LABEL = "Citada por"
 
 /** Shown for the dates and the file of a note that has no file yet. */
 const val NO_VALUE = "—"
@@ -40,7 +48,9 @@ const val NO_TAGS = "Nenhuma"
 /**
  * Bottom sheet of the (i) button: words, characters, paragraphs and reading time of [text] (recomputed
  * whenever it changes), the creation and modification dates, the `.md` file and the tags.
- * [fileName], [createdAt] and [modifiedAt] are null while the note has no file.
+ * [fileName], [createdAt] and [modifiedAt] are null while the note has no file. [citedBy] are the notes
+ * that link to this one, shown by title under "Citada por" (no section when empty); tapping a title
+ * calls [onOpenNote] with its file (LINK-04).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +61,8 @@ fun NoteInfoSheet(
     modifiedAt: Long?,
     onDismiss: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
+    citedBy: List<Note> = emptyList(),
+    onOpenNote: (fileName: String) -> Unit = {},
 ) {
     val colors = ThouthskyTheme.colors
     val stats = noteStats(text)
@@ -68,6 +80,10 @@ fun NoteInfoSheet(
             InfoRow("Arquivo", fileName ?: NO_VALUE)
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.divider)
             InfoRow("Tags") { TagChips(tags) }
+            if (citedBy.isNotEmpty()) {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.divider)
+                CitedBy(citedBy, onOpenNote)
+            }
         }
     }
 }
@@ -86,6 +102,28 @@ private fun InfoRow(label: String, value: @Composable () -> Unit) {
     ) {
         Text(label, fontSize = 15.sp, color = ThouthskyTheme.colors.secondary)
         value()
+    }
+}
+
+/** "Citada por" and the titles of [notes] (only the title, also for a locked note), each one opening its note. */
+@Composable
+private fun CitedBy(notes: List<Note>, onOpenNote: (fileName: String) -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(CITED_BY_TAG), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(CITED_BY_LABEL, fontSize = 15.sp, color = colors.secondary, modifier = Modifier.padding(top = 4.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            notes.forEach { note ->
+                Text(
+                    note.title,
+                    fontSize = 15.sp,
+                    color = colors.link,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button) { onOpenNote(note.fileName) }
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                )
+            }
+        }
     }
 }
 
