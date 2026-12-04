@@ -353,12 +353,12 @@ T20 → T21 → T22
 **Requirement**: LINK-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [ ] Testes (como os de `taskLineAt`): toque sobre o texto exibido devolve o link; toque na margem ou numa palavra fora do link devolve null; link com alias usa só o texto exibido; mapeamento de anexos aberto (offsets deslocados) ainda acha o link certo
-- [ ] Gate check passes: quick (`--tests` com as classes da tarefa)
+- [x] Testes (como os de `taskLineAt`): toque sobre o texto exibido devolve o link; toque na margem ou numa palavra fora do link devolve null; link com alias usa só o texto exibido; mapeamento de anexos aberto (offsets deslocados) ainda acha o link certo
+- [x] Gate check passes: quick (`--tests` com as classes da tarefa)
 
 **Tests**: ui
 **Gate**: quick
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(editor): achar o link sob o toque`
 
 ---
