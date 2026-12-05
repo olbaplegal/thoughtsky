@@ -17,7 +17,7 @@ Pedido do usuário (2026-12-05): uma tela "Perfil", inspirada no "Sobre" do Obsi
 
 1. (PERF-01) The tela "Configurações" SHALL mostrar "Perfil" no topo, num grupo só dele, acima de Geral; tocar abre a tela "Perfil" com Voltar e Fechar.
 2. (PERF-01) The Perfil SHALL mostrar "Versão X (N)", com o `versionName` e o `versionCode` instalados.
-3. (PERF-02) The Perfil SHALL mostrar "Idioma", "Alterar o idioma de exibição." e as opções "Português do Brasil" e "English" (cada nome no próprio idioma), com a em uso marcada; tocar na outra troca o idioma do app na hora.
+3. (PERF-02) The Perfil SHALL mostrar "Idioma", "Alterar o idioma de exibição." e um botão com o idioma em uso e ⇕; tocar abre a lista dos idiomas ("Português do Brasil", "English", cada nome no próprio idioma), com a em uso marcada; tocar em outro troca o idioma do app na hora; fora da lista fecha sem mudar.
 4. (PERF-02) Every texto do app SHALL existir em português e em inglês, com os mesmos valores (`%s`, `%d`).
 5. (PERF-03) The Perfil SHALL mostrar "Obter ajuda", "Obter ajuda ao usar o Thoughtsky." e o botão "Abrir", que abre a página de nova issue no navegador.
 6. (PERF-04) "Compartilhar dados do aplicativo" (ADV-01 AC 2) SHALL ficar no Perfil, não mais em Avançado; a busca nas configurações acha "Idioma", "Obter ajuda" e ele em "Perfil".

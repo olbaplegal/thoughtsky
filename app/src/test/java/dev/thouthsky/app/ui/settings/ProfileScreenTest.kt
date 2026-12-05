@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import androidx.compose.ui.test.assertIsSelected
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertTextEquals
@@ -50,10 +51,13 @@ class ProfileScreenTest {
         rule.onNodeWithTag(PROFILE_VERSION_TAG).assertTextEquals("Versão $name ($code)")
     }
 
-    // PERF-02 AC 2: tocar em English muda o idioma; o idioma em uso não muda nada
+    // PERF-02 AC 3: o botão "Idioma" abre a lista; o idioma em uso não muda nada, English muda
     @Test
     fun choosingALanguageChangesIt() {
-        rule.onNodeWithTag(languageOptionTag(AppLanguage.PT_BR)).performClick()
+        rule.onNodeWithTag(PROFILE_LANGUAGE_TAG).assertTextEquals("Português do Brasil").performClick()
+        rule.onNodeWithTag(languageOptionTag(AppLanguage.PT_BR)).assertIsSelected().performClick()
+        rule.onNodeWithTag(languageOptionTag(AppLanguage.EN)).assertDoesNotExist()
+        rule.onNodeWithTag(PROFILE_LANGUAGE_TAG).performClick()
         rule.onNodeWithTag(languageOptionTag(AppLanguage.EN)).performClick()
         rule.waitForIdle()
         assertEquals(listOf(AppLanguage.EN), app.languageChanger.changes)

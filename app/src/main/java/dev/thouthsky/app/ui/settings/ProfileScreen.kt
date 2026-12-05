@@ -5,8 +5,23 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 import androidx.compose.foundation.background
+import dev.thouthsky.app.ui.theme.ThouthskyIcons
+import androidx.compose.ui.window.Dialog
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,8 +49,9 @@ const val HELP_URL = "https://github.com/olbaplegal/thouthsky/issues/new"
 
 const val PROFILE_VERSION_TAG = "settings:profile:version"
 const val PROFILE_HELP_TAG = "settings:profile:help"
+const val PROFILE_LANGUAGE_TAG = "settings:profile:language"
 
-/** Test tag of the option of [language] in "Idioma". */
+/** Test tag of the option of [language] in the list that "Idioma" opens. */
 fun languageOptionTag(language: AppLanguage) = "settings:language:${language.name}"
 
 /** The app's version name and code, as installed. */
@@ -80,27 +96,24 @@ fun ProfileScreen(
             val language = stringResource(R.string.language)
             Column(Modifier.findable(language)) {
                 Heading(language, stringResource(R.string.language_description))
-                AppLanguage.entries.forEach { option ->
-                    Box(Modifier.testTag(languageOptionTag(option))) {
-                        ChoiceRow(option.label, option == current, { if (option != current) onLanguage(option) })
+                var choosing by remember { mutableStateOf(false) }
+                PillButton(Modifier.testTag(PROFILE_LANGUAGE_TAG), onClick = { choosing = true }) {
+                    Text(current.label, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text, modifier = Modifier.weight(1f))
+                    Icon(ThouthskyIcons.ChevronUpDown, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp))
+                }
+                if (choosing) {
+                    LanguageList(current, onDismiss = { choosing = false }) { option ->
+                        choosing = false
+                        if (option != current) onLanguage(option)
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
             GroupDivider()
             val help = stringResource(R.string.get_help)
             Column(Modifier.findable(help).padding(bottom = 16.dp)) {
                 Heading(help, stringResource(R.string.get_help_description))
-                Box(
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                        .height(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(colors.background)
-                        .clickable(role = Role.Button, onClick = onHelp)
-                        .testTag(PROFILE_HELP_TAG),
-                    contentAlignment = Alignment.Center,
-                ) {
+                PillButton(Modifier.testTag(PROFILE_HELP_TAG), onClick = onHelp, centered = true) {
                     Text(stringResource(R.string.open), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text)
                 }
             }
@@ -118,5 +131,53 @@ private fun Heading(title: String, description: String) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
         Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text)
         Text(description, fontSize = 13.sp, color = colors.secondary, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** Rounded full-width button of the Perfil, like the ones of the Obsidian "Sobre". */
+@Composable
+private fun PillButton(modifier: Modifier, onClick: () -> Unit, centered: Boolean = false, content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(ThouthskyTheme.colors.background)
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(modifier)
+            .padding(horizontal = 18.dp),
+        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** The list "Idioma" opens (PERF-02): every language, by its own name, with the one in use marked. */
+@Composable
+private fun LanguageList(current: AppLanguage, onDismiss: () -> Unit, onChoose: (AppLanguage) -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface).padding(vertical = 8.dp)) {
+            AppLanguage.entries.forEachIndexed { index, option ->
+                if (index > 0) GroupDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .selectable(selected = option == current, role = Role.RadioButton, onClick = { onChoose(option) })
+                        .testTag(languageOptionTag(option))
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(option.label, fontSize = 17.sp, color = colors.text, modifier = Modifier.weight(1f))
+                    RadioButton(
+                        selected = option == current,
+                        onClick = null,
+                        colors = RadioButtonDefaults.colors(selectedColor = colors.accent, unselectedColor = colors.secondary),
+                    )
+                }
+            }
+        }
     }
 }

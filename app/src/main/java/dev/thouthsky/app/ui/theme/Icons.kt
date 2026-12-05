@@ -24,6 +24,7 @@ object ThouthskyIcons {
     val Trash = lineIcon(1.8f, "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3")
     val ChevronDown = lineIcon(2f, "M6 9l6 6 6-6")
     val ChevronRight = lineIcon(2f, "M9 6l6 6-6 6")
+    val ChevronUpDown = lineIcon(2f, "M8 9.5l4-4 4 4M8 14.5l4 4 4-4")
     val Back = lineIcon(2f, "M15 6l-6 6 6 6")
     val Bullets = lineIcon(1.8f, "M9 6h11M9 12h11M9 18h11", circle(4.5f, 6f, 0.6f), circle(4.5f, 12f, 0.6f), circle(4.5f, 18f, 0.6f))
     val Square = lineIcon(1.7f, "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z")
