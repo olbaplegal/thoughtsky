@@ -53,7 +53,7 @@ val ExportFormat.label: String
 val MenuLabelColorKey = SemanticsPropertyKey<Color>("MenuLabelColor")
 
 /**
- * ⋮ menu of the editor: Compartilhar, Copiar como, Exportar; a divider; Fixar no topo/Desafixar,
+ * ⋮ menu of the editor: Compartilhar, Copiar como, Exportar, Salvar como modelo (MOD-01); a divider; Fixar no topo/Desafixar,
  * Arquivar/Desarquivar, Bloquear/Desbloquear; a divider; Mover para lixeira (danger color).
  * "Copiar como" and "Exportar" swap the menu's content for their formats, under a "‹ Voltar" row.
  */
@@ -67,6 +67,7 @@ fun EditorMenu(
     onShare: () -> Unit,
     onCopy: (CopyFormat) -> Unit,
     onExport: (ExportFormat) -> Unit,
+    onSaveAsTemplate: () -> Unit,
     onTogglePin: () -> Unit,
     onToggleArchive: () -> Unit,
     onToggleLock: () -> Unit,
@@ -96,6 +97,7 @@ fun EditorMenu(
         EditorMenuItem(ThouthskyIcons.Share, stringResource(R.string.share)) { pick(onShare) }
         EditorMenuItem(ThouthskyIcons.Copy, stringResource(R.string.copy_as), submenu = true) { submenu = Submenu.COPY }
         EditorMenuItem(ThouthskyIcons.Export, stringResource(R.string.export), submenu = true) { submenu = Submenu.EXPORT }
+        EditorMenuItem(ThouthskyIcons.Document, stringResource(R.string.save_as_template)) { pick(onSaveAsTemplate) }
         MenuDivider()
         EditorMenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) stringResource(R.string.unpin) else stringResource(R.string.pin_to_top)) { pick(onTogglePin) }
         EditorMenuItem(ThouthskyIcons.Archive, if (archived) stringResource(R.string.unarchive) else stringResource(R.string.archive)) { pick(onToggleArchive) }

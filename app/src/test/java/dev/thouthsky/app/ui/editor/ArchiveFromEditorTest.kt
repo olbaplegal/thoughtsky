@@ -132,7 +132,7 @@ class ArchiveFromEditorTest {
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
         rule.onNodeWithContentDescription("Mais opções").performClick()
         rule.waitForIdle()
-        assertEquals("Arquivar", menuLabels()[4])
+        assertEquals("Arquivar", menuLabels()[5])
         assertEquals(0, app.count("Nota arquivada"))
     }
 }

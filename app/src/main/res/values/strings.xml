@@ -256,4 +256,12 @@
     <string name="fold_headings">Recolher seções</string>
     <string name="unfold_heading">Expandir %s</string>
     <string name="fold_heading">Recolher %s</string>
+    <string name="templates_title">Novo a partir de modelo</string>
+    <string name="templates_empty">Nenhum modelo ainda. Em uma nota, toque em ⋮ › Salvar como modelo.</string>
+    <string name="delete_template">Apagar o modelo %s</string>
+    <string name="delete_template_question">Apagar o modelo \"%s\"?</string>
+    <string name="save_as_template">Salvar como modelo</string>
+    <string name="template_saved">Modelo \"%s\" salvo</string>
+    <string name="template_save_failed">Não foi possível salvar o modelo</string>
+    <string name="choose_template">Escolher modelo</string>
 </resources>

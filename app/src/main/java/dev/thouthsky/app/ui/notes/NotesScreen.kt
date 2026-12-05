@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.notes
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Surface
+import dev.thouthsky.app.domain.NoteTemplate
 import dev.thouthsky.app.R
 import dev.thouthsky.app.ui.text
 import dev.thouthsky.app.platform.Texts
@@ -148,6 +151,10 @@ fun NotesScreen(
     onOpenSearch: () -> Unit,
     onOpenNote: (fileName: String) -> Unit,
     onNewNote: () -> Unit,
+    /** The templates of "Novo a partir de modelo" (holding ✎, MOD-02), a new note from one, and deleting one (MOD-03). */
+    onListTemplates: suspend () -> List<NoteTemplate> = { emptyList() },
+    onNewNoteFromTemplate: (NoteTemplate) -> Unit = {},
+    onDeleteTemplate: suspend (NoteTemplate) -> Unit = {},
     onUndoTrash: () -> Unit,
     onMessageShown: () -> Unit,
     authenticator: Authenticator,
@@ -204,6 +211,28 @@ fun NotesScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    // "Novo a partir de modelo" (MOD-02): open, and its templates (null while they load).
+    var templatesOpen by remember { mutableStateOf(false) }
+    var templates by remember { mutableStateOf<List<NoteTemplate>?>(null) }
+    LaunchedEffect(templatesOpen) {
+        templates = if (templatesOpen) onListTemplates() else null
+    }
+    if (templatesOpen) {
+        TemplatePicker(
+            templates = templates,
+            onChoose = { template ->
+                templatesOpen = false
+                onNewNoteFromTemplate(template)
+            },
+            onDelete = { template ->
+                scope.launch {
+                    onDeleteTemplate(template)
+                    templates = onListTemplates()
+                }
+            },
+            onDismiss = { templatesOpen = false },
+        )
+    }
     /** Shows [message] with "Desfazer" for [UNDO_MILLIS]; tapping it calls [onUndo]. */
     fun offerUndo(message: String, onUndo: () -> Unit) {
         snackbarHostState.currentSnackbarData?.dismiss()
@@ -399,14 +428,26 @@ fun NotesScreen(
                 // VIS-04 AC 7: no new note from the trash (photo 3).
                 // VIS-03: a 56 dp circle in the accent color with the pencil.
                 // SEL-01 AC 3: no new note while selecting.
-                if (!inTrash && !selecting) FloatingActionButton(
-                    onClick = onNewNote,
+                // MOD-02: holding it opens "Novo a partir de modelo".
+                if (!inTrash && !selecting) Surface(
                     shape = CircleShape,
-                    containerColor = colors.accent,
+                    color = colors.accent,
                     contentColor = colors.onAccent,
-                    modifier = Modifier.size(56.dp).testTag(NEW_NOTE_BUTTON_TAG),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onLongClickLabel = texts.get(R.string.choose_template),
+                            onLongClick = { templatesOpen = true },
+                            onClick = onNewNote,
+                        )
+                        .testTag(NEW_NOTE_BUTTON_TAG),
                 ) {
-                    Icon(ThouthskyIcons.Pen, contentDescription = texts.get(R.string.new_note), modifier = Modifier.size(23.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(ThouthskyIcons.Pen, contentDescription = texts.get(R.string.new_note), modifier = Modifier.size(23.dp))
+                    }
                 }
             },
         ) { padding ->

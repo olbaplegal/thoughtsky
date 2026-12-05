@@ -119,7 +119,7 @@ class ShareCopyTest {
         assertEquals(listOf("‹ Voltar", "Markdown", "Texto puro"), menuLabels())
         tap("‹ Voltar")
         assertEquals(
-            listOf("Compartilhar", "Copiar como", "Exportar", "Fixar no topo", "Arquivar", "Bloquear", "Mover para lixeira"),
+            listOf("Compartilhar", "Copiar como", "Exportar", "Salvar como modelo", "Fixar no topo", "Arquivar", "Bloquear", "Mover para lixeira"),
             menuLabels(),
         )
         assertNull(clipboardText())

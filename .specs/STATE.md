@@ -69,9 +69,10 @@
 ## Handoff
 
 - **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5), `selecao-de-texto` (PR #6) `rolar-esconde-teclado` (PR #8, aprovada pelo usuário no celular em 2026-12-05) e `varias-notas-saida` (PR #9, compartilhar, copiar e exportar várias notas; testada pelo usuário no celular em 2026-12-05); ajuste do `titulo-destacado` (PR #11: altura de linha do título 1,0 e título alinhado ao ícone pelo meio das minúsculas, aprovado pelo usuário no celular em 2026-12-05).
-- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1307 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
+- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1315 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
 - **Em validação**: `configuracoes` CFG-03, busca nas configurações (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Em validação**: `recolher-secoes` (DOBRA-01): setinha nos títulos (2026-12-05, direto na `main`), ainda não instalado no celular (sem conexão).
+- **Em validação**: `modelos` (MOD-01..03): segurar o ✎ e "Salvar como modelo" (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
+- **Em validação**: `recolher-secoes` (DOBRA-01): setinha nos títulos (2026-12-05, direto na `main`), instalado no celular, aguardando o usuário testar.
 - **Em validação**: `pares-automaticos` (PAR-01) em Geral › Editor (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
 - **Em validação**: `ao-abrir` (INI-01): "Ao abrir o app" em Geral (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
 - **Em validação**: `perfil` (PERF-01..04): tela Perfil, app inteiro em português e inglês (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
@@ -90,12 +91,10 @@
   - `NoteLink` não tem `targetStart` (o modelo de dados do design também não).
 - **Tasks futuras (levantamento das configurações do Obsidian 1.15.1, escolhidas pelo usuário em 2026-12-05)**: cada uma vira uma task, direto na `main` (desde 2026-12-05), com o plano resumido antes de implementar. Ordem livre.
   1. ~~**Nota ao abrir o app**: configuração para, ao abrir o app, mostrar a lista (como hoje), abrir a última nota aberta ou criar uma nota nova. Esforço baixo.~~ Feita (`ao-abrir`, INI-01).
-  2. **Confirmar antes de excluir**: configuração para pedir confirmação ao apagar notas (ou mandar para a lixeira). Esforço baixo.
   3. ~~**Pares automáticos**: digitar `(`, `[` ou `"` fecha o par e deixa o cursor no meio. Esforço baixo.~~ Feita (`pares-automaticos`, PAR-01).
-  4. **Cor de destaque**: escolher a cor do cursor, da seleção e dos botões, por cima do tema. Esforço médio.
-  6. **Modelos**: criar uma nota a partir de um modelo (ex.: "Reunião", "Lista de compras"). Esforço médio.
+  6. ~~**Modelos**: criar uma nota a partir de um modelo (ex.: "Reunião", "Lista de compras"). Esforço médio.~~ Feita (`modelos`, MOD-01..03). Todas as tasks do levantamento estão feitas ou tiradas.
   7. ~~**Recolher seções**: esconder o conteúdo abaixo de um cabeçalho `#` e mostrar de novo. Esforço médio a alto.~~ Feita (`recolher-secoes`, DOBRA-01).
-  - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias, histórico de versões da nota e pinça mudando a fonte (tirada em 2026-12-05).
+  - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias, histórico de versões da nota, pinça mudando a fonte, confirmar antes de excluir e cor de destaque (tiradas em 2026-12-05).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main

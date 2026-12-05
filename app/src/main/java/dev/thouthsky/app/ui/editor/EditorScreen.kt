@@ -214,6 +214,8 @@ fun EditorScreen(
     onOpenLink: (fileName: String?, title: String) -> Unit = { _, _ -> },
     /** The heading lines folded in a note, and where a change of them is kept (DOBRA-01 AC 3). */
     foldsOf: (fileName: String) -> Set<String> = { emptySet() },
+    /** "Salvar como modelo" (MOD-01): saves the text as a template; its name, or null when it failed. */
+    onSaveAsTemplate: suspend (text: String) -> String? = { null },
     onFoldsChange: (fileName: String, folded: Set<String>) -> Unit = { _, _ -> },
 ) {
     val texts = rememberTexts()
@@ -620,6 +622,12 @@ fun EditorScreen(
                     onShare = { NoteOutput.share(context, value.text) },
                     onCopy = ::copy,
                     onExport = ::export,
+                    onSaveAsTemplate = {
+                        scope.launch {
+                            val name = onSaveAsTemplate(value.text)
+                            notify(if (name != null) texts.get(R.string.template_saved, name) else texts.get(R.string.template_save_failed))
+                        }
+                    },
                     onTogglePin = { withSavedNote { onTogglePin(it) } },
                     onToggleArchive = ::toggleArchive,
                     onToggleLock = ::toggleLock,

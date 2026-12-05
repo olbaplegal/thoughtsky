@@ -1,5 +1,7 @@
 package dev.thouthsky.app
 
+import dev.thouthsky.app.domain.TEMPLATES_FOLDER
+import dev.thouthsky.app.data.TemplateStore
 import dev.thouthsky.app.data.FoldStore
 import dev.thouthsky.app.data.LastNoteStore
 import android.app.Application
@@ -86,6 +88,9 @@ class AppContainer(
 
     /** The folded headings of each note (DOBRA-01). */
     val folds = FoldStore(File(settingsFile.parentFile, "thouthsky_folds.json"))
+
+    /** The templates, in `Modelos/` inside the notes folder (MOD-01). */
+    val templates = TemplateStore(File(root, TEMPLATES_FOLDER))
 
     /** Locked notes unlocked right now; they lock again after the time chosen in Privacidade (read live). */
     val lockSession = LockSession(clock, relockAfter = { settingsStore.settings.value.relockAfter })

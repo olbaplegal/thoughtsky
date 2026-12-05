@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui
 
+import dev.thouthsky.app.domain.fillTemplate
 import kotlinx.coroutines.CoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.withContext
@@ -153,6 +154,12 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenSearch = { navController.navigate(Routes.SEARCH) },
                 onOpenNote = { navController.navigate(Routes.editor(it)) },
                 onNewNote = { navController.navigate(Routes.editor()) },
+                onListTemplates = { withContext(container.ioDispatcher) { container.templates.list() } },
+                onNewNoteFromTemplate = { template ->
+                    val text = fillTemplate(template, container.wallClock(), container.zone(), container.settingsStore.settings.value.isoDates)
+                    navController.navigate(Routes.editor(title = text))
+                },
+                onDeleteTemplate = { template -> withContext(container.ioDispatcher) { container.templates.delete(template.name) } },
                 onUndoTrash = notesViewModel::undoTrash,
                 onMessageShown = notesViewModel::messageShown,
                 authenticator = container.authenticator,
@@ -318,6 +325,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 io = container.ioDispatcher,
                 // A link opens on top of this note: Back comes back here (LINK-01 AC 5).
                 foldsOf = container.folds::read,
+                onSaveAsTemplate = { text -> withContext(container.ioDispatcher) { container.templates.save(text) } },
                 onFoldsChange = container.folds::write,
                 onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
             )

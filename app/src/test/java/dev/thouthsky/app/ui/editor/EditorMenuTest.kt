@@ -82,13 +82,13 @@ class EditorMenuTest {
     private fun listedTitles(): List<String> =
         rule.onNodeWithTag(NOTE_LIST_TAG).onChildren().fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].first().text }
 
-    // MENU-01 AC 1 + AC 6: os 7 itens nesta ordem, e o ⋮ não mostra mais "Em breve"
+    // MENU-01 AC 1 + AC 6 (+ MOD-01): os 8 itens nesta ordem, e o ⋮ não mostra mais "Em breve"
     @Test
-    fun menuShowsTheSevenItemsInOrder() {
+    fun menuShowsTheEightItemsInOrder() {
         openNote()
         openMenu()
         assertEquals(
-            listOf("Compartilhar", "Copiar como", "Exportar", "Fixar no topo", "Arquivar", "Bloquear", "Mover para lixeira"),
+            listOf("Compartilhar", "Copiar como", "Exportar", "Salvar como modelo", "Fixar no topo", "Arquivar", "Bloquear", "Mover para lixeira"),
             menuLabels(),
         )
         assertEquals(0, app.count("Em breve"))
@@ -100,7 +100,7 @@ class EditorMenuTest {
         openNote(meta = """{"version":1,"pinned":["Ideia.md"],"locked":["Ideia.md"],"archived":["Ideia.md"]}""", fromArchive = true)
         openMenu()
         assertEquals(
-            listOf("Compartilhar", "Copiar como", "Exportar", "Desafixar", "Desarquivar", "Desbloquear", "Mover para lixeira"),
+            listOf("Compartilhar", "Copiar como", "Exportar", "Salvar como modelo", "Desafixar", "Desarquivar", "Desbloquear", "Mover para lixeira"),
             menuLabels(),
         )
     }
@@ -117,7 +117,7 @@ class EditorMenuTest {
         assertTrue(bounds("Bloquear").bottom <= dividers[1].top && dividers[1].bottom <= bounds("Mover para lixeira").top)
 
         assertEquals(PapelColors.danger, itemNode("Mover para lixeira").config[MenuLabelColorKey])
-        listOf("Compartilhar", "Copiar como", "Exportar", "Fixar no topo", "Arquivar", "Bloquear").forEach {
+        listOf("Compartilhar", "Copiar como", "Exportar", "Salvar como modelo", "Fixar no topo", "Arquivar", "Bloquear").forEach {
             assertEquals(it, PapelColors.text, itemNode(it).config[MenuLabelColorKey])
         }
         assertTrue(PapelColors.danger != PapelColors.text)
