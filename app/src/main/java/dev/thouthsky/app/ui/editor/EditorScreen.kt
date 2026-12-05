@@ -9,6 +9,20 @@ import dev.thouthsky.app.editor.TitleIndentTransformation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import dev.thouthsky.app.domain.Note
+import dev.thouthsky.app.domain.backlinksOf
+import dev.thouthsky.app.ui.openWithUnlock
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import dev.thouthsky.app.domain.NoteLink
+import dev.thouthsky.app.domain.noteLinks
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import dev.thouthsky.app.domain.completeLink
+import dev.thouthsky.app.domain.mapCursor
+import dev.thouthsky.app.domain.resolveLink
+import dev.thouthsky.app.editor.brokenLinkRanges
 import dev.thouthsky.app.editor.dividersToDraw
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -127,6 +141,8 @@ const val COPIED_MESSAGE = "Copiado"
 const val EXPORTED_MESSAGE = "Exportado"
 const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
 const val NO_APP_TO_OPEN_MESSAGE = "Nenhum app para abrir este arquivo"
+/** Label of the accessibility action that opens a link, followed by the link's shown text. */
+const val OPEN_LINK_ACTION = "Abrir link"
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -173,6 +189,11 @@ fun EditorScreen(
     attachmentImages: AttachmentImages,
     /** Where the attachment files are copied. */
     io: CoroutineDispatcher = Dispatchers.IO,
+    /**
+     * Opens the note a link points at, on top of this one ([fileName]), or a new note titled [title]
+     * when the link finds none (LINK-01 AC 5, 6). The current note is saved first.
+     */
+    onOpenLink: (fileName: String?, title: String) -> Unit = { _, _ -> },
 ) {
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
@@ -196,7 +217,15 @@ fun EditorScreen(
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         val opened = viewModel.state.value
         val start = if (newNote) newNoteText(newNoteStart, now(), zone()) else null
-        mutableStateOf(if (start != null) TextFieldValue(start.text, TextRange(start.cursor)) else TextFieldValue(opened.text))
+        // A new note with a text of its own (the title of a broken link) starts with the cursor at its end.
+        val cursorAtEnd = opened.fileName == null
+        mutableStateOf(
+            when {
+                start != null -> TextFieldValue(start.text, TextRange(start.cursor))
+                cursorAtEnd -> TextFieldValue(opened.text, TextRange(opened.text.length))
+                else -> TextFieldValue(opened.text)
+            },
+        )
     }
     var focused by remember { mutableStateOf(false) }
     // When the last tap landed on an empty title line (text starting with '\n'): its uptime, else null.
@@ -245,6 +274,8 @@ fun EditorScreen(
         )
     }
 
+    val brokenLinks = remember(value.text, notes) { brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null } }
+
     fun notify(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
@@ -252,6 +283,33 @@ fun EditorScreen(
     /** Saves first (the title may rename the file), then runs [action] on the note's file; a blank note has none. */
     fun withSavedNote(action: suspend (fileName: String) -> Unit) {
         scope.launch { viewModel.flush()?.let { action(it) } }
+    }
+
+    /**
+     * Saves, then opens [fileName] on top of this note; a locked note asks for biometrics/PIN first,
+     * as from the list (LINK-01 AC 8).
+     */
+    fun openNote(fileName: String, title: String) {
+        scope.launch {
+            viewModel.flush()
+            openWithUnlock(fileName, isLocked(fileName), authenticator, lockSession, { notify(NO_CREDENTIAL_MESSAGE) }) {
+                onOpenLink(it, title)
+            }
+        }
+    }
+
+    /** Saves, then opens the note [link] points at; a link to this very note does nothing (LINK-01 AC 7). */
+    fun openLink(link: NoteLink) {
+        val target = resolveLink(link.target, notes)
+        if (target != null && target.fileName == state.fileName) return
+        if (target == null) {
+            scope.launch {
+                viewModel.flush()
+                onOpenLink(null, link.target)
+            }
+        } else {
+            openNote(target.fileName, link.target)
+        }
     }
 
     /** The same rules as the list: unlocking asks for biometrics/PIN; without a credential, explains how to set one. */
@@ -343,6 +401,21 @@ fun EditorScreen(
         viewModel.saveNow()
         lockSession.left()
         onBack()
+    }
+    // Text the file got from outside (links rewritten by a rename, LINK-03): shown with the cursor
+    // kept in place, and undo starts over so it cannot bring the old links back.
+    LaunchedEffect(state.external) {
+        val external = state.external ?: return@LaunchedEffect
+        if (external.text == value.text) return@LaunchedEffect
+        val old = value.text
+        val selection = TextRange(
+            mapCursor(old, external.text, value.selection.start),
+            mapCursor(old, external.text, value.selection.end),
+        )
+        value = TextFieldValue(external.text, selection)
+        history.clear()
+        canUndo = false
+        canRedo = false
     }
     BackHandler(onBack = ::leave)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNow() }
@@ -439,6 +512,14 @@ fun EditorScreen(
                         update(applySuggestion(value, suggestions, option), action = true)
                     }
                 }
+                // Links (LINK-02) do not depend on "Autocompletar tags".
+                val links = editorLinkSuggestions(value, notes, state.fileName)
+                if (links != null) {
+                    LinkSuggestionsBar(links.options) { name ->
+                        val edit = completeLink(value.text, links, name)
+                        update(TextFieldValue(edit.text, TextRange(edit.cursor)), action = true)
+                    }
+                }
                 EditorToolbar(
                     canUndo = canUndo,
                     canRedo = canRedo,
@@ -460,6 +541,12 @@ fun EditorScreen(
                 createdAt = createdAt,
                 modifiedAt = notes.find { it.fileName == name }?.modifiedAt,
                 onDismiss = { infoOpen = false },
+                // The notes outside the trash that link to this one (LINK-04).
+                citedBy = name?.let { backlinksOf(Note(it, value.text, 0), notes) }.orEmpty(),
+                onOpenNote = { file ->
+                    infoOpen = false
+                    openNote(file, notes.find { it.fileName == file }?.title.orEmpty())
+                },
             )
         }
         Column(
@@ -505,6 +592,13 @@ fun EditorScreen(
                                     val y = (textLayout.getLineTop(line) + textLayout.getLineBottom(line)) / 2
                                     drawLine(colors.syntax, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
                                 }
+                                // A link whose target finds no note is underlined with dashes (LINK-01 AC 4).
+                                val dashes = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))
+                                brokenLinks.forEach { range ->
+                                    linkUnderlines(textLayout, range, mapping).forEach { (from, to) ->
+                                        drawLine(colors.link, from, to, strokeWidth = 1.dp.toPx(), pathEffect = dashes)
+                                    }
+                                }
                             }
                             .onFocusChanged {
                                 focused = it.isFocused
@@ -515,7 +609,19 @@ fun EditorScreen(
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                     emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
-                                    val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop) ?: return@awaitEachGesture
+                                    val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop)
+                                    if (line == null) {
+                                        // A quick tap on a link opens it without moving the cursor; a long
+                                        // press or a drag is left to the field (select, scroll).
+                                        val link = linkUnderTap(down.position, value.text, layout, layoutAttachments.mapping) ?: return@awaitEachGesture
+                                        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                            waitForUpOrCancellation(PointerEventPass.Initial)
+                                        } ?: return@awaitEachGesture
+                                        if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                                        up.consume()
+                                        openLink(link)
+                                        return@awaitEachGesture
+                                    }
                                     down.consume()
                                     val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
                                     up.consume()
@@ -527,7 +633,15 @@ fun EditorScreen(
                             }
                             // Accessibility and tests read the note's real text, not the drawn one
                             // (the title's line break is drawn as a zero-width character).
-                            .semantics { editableText = AnnotatedString(value.text) }
+                            .semantics {
+                                editableText = AnnotatedString(value.text)
+                                shownBrokenLinks = brokenLinks
+                                // Each link can be opened without aiming at it (TalkBack's actions menu).
+                                customActions = noteLinks(value.text).map { link ->
+                                    val shownText = value.text.substring(link.shownStart, link.shownEnd)
+                                    CustomAccessibilityAction("$OPEN_LINK_ACTION $shownText") { openLink(link); true }
+                                }
+                            }
                             .testTag(EDITOR_FIELD_TAG),
                     )
                 }
@@ -584,10 +698,28 @@ private fun taskLineAt(position: Offset, text: String, layout: TextLayoutResult?
     return if (hit) text.substring(0, start).count { it == '\n' } else null
 }
 
-private fun ThouthskyColors.toEditorColors() = EditorColors(
+internal fun ThouthskyColors.toEditorColors() = EditorColors(
     text = text,
     secondary = secondary,
     syntax = syntax,
     accent = accent,
     tagBackground = accent.copy(alpha = if (this == NoiteColors) 0.12f else 0.08f),
+    link = link,
 )
+
+/** Shown parts of the links whose target finds no note, for tests and accessibility tools. */
+val BrokenLinkRanges = SemanticsPropertyKey<List<IntRange>>("BrokenLinkRanges")
+private var SemanticsPropertyReceiver.shownBrokenLinks by BrokenLinkRanges
+
+/**
+ * Segments (start, end) under the characters of [range] of the note's text, one per visual line,
+ * just below the baseline. [mapping] goes from the note's offsets to the ones of [layout].
+ */
+private fun linkUnderlines(layout: TextLayoutResult, range: IntRange, mapping: OffsetMapping): List<Pair<Offset, Offset>> {
+    val shown = layout.layoutInput.text.length
+    val boxes = range.map(mapping::originalToTransformed).filter { it < shown }.map { it to layout.getBoundingBox(it) }
+    return boxes.groupBy { (offset, _) -> layout.getLineForOffset(offset) }.map { (line, inLine) ->
+        val y = layout.getLineBaseline(line) + 2f
+        Offset(inLine.minOf { it.second.left }, y) to Offset(inLine.maxOf { it.second.right }, y)
+    }
+}

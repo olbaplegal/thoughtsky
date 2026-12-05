@@ -12,5 +12,8 @@ data class Note(
 ) {
     val title: String by lazy { titleOf(text) }
     val tags: List<String> by lazy { tagsOf(text) }
-    val preview: String by lazy { previewOf(text) }
+    private val previewText: PreviewText by lazy { previewParts(text) }
+    val preview: String get() = previewText.text
+    /** Positions in [preview] of the links' shown text, painted in the link color (LINK-05). */
+    val previewLinks: List<IntRange> get() = previewText.links
 }

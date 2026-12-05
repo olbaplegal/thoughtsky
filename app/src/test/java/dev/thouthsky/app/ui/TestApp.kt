@@ -30,6 +30,11 @@ import dev.thouthsky.app.platform.StoragePermission
 import dev.thouthsky.app.ui.attachments.FakeAttachmentImages
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.thouthsky.app.platform.ExportResult
+import dev.thouthsky.app.ui.editor.EditorScreen
+import dev.thouthsky.app.ui.editor.EditorViewModel
 import java.io.File
 
 private object GrantedPermission : StoragePermission {
@@ -114,6 +119,52 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
                 }
             }
             if (keyboard == null) content() else CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard, content)
+        }
+        rule.waitForIdle()
+    }
+
+    /**
+     * Shows only the editor of [fileName] (no navigation), with [onOpenLink] as the link callback,
+     * to test the editor's own side of a feature wired later in the nav host.
+     */
+    fun launchEditor(fileName: String?, onOpenLink: (fileName: String?, title: String) -> Unit) {
+        container = AppContainer(
+            root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
+            settingsFile = settingsFile,
+            clock = { clock },
+            creationTimeOf = creationTimeOf,
+        )
+        container.authenticator = authenticator
+        container.attachmentPicker = attachmentPicker
+        container.fileOpener = fileOpener
+        container.attachmentImages = attachmentImages
+        runBlocking { container.repository.refresh() }
+        rule.setContent {
+            ProvideSettings(container.settingsStore) {
+                ThouthskyTheme(LocalSettings.current.theme) {
+                    val vm: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName) }
+                    EditorScreen(
+                        vm,
+                        focusOnOpen = false,
+                        onBack = {},
+                        lockSession = container.lockSession,
+                        authenticator = container.authenticator,
+                        isLocked = { container.repository.meta.value.isLocked(it) },
+                        onTogglePin = {},
+                        onToggleLock = {},
+                        onTrash = {},
+                        onArchive = {},
+                        onUnarchive = {},
+                        onExport = { _, _ -> ExportResult.CANCELLED },
+                        attachments = container.attachments,
+                        attachmentPicker = container.attachmentPicker,
+                        fileOpener = container.fileOpener,
+                        attachmentImages = container.attachmentImages,
+                        io = container.ioDispatcher,
+                        onOpenLink = onOpenLink,
+                    )
+                }
+            }
         }
         rule.waitForIdle()
     }

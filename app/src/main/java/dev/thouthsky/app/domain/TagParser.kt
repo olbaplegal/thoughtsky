@@ -20,7 +20,7 @@ fun tagRanges(text: String): List<IntRange> =
     TAG.findAll(maskCode(text)).map { it.range }.toList()
 
 /** Replaces code spans with spaces so offsets stay the same and tags inside are ignored. */
-private fun maskCode(text: String): String {
+internal fun maskCode(text: String): String {
     fun blank(m: MatchResult) = " ".repeat(m.value.length)
     return text.replace(FENCED_CODE, ::blank).replace(INLINE_CODE, ::blank)
 }

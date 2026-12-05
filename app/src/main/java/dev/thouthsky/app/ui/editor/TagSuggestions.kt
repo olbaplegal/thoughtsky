@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.TextFieldValue
@@ -51,7 +52,12 @@ fun editorTagSuggestions(value: TextFieldValue, notes: List<Note>, fileName: Str
 
 /** Row of tag suggestions shown above the editor bar; tapping one calls [onPick]. */
 @Composable
-fun TagSuggestionsBar(options: List<String>, onPick: (option: String) -> Unit) {
+fun TagSuggestionsBar(options: List<String>, onPick: (option: String) -> Unit) =
+    SuggestionChipsBar(options, TAG_SUGGESTIONS_TAG, ThouthskyTheme.colors.accent, onPick)
+
+/** Row of chips with [options] in [color], tagged [testTag], above the editor bar; tapping one calls [onPick]. */
+@Composable
+internal fun SuggestionChipsBar(options: List<String>, testTag: String, color: Color, onPick: (option: String) -> Unit) {
     val colors = ThouthskyTheme.colors
     Row(
         Modifier
@@ -62,7 +68,7 @@ fun TagSuggestionsBar(options: List<String>, onPick: (option: String) -> Unit) {
             .border(1.dp, colors.divider, RoundedCornerShape(22.dp))
             .padding(horizontal = 6.dp)
             .horizontalScroll(rememberScrollState())
-            .testTag(TAG_SUGGESTIONS_TAG),
+            .testTag(testTag),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -70,7 +76,7 @@ fun TagSuggestionsBar(options: List<String>, onPick: (option: String) -> Unit) {
             Text(
                 option,
                 fontSize = 14.sp,
-                color = colors.accent,
+                color = color,
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
                     .clickable(role = Role.Button) { onPick(option) }

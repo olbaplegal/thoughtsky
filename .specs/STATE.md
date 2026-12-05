@@ -68,9 +68,16 @@
 
 ## Handoff
 
-- **Feature**: `links` (links entre notas `[[…]]`): spec, design (AD-008) e tasks aprovados em 2026-11-23; nenhuma tarefa implementada.
-- **Phase / Task**: Execute, ainda não iniciado (0 de 22 tarefas). Linha de base: 1075 testes passando.
-- **Next step**: oferecer 3 lotes de subagentes (lote 1: fases 1 e 2, T1–T9, `opus`; lote 2: fase 3, T10–T19, `opus`; lote 3: fase 4, T20–T22, `sonnet`) e, aceitos, começar pelo lote 1. Depois do último lote, o Verifier roda sozinho em `opus`. O usuário aprovou os lotes e os modelos; falta só o aceite de começar.
+- **Feature**: `links` (links entre notas `[[…]]`): Execute concluído na branch `feat/links` (22 de 22 tarefas), PR aberto para a `main`.
+- **Phase / Task**: Validate, ainda não iniciado. Build gate passou: 1216 testes (linha de base 1075), lint com 0 erros, `assembleDebug` ok.
+- **Next step**: validação da feature e UAT no celular. O layout de texto do Robolectric não tem largura real de glifos, então estes pontos só se confirmam no aparelho: tocar no texto de um link abre a nota sem mover o cursor; tocar ao lado do link e o toque longo põem o cursor/selecionam como no texto comum; o sublinhado tracejado do link quebrado fica sob o texto certo (inclusive com quebra de linha e anexos acima); Voltar de uma nota aberta por link volta à de origem.
+- **Desvios do design** (registrar na validação):
+  - A busca comparava o texto cru do `.md`, não o `plainBodyOf` como o design supunha; agora compara `withLinksShown(text)` (só os links trocados pelo texto exibido), o que cumpre LINK-05 AC 4 e 5 sem mudar o resto da busca.
+  - `highlight` não ganhou `linkExists`: a cor é a mesma para link achado e quebrado; o tracejado é desenhado no `drawBehind` do editor a partir de `brokenLinkRanges`, exposto em semântica (`BrokenLinkRanges`) para os testes.
+  - `linkUnderTap` não usa `slop` e recebe a geometria por `TapGeometry`, testada com uma grade monoespaçada.
+  - O campo do editor ganhou uma ação de acessibilidade "Abrir link <texto>" por link (TalkBack e testes de tela).
+  - Renomear para um nome com `[` ou `]` não reescreve links (evita `[[C [[x]]]]`).
+  - `NoteLink` não tem `targetStart` (o modelo de dados do design também não).
 - **Blockers**: none
 - **Uncommitted files**: none
-- **Branch**: main
+- **Branch**: feat/links

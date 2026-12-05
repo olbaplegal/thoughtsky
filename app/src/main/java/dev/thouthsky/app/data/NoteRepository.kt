@@ -6,6 +6,7 @@ import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.domain.baseFileName
 import dev.thouthsky.app.domain.isBlankNote
 import dev.thouthsky.app.domain.referencedAttachments
+import dev.thouthsky.app.domain.retargetLinks
 import dev.thouthsky.app.domain.titleOf
 import dev.thouthsky.app.domain.uniqueFileName
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
+
+private const val MD = ".md"
 
 /**
  * In-memory view of the notes folder. The files are the source of truth: every write goes
@@ -54,7 +58,8 @@ class NoteRepository(
      * Writes [text] to the file named after its title, renaming [currentFileName] when the title
      * changed. Returns the final file name, or null when [text] is blank ([isBlankNote]: then [currentFileName]
      * is deleted along with its pinned/locked record). Skips the write when name and content are
-     * unchanged.
+     * unchanged. A rename points the `[[…]]` links of every other note (folder and trash) at the new
+     * name ([retargetAll]), its own text included.
      * @throws java.io.IOException when the file cannot be written.
      */
     suspend fun save(currentFileName: String?, text: String): String? = locked {
@@ -69,15 +74,42 @@ class NoteRepository(
         val target = uniqueFileName(baseFileName(titleOf(text)), store.noteNames(), currentFileName)
         if (target == currentFileName && store.read(target) == text) return@locked target
 
-        if (currentFileName != null && target != currentFileName && store.read(currentFileName) != null) {
+        val renamed = currentFileName != null && target != currentFileName
+        val oldBase = currentFileName?.removeSuffix(MD).orEmpty()
+        val newBase = target.removeSuffix(MD)
+        // A name with brackets cannot be a link target: such a rename leaves the links alone.
+        val retarget = renamed && newBase.none { it == '[' || it == ']' }
+        val saved = if (retarget) retargetLinks(text, oldBase, newBase).text else text
+
+        if (renamed && store.read(currentFileName!!) != null) {
             store.rename(currentFileName, target)
         }
-        store.write(target, text)
-        if (currentFileName != null && target != currentFileName) {
-            updateMeta { it.renamed(currentFileName, target) }
+        store.write(target, saved)
+        if (renamed) {
+            updateMeta { it.renamed(currentFileName!!, target) }
+            if (retarget) retargetAll(oldBase, newBase, target)
         }
         reload()
         target
+    }
+
+    /**
+     * Rewrites the links to [oldBase] as links to [newBase] in every note of the folder (but [ownName])
+     * and of the trash, keeping each rewritten file's modification time. Only notes with such a link
+     * are written; a note that cannot be written keeps its old link (LINK-03 AC 5-8).
+     */
+    private fun retargetAll(oldBase: String, newBase: String, ownName: String) {
+        val folder = store.listNotes().filter { it.fileName != ownName }.map { it.fileName to it }
+        val trash = store.listTrash().map { TRASH_PREFIX + it.fileName to it }
+        for ((path, note) in folder + trash) {
+            val result = retargetLinks(note.text, oldBase, newBase)
+            if (!result.changed) continue
+            try {
+                store.writeKeepingTime(path, result.text, note.modifiedAt)
+            } catch (e: IOException) {
+                // Best effort: this note keeps the old link.
+            }
+        }
     }
 
     /**

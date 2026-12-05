@@ -689,4 +689,160 @@ class NoteRepositoryTest {
         repo.emptyTrash()
         assertEquals(listOf("solta.jpg"), attachmentNames())
     }
+
+    // LINK-03: renomear uma nota atualiza os links das outras
+
+    private fun put(path: String, text: String, time: Long): File =
+        File(root, path).apply { writeText(text); setLastModified(time) }
+
+    private fun timeOf(path: String) = File(root, path).lastModified()
+
+    @Test
+    fun renameRetargetsLinksAndKeepsTheirPlaceInTheList() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\nVeja [[B]] e [[B|o bê]]", 1_000_000L)
+        put("B.md", "B\ncorpo", 2_000_000L)
+        put("Z.md", "Z\nnada", 3_000_000L)
+        repo.refresh()
+
+        assertEquals("C.md", repo.save("B.md", "C\ncorpo"))
+
+        assertEquals("A\nVeja [[C]] e [[C|o bê]]", fileText("A.md"))
+        assertEquals(1_000_000L, timeOf("A.md"))
+        assertEquals("A\nVeja [[C]] e [[C|o bê]]", repo.notes.value.single { it.fileName == "A.md" }.text)
+        assertEquals(listOf("C.md", "Z.md", "A.md"), repo.notes.value.map { it.fileName })
+    }
+
+    @Test
+    fun renameRetargetsLockedArchivedAndTrashedNotes() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B", 5_000_000L)
+        put("Trancada.md", "Trancada\n[[B]]", 1_000_000L)
+        put("Arquivada.md", "Arquivada\n[[B]]", 2_000_000L)
+        put(".lixeira/Apagada.md", "Apagada\n[[b|x]]", 3_000_000L)
+        repo.refresh()
+        repo.setLocked("Trancada.md", true)
+        repo.setArchived("Arquivada.md", true)
+
+        repo.save("B.md", "Novo")
+
+        assertEquals("Trancada\n[[Novo]]", fileText("Trancada.md"))
+        assertEquals("Arquivada\n[[Novo]]", fileText("Arquivada.md"))
+        assertEquals("Apagada\n[[Novo|x]]", fileText(".lixeira/Apagada.md"))
+        assertEquals(1_000_000L, timeOf("Trancada.md"))
+        assertEquals(2_000_000L, timeOf("Arquivada.md"))
+        assertEquals(3_000_000L, timeOf(".lixeira/Apagada.md"))
+        assertEquals("Apagada\n[[Novo|x]]", repo.trash.value.single().text)
+        assertTrue(repo.meta.value.isLocked("Trancada.md"))
+    }
+
+    @Test
+    fun renameWithoutLinksWritesNoOtherNote() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[Outro]] e [[B 2]]", 1_000_000L)
+        put(".lixeira/L.md", "L\nsem links", 2_000_000L)
+        put("B.md", "B", 3_000_000L)
+        repo.refresh()
+
+        repo.save("B.md", "C")
+
+        assertEquals("A\n[[Outro]] e [[B 2]]", fileText("A.md"))
+        assertEquals(1_000_000L, timeOf("A.md"))
+        assertEquals("L\nsem links", fileText(".lixeira/L.md"))
+        assertEquals(2_000_000L, timeOf(".lixeira/L.md"))
+    }
+
+    @Test
+    fun failingToRewriteOneNoteDoesNotStopTheOthers() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[B]]", 1_000_000L)
+        put("D.md", "D\n[[B]]", 2_000_000L)
+        put("B.md", "B", 3_000_000L)
+        // A folder in the way of A's temporary file makes A's write fail.
+        File(root, "A.md.tmp/bloqueio").mkdirs()
+        repo.refresh()
+
+        assertEquals("C.md", repo.save("B.md", "C"))
+
+        assertEquals("C", fileText("C.md"))
+        assertTrue("B.md" !in mdNames())
+        assertEquals("A\n[[B]]", fileText("A.md"))
+        assertEquals("D\n[[C]]", fileText("D.md"))
+    }
+
+    @Test
+    fun repeatSuffixNameDoesNotTouchLinksToTheOtherNote() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("Plano.md", "Plano", 1_000_000L)
+        put("X.md", "X\n[[Plano]] e [[B]]", 2_000_000L)
+        put("B.md", "B", 3_000_000L)
+        repo.refresh()
+
+        assertEquals("Plano 2.md", repo.save("B.md", "Plano"))
+
+        assertEquals("X\n[[Plano]] e [[Plano 2]]", fileText("X.md"))
+    }
+
+    @Test
+    fun savingWithoutRenameRewritesNoOne() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[B]]", 1_000_000L)
+        put("B.md", "B\nvelho", 2_000_000L)
+        repo.refresh()
+
+        assertEquals("B.md", repo.save("B.md", "B\nnovo"))
+
+        assertEquals("A\n[[B]]", fileText("A.md"))
+        assertEquals(1_000_000L, timeOf("A.md"))
+    }
+
+    // LINK-03 AC 4: a nota renomeada que cita a si mesma
+    @Test
+    fun renameRetargetsTheNotesOwnLinks() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B\nveja [[B]]", 1_000_000L)
+        repo.refresh()
+
+        assertEquals("C.md", repo.save("B.md", "C\nveja [[B]] e [[B|eu]]"))
+
+        assertEquals("C\nveja [[C]] e [[C|eu]]", fileText("C.md"))
+        assertEquals("C\nveja [[C]] e [[C|eu]]", repo.notes.value.single().text)
+    }
+
+    @Test
+    fun renameWithoutSelfLinkWritesTheTextAsItIs() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("B.md", "B", 1_000_000L)
+        repo.refresh()
+
+        repo.save("B.md", "C\n[[Outro]] e [[B 2]]")
+
+        assertEquals("C\n[[Outro]] e [[B 2]]", fileText("C.md"))
+    }
+
+    @Test
+    fun newNoteRewritesNothing() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[Rascunho]]", 1_000_000L)
+        repo.refresh()
+
+        assertEquals("Rascunho.md", repo.save(null, "Rascunho\n[[Rascunho]] [[A]]"))
+
+        assertEquals("Rascunho\n[[Rascunho]] [[A]]", fileText("Rascunho.md"))
+        assertEquals("A\n[[Rascunho]]", fileText("A.md"))
+        assertEquals(1_000_000L, timeOf("A.md"))
+    }
+
+    @Test
+    fun nameWithBracketsLeavesTheLinksAlone() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        put("A.md", "A\n[[B]]", 1_000_000L)
+        put("B.md", "B\n[[B]]", 2_000_000L)
+        repo.refresh()
+
+        assertEquals("C [[x]].md", repo.save("B.md", "C [[x]]\n[[B]]"))
+
+        assertEquals("A\n[[B]]", fileText("A.md"))
+        assertEquals("C [[x]]\n[[B]]", fileText("C [[x]].md"))
+    }
 }

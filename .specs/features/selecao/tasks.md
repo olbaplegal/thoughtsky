@@ -1,13 +1,5 @@
 # Seleção de Várias Notas — Tasks
 
-## Execution Protocol (MANDATORY -- do not skip)
-
-Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, adequacy review, Verifier, discrimination sensor).
-
-**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
-
----
-
 **Design**: inline (sem design.md: estado de seleção no `NotesViewModel`, operações em lote no repositório, barra do topo alternada na `NotesScreen`; reusa `NoteOutput`, `authenticateToUnlock`, snackbar com Desfazer e o diálogo de confirmação da lixeira)
 **Status**: Done
 

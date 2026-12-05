@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 object Routes {
     const val PERMISSION = "permission"
     const val NOTES = "notes"
-    const val EDITOR = "editor?file={file}"
+    const val EDITOR = "editor?file={file}&title={title}"
     const val TRASH_NOTE = "trash/{file}"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
@@ -57,8 +57,17 @@ object Routes {
 
     fun trashNote(fileName: String) = "trash/${Uri.encode(fileName)}"
 
-    /** Editor of [fileName], or of a new note when null. */
-    fun editor(fileName: String? = null) = if (fileName == null) "editor" else "editor?file=${Uri.encode(fileName)}"
+    /**
+     * Editor of [fileName], or of a new note when null; a new note starts with [title] when given
+     * (a broken link, LINK-01 AC 6).
+     */
+    fun editor(fileName: String? = null, title: String? = null): String {
+        val query = listOfNotNull(
+            fileName?.let { "file=${Uri.encode(it)}" },
+            title?.let { "title=${Uri.encode(it)}" },
+        )
+        return if (query.isEmpty()) "editor" else "editor?" + query.joinToString("&")
+    }
 }
 
 /**
@@ -222,10 +231,16 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         }
         composable(
             Routes.EDITOR,
-            arguments = listOf(navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            arguments = listOf(
+                navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("title") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
         ) { entry ->
             val fileName = entry.arguments?.getString("file")
-            val editorViewModel: EditorViewModel = viewModel { EditorViewModel(container.repository, fileName, container.lockSession::renamed) }
+            val title = entry.arguments?.getString("title")
+            val editorViewModel: EditorViewModel = viewModel {
+                EditorViewModel(container.repository, fileName, container.lockSession::renamed, initialText = title)
+            }
             EditorScreen(
                 editorViewModel,
                 focusOnOpen = fileName == null,
@@ -252,6 +267,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 fileOpener = container.fileOpener,
                 attachmentImages = container.attachmentImages,
                 io = container.ioDispatcher,
+                // A link opens on top of this note: Back comes back here (LINK-01 AC 5).
+                onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
             )
         }
     }
