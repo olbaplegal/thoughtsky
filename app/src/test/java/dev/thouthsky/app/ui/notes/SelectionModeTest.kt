@@ -123,6 +123,10 @@ class SelectionModeTest {
         // Aligned left, right after the arrow: not centered in the space before the buttons.
         assertTrue(title.left - exit.right <= with(rule.density) { 16.dp.toPx() })
         assertTrue(title.right <= pin.left)
+        // Large, as WhatsApp's count: 22 sp.
+        val style = rule.onNodeWithTag(SELECTION_TITLE_TAG).fetchSemanticsNode()
+            .let { node -> mutableListOf<androidx.compose.ui.text.TextLayoutResult>().also { node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(it) }.single().layoutInput.style }
+        assertEquals(SELECTION_COUNT_SIZE, style.fontSize)
         assertTrue(pin.right <= trash.left)
         assertTrue(trash.right <= more.left)
         rule.onNodeWithContentDescription("Desafixar").assertDoesNotExist()

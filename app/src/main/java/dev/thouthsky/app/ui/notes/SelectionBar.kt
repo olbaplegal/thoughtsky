@@ -28,6 +28,9 @@ const val UNPIN_DESCRIPTION = "Desafixar"
 const val TRASH_DESCRIPTION = "Mover para lixeira"
 const val MORE_OPTIONS_DESCRIPTION = "Mais opções"
 
+/** Size of the count of selected notes in the selection bar. */
+val SELECTION_COUNT_SIZE = 22.sp
+
 /** Just the number of selected notes: "1", "2"... */
 fun selectedCountLabel(count: Int) = count.toString()
 
@@ -51,8 +54,9 @@ internal fun SelectionBar(count: Int, onExit: () -> Unit, actions: @Composable R
         Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 selectedCountLabel(count),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                // Large, as the count of a selection in WhatsApp.
+                fontSize = SELECTION_COUNT_SIZE,
+                fontWeight = FontWeight.Medium,
                 color = colors.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

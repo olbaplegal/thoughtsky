@@ -26,7 +26,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 | --------------------- | -------------- | --------- | ---------- |
 | Entrar no modo | Toque longo numa nota entra no modo de seleção com essa nota já selecionada | Pedido do usuário | y |
 | Barra do topo no modo | Esquerda: seta voltar ("Sair da seleção"); direita, da esquerda para a direita: Fixar, Lixeira, ⋮; a lupa e o ☰ somem | Pedido do usuário | y |
-| Título no modo | À esquerda, logo após a seta, só o número de notas marcadas ("1", "3") (ajuste de 2026-12-04; antes no centro) | Mostrar quantas estão marcadas | n |
+| Título no modo | À esquerda, logo após a seta, só o número de notas marcadas ("1", "3") (ajuste de 2026-12-04; antes no centro), em 22 sp, peso médio, como a contagem do WhatsApp (ajuste de 2026-12-05; antes 16 sp) | Mostrar quantas estão marcadas | n |
 | Marcar e desmarcar | No modo, tocar numa nota alterna a seleção (não abre); a nota selecionada fica com fundo na cor de seleção (sem ✓; ajuste de uso 2026-11-22) | Padrão de seleção do Android | n |
 | Toque longo no modo | Dentro do modo, segurar uma nota alterna a seleção dela, como um toque simples (não recomeça a seleção) | Escolha do implementador, aceita na validação | n |
 | Sair do modo | Seta voltar, botão voltar do Android, ou desmarcar a última nota; ao sair, nada fica selecionado | Padrão | n |
