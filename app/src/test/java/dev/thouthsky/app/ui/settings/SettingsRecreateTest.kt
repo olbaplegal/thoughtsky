@@ -156,15 +156,15 @@ class SettingsRecreateTest {
     @Test
     fun privacyChoiceSurvivesRecreation() {
         open(SettingsSection.PRIVACY)
-        rule.onNodeWithText("5 minutos").performScrollTo().performClick()
+        rule.onNodeWithTag(RELOCK_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(relockOptionTag(RelockAfter.FIVE_MINUTES)).performClick()
         val expected = Settings(relockAfter = RelockAfter.FIVE_MINUTES)
         assertStored(expected)
 
         recreate()
 
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Privacidade")
-        rule.onNodeWithText("5 minutos").performScrollTo().assertIsSelected()
-        rule.onNodeWithText("Imediatamente").performScrollTo().assertIsNotSelected()
+        rule.onNodeWithTag(RELOCK_TAG).performScrollTo().assertTextEquals("5 minutos")
         assertEquals(expected, stored)
     }
 

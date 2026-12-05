@@ -266,4 +266,5 @@
     <string name="choose_template">Escolher modelo</string>
     <string name="new_note_start_description">O que uma nota nova já traz escrito.</string>
     <string name="text_font_description">A fonte do texto das notas.</string>
+    <string name="relock_description">Quanto tempo uma nota desbloqueada fica aberta depois de você sair dela.</string>
 </resources>

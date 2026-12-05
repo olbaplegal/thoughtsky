@@ -265,4 +265,5 @@
     <string name="choose_template">Choose template</string>
     <string name="new_note_start_description">What a new note starts with.</string>
     <string name="text_font_description">The font of the notes\' text.</string>
+    <string name="relock_description">How long an unlocked note stays open after you leave it.</string>
 </resources>

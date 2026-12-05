@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.str
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertTextEquals
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -44,36 +47,29 @@ class PrivacyScreenTest {
         rule.waitForIdle()
     }
 
-    private fun option(label: String) = rule.onNodeWithText(label).performScrollTo()
+    private fun button() = rule.onNodeWithTag(RELOCK_TAG).performScrollTo()
 
-    // PRIV-01 AC 1: "Bloquear notas depois de" com as 4 opções nesta ordem
+    // PRIV-01 AC 1: o botão de "Bloquear notas depois de" mostra "Imediatamente" (padrão) e abre as 4 opções nesta ordem
     @Test
-    fun showsTheFourOptionsInOrder() {
+    fun buttonOpensTheFourOptionsInOrder() {
         rule.onNodeWithText("Bloquear notas depois de").assertIsDisplayed()
-        val tops = options.map { option(it).assertIsDisplayed().getBoundsInRoot().top }
+        button().assertTextEquals("Imediatamente").performClick()
+        assertEquals(options, RelockAfter.entries.map { it.label.str() })
+        val tops = RelockAfter.entries.map { rule.onNodeWithTag(relockOptionTag(it)).assertTextEquals(it.label.str()).getBoundsInRoot().top }
         assertEquals(tops.sorted(), tops)
-        assertEquals(4, tops.distinct().size)
+        rule.onNodeWithTag(relockOptionTag(RelockAfter.IMMEDIATELY)).assertIsSelected()
+        RelockAfter.entries.drop(1).forEach { rule.onNodeWithTag(relockOptionTag(it)).assertIsNotSelected() }
     }
 
-    // PRIV-01 AC 1: "Imediatamente" marcada por padrão
-    @Test
-    fun immediatelyIsMarkedByDefault() {
-        option("Imediatamente").assertIsSelected()
-        options.drop(1).forEach { option(it).assertIsNotSelected() }
-    }
-
-    // PRIV-01 AC 1: escolher cada opção grava no store e a marca
+    // PRIV-01 AC 1: escolher cada opção na lista grava no store e o botão passa a mostrá-la
     @Test
     fun choosingEachOptionSavesIt() {
-        val expected = listOf(RelockAfter.ONE_MINUTE, RelockAfter.FIVE_MINUTES, RelockAfter.FIFTEEN_MINUTES, RelockAfter.IMMEDIATELY)
-        val labels = listOf("1 minuto", "5 minutos", "15 minutos", "Imediatamente")
-        labels.zip(expected).forEach { (label, value) ->
-            option(label).performClick()
+        for (value in RelockAfter.entries.reversed()) {
+            button().performClick()
+            rule.onNodeWithTag(relockOptionTag(value)).performClick()
             rule.waitUntil(5_000) { stored == Settings(relockAfter = value) }
             assertEquals(Settings(relockAfter = value), stored)
-            rule.waitForIdle()
-            option(label).assertIsSelected()
-            options.filter { it != label }.forEach { option(it).assertIsNotSelected() }
+            button().assertTextEquals(value.label.str())
         }
     }
 }

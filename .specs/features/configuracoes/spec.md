@@ -175,7 +175,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 **Acceptance Criteria**:
 
-1. The tela Privacidade SHALL mostrar "Bloquear notas depois de" com "Imediatamente" (padrão), "1 minuto", "5 minutos" e "15 minutos".
+1. The tela Privacidade SHALL mostrar "Bloquear notas depois de" com "Imediatamente" (padrão), "1 minuto", "5 minutos" e "15 minutos". Desde 2026-12-05 (pedido do usuário) é um botão com a opção em uso e ⇕, que abre a lista, como "Idioma".
 2. WHILE "Imediatamente" está escolhido o app SHALL rebloquear como hoje: ao sair da nota ou quando o app vai para segundo plano.
 3. WHILE um tempo está escolhido, WHEN o usuário sai da nota ou o app vai para segundo plano THEN a nota SHALL continuar desbloqueada até esse tempo passar, e depois exigir a autenticação.
 4. IF o tempo passa com a nota aberta na tela THEN o app SHALL não fechar a nota; a regra vale ao sair e voltar.
