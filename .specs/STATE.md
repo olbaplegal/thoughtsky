@@ -83,6 +83,15 @@
   - O campo do editor ganhou uma ação de acessibilidade "Abrir link <texto>" por link (TalkBack e testes de tela).
   - Renomear para um nome com `[` ou `]` não reescreve links (evita `[[C [[x]]]]`).
   - `NoteLink` não tem `targetStart` (o modelo de dados do design também não).
+- **Tasks futuras (levantamento das configurações do Obsidian 1.15.1, escolhidas pelo usuário em 2026-12-05)**: cada uma vira uma task com branch e PR próprios, com planejamento antes de implementar. Ordem livre.
+  1. **Nota ao abrir o app**: configuração para, ao abrir o app, mostrar a lista (como hoje), abrir a última nota aberta ou criar uma nota nova. Esforço baixo.
+  2. **Confirmar antes de excluir**: configuração para pedir confirmação ao apagar notas (ou mandar para a lixeira). Esforço baixo.
+  3. **Pares automáticos**: digitar `(`, `[` ou `"` fecha o par e deixa o cursor no meio. Esforço baixo.
+  4. **Cor de destaque**: escolher a cor do cursor, da seleção e dos botões, por cima do tema. Esforço médio.
+  5. **Pinça muda a fonte**: o gesto de pinça no editor aumenta ou diminui o tamanho da fonte (dentro de `Settings.FONT_SIZES`). Esforço médio.
+  6. **Modelos**: criar uma nota a partir de um modelo (ex.: "Reunião", "Lista de compras"). Esforço médio.
+  7. **Recolher seções**: esconder o conteúdo abaixo de um cabeçalho `#` e mostrar de novo. Esforço médio a alto.
+  - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias e histórico de versões da nota.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
