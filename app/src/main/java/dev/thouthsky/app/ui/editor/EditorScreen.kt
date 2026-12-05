@@ -1,11 +1,15 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.TextUnit
@@ -336,12 +340,32 @@ fun EditorScreen(
 
     // The cursor (TIT-04): as tall as the font where it is, blinking while the editor has the focus.
     val cursorMeasurer = rememberTextMeasurer()
+    val fontResolver = LocalFontFamilyResolver.current
     val glyphs = remember(settings.font) { mutableMapOf<TextUnit, GlyphBox>() }
     fun glyph(size: TextUnit): GlyphBox = glyphs.getOrPut(size) {
-        val measured = cursorMeasurer.measure("Hg", TextStyle(fontFamily = settings.font.family(), fontSize = size))
-        GlyphBox(measured.firstBaseline, measured.size.height.toFloat())
+        val style = TextStyle(fontFamily = settings.font.family(), fontSize = size)
+        val measured = cursorMeasurer.measure("Hg", style)
+        // The ink of an "x" (from the baseline up to the x-height), measured by Android in the same typeface.
+        val ink = android.graphics.Rect()
+        android.graphics.Paint().apply {
+            typeface = fontResolver.resolve(settings.font.family()).value as? android.graphics.Typeface
+            textSize = with(density) { size.toPx() }
+        }.getTextBounds("x", 0, 1, ink)
+        val xMiddle = if (ink.isEmpty) measured.firstBaseline / 2 else -ink.exactCenterY()
+        GlyphBox(measured.firstBaseline, measured.size.height.toFloat(), xMiddle)
     }
     val cursorWidth = with(LocalDensity.current) { CURSOR_WIDTH.toPx() }
+    val titleGapPx = with(LocalDensity.current) { titleLook.gap.toPx() }
+    /**
+     * The title's line without the gap down to the body (the icon's tap area), and the height (px, in the
+     * field) of the middle of the title's lowercase letters, where the icon's middle goes (TIT-01 AC 4).
+     */
+    fun titleBoxes(textLayout: TextLayoutResult): Pair<Rect, Float> {
+        val line = Rect(0f, textLayout.getLineTop(0), 0f, textLayout.getLineBottom(0) - titleGapPx)
+        // The end of the title's first line; past the title's break the offset is already on the next line.
+        val end = textLayout.getLineEnd(0, visibleEnd = true).let { if (it > 0 && textLayout.getLineForOffset(it) != 0) it - 1 else it }
+        return line to textLayout.getLineBaseline(0) - glyph(fontSizeAt(textLayout, end)).xMiddle
+    }
     /**
      * The cursor's rect in the current layout, or null. Typing changes the text before the field lays it
      * out again: until then the layout is the old text's (an offset there can fall on the next line), so
@@ -647,6 +671,10 @@ fun EditorScreen(
         ) {
         // The field fills the screen at least: a tap below the text writes in the body (TIT-03).
         val minFieldHeight = maxHeight - EDITOR_VERTICAL_PADDING * 2
+        // A font taller than the title's line height (1.0) puts the title's text below the middle of its
+        // line. The note goes up by that much, so the title's text is centered on the icon where the icon
+        // always was: the icon stays put on the screen (TIT-01 AC 4). At most the top padding, never cut.
+        val titleShift = layout?.let { titleBoxes(it) }?.let { (line, middle) -> middle - line.center.y } ?: 0f
         Column(
             Modifier
                 .fillMaxSize()
@@ -671,7 +699,7 @@ fun EditorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = settings.margin.dp, vertical = EDITOR_VERTICAL_PADDING),
         ) {
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().offset { IntOffset(0, -titleShift.roundToInt()) }) {
             // "Mostrar números das linhas" (LIN-01): one number per line, left of the text.
             if (settings.lineNumbers) {
                 // The text the layout was made from: while typing, the new text comes before its layout.
@@ -807,7 +835,8 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    TitleIndicator(textLayout, settings.titleIcon.style(), gap = titleLook.gap, onClick = { panel = EditorPanel.BLOCKS })
+                    val (titleLine, titleMiddle) = titleBoxes(textLayout)
+                    TitleIndicator(titleLine, titleMiddle, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
                     TableOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,

@@ -67,7 +67,7 @@ class TitleLookTest {
 
     // TIT-01 AC 1 + AC 3: the title's line is the title's line height (with the gap); the body's lines keep theirs
     @Test
-    fun titleLineIsTallerByTheLargerSizeAndTheGap() {
+    fun titleLineHasTheTitleLineHeightWithTheGap() {
         open()
         val settings = Settings()
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
@@ -76,7 +76,6 @@ class TitleLookTest {
         val body = layout.getLineBottom(1) - layout.getLineTop(1)
         assertEquals(px(look.lineHeight.value), title, 1.5f)
         assertEquals(px(settings.fontSize * settings.lineHeight), body, 1.5f)
-        assertTrue(title - body >= px(look.gap.value) - 1f)
     }
 
     // TIT-01 AC 4: the icon covers the title's text, not the gap below it
@@ -86,8 +85,21 @@ class TitleLookTest {
         val settings = Settings()
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
         val layout = fieldLayout()
-        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().boundsInRoot
-        assertEquals(layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value), icon.height, 1.5f)
+        // Its whole size: once the note goes up to center the title on the icon, part of it can be above the screen's top.
+        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().size
+        assertEquals(layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value), icon.height.toFloat(), 1.5f)
+    }
+
+    // TIT-01 AC 4: o meio do ícone fica no meio das letras minúsculas do título: acima da linha de base,
+    // a menos de meia letra dela (a altura exata do "x" depende da fonte; conferida no celular)
+    @Test
+    fun titleIconIsOnTheMiddleOfTheLowercaseLetters() {
+        open()
+        val field = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().positionInRoot
+        val baseline = field.y + fieldLayout().getLineBaseline(0)
+        val icon = rule.onNodeWithTag(TITLE_ICON_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val size = px(TitleLook.of(Settings().fontSize, Settings().lineHeight).fontSize.value)
+        assertTrue("icon middle ${icon.center.y}, baseline $baseline, size $size", icon.center.y < baseline && icon.center.y > baseline - size * 0.5f)
     }
 
     // TIT-01 AC 5: only the look changes, never the file
@@ -181,7 +193,9 @@ class TitleLookTest {
         val rect = cursor()!!
         val settings = Settings()
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
-        assertTrue("cursor ${rect.height} shorter than the title's text", rect.height < layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value))
+        // Not the line's height, which includes the gap down to the body. (Robolectric's font is taller
+        // than its size, so how the cursor compares with the text part of the line is left to the device.)
+        assertTrue("cursor ${rect.height} as tall as the line", rect.height < layout.getLineBottom(0) - layout.getLineTop(0))
         assertTrue(rect.height > px(look.fontSize.value) * 0.9f)
         assertTrue(rect.top >= layout.getLineTop(0) && rect.bottom <= layout.getLineBaseline(0) + px(look.fontSize.value) * 0.5f)
     }

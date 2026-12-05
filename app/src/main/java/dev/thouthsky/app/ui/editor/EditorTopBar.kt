@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,10 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.ui.notes.CircleIconButton
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
@@ -102,28 +100,25 @@ private fun PillHalf(icon: ImageVector, description: String, onClick: () -> Unit
 }
 
 /**
- * Title icon, fixed left of the note's first line (the title), at the top of that line in
- * [layout], drawn in [style] (default: Barras finas). Tapping it calls [onClick] (opens the
- * blocks panel).
+ * Title icon, fixed left of the note's first line (the title). Its tap area is the line's text part,
+ * [line] (px, in the field: the line without the gap down to the body); the icon's middle is at
+ * [middle] (px, in the field), the middle of the title's lowercase letters (TIT-01 AC 4). Drawn in
+ * [style] (default: Barras finas). Tapping it calls [onClick] (opens the blocks panel).
  */
 @Composable
 fun TitleIndicator(
-    layout: TextLayoutResult,
+    line: Rect,
+    middle: Float,
     style: TitleIconStyle = TitleIconStyle.Default,
-    gap: TextUnit = 0.sp,
     onClick: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
     val density = LocalDensity.current
-    val top = with(density) { layout.getLineTop(0).toDp() }
-    // Centered on the title's text: the [gap] at the bottom of its line is the space down to the body.
-    // An empty note has the title's line height too, so the icon stays put on the first letter.
-    val height = with(density) { (layout.getLineBottom(0) - layout.getLineTop(0) - gap.toPx()).coerceAtLeast(0f).toDp() }
     Box(
         Modifier
-            .offset(y = top)
+            .offset(y = with(density) { line.top.toDp() })
             .width(INDICATOR_GUTTER)
-            .height(height)
+            .height(with(density) { line.height.toDp() })
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = "Título"
@@ -132,6 +127,14 @@ fun TitleIndicator(
             .testTag(LINE_INDICATOR_TAG),
         contentAlignment = Alignment.CenterStart,
     ) {
-        TitleIcon(style, colors.secondary)
+        Box(Modifier.offset(y = with(density) { (middle - line.center.y).toDp() } - TITLE_ICON_LIFT).testTag(TITLE_ICON_TAG)) {
+            TitleIcon(style, colors.secondary)
+        }
     }
 }
+
+/** How much higher than the middle of the lowercase letters the icon is drawn (asked for on the phone, 2026-12-05). */
+private val TITLE_ICON_LIFT = 1.dp
+
+/** The drawing of the title icon, inside [LINE_INDICATOR_TAG] (its tap area). */
+const val TITLE_ICON_TAG = "title_icon"

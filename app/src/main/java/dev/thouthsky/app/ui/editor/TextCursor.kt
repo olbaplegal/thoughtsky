@@ -5,8 +5,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 
-/** Where a glyph of a font size sits: its top is [ascent] above the baseline, and it is [height] tall, in px. */
-data class GlyphBox(val ascent: Float, val height: Float)
+/**
+ * Where a glyph of a font size sits: its top is [ascent] above the baseline, and it is [height] tall;
+ * the middle of its lowercase letters (half the x-height) is [xMiddle] above the baseline. In px.
+ */
+data class GlyphBox(val ascent: Float, val height: Float, val xMiddle: Float = ascent / 2)
 
 /** Font sizes under this are hidden markdown symbols (see `hiddenSyntax`), not text. */
 private const val SMALLEST_TEXT_SP = 1f

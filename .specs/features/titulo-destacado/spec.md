@@ -9,6 +9,7 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 | Qual linha | A primeira linha do texto, a mesma que já recua para o ícone do título (EDTOP-01 AC 6) | É o parágrafo que o editor já trata como título |
 | Tamanho | 1,25 × o tamanho do texto (Configurações → Tipografia), no mesmo peso e na mesma cor do corpo | "Um pouco maior"; acompanha o tamanho escolhido. Ajuste de 2026-12-05: sem negrito, que deixava o título com aparência mais escura que o corpo |
 | Título com `#` | Os tamanhos de `#`, `##`… continuam valendo sobre o do título | Quem escreve `# Título` já escolheu o tamanho |
+| Altura de linha | 1,0 × o tamanho do título, seja qual for a altura de linha do corpo (que vai de 1,2 a 2,0) | Ajuste de 2026-12-05: o título longo ficava com as linhas muito espaçadas; o usuário comparou 1,3 e 1,15 no celular e escolheu 1,0 |
 | Espaço | Meia linha do corpo (0,5 × tamanho × altura da linha) abaixo do título | Separação visível sem parecer linha vazia |
 | Título longo | Quando o título quebra em várias linhas, cada uma ganha o mesmo espaço abaixo | Limite do `ParagraphStyle` do Compose (a altura da linha vale para o parágrafo todo) |
 | Nota vazia | Desenhada com o tamanho e a altura de linha do título | O ícone do título não muda de lugar ao digitar a primeira letra (ajuste de 2026-12-05) |
@@ -21,8 +22,9 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 1. WHEN uma nota é aberta no editor THEN a primeira linha SHALL aparecer com 1,25 × o tamanho do texto, no mesmo peso e na mesma cor do corpo.
 2. WHEN a primeira linha começa com `# `, `## `, `### ` ou `#### ` THEN o tamanho do nível de título SHALL valer no lugar do 1,25 ×.
 3. WHEN a nota tem texto abaixo do título THEN o corpo SHALL começar meia linha abaixo do fim do título.
-4. The editor SHALL manter o ícone do título centrado na primeira linha do título (sem contar o espaço), no mesmo lugar na nota vazia e depois da primeira letra.
+4. The editor SHALL manter o ícone do título fixo no lugar de sempre (no meio da primeira linha do título, sem contar o espaço), com o meio do ícone no meio das letras minúsculas do título (metade da altura do "x" da fonte, medida pelo Android; o desenho do ícone fica 1 dp acima disso, a pedido do usuário), na nota vazia e depois da primeira letra: a nota sobe (ou desce) o necessário para isso (ajuste de 2026-12-05, com imagem de referência do usuário). A área de toque do ícone continua sendo a linha sem o espaço.
 5. The app SHALL gravar o `.md` sem nenhuma mudança por causa do destaque.
+6. The editor SHALL desenhar as linhas do título com 1,0 × o tamanho dele (ajuste de 2026-12-05).
 
 **Independent Test**: abrir uma nota com título e corpo; o título fica maior e com um respiro até o corpo.
 

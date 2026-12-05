@@ -73,7 +73,13 @@ class TitleIndentTest {
     fun lookIsAQuarterLargerWithHalfABodyLineOfGap() {
         assertEquals(20.sp, look.fontSize)
         assertEquals(12.sp, look.gap)
-        assertEquals((16 * 1.5f * 1.25f + 12).sp, look.lineHeight)
+        assertEquals((20 * 1.0f + 12).sp, look.lineHeight)
+    }
+
+    // TIT-01 AC 6: as linhas do título têm a altura do tamanho dele, seja qual for a do corpo
+    @Test
+    fun titleLinesAreAsTallAsTheTitleSize() {
+        assertEquals((20 * 1.0f + 16).sp, TitleLook.of(fontSize = 16, lineHeight = 2.0f).lineHeight)
     }
 
     // TIT-01 AC 1: só a primeira linha, 1,25 × o tamanho, no peso e na cor do corpo
