@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.editor.autoPair
 import dev.thouthsky.app.R
 import dev.thouthsky.app.ui.rememberTexts
 import androidx.compose.ui.res.stringResource
@@ -710,7 +711,10 @@ fun EditorScreen(
                 Row(Modifier.fillMaxWidth()) {
                     BasicTextField(
                         value = value,
-                        onValueChange = { new -> update(continueList(value, placeOnTitle(value, new, titleTapAt))) },
+                        onValueChange = { new ->
+                            val placed = placeOnTitle(value, new, titleTapAt)
+                            update(continueList(value, if (settings.autoPairs) autoPair(value, placed) else placed))
+                        },
                         textStyle = TextStyle(
                             fontFamily = settings.font.family(),
                             fontSize = settings.fontSize.sp,

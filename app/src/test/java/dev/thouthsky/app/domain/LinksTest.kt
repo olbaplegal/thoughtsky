@@ -268,8 +268,8 @@ class LinksTest {
 
     @Test
     fun closingAfterTheCursorIsNull() {
-        val text = "[[pla]] fim"
-        assertNull(options(text, cursor = 5))
+        // PAR-01: um `]]` logo depois do cursor (o par fechado sozinho) não impede as sugestões
+        assertEquals(options("[[pla"), options("[[pla]] fim", cursor = 5))
         assertNull(options("[[pla e ]]", cursor = 5))
     }
 
@@ -302,6 +302,12 @@ class LinksTest {
         val text = "Veja [[pla hoje"
         val s = linkSuggestions(text, 10, seven, null)!!
         assertEquals(SuggestionEdit("Veja [[Plano]] hoje", 14), completeLink(text, s, "Plano"))
+    }
+
+    // PAR-01: com o `]]` fechado pelos pares automáticos logo depois do cursor, continua sugerindo
+    @Test
+    fun suggestsWithTheAutoClosedPairRightAfter() {
+        assertEquals(LinkSuggestions(5, 10, listOf("Plano")), linkSuggestions("Veja [[pla]]", 10, listOf(Note("Plano.md", "Plano", 1)), null))
     }
 
     @Test

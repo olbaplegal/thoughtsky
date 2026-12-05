@@ -50,6 +50,8 @@ data class Settings(
     /** "Ocultar markdown": on by default (markdown vivo, LIVE-01). */
     val hideMarkdown: Boolean = true,
     val autocompleteTags: Boolean = true,
+    /** "Pares automáticos" (PAR-01): on by default, as in Obsidian. */
+    val autoPairs: Boolean = true,
     val isoDates: Boolean = false,
     val moveDoneTasks: Boolean = false,
     /** "Mostrar números das linhas" (LIN-01): off by default. */
@@ -90,6 +92,7 @@ object SettingsKeys {
     const val NEW_NOTE_START = "newNoteStart"
     const val HIDE_MARKDOWN = "hideMarkdown"
     const val AUTOCOMPLETE_TAGS = "autocompleteTags"
+    const val AUTO_PAIRS = "autoPairs"
     const val ISO_DATES = "isoDates"
     const val MOVE_DONE_TASKS = "moveDoneTasks"
     const val LINE_NUMBERS = "lineNumbers"
@@ -114,6 +117,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.NEW_NOTE_START to newNoteStart.name,
     SettingsKeys.HIDE_MARKDOWN to hideMarkdown,
     SettingsKeys.AUTOCOMPLETE_TAGS to autocompleteTags,
+    SettingsKeys.AUTO_PAIRS to autoPairs,
     SettingsKeys.ISO_DATES to isoDates,
     SettingsKeys.MOVE_DONE_TASKS to moveDoneTasks,
     SettingsKeys.LINE_NUMBERS to lineNumbers,
@@ -139,6 +143,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         newNoteStart = newNoteStartFrom(raw[SettingsKeys.NEW_NOTE_START]) ?: d.newNoteStart,
         hideMarkdown = raw[SettingsKeys.HIDE_MARKDOWN] as? Boolean ?: d.hideMarkdown,
         autocompleteTags = raw[SettingsKeys.AUTOCOMPLETE_TAGS] as? Boolean ?: d.autocompleteTags,
+        autoPairs = raw[SettingsKeys.AUTO_PAIRS] as? Boolean ?: d.autoPairs,
         isoDates = raw[SettingsKeys.ISO_DATES] as? Boolean ?: d.isoDates,
         moveDoneTasks = raw[SettingsKeys.MOVE_DONE_TASKS] as? Boolean ?: d.moveDoneTasks,
         lineNumbers = raw[SettingsKeys.LINE_NUMBERS] as? Boolean ?: d.lineNumbers,

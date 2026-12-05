@@ -109,6 +109,20 @@ class EditorSettingsTest {
     private fun titleIconStyle() = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().config[TitleIconStyleKey]
 
     // GER-01 AC 2: o editor mostra o estilo escolhido na primeira linha, e troca na hora
+    // PAR-01 AC 6: com "Pares automáticos" ligada, "(" fecha; desligada, não
+    @Test
+    fun autoPairsFollowsTheSetting() {
+        app.launch()
+        openNewNote()
+        val field = rule.onNodeWithTag(EDITOR_FIELD_TAG)
+        field.performTextInput("Nota ")
+        field.performTextInput("(")
+        field.assertTextEquals("Nota ()")
+        settings { it.copy(autoPairs = false) }
+        field.performTextInput("[")
+        field.assertTextEquals("Nota ([)")
+    }
+
     @Test
     fun editorShowsTheChosenTitleIcon() {
         app.launch()

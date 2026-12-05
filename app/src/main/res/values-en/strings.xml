@@ -251,4 +251,5 @@
     <string name="open_at_start_last_note">Open the last note</string>
     <string name="open_at_start_new_note">Create a new note</string>
     <string name="open_at_start_description">What shows when the app is opened from scratch.</string>
+    <string name="auto_pairs">Auto-pair brackets</string>
 </resources>

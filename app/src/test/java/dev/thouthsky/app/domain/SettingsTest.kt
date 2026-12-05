@@ -17,6 +17,7 @@ class SettingsTest {
         newNoteStart = NewNoteStart.DATE_TIME_ISO,
         hideMarkdown = false,
         autocompleteTags = false,
+        autoPairs = false,
         isoDates = true,
         moveDoneTasks = true,
         lineNumbers = true,
@@ -41,6 +42,8 @@ class SettingsTest {
         assertEquals(NewNoteStart.EMPTY, defaults.newNoteStart)
         assertTrue(defaults.hideMarkdown)
         assertTrue(defaults.autocompleteTags)
+        // PAR-01: "Pares automáticos" começa ligada
+        assertTrue(defaults.autoPairs)
         assertFalse(defaults.isoDates)
         assertFalse(defaults.moveDoneTasks)
         assertFalse(defaults.lineNumbers)

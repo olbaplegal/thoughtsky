@@ -100,7 +100,8 @@ fun linkSuggestions(text: String, cursor: Int, notes: List<Note>, self: String?)
     val typed = masked.substring(start + 2, cursor)
     if (typed.any { it in "[]|" }) return null
     val next = masked.indexOf("[[", cursor).let { if (it < 0 || it > lineEnd) lineEnd else it }
-    if (masked.substring(cursor, next).contains("]]")) return null
+    // A `]]` right after the cursor (closed by "Pares automáticos") still lets it suggest
+    if (masked.substring(cursor, next).removePrefix("]]").contains("]]")) return null
 
     val query = fold(typed.trim())
     val candidates = notes
@@ -117,7 +118,7 @@ fun linkSuggestions(text: String, cursor: Int, notes: List<Note>, self: String?)
     return if (options.isEmpty()) null else LinkSuggestions(start, cursor, options)
 }
 
-/** Replaces the open `[[typed` with `[[name]]` (eating a `]]` right after it) and puts the cursor after `]]`. */
+/** Replaces the open `[[typed` with `[[name]]` (eating a `]]` right after the cursor) and puts the cursor after `]]`. */
 fun completeLink(text: String, suggestions: LinkSuggestions, name: String): SuggestionEdit {
     val before = text.substring(0, suggestions.start) + "[[$name]]"
     val rest = text.substring(suggestions.end).removePrefix("]]")
