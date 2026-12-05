@@ -151,4 +151,32 @@ class AttachmentTransformationTest {
         assertEquals(a.hashCode(), AttachmentTransformation(VisualTransformation.None, mapOf(5 to 10f), TextRange(1)).hashCode())
         assertTrue(a != AttachmentTransformation(VisualTransformation.None, mapOf(5 to 11f), TextRange(1)))
     }
+
+    // TAB-02 AC 2: um bloco de várias linhas (tabela) vira um parágrafo de uma linha só, com o texto oculto
+    @Test
+    fun blockOfSeveralLinesIsOneHiddenParagraph() {
+        val table = "| a |\n|---|\n| 1 |"
+        val source = "Nota\n$table\nfim"
+        val start = 5
+        val end = start + table.length
+        val out = AttachmentTransformation(VisualTransformation.None, mapOf(start to 90f), null, mapOf(start to end))
+            .filter(AnnotatedString(source))
+
+        assertEquals(source.length, out.text.length)
+        assertEquals("Nota$zw| a |$zw|---|$zw| 1 |${zw}fim", out.text.text)
+        assertTrue(out.text.spanStyles.any { it.item == hiddenSyntax && it.start == start && it.end >= end })
+        val block = out.text.paragraphStyles.single()
+        assertEquals(start, block.start)
+        assertEquals(end + 1, block.end)
+        assertEquals(90.sp, block.item.lineHeight)
+        (0..source.length).forEach { assertEquals(it, out.offsetMapping.originalToTransformed(it)) }
+    }
+
+    @Test
+    fun layoutTakesTheEndOfABlockOfSeveralLines() {
+        val source = "Nota\n| a |\n|---|\nfim"
+        val line = AttachmentLayout.of(source, mapOf(5 to 50f), null, mapOf(5 to 16)).lines.single()
+        assertEquals(5, line.start)
+        assertEquals(16, line.end)
+    }
 }
