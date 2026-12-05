@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import androidx.compose.foundation.layout.Column
 import dev.thouthsky.app.R
 import dev.thouthsky.app.ui.text
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,11 @@ private fun Settings.step(adjustment: Adjustment, steps: Int) = when (adjustment
     Adjustment.MARGIN -> stepMargin(steps)
 }
 
+const val TEXT_FONT_TAG = "settings:text_font"
+
+/** Test tag of [font] in the list that "Fonte do texto" opens. */
+fun textFontOptionTag(font: TextFont) = "settings:text_font:${font.name}"
+
 /**
  * "Tipografia": the note font (each name in its own font), size, line height and margins with
  * − and + that stop at the limits, a live preview and "Restaurar padrões" (photo 7).
@@ -80,10 +86,19 @@ fun TypographyScreen(
 ) {
     val colors = ThouthskyTheme.colors
     SettingsScaffold(SettingsSection.TYPOGRAPHY.title.text(), onBack, onClose) {
-        SettingsGroup(stringResource(R.string.text_font)) {
-            TextFont.entries.forEachIndexed { index, font ->
-                if (index > 0) GroupDivider()
-                ChoiceRow(font.label.text(), settings.font == font, { onUpdate { it.copy(font = font) } }, fontFamily = font.family())
+        SettingsGroup {
+            val title = stringResource(R.string.text_font)
+            Column(Modifier.findable(title).padding(bottom = 16.dp)) {
+                Heading(title, stringResource(R.string.text_font_description))
+                ChoiceButton(
+                    options = TextFont.entries,
+                    selected = settings.font,
+                    label = { it.label.text() },
+                    onChoose = { font -> onUpdate { it.copy(font = font) } },
+                    buttonTag = TEXT_FONT_TAG,
+                    optionTag = ::textFontOptionTag,
+                    fontFamily = { it.family() },
+                )
             }
         }
         SettingsGroup(stringResource(R.string.group_size_spacing)) {

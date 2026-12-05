@@ -139,7 +139,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 
 **Acceptance Criteria**:
 
-1. The tela Tipografia SHALL mostrar "Fonte do texto" com Literata (padrão), Inter, Sans do sistema, Serifa do sistema e Mono do sistema, cada nome escrito na própria fonte.
+1. The tela Tipografia SHALL mostrar "Fonte do texto" com Literata (padrão), Inter, Sans do sistema, Serifa do sistema e Mono do sistema, cada nome escrito na própria fonte. Desde 2026-12-05 (pedido do usuário) é um botão com a fonte em uso (na própria fonte) e ⇕, que abre a lista, como "Idioma".
 2. The tela Tipografia SHALL mostrar "Tamanho da fonte" (12 a 24, passo 1, padrão 17), "Altura da linha" (1,2 a 2,0, passo 0,1, padrão 1,6) e "Margens laterais" (8 a 48 dp, passo 4, padrão 16), cada um com o valor atual e botões − e + que param nos limites.
 3. The tela Tipografia SHALL mostrar uma prévia de texto que muda na hora com cada ajuste.
 4. WHEN um ajuste muda THEN o editor e a nota aberta da lixeira SHALL usar a nova fonte, tamanho, altura da linha e margem.

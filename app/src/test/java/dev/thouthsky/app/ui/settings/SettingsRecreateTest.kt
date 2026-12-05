@@ -122,7 +122,8 @@ class SettingsRecreateTest {
     @Test
     fun typographyChoicesSurviveRecreation() {
         open(SettingsSection.TYPOGRAPHY)
-        rule.onNodeWithText("Inter").performScrollTo().performClick()
+        rule.onNodeWithTag(TEXT_FONT_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(textFontOptionTag(TextFont.INTER)).performClick()
         rule.onNodeWithContentDescription(str(R.string.increase, "tamanho da fonte")).performScrollTo().performClick()
         val expected = Settings(font = TextFont.INTER, fontSize = 18)
         assertStored(expected)
@@ -130,7 +131,7 @@ class SettingsRecreateTest {
         recreate()
 
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Tipografia")
-        rule.onNodeWithText("Inter").performScrollTo().assertIsSelected()
+        rule.onNodeWithTag(TEXT_FONT_TAG).performScrollTo().assertTextEquals("Inter")
         rule.onNodeWithTag(adjustmentValueTag(Adjustment.FONT_SIZE)).performScrollTo().assertTextEquals("18")
         assertEquals(expected, stored)
     }

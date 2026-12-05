@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,11 +76,13 @@ fun <T> ChoiceButton(
     onChoose: (T) -> Unit,
     buttonTag: String,
     optionTag: (T) -> String,
+    /** The font each option's name is written in (null: the app's); a font's name in its own font. */
+    fontFamily: (T) -> FontFamily? = { null },
 ) {
     val colors = ThouthskyTheme.colors
     var open by remember { mutableStateOf(false) }
     PillButton(Modifier.testTag(buttonTag), onClick = { open = true }) {
-        Text(label(selected), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text, modifier = Modifier.weight(1f))
+        Text(label(selected), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text, fontFamily = fontFamily(selected), modifier = Modifier.weight(1f))
         Icon(ThouthskyIcons.ChevronUpDown, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp))
     }
     if (!open) return
@@ -99,7 +102,7 @@ fun <T> ChoiceButton(
                         .padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label(option), fontSize = 17.sp, color = colors.text, modifier = Modifier.weight(1f))
+                    Text(label(option), fontSize = 17.sp, color = colors.text, fontFamily = fontFamily(option), modifier = Modifier.weight(1f))
                     RadioButton(
                         selected = option == selected,
                         onClick = null,

@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
 import dev.thouthsky.app.R
 import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
@@ -78,10 +81,18 @@ class TypographyScreenTest {
 
     private fun preview() = rule.onNodeWithTag(TYPOGRAPHY_PREVIEW_TAG, useUnmergedTree = true).performScrollTo()
 
-    // TIP-01 AC 1: as 5 fontes, Literata marcada, cada nome escrito na própria fonte
+    private fun chooseFont(font: TextFont) {
+        rule.onNodeWithTag(TEXT_FONT_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(textFontOptionTag(font)).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun shownFont() = rule.onNodeWithTag(TEXT_FONT_TAG).performScrollTo()
+
+    // TIP-01 AC 1: o botão abre as 5 fontes, Literata marcada, cada nome escrito na própria fonte
     @Test
     fun listsTheFontsEachInItsOwnFont() {
-        rule.onNodeWithText("Fonte do texto").performScrollTo().assertIsDisplayed()
+        shownFont().assertTextEquals("Literata").performClick()
         val expected = listOf(
             "Literata" to LiterataFamily,
             "Inter" to InterFamily,
@@ -90,25 +101,25 @@ class TypographyScreenTest {
             "Mono do sistema" to FontFamily.Monospace,
         )
         assertEquals(expected.map { it.first }, TextFont.entries.map { it.label.str() })
-        val tops = expected.map { (name, family) ->
-            val text = rule.onNodeWithText(name, useUnmergedTree = true)
+        val tops = TextFont.entries.zip(expected).map { (font, pair) ->
+            val (name, family) = pair
+            val text = rule.onNode(hasText(name) and hasAnyAncestor(hasTestTag(textFontOptionTag(font))), useUnmergedTree = true)
             assertEquals(name, family, text.layout().layoutInput.style.fontFamily)
             text.getBoundsInRoot().top
         }
         assertEquals(tops.sorted(), tops)
-        rule.onNodeWithText("Literata").performScrollTo().assertIsSelected()
-        listOf("Inter", "Sans do sistema", "Serifa do sistema", "Mono do sistema").forEach {
-            rule.onNodeWithText(it).performScrollTo().assertIsNotSelected()
-        }
+        rule.onNodeWithTag(textFontOptionTag(TextFont.LITERATA)).assertIsSelected()
+        TextFont.entries.drop(1).forEach { rule.onNodeWithTag(textFontOptionTag(it)).assertIsNotSelected() }
     }
 
     // TIP-01 AC 1: escolher uma fonte grava e marca
     @Test
     fun choosingAFontSavesIt() {
-        rule.onNodeWithText("Mono do sistema").performScrollTo().performClick()
+        chooseFont(TextFont.SYSTEM_MONO)
         assertStored(Settings(font = TextFont.SYSTEM_MONO))
-        rule.onNodeWithText("Mono do sistema").performScrollTo().assertIsSelected()
-        rule.onNodeWithText("Literata").performScrollTo().assertIsNotSelected()
+        shownFont().assertTextEquals("Mono do sistema")
+        val shown = rule.onNode(hasText("Mono do sistema") and hasAnyAncestor(hasTestTag(TEXT_FONT_TAG)), useUnmergedTree = true)
+        assertEquals(FontFamily.Monospace, shown.layout().layoutInput.style.fontFamily)
     }
 
     // TIP-01 AC 2: rótulos e valores atuais (padrões 17, 1,6 e 16)
@@ -181,7 +192,7 @@ class TypographyScreenTest {
             assertEquals(17.sp, it.fontSize)
             assertEquals(17 * 1.6f, it.lineHeight.value, 0.01f)
         }
-        rule.onNodeWithText("Inter").performScrollTo().performClick()
+        chooseFont(TextFont.INTER)
         repeat(3) { plus(Adjustment.FONT_SIZE).performClick(); rule.waitForIdle() }
         repeat(2) { plus(Adjustment.LINE_HEIGHT).performClick(); rule.waitForIdle() }
         repeat(4) { plus(Adjustment.MARGIN).performClick(); rule.waitForIdle() }
@@ -214,6 +225,6 @@ class TypographyScreenTest {
         value(Adjustment.FONT_SIZE).assertTextEquals("17")
         value(Adjustment.LINE_HEIGHT).assertTextEquals("1,6")
         value(Adjustment.MARGIN).assertTextEquals("16")
-        rule.onNodeWithText("Literata").performScrollTo().assertIsSelected()
+        shownFont().assertTextEquals("Literata")
     }
 }
