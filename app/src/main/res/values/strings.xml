@@ -251,4 +251,5 @@
     <string name="open_at_start_list">Mostrar a lista</string>
     <string name="open_at_start_last_note">Abrir a última nota</string>
     <string name="open_at_start_new_note">Criar uma nota nova</string>
+    <string name="open_at_start_description">O que aparece quando o app é aberto do zero.</string>
 </resources>

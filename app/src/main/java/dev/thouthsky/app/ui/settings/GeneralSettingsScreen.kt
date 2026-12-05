@@ -41,6 +41,11 @@ fun titleIconOptionTag(style: TitleIconStyle) = "settings:titleIcon:${style.name
 /**
  * "Geral": the editor switches, what new notes start with, keeping tags on export, the title icon (its 8 drawings) and the list dates. Each change is saved right away with [onUpdate].
  */
+const val OPEN_AT_START_TAG = "settings:open_at_start"
+
+/** Test tag of [option] in the list that "Ao abrir o app" opens. */
+fun openAtStartOptionTag(option: OpenAtStart) = "settings:open_at_start:${option.name}"
+
 @Composable
 fun GeneralSettingsScreen(
     settings: Settings,
@@ -49,10 +54,18 @@ fun GeneralSettingsScreen(
     onClose: () -> Unit,
 ) {
     SettingsScaffold(SettingsSection.GENERAL.title.text(), onBack, onClose) {
-        SettingsGroup(stringResource(R.string.open_at_start)) {
-            OpenAtStart.entries.forEachIndexed { index, option ->
-                if (index > 0) GroupDivider()
-                ChoiceRow(option.label.text(), settings.openAtStart == option, { onUpdate { it.copy(openAtStart = option) } })
+        SettingsGroup {
+            val title = stringResource(R.string.open_at_start)
+            Column(Modifier.findable(title).padding(bottom = 16.dp)) {
+                Heading(title, stringResource(R.string.open_at_start_description))
+                ChoiceButton(
+                    options = OpenAtStart.entries,
+                    selected = settings.openAtStart,
+                    label = { it.label.text() },
+                    onChoose = { option -> onUpdate { it.copy(openAtStart = option) } },
+                    buttonTag = OPEN_AT_START_TAG,
+                    optionTag = ::openAtStartOptionTag,
+                )
             }
         }
         SettingsGroup(stringResource(R.string.group_editor)) {

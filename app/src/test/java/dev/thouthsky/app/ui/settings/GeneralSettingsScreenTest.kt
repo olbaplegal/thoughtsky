@@ -21,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.thouthsky.app.domain.NewNoteStart
+import dev.thouthsky.app.domain.OpenAtStart
+import androidx.compose.ui.test.assertTextEquals
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.domain.TitleIconChoice
 import dev.thouthsky.app.ui.Routes
@@ -68,6 +70,17 @@ class GeneralSettingsScreenTest {
     private fun assertStored(expected: Settings) {
         rule.waitUntil(5_000) { stored == expected }
         assertEquals(expected, stored)
+    }
+
+    // INI-01 AC 1: "Ao abrir o app" abre a lista das opções; escolher uma grava
+    @Test
+    fun openAtStartListSavesTheChoice() {
+        rule.onNodeWithTag(OPEN_AT_START_TAG).performScrollTo().assertTextEquals("Mostrar a lista").performClick()
+        rule.onNodeWithTag(openAtStartOptionTag(OpenAtStart.LIST)).assertIsSelected()
+        rule.onNodeWithTag(openAtStartOptionTag(OpenAtStart.LAST_NOTE)).performClick()
+        assertStored(Settings(openAtStart = OpenAtStart.LAST_NOTE))
+        rule.onNodeWithTag(openAtStartOptionTag(OpenAtStart.LIST)).assertDoesNotExist()
+        rule.onNodeWithTag(OPEN_AT_START_TAG).assertTextEquals("Abrir a última nota")
     }
 
     // GER-01 AC 1: os 8 estilos, cada um com o desenho do ícone e o nome, na ordem do canvas

@@ -96,17 +96,14 @@ fun ProfileScreen(
             val language = stringResource(R.string.language)
             Column(Modifier.findable(language)) {
                 Heading(language, stringResource(R.string.language_description))
-                var choosing by remember { mutableStateOf(false) }
-                PillButton(Modifier.testTag(PROFILE_LANGUAGE_TAG), onClick = { choosing = true }) {
-                    Text(current.label, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text, modifier = Modifier.weight(1f))
-                    Icon(ThouthskyIcons.ChevronUpDown, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(16.dp))
-                }
-                if (choosing) {
-                    LanguageList(current, onDismiss = { choosing = false }) { option ->
-                        choosing = false
-                        if (option != current) onLanguage(option)
-                    }
-                }
+                ChoiceButton(
+                    options = AppLanguage.entries,
+                    selected = current,
+                    label = { it.label },
+                    onChoose = { if (it != current) onLanguage(it) },
+                    buttonTag = PROFILE_LANGUAGE_TAG,
+                    optionTag = ::languageOptionTag,
+                )
             }
             Spacer(Modifier.height(16.dp))
             GroupDivider()
@@ -120,64 +117,6 @@ fun ProfileScreen(
         }
         SettingsGroup {
             ActionRow(stringResource(R.string.share_app_data), colors.text, onShare)
-        }
-    }
-}
-
-/** A setting's name and, below it, what it does. */
-@Composable
-private fun Heading(title: String, description: String) {
-    val colors = ThouthskyTheme.colors
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
-        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.text)
-        Text(description, fontSize = 13.sp, color = colors.secondary, modifier = Modifier.padding(top = 2.dp))
-    }
-}
-
-/** Rounded full-width button of the Perfil, like the ones of the Obsidian "Sobre". */
-@Composable
-private fun PillButton(modifier: Modifier, onClick: () -> Unit, centered: Boolean = false, content: @Composable RowScope.() -> Unit) {
-    Row(
-        Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(ThouthskyTheme.colors.background)
-            .clickable(role = Role.Button, onClick = onClick)
-            .then(modifier)
-            .padding(horizontal = 18.dp),
-        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-/** The list "Idioma" opens (PERF-02): every language, by its own name, with the one in use marked. */
-@Composable
-private fun LanguageList(current: AppLanguage, onDismiss: () -> Unit, onChoose: (AppLanguage) -> Unit) {
-    val colors = ThouthskyTheme.colors
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface).padding(vertical = 8.dp)) {
-            AppLanguage.entries.forEachIndexed { index, option ->
-                if (index > 0) GroupDivider()
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .selectable(selected = option == current, role = Role.RadioButton, onClick = { onChoose(option) })
-                        .testTag(languageOptionTag(option))
-                        .padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(option.label, fontSize = 17.sp, color = colors.text, modifier = Modifier.weight(1f))
-                    RadioButton(
-                        selected = option == current,
-                        onClick = null,
-                        colors = RadioButtonDefaults.colors(selectedColor = colors.accent, unselectedColor = colors.secondary),
-                    )
-                }
-            }
         }
     }
 }

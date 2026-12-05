@@ -14,7 +14,7 @@ Pedido do usuário (2026-12-05, task 1 do levantamento das configurações do Ob
 
 ### P1: Ao abrir o app (INI-01)
 
-1. The Geral SHALL mostrar, no topo, o grupo "Ao abrir o app" com "Mostrar a lista" (padrão, como antes), "Abrir a última nota" e "Criar uma nota nova"; a busca nas configurações acha a opção. Toda nota aberta no editor passa a ser a última, com o nome novo se o título a renomear.
+1. The Geral SHALL mostrar, no topo, "Ao abrir o app" e um botão com a opção em uso e ⇕ (como "Idioma" do Perfil); tocar abre a lista com "Mostrar a lista" (padrão, como antes), "Abrir a última nota" e "Criar uma nota nova", a em uso marcada; a busca nas configurações acha a opção. Toda nota aberta no editor passa a ser a última, com o nome novo se o título a renomear.
 2. WHEN "Abrir a última nota" THEN o app SHALL abrir essa nota por cima da lista (Voltar leva à lista).
 3. WHEN a última nota não existe mais (apagada, na lixeira, nunca houve) THEN o app SHALL mostrar a lista.
 4. WHEN a última nota está bloqueada THEN o app SHALL pedir o desbloqueio antes de abri-la; recusado, fica na lista.
@@ -24,4 +24,5 @@ Pedido do usuário (2026-12-05, task 1 do levantamento das configurações do Ob
 ## Testes (sem redundância)
 
 - `SettingsTest`: padrão, ida e volta de cada opção, valor desconhecido → lista.
+- `GeneralSettingsScreenTest`: o botão abre a lista e escolher grava (fiação).
 - `OpenAtStartTest` (app pela navegação): AC 1 a 5. O AC 6 (só ao abrir do zero) é validado no celular.
