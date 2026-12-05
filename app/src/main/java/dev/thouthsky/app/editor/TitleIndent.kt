@@ -17,6 +17,12 @@ const val TITLE_BREAK = '​'
 /** The title is this many times the size of the text (TIT-01 AC 1). */
 const val TITLE_SCALE = 1.25f
 
+/**
+ * Line height of the title, in times its size: tighter than the body's (TIT-01 AC 6), or the body's
+ * when that one is tighter still.
+ */
+const val TITLE_LINE_HEIGHT = 1.3f
+
 /** Space below the title, in lines of the body (TIT-01 AC 3). */
 const val TITLE_GAP = 0.5f
 
@@ -26,10 +32,11 @@ const val TITLE_GAP = 0.5f
  */
 data class TitleLook(val fontSize: TextUnit, val lineHeight: TextUnit, val gap: TextUnit) {
     companion object {
-        /** The look for a text of [fontSize] sp with lines [lineHeight] times as tall. */
+        /** The look for a body of [fontSize] sp with lines [lineHeight] times as tall. */
         fun of(fontSize: Int, lineHeight: Float): TitleLook {
             val gap = fontSize * lineHeight * TITLE_GAP
-            return TitleLook((fontSize * TITLE_SCALE).sp, (fontSize * lineHeight * TITLE_SCALE + gap).sp, gap.sp)
+            val titleSize = fontSize * TITLE_SCALE
+            return TitleLook(titleSize.sp, (titleSize * minOf(lineHeight, TITLE_LINE_HEIGHT) + gap).sp, gap.sp)
         }
     }
 }
