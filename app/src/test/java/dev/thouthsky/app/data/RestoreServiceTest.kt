@@ -441,4 +441,24 @@ class RestoreServiceTest {
         assertFalse(File(root, "fora.jpg").exists())
         assertFalse(File(tmp.root, "fora.jpg").exists())
     }
+
+    // MOD-04: os modelos voltam para Modelos/ como as notas: iguais são pulados, diferentes ganham " 2"; caminhos para fora são ignorados
+    @Test
+    fun restoreBringsTheTemplatesBack() {
+        put("Modelos/Reunião.md", "minha")
+        put("Modelos/Igual.md", "igual")
+        restore(
+            zip(
+                "A.md" to utf8("A"),
+                "Modelos/Reunião.md" to utf8("do backup"),
+                "Modelos/Igual.md" to utf8("igual"),
+                "Modelos/Compras.md" to utf8("Compras"),
+                "Modelos/../fora.md" to utf8("x"),
+            ),
+        )
+        assertEquals(listOf("Compras.md", "Igual.md", "Reunião 2.md", "Reunião.md"), File(root, "Modelos").list()!!.sorted())
+        assertEquals("minha", File(root, "Modelos/Reunião.md").readText())
+        assertEquals("do backup", File(root, "Modelos/Reunião 2.md").readText())
+        assertFalse(File(root, "fora.md").exists())
+    }
 }

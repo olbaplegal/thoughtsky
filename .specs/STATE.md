@@ -69,16 +69,9 @@
 ## Handoff
 
 - **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5), `selecao-de-texto` (PR #6) `rolar-esconde-teclado` (PR #8, aprovada pelo usuário no celular em 2026-12-05) e `varias-notas-saida` (PR #9, compartilhar, copiar e exportar várias notas; testada pelo usuário no celular em 2026-12-05); ajuste do `titulo-destacado` (PR #11: altura de linha do título 1,0 e título alinhado ao ícone pelo meio das minúsculas, aprovado pelo usuário no celular em 2026-12-05).
-- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1313 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
-- **Em validação**: `configuracoes` CFG-03, busca nas configurações (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Em validação**: `modelos` (MOD-01..03): segurar o ✎ e "Salvar como modelo" (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Em validação**: `recolher-secoes` (DOBRA-01): setinha nos títulos (2026-12-05, direto na `main`), instalado no celular, aguardando o usuário testar.
-- **Em validação**: `pares-automaticos` (PAR-01) em Geral › Editor (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Em validação**: `ao-abrir` (INI-01): "Ao abrir o app" em Geral (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Em validação**: escolhas em botão que abre a lista (componente `ChoiceButton`, 2026-12-05): Idioma (Perfil), Ao abrir o app e Criar novas notas com (Geral › Editor), Fonte do texto (Tipografia), Bloquear notas depois de (Privacidade); aguardando o usuário testar no celular.
-- **Em validação**: `perfil` (PERF-01..04): tela Perfil, app inteiro em português e inglês (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Next step**: aguardando o próximo pedido do usuário. Todas as tasks do levantamento do Obsidian estão feitas ou tiradas; resta a "Fluidez do editor" (adiada).
-- **Decisão em aberto**: o backup (`Thoughtsky-backup-….zip`) não inclui `Modelos/`; oferecido ao usuário em 2026-12-05 incluir, sem resposta ainda.
+- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1315 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
+- **Validado no celular pelo usuário (2026-12-05)**: busca nas configurações (CFG-03), Perfil e app em português e inglês (PERF-01..04), Ao abrir o app (INI-01), pares automáticos (PAR-01), recolher seções (DOBRA-01), modelos (MOD-01..04) e as escolhas em botão que abre a lista (Idioma, Ao abrir o app, Criar novas notas com, Fonte do texto, Bloquear notas depois de).
+- **Next step**: aguardando o próximo pedido do usuário. Todas as tasks do levantamento do Obsidian estão feitas ou tiradas; o próximo pedido sai do backlog abaixo ou é novo.
 - **Abandonado**: rolar a tela ao arrastar a alça da seleção até a borda (SELTXT-01, decisão de 2026-12-05). Com um trecho selecionado a tela fica parada.
 - **Fluidez do editor (adiado pelo usuário em 2026-12-05)**: medido no celular (120 Hz, nota de 5 parágrafos) com `dumpsys gfxinfo`. Ao rolar com o teclado fechado, 10% dos quadros passam de 19 ms; ao fechar o teclado puxando a nota, de 32 ms. Todos os quadros atrasados são lentos no cálculo da tela (UI thread), não na GPU. Suspeitas e próximos passos, se o usuário retomar:
   1. Gravar um trace do Perfetto rolando com o teclado fechado, para achar o que é recalculado a cada quadro (ícone do título, números das linhas, anexos, desenho do cursor e dos divisores).
@@ -97,6 +90,17 @@
   6. ~~**Modelos**: criar uma nota a partir de um modelo (ex.: "Reunião", "Lista de compras"). Esforço médio.~~ Feita (`modelos`, MOD-01..03). Todas as tasks do levantamento estão feitas ou tiradas.
   7. ~~**Recolher seções**: esconder o conteúdo abaixo de um cabeçalho `#` e mostrar de novo. Esforço médio a alto.~~ Feita (`recolher-secoes`, DOBRA-01).
   - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias, histórico de versões da nota, pinça mudando a fonte, confirmar antes de excluir e cor de destaque (tiradas em 2026-12-05).
+- **Backlog (o que ficou de fora das specs, levantado em 2026-12-05 e conferido no código; mesma numeração da lista mostrada ao usuário)**: ⭐ = ficou de fora só porque dependia de imagens ou de links, que o app agora tem. Feitos e tirados da lista: 4 (várias notas: compartilhar, copiar, exportar; `varias-notas-saida`) e 21 (ordenar na gaveta, já existia); a 36 perdeu o autocompletar de `[[links]]` (feito em `links`).
+  - Lista de notas: 1. ⭐ Miniatura da primeira imagem anexada em cada nota da lista · 2. Arrastar para reordenar notas
+  - Seleção: 3. "Selecionar todas"
+  - Busca: 5. ⭐ Filtro "Com imagem" · 6. Destacar o termo buscado dentro da nota ao abri-la · 7. Histórico de buscas recentes · 8. Busca com operadores (OU, aspas, excluir palavra) · 9. Buscar dentro de uma tag, a partir da tela da tag · 10. Buscar na lixeira
+  - Menu da nota (⋮): 11. ⭐ Copiar link da nota (`[[Nome]]`) · 12. Duplicar nota · 13. Tornar a nota somente leitura · 14. Buscar dentro da nota · 15. Histórico de navegação entre notas · 16. PDF com formatação (títulos, negrito, listas desenhadas) · 17. Remover etiquetas da nota
+  - Editor e markdown: 18. Formatação viva de links `[texto](url)`, como já acontece com `[[…]]` · 19. Esconder os marcadores de lista `- ` e de citação `> ` · 20. Tags com espaço (`#tag com espaço#`)
+  - Links entre notas: 22. Links para seção (`[[Nota#Seção]]`) e para bloco (`[[Nota^id]]`) · 23. Mostrar a nota embutida (`![[Nota]]`) · 24. Reconhecer `[texto](Nota.md)` como link de nota · 25. Grafo de notas · 26. Links no PDF, no texto copiado e no Compartilhar
+  - Anexos: 27. Receber imagem pelo "Compartilhar" de outro app · 28. Mostrar imagens da internet (`![](https://…)`) · 29. Comprimir ou redimensionar a imagem ao anexar · 30. Editar, recortar ou girar imagens · 31. GIF animado (hoje aparece parado) · 32. Anexos no PDF, no texto copiado e no Compartilhar
+  - Configurações e dados: 33. Bloquear o app inteiro com biometria · 34. Backup automático ou agendado · 35. Importar de outros formatos (Evernote, .docx, .html) · 36. Emoji no autocompletar · 37. Espaço entre parágrafos e recuo de parágrafo (Tipografia)
+  - Do levantamento do Obsidian, "talvez valham a pena" (não escolhidos ainda): ação ao puxar para baixo (ex.: abrir a busca; hoje o gesto esconde o teclado) · barra de ferramentas configurável · tela cheia na leitura · converter HTML ao colar · sumário dos `#` títulos da nota · comandos de barra (`/`) · excluir anexos junto com a nota quando nenhuma outra os usa
+  - Fora da lista: fluidez do editor (adiada; plano acima, começa por um trace do Perfetto)
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main

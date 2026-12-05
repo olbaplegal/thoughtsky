@@ -142,4 +142,15 @@ class BackupServiceTest {
         assertEquals(listOf("A.md", "anexos/foto.jpg", "anexos/meu contrato.pdf"), entries.keys.sorted())
         assertArrayEquals(photo, entries["anexos/foto.jpg"])
     }
+
+    // MOD-04: os modelos de Modelos/ entram no backup (só os .md)
+    @Test
+    fun zipHasTheTemplates() {
+        put("A.md", "A")
+        put("Modelos/Reunião.md", "Reunião\n## Pauta")
+        put("Modelos/nota.txt", "x")
+        val entries = backup()
+        assertEquals(listOf("A.md", "Modelos/Reunião.md"), entries.keys.sorted())
+        assertEquals("Reunião\n## Pauta", String(entries.getValue("Modelos/Reunião.md"), Charsets.UTF_8))
+    }
 }
