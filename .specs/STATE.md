@@ -93,10 +93,9 @@
   2. **Confirmar antes de excluir**: configuração para pedir confirmação ao apagar notas (ou mandar para a lixeira). Esforço baixo.
   3. ~~**Pares automáticos**: digitar `(`, `[` ou `"` fecha o par e deixa o cursor no meio. Esforço baixo.~~ Feita (`pares-automaticos`, PAR-01).
   4. **Cor de destaque**: escolher a cor do cursor, da seleção e dos botões, por cima do tema. Esforço médio.
-  5. **Pinça muda a fonte**: o gesto de pinça no editor aumenta ou diminui o tamanho da fonte (dentro de `Settings.FONT_SIZES`). Esforço médio.
   6. **Modelos**: criar uma nota a partir de um modelo (ex.: "Reunião", "Lista de compras"). Esforço médio.
   7. ~~**Recolher seções**: esconder o conteúdo abaixo de um cabeçalho `#` e mostrar de novo. Esforço médio a alto.~~ Feita (`recolher-secoes`, DOBRA-01).
-  - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias e histórico de versões da nota.
+  - Fora por decisão do usuário: liga/desliga do corretor ortográfico, notas diárias, histórico de versões da nota e pinça mudando a fonte (tirada em 2026-12-05).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
