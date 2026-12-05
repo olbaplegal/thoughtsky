@@ -60,6 +60,8 @@ data class Settings(
     val autocompleteTags: Boolean = true,
     val isoDates: Boolean = false,
     val moveDoneTasks: Boolean = false,
+    /** "Mostrar números das linhas" (LIN-01): off by default. */
+    val lineNumbers: Boolean = false,
     val font: TextFont = TextFont.LITERATA,
     /** In sp, [FONT_SIZES] in steps of 1. */
     val fontSize: Int = 17,
@@ -96,6 +98,7 @@ object SettingsKeys {
     const val AUTOCOMPLETE_TAGS = "autocompleteTags"
     const val ISO_DATES = "isoDates"
     const val MOVE_DONE_TASKS = "moveDoneTasks"
+    const val LINE_NUMBERS = "lineNumbers"
     const val FONT = "font"
     const val FONT_SIZE = "fontSize"
     const val LINE_HEIGHT = "lineHeight"
@@ -118,6 +121,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.AUTOCOMPLETE_TAGS to autocompleteTags,
     SettingsKeys.ISO_DATES to isoDates,
     SettingsKeys.MOVE_DONE_TASKS to moveDoneTasks,
+    SettingsKeys.LINE_NUMBERS to lineNumbers,
     SettingsKeys.FONT to font.name,
     SettingsKeys.FONT_SIZE to fontSize,
     SettingsKeys.LINE_HEIGHT to lineHeight,
@@ -141,6 +145,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         autocompleteTags = raw[SettingsKeys.AUTOCOMPLETE_TAGS] as? Boolean ?: d.autocompleteTags,
         isoDates = raw[SettingsKeys.ISO_DATES] as? Boolean ?: d.isoDates,
         moveDoneTasks = raw[SettingsKeys.MOVE_DONE_TASKS] as? Boolean ?: d.moveDoneTasks,
+        lineNumbers = raw[SettingsKeys.LINE_NUMBERS] as? Boolean ?: d.lineNumbers,
         font = raw.enum(SettingsKeys.FONT) ?: d.font,
         fontSize = (raw[SettingsKeys.FONT_SIZE] as? Int)?.takeIf { it in Settings.FONT_SIZES } ?: d.fontSize,
         lineHeight = (raw[SettingsKeys.LINE_HEIGHT] as? Float)?.let(::validLineHeight) ?: d.lineHeight,

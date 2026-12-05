@@ -105,6 +105,7 @@ class GeneralSettingsScreenTest {
         row("Autocompletar tags").assertIsOn()
         row("Usar datas ISO 8601").assertIsOff()
         row("Mover tarefas concluídas para o fim").assertIsOff()
+        row("Mostrar números das linhas").assertIsOff()
     }
 
     // GER-01 AC 1: escolher cada estilo grava no store e passa a ser o marcado
@@ -206,5 +207,16 @@ class GeneralSettingsScreenTest {
         assertStored(Settings(autocompleteTags = false, isoDates = true, moveDoneTasks = true))
         rule.waitForIdle()
         row("Ocultar markdown").assertIsOn()
+    }
+
+    // LIN-01 AC 1: a chave "Mostrar números das linhas", no grupo Editor, grava no store
+    @Test
+    fun lineNumbersSwitchSavesIt() {
+        row("Mostrar números das linhas").performClick()
+        assertStored(Settings(lineNumbers = true))
+        rule.waitForIdle()
+        row("Mostrar números das linhas").assertIsOn()
+        row("Mostrar números das linhas").performClick()
+        assertStored(Settings())
     }
 }

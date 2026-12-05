@@ -235,6 +235,8 @@ fun EditorScreen(
     // When the last tap landed on an empty title line (text starting with '\n'): its uptime, else null.
     var emptyTitleTapAt by remember { mutableStateOf<Long?>(null) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // The text [layout] was made from.
+    var layoutText by remember { mutableStateOf("") }
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
     // A new history per opening: undo starts empty every time the note is (re)opened.
     val history = remember { EditHistory() }
@@ -603,7 +605,19 @@ fun EditorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = settings.margin.dp, vertical = 6.dp),
         ) {
-            Box {
+            Row(Modifier.fillMaxWidth()) {
+            // "Mostrar números das linhas" (LIN-01): one number per line, left of the text.
+            if (settings.lineNumbers) {
+                // The text the layout was made from: while typing, the new text comes before its layout.
+                LineNumbers(
+                    text = layoutText,
+                    layout = layout,
+                    mapping = layoutAttachments.mapping,
+                    fontSize = (settings.fontSize * LINE_NUMBER_SCALE).sp,
+                    color = colors.syntax,
+                )
+            }
+            Box(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth()) {
                     BasicTextField(
                         value = value,
@@ -621,6 +635,7 @@ fun EditorScreen(
                         onTextLayout = {
                             layout = it
                             layoutAttachments = attachmentLayout
+                            layoutText = value.text
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -727,6 +742,7 @@ fun EditorScreen(
                         onRemove = { entry -> update(removeAttachmentLine(value, entry.line), action = true) },
                     )
                 }
+            }
             }
         }
     }
