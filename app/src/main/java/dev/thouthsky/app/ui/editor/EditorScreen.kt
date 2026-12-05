@@ -241,6 +241,8 @@ fun EditorScreen(
     // When the last tap landed on the title's line(s), with a body below: its uptime, else null.
     var titleTapAt by remember { mutableStateOf<Long?>(null) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // The text [layout] was made from.
+    var layoutText by remember { mutableStateOf("") }
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
     // A new history per opening: undo starts empty every time the note is (re)opened.
     val history = remember { EditHistory() }
@@ -294,8 +296,15 @@ fun EditorScreen(
         GlyphBox(measured.firstBaseline, measured.size.height.toFloat())
     }
     val cursorWidth = with(LocalDensity.current) { CURSOR_WIDTH.toPx() }
-    val shownCursor = layout?.takeIf { focused && value.selection.collapsed }?.let { textLayout ->
-        cursorRect(textLayout, layoutAttachments.mapping.originalToTransformed(value.selection.start), cursorWidth, ::glyph)
+    /**
+     * The cursor's rect in the current layout, or null. Typing changes the text before the field lays it
+     * out again: until then the layout is the old text's (an offset there can fall on the next line), so
+     * no cursor is drawn.
+     */
+    fun currentCursor(): Rect? {
+        val textLayout = layout ?: return null
+        if (!focused || !value.selection.collapsed || layoutText != value.text) return null
+        return cursorRect(textLayout, layoutAttachments.mapping.originalToTransformed(value.selection.start), cursorWidth, ::glyph)
     }
     var cursorOn by remember { mutableStateOf(true) }
     LaunchedEffect(focused, value.selection, value.text) {
@@ -623,6 +632,7 @@ fun EditorScreen(
                         onTextLayout = {
                             layout = it
                             layoutAttachments = attachmentLayout
+                            layoutText = value.text
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -633,7 +643,8 @@ fun EditorScreen(
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
                             .drawWithContent {
                                 drawContent()
-                                val rect = shownCursor ?: return@drawWithContent
+                                // Read while drawing: the layout of this frame, not the one of the last composition.
+                                val rect = currentCursor() ?: return@drawWithContent
                                 if (cursorOn) drawRect(colors.accent, rect.topLeft, rect.size)
                             }
                             .drawBehind {
@@ -701,7 +712,7 @@ fun EditorScreen(
                             // (the title's line break is drawn as a zero-width character).
                             .semantics {
                                 editableText = AnnotatedString(value.text)
-                                textCursor = shownCursor
+                                textCursor = currentCursor()
                                 shownBrokenLinks = brokenLinks
                                 // Each link can be opened without aiming at it (TalkBack's actions menu).
                                 customActions = noteLinks(value.text).map { link ->

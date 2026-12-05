@@ -17,6 +17,8 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.onNodeWithContentDescription
 import dev.thouthsky.app.domain.Settings
@@ -204,5 +206,22 @@ class TitleLookTest {
     fun noCursorWithoutFocus() {
         open()
         assertEquals(null, cursor())
+    }
+
+    // TIT-04: digitando e apagando no fim do título, o cursor fica na linha do título
+    @Test
+    fun cursorStaysOnTheTitleWhileTypingAndDeletingThere() {
+        open()
+        val field = rule.onNodeWithTag(EDITOR_FIELD_TAG)
+        field.performTextInputSelection(TextRange("Mercado".length))
+        field.performTextInput("s")
+        rule.waitForIdle()
+        var layout = fieldLayout()
+        assertTrue(cursor()!!.bottom <= layout.getLineBottom(0))
+        field.performKeyInput { pressKey(androidx.compose.ui.input.key.Key.Backspace) }
+        rule.waitForIdle()
+        layout = fieldLayout()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(text)
+        assertTrue(cursor()!!.bottom <= layout.getLineBottom(0))
     }
 }
