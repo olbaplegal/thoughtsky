@@ -10,6 +10,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
@@ -118,5 +124,28 @@ class SettingsScreenTest {
         rule.waitForIdle()
         assertEquals(Routes.NOTES, app.route)
         rule.onNodeWithText("Ideia").assertIsDisplayed()
+    }
+
+    // CFG-03 AC 1, 3, 4: a busca troca as seções pelos resultados; tocar abre a seção com a configuração destacada
+    @Test
+    fun searchResultOpensItsSectionWithTheSettingHighlighted() {
+        openSettings()
+        val field = rule.onNodeWithTag(SETTINGS_SEARCH_TAG)
+        field.performTextInput("zzz")
+        rule.onNodeWithText(NO_SETTING_FOUND).assertIsDisplayed()
+        field.performTextClearance()
+        field.performTextInput("numeros")
+        rule.waitForIdle()
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.GENERAL)).assertDoesNotExist()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag(settingResultTag(searchSettings("numeros").single())).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        title().assertTextEquals(SettingsSection.GENERAL.title)
+        rule.onNode(SemanticsMatcher.expectValue(SettingHighlighted, true)).assertIsDisplayed()
+            .assert(hasText(LINE_NUMBERS_LABEL, substring = false) or hasAnyDescendant(hasText(LINE_NUMBERS_LABEL)))
+        rule.mainClock.advanceTimeBy(2_000) // after the highlight fades it is gone
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNode(SemanticsMatcher.keyIsDefined(SettingHighlighted)).assertDoesNotExist()
     }
 }

@@ -43,11 +43,11 @@ fun ImportSettingsScreen(
     Box(Modifier.fillMaxSize()) {
         SettingsScaffold(SettingsSection.IMPORT.title, onBack, onClose) {
             SettingsGroup {
-                SwitchRow("Usar nome do arquivo como título", settings.importUseFileName) { on ->
+                SwitchRow(IMPORT_FILE_NAME_LABEL, settings.importUseFileName) { on ->
                     onUpdate { it.copy(importUseFileName = on) }
                 }
                 GroupDivider()
-                SwitchRow("Evitar etiquetas involuntárias", settings.importAvoidAccidentalTags) { on ->
+                SwitchRow(IMPORT_ACCIDENTAL_TAGS_LABEL, settings.importAvoidAccidentalTags) { on ->
                     onUpdate { it.copy(importAvoidAccidentalTags = on) }
                 }
             }
@@ -55,6 +55,7 @@ fun ImportSettingsScreen(
                 Box(
                     Modifier
                         .fillMaxWidth()
+                        .findable(IMPORT_NOTES_LABEL)
                         .heightIn(min = 52.dp)
                         .clickable(role = Role.Button) { onImport { message -> scope.launch { snackbarHostState.showSnackbar(message) } } }
                         .padding(horizontal = 16.dp),

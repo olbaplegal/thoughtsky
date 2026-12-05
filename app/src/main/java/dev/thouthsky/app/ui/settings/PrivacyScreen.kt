@@ -13,7 +13,7 @@ fun PrivacyScreen(
     onClose: () -> Unit,
 ) {
     SettingsScaffold(SettingsSection.PRIVACY.title, onBack, onClose) {
-        SettingsGroup("Bloquear notas depois de") {
+        SettingsGroup(RELOCK_LABEL) {
             RelockAfter.entries.forEachIndexed { index, option ->
                 if (index > 0) GroupDivider()
                 ChoiceRow(option.label, settings.relockAfter == option, { onUpdate { it.copy(relockAfter = option) } })

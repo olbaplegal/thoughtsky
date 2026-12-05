@@ -3,7 +3,13 @@ package dev.thouthsky.app.ui
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import dev.thouthsky.app.ui.settings.LocalSettingTarget
+import dev.thouthsky.app.ui.settings.SettingTarget
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +87,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository, settings = container.settingsStore.settings) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    /** The setting a search result of "Configurações" opened, until its screen has shown it (CFG-03 AC 4). */
+    var settingTarget by rememberSaveable { mutableStateOf<String?>(null) }
     /** "Salvar como" of Exportar, the same from the editor and from the list's long press. */
     val export: suspend (String, ExportFormat) -> ExportResult = { text, format ->
         NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format)
@@ -159,6 +167,10 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onOpen = { navController.navigate(Routes.settings(it)) },
+                onOpenSetting = {
+                    settingTarget = it.label
+                    navController.navigate(Routes.settings(it.section))
+                },
                 onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },
             )
         }
@@ -168,7 +180,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 val onClose: () -> Unit = { navController.popBackStack(Routes.NOTES, inclusive = false) }
                 val settings = LocalSettings.current
                 val onUpdate: ((Settings) -> Settings) -> Unit = { change -> scope.launch { container.settingsStore.update(change) } }
-                when (section) {
+                val target = settingTarget?.let { label -> SettingTarget(label) { settingTarget = null } }
+                CompositionLocalProvider(LocalSettingTarget provides target) { when (section) {
                     SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.TYPOGRAPHY -> TypographyScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
@@ -180,7 +193,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                         onBack = onBack,
                         onClose = onClose,
                     )
-                }
+                } }
             }
         }
         composable(Routes.SEARCH) {

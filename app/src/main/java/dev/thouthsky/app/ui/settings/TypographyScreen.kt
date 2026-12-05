@@ -88,7 +88,7 @@ fun TypographyScreen(
 ) {
     val colors = ThouthskyTheme.colors
     SettingsScaffold(SettingsSection.TYPOGRAPHY.title, onBack, onClose) {
-        SettingsGroup("Fonte do texto") {
+        SettingsGroup(TEXT_FONT_LABEL) {
             TextFont.entries.forEachIndexed { index, font ->
                 if (index > 0) GroupDivider()
                 ChoiceRow(font.label, settings.font == font, { onUpdate { it.copy(font = font) } }, fontFamily = font.family())
@@ -127,6 +127,7 @@ fun TypographyScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .findable(RESTORE_DEFAULTS)
                     .clickable {
                         onUpdate {
                             val d = Settings()
@@ -149,7 +150,7 @@ private fun AdjustmentRow(
 ) {
     val colors = ThouthskyTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 10.dp),
+        Modifier.fillMaxWidth().findable(adjustment.label).heightIn(min = 56.dp).padding(start = 16.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(adjustment.label, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))

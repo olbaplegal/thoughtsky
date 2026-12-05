@@ -1,6 +1,17 @@
 package dev.thouthsky.app.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.SolidColor
+import dev.thouthsky.app.ui.search.CLEAR_DESCRIPTION
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,29 +74,114 @@ enum class SettingsSection(val title: String, val path: String, val icon: ImageV
     ADVANCED("Avançado", "avancado", ThouthskyIcons.Info),
 }
 
-/** "Configurações": Geral, Tipografia, Temas, Privacidade, Importação and Avançado in a rounded group (photo 8, ADV-01 AC 1). */
+const val SETTINGS_SEARCH_PLACEHOLDER = "Localizar configurações..."
+const val SETTINGS_SEARCH_TAG = "settings:search"
+const val NO_SETTING_FOUND = "Nenhuma configuração encontrada"
+
+/** Test tag of the search result of the setting [entry]. */
+fun settingResultTag(entry: SettingEntry) = "settings:result:${entry.section.path}:${entry.label}"
+
+/**
+ * "Configurações": "Localizar configurações" (CFG-03) and, below it, Geral, Tipografia, Temas,
+ * Privacidade, Importação and Avançado in a rounded group (photo 8, ADV-01 AC 1). While there is a
+ * search, the settings it finds take the place of the sections; tapping one runs [onOpenSetting].
+ */
 @Composable
-fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onClose: () -> Unit) {
+fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEntry) -> Unit, onClose: () -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val colors = ThouthskyTheme.colors
     SettingsScaffold(SETTINGS_TITLE, onBack = null, onClose = onClose) {
-        SettingsGroup {
-            SettingsSection.entries.forEachIndexed { index, section ->
-                if (index > 0) GroupDivider()
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .clickable { onOpen(section) }
-                        .padding(horizontal = 16.dp)
-                        .testTag(settingsItemTag(section)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    val colors = ThouthskyTheme.colors
-                    Icon(section.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
-                    Text(section.title, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
-                    Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
+        SettingsSearchField(query, { query = it })
+        if (query.isBlank()) {
+            SettingsGroup {
+                SettingsSection.entries.forEachIndexed { index, section ->
+                    if (index > 0) GroupDivider()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .clickable { onOpen(section) }
+                            .padding(horizontal = 16.dp)
+                            .testTag(settingsItemTag(section)),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Icon(section.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+                        Text(section.title, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
+                        Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
+                    }
                 }
             }
+        } else {
+            val found = searchSettings(query)
+            if (found.isEmpty()) {
+                Text(
+                    NO_SETTING_FOUND,
+                    fontSize = 15.sp,
+                    color = colors.secondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                )
+            } else {
+                SettingsGroup {
+                    found.forEachIndexed { index, entry ->
+                        if (index > 0) GroupDivider()
+                        SettingResult(entry) { onOpenSetting(entry) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A found setting: its name and, below, where it is ("Geral › Editor"). */
+@Composable
+private fun SettingResult(entry: SettingEntry, onClick: () -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .testTag(settingResultTag(entry)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(entry.label, fontSize = 15.sp, color = colors.text)
+            Text(entry.path, fontSize = 13.sp, color = colors.secondary)
+        }
+        Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** Rounded field with the magnifier, "Localizar configurações..." and "Limpar" while there is text. */
+@Composable
+private fun SettingsSearchField(value: String, onValueChange: (String) -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        Modifier.fillMaxWidth().height(44.dp).background(colors.surface, RoundedCornerShape(22.dp)).padding(start = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(ThouthskyIcons.Search, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) Text(SETTINGS_SEARCH_PLACEHOLDER, fontSize = 15.sp, color = colors.secondary, maxLines = 1)
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = TextStyle(fontSize = 15.sp, color = colors.text),
+                cursorBrush = SolidColor(colors.accent),
+                modifier = Modifier.fillMaxWidth().testTag(SETTINGS_SEARCH_TAG),
+            )
+        }
+        if (value.isNotEmpty()) {
+            IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(40.dp)) {
+                Icon(ThouthskyIcons.Clear, contentDescription = CLEAR_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(16.dp))
+            }
+        } else {
+            Spacer(Modifier.width(14.dp))
         }
     }
 }
@@ -129,7 +225,7 @@ fun SettingsScaffold(title: String, onBack: (() -> Unit)?, onClose: () -> Unit, 
 @Composable
 fun SettingsGroup(header: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val colors = ThouthskyTheme.colors
-    Column {
+    Column(if (header != null) Modifier.findable(header) else Modifier) {
         if (header != null) {
             Text(
                 header,
@@ -159,6 +255,7 @@ fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
     Row(
         Modifier
             .fillMaxWidth()
+            .findable(label)
             .heightIn(min = 52.dp)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 16.dp),

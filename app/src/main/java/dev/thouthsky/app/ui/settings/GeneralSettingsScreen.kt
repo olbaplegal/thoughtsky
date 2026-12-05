@@ -56,24 +56,24 @@ fun GeneralSettingsScreen(
 ) {
     SettingsScaffold(SettingsSection.GENERAL.title, onBack, onClose) {
         SettingsGroup("Editor") {
-            SwitchRow("Ocultar markdown", settings.hideMarkdown) { on -> onUpdate { it.copy(hideMarkdown = on) } }
+            SwitchRow(HIDE_MARKDOWN_LABEL, settings.hideMarkdown) { on -> onUpdate { it.copy(hideMarkdown = on) } }
             GroupDivider()
-            SwitchRow("Autocompletar tags", settings.autocompleteTags) { on -> onUpdate { it.copy(autocompleteTags = on) } }
+            SwitchRow(AUTOCOMPLETE_TAGS_LABEL, settings.autocompleteTags) { on -> onUpdate { it.copy(autocompleteTags = on) } }
             GroupDivider()
-            SwitchRow("Mover tarefas concluídas para o fim", settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
+            SwitchRow(MOVE_DONE_TASKS_LABEL, settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
             GroupDivider()
-            SwitchRow("Mostrar números das linhas", settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
+            SwitchRow(LINE_NUMBERS_LABEL, settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
         }
-        SettingsGroup("Criar novas notas com") {
+        SettingsGroup(NEW_NOTE_START_LABEL) {
             NewNoteStart.entries.forEachIndexed { index, start ->
                 if (index > 0) GroupDivider()
                 ChoiceRow(start.label, settings.newNoteStart == start, { onUpdate { it.copy(newNoteStart = start) } })
             }
         }
         SettingsGroup("Etiquetas") {
-            SwitchRow("Manter etiquetas na exportação", settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
+            SwitchRow(KEEP_TAGS_LABEL, settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
         }
-        SettingsGroup("Ícone de título") {
+        SettingsGroup(TITLE_ICON_LABEL) {
             val chosen = settings.titleIcon.style()
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TitleIconStyle.entries.chunked(4).forEach { row ->
@@ -88,7 +88,7 @@ fun GeneralSettingsScreen(
             }
         }
         SettingsGroup("Lista") {
-            SwitchRow("Usar datas ISO 8601", settings.isoDates) { on -> onUpdate { it.copy(isoDates = on) } }
+            SwitchRow(ISO_DATES_LABEL, settings.isoDates) { on -> onUpdate { it.copy(isoDates = on) } }
         }
     }
 }

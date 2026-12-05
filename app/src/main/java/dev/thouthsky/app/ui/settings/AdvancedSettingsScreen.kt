@@ -58,7 +58,7 @@ fun AdvancedSettingsScreen(onShare: () -> Unit, onReset: () -> Unit, onBack: () 
 @Composable
 private fun ActionRow(label: String, color: Color, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().findable(label).heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(label, fontSize = 15.sp, color = color)

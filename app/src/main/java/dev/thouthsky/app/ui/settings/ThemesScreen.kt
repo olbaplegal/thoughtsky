@@ -85,6 +85,7 @@ private fun ThemeCard(
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier
+            .findable(theme.label)
             .clip(shape)
             .background(colors.surface)
             .border(if (inUse) 2.dp else 1.dp, if (inUse) colors.accent else colors.divider, shape)
