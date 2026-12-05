@@ -101,15 +101,14 @@ private fun PillHalf(icon: ImageVector, description: String, onClick: () -> Unit
 
 /**
  * Title icon, fixed left of the note's first line (the title). Its tap area is the line's text part,
- * [line] (px, in the field: the line without the gap down to the body); the icon is centered on
- * [text], the box of the title's glyphs, where the cursor is drawn (TIT-01 AC 4), which a font taller
- * than the title's line height puts lower than the line's middle. Drawn in [style] (default: Barras
- * finas). Tapping it calls [onClick] (opens the blocks panel).
+ * [line] (px, in the field: the line without the gap down to the body); the icon's middle is at
+ * [middle] (px, in the field), the middle of the title's lowercase letters (TIT-01 AC 4). Drawn in
+ * [style] (default: Barras finas). Tapping it calls [onClick] (opens the blocks panel).
  */
 @Composable
 fun TitleIndicator(
     line: Rect,
-    text: Rect,
+    middle: Float,
     style: TitleIconStyle = TitleIconStyle.Default,
     onClick: () -> Unit,
 ) {
@@ -128,7 +127,7 @@ fun TitleIndicator(
             .testTag(LINE_INDICATOR_TAG),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.offset(y = with(density) { (text.center.y - line.center.y).toDp() }).testTag(TITLE_ICON_TAG)) {
+        Box(Modifier.offset(y = with(density) { (middle - line.center.y).toDp() }).testTag(TITLE_ICON_TAG)) {
             TitleIcon(style, colors.secondary)
         }
     }

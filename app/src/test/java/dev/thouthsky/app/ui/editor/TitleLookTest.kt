@@ -85,20 +85,21 @@ class TitleLookTest {
         val settings = Settings()
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
         val layout = fieldLayout()
-        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().boundsInRoot
-        assertEquals(layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value), icon.height, 1.5f)
+        // Its whole size: once the note goes up to center the title on the icon, part of it can be above the screen's top.
+        val icon = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().size
+        assertEquals(layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value), icon.height.toFloat(), 1.5f)
     }
 
-    // TIT-01 AC 4: o desenho do ícone fica centrado no texto do título (onde o cursor é desenhado), não no meio da linha
+    // TIT-01 AC 4: o meio do ícone fica no meio das letras minúsculas do título: acima da linha de base,
+    // a menos de meia letra dela (a altura exata do "x" depende da fonte; conferida no celular)
     @Test
-    fun titleIconIsCenteredOnTheTitleText() {
+    fun titleIconIsOnTheMiddleOfTheLowercaseLetters() {
         open()
-        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange("Mercado".length))
-        rule.waitForIdle()
         val field = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().positionInRoot
-        val cursorCenter = field.y + cursor()!!.center.y
+        val baseline = field.y + fieldLayout().getLineBaseline(0)
         val icon = rule.onNodeWithTag(TITLE_ICON_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assertEquals(cursorCenter, icon.center.y, 1.5f)
+        val size = px(TitleLook.of(Settings().fontSize, Settings().lineHeight).fontSize.value)
+        assertTrue("icon middle ${icon.center.y}, baseline $baseline, size $size", icon.center.y < baseline && icon.center.y > baseline - size * 0.5f)
     }
 
     // TIT-01 AC 5: only the look changes, never the file

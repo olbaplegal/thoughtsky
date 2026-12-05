@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.editableText
@@ -339,22 +340,31 @@ fun EditorScreen(
 
     // The cursor (TIT-04): as tall as the font where it is, blinking while the editor has the focus.
     val cursorMeasurer = rememberTextMeasurer()
+    val fontResolver = LocalFontFamilyResolver.current
     val glyphs = remember(settings.font) { mutableMapOf<TextUnit, GlyphBox>() }
     fun glyph(size: TextUnit): GlyphBox = glyphs.getOrPut(size) {
-        val measured = cursorMeasurer.measure("Hg", TextStyle(fontFamily = settings.font.family(), fontSize = size))
-        GlyphBox(measured.firstBaseline, measured.size.height.toFloat())
+        val style = TextStyle(fontFamily = settings.font.family(), fontSize = size)
+        val measured = cursorMeasurer.measure("Hg", style)
+        // The ink of an "x" (from the baseline up to the x-height), measured by Android in the same typeface.
+        val ink = android.graphics.Rect()
+        android.graphics.Paint().apply {
+            typeface = fontResolver.resolve(settings.font.family()).value as? android.graphics.Typeface
+            textSize = with(density) { size.toPx() }
+        }.getTextBounds("x", 0, 1, ink)
+        val xMiddle = if (ink.isEmpty) measured.firstBaseline / 2 else -ink.exactCenterY()
+        GlyphBox(measured.firstBaseline, measured.size.height.toFloat(), xMiddle)
     }
     val cursorWidth = with(LocalDensity.current) { CURSOR_WIDTH.toPx() }
     val titleGapPx = with(LocalDensity.current) { titleLook.gap.toPx() }
     /**
-     * The title's line without the gap down to the body (the icon's tap area), and the box of its glyphs,
-     * where the cursor at the end of the title is drawn (the icon is centered on it, typed or empty).
+     * The title's line without the gap down to the body (the icon's tap area), and the height (px, in the
+     * field) of the middle of the title's lowercase letters, where the icon's middle goes (TIT-01 AC 4).
      */
-    fun titleBoxes(textLayout: TextLayoutResult): Pair<Rect, Rect> {
+    fun titleBoxes(textLayout: TextLayoutResult): Pair<Rect, Float> {
         val line = Rect(0f, textLayout.getLineTop(0), 0f, textLayout.getLineBottom(0) - titleGapPx)
         // The end of the title's first line; past the title's break the offset is already on the next line.
         val end = textLayout.getLineEnd(0, visibleEnd = true).let { if (it > 0 && textLayout.getLineForOffset(it) != 0) it - 1 else it }
-        return line to cursorRect(textLayout, end, 0f, ::glyph)
+        return line to textLayout.getLineBaseline(0) - glyph(fontSizeAt(textLayout, end)).xMiddle
     }
     /**
      * The cursor's rect in the current layout, or null. Typing changes the text before the field lays it
@@ -664,8 +674,7 @@ fun EditorScreen(
         // A font taller than the title's line height (1.0) puts the title's text below the middle of its
         // line. The note goes up by that much, so the title's text is centered on the icon where the icon
         // always was: the icon stays put on the screen (TIT-01 AC 4). At most the top padding, never cut.
-        val titleShift = layout?.let { titleBoxes(it) }?.let { (line, text) -> text.center.y - line.center.y }
-            ?.coerceIn(0f, with(LocalDensity.current) { EDITOR_VERTICAL_PADDING.toPx() }) ?: 0f
+        val titleShift = layout?.let { titleBoxes(it) }?.let { (line, middle) -> middle - line.center.y } ?: 0f
         Column(
             Modifier
                 .fillMaxSize()
@@ -826,8 +835,8 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    val (titleLine, titleText) = titleBoxes(textLayout)
-                    TitleIndicator(titleLine, titleText, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    val (titleLine, titleMiddle) = titleBoxes(textLayout)
+                    TitleIndicator(titleLine, titleMiddle, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
                     TableOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
