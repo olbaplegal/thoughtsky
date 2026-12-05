@@ -5,7 +5,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import dev.thouthsky.app.editor.TitleIndentTransformation
+import dev.thouthsky.app.editor.TitleLook
 import dev.thouthsky.app.domain.markdownTables
 import dev.thouthsky.app.domain.MarkdownTable
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -232,8 +242,8 @@ fun EditorScreen(
         )
     }
     var focused by remember { mutableStateOf(false) }
-    // When the last tap landed on an empty title line (text starting with '\n'): its uptime, else null.
-    var emptyTitleTapAt by remember { mutableStateOf<Long?>(null) }
+    // When the last tap landed on the title's line(s), with a body below: its uptime, else null.
+    var titleTapAt by remember { mutableStateOf<Long?>(null) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // The text [layout] was made from.
     var layoutText by remember { mutableStateOf("") }
@@ -289,9 +299,11 @@ fun EditorScreen(
     }
     // The layout below was made with this one: offsets of the text go through its mapping.
     var layoutAttachments by remember { mutableStateOf(attachmentLayout) }
-    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor, blockHeights, attachmentCursor, tableEnds) {
+    // The title is larger, with a gap down to the body (TIT-01).
+    val titleLook = TitleLook.of(settings.fontSize, settings.lineHeight)
+    val transformation = remember(colors, gutterSp, titleLook, settings.hideMarkdown, cursor, blockHeights, attachmentCursor, tableEnds) {
         AttachmentTransformation(
-            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp),
+            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp, titleLook),
             blockHeights,
             attachmentCursor,
             tableEnds,
@@ -320,6 +332,35 @@ fun EditorScreen(
     val brokenLinks = remember(value.text, notes, tableEnds) {
         brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null }.filterNot { range -> tableEnds.any { (start, end) -> range.first in start..end } }
     }
+
+    // The cursor (TIT-04): as tall as the font where it is, blinking while the editor has the focus.
+    val cursorMeasurer = rememberTextMeasurer()
+    val glyphs = remember(settings.font) { mutableMapOf<TextUnit, GlyphBox>() }
+    fun glyph(size: TextUnit): GlyphBox = glyphs.getOrPut(size) {
+        val measured = cursorMeasurer.measure("Hg", TextStyle(fontFamily = settings.font.family(), fontSize = size))
+        GlyphBox(measured.firstBaseline, measured.size.height.toFloat())
+    }
+    val cursorWidth = with(LocalDensity.current) { CURSOR_WIDTH.toPx() }
+    /**
+     * The cursor's rect in the current layout, or null. Typing changes the text before the field lays it
+     * out again: until then the layout is the old text's (an offset there can fall on the next line), so
+     * no cursor is drawn.
+     */
+    fun currentCursor(): Rect? {
+        val textLayout = layout ?: return null
+        if (!focused || !value.selection.collapsed || layoutText != value.text) return null
+        return cursorRect(textLayout, layoutAttachments.mapping.originalToTransformed(value.selection.start), cursorWidth, ::glyph)
+    }
+    var cursorOn by remember { mutableStateOf(true) }
+    LaunchedEffect(focused, value.selection, value.text) {
+        cursorOn = true
+        if (!focused) return@LaunchedEffect
+        while (true) {
+            delay(CURSOR_BLINK_MS)
+            cursorOn = !cursorOn
+        }
+    }
+
 
     fun notify(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
@@ -596,14 +637,20 @@ fun EditorScreen(
                 },
             )
         }
-        Column(
+        BoxWithConstraints(
             Modifier
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .imePadding()
+                .fillMaxSize(),
+        ) {
+        // The field fills the screen at least: a tap below the text writes in the body (TIT-03).
+        val minFieldHeight = maxHeight - EDITOR_VERTICAL_PADDING * 2
+        Column(
+            Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = settings.margin.dp, vertical = 6.dp),
+                .padding(horizontal = settings.margin.dp, vertical = EDITOR_VERTICAL_PADDING),
         ) {
             Row(Modifier.fillMaxWidth()) {
             // "Mostrar números das linhas" (LIN-01): one number per line, left of the text.
@@ -621,7 +668,7 @@ fun EditorScreen(
                 Row(Modifier.fillMaxWidth()) {
                     BasicTextField(
                         value = value,
-                        onValueChange = { new -> update(continueList(value, placeOnEmptyTitle(value, new, emptyTitleTapAt))) },
+                        onValueChange = { new -> update(continueList(value, placeOnTitle(value, new, titleTapAt))) },
                         textStyle = TextStyle(
                             fontFamily = settings.font.family(),
                             fontSize = settings.fontSize.sp,
@@ -629,8 +676,16 @@ fun EditorScreen(
                             color = colors.text,
                             // An empty note has no paragraph to indent: keep the cursor clear of the icon.
                             textIndent = if (value.text.isEmpty()) TextIndent(firstLine = gutterSp) else null,
-                        ),
-                        cursorBrush = SolidColor(colors.accent),
+                        ).let { style ->
+                            // An empty note is drawn as its title will be, so the icon does not move on the first letter (TIT-01 AC 4).
+                            if (value.text.isNotEmpty()) style else style.copy(
+                                fontSize = titleLook.fontSize,
+                                lineHeight = titleLook.lineHeight,
+                                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None),
+                            )
+                        },
+                        // The cursor is drawn below as tall as the font, not the line (TIT-04).
+                        cursorBrush = SolidColor(Color.Transparent),
                         visualTransformation = transformation,
                         onTextLayout = {
                             layout = it
@@ -639,10 +694,17 @@ fun EditorScreen(
                         },
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = minFieldHeight)
                             .onSizeChanged { fieldWidthPx = it.width }
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
+                            .drawWithContent {
+                                drawContent()
+                                // Read while drawing: the layout of this frame, not the one of the last composition.
+                                val rect = currentCursor() ?: return@drawWithContent
+                                if (cursorOn) drawRect(colors.accent, rect.topLeft, rect.size)
+                            }
                             .drawBehind {
                                 val textLayout = layout ?: return@drawBehind
                                 val shown = textLayout.layoutInput.text.length
@@ -668,18 +730,21 @@ fun EditorScreen(
                                 val slop = 12.dp.toPx()
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                                    emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
+                                    titleTapAt = SystemClock.uptimeMillis().takeIf { isOnTitle(down.position, value.text, layout) }
                                     val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop)
-                                    // A quick tap on a grid puts the cursor at the end of its table, which shows the
-                                    // markdown (TAB-02 AC 4): the hidden text is too small to aim at.
-                                    val grid = if (line == null) gridAt(down.position) else null
-                                    if (grid != null) {
+                                    // A quick tap below the text goes to the body: to its end, or to a new line
+                                    // under a note that has only its title (TIT-03). A quick tap on a grid puts
+                                    // the cursor at the end of its table, which shows the markdown (TAB-02 AC 4):
+                                    // the hidden text is too small to aim at.
+                                    val below = line == null && isBelowText(down.position, layout)
+                                    val grid = if (line == null && !below) gridAt(down.position) else null
+                                    if (below || grid != null) {
                                         val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                                             waitForUpOrCancellation(PointerEventPass.Initial)
                                         } ?: return@awaitEachGesture
                                         if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
                                         up.consume()
-                                        update(value.copy(selection = TextRange(grid.end)))
+                                        if (grid != null) update(value.copy(selection = TextRange(grid.end))) else update(toBody(value), action = true)
                                         focusRequester.requestFocus()
                                         keyboard?.show()
                                         return@awaitEachGesture
@@ -710,6 +775,7 @@ fun EditorScreen(
                             // (the title's line break is drawn as a zero-width character).
                             .semantics {
                                 editableText = AnnotatedString(value.text)
+                                textCursor = currentCursor()
                                 shownBrokenLinks = brokenLinks
                                 // Each link can be opened without aiming at it (TalkBack's actions menu).
                                 customActions = noteLinks(value.text).map { link ->
@@ -722,7 +788,7 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    TitleIndicator(textLayout, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    TitleIndicator(textLayout, settings.titleIcon.style(), gap = titleLook.gap, onClick = { panel = EditorPanel.BLOCKS })
                     TableOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
@@ -745,25 +811,52 @@ fun EditorScreen(
             }
             }
         }
+        }
     }
 }
 
-/** True when [position] is on the first line and the title is empty (the text starts with '\n'). */
-private fun isOnEmptyTitle(position: Offset, text: String, layout: TextLayoutResult?): Boolean =
-    layout != null && text.startsWith('\n') && layout.getLineForVerticalPosition(position.y) == 0
+private val EDITOR_VERTICAL_PADDING = 6.dp
+private val CURSOR_WIDTH = 2.dp
+private const val CURSOR_BLINK_MS = 500L
+
+/** Where the editor draws its cursor, in the field (TIT-04); null when it draws none. */
+val TextCursorRect = SemanticsPropertyKey<Rect?>("TextCursorRect")
+private var SemanticsPropertyReceiver.textCursor by TextCursorRect
+
+/** True when [position] is below the last line of the text in [layout]. */
+private fun isBelowText(position: Offset, layout: TextLayoutResult?): Boolean =
+    layout != null && position.y > layout.getLineBottom(layout.lineCount - 1)
 
 /**
- * An empty title is drawn as a zero-width character (see [TITLE_BREAK]), so a tap on its line
- * places the cursor at 1, the start of the body. Right after such a tap, a cursor placed there
- * goes to 0 instead, inside the title.
+ * The cursor at the end of [value]'s text, in the body (TIT-03): a text with no line break (only
+ * the title, or nothing) gets one, so the cursor goes to the first line of the body.
  */
-internal fun placeOnEmptyTitle(old: TextFieldValue, new: TextFieldValue, tapAt: Long?): TextFieldValue {
-    val recentTap = tapAt != null && SystemClock.uptimeMillis() - tapAt < EMPTY_TITLE_TAP_WINDOW_MS
-    val cursorAtBody = new.text == old.text && new.text.startsWith('\n') && new.selection == TextRange(1)
-    return if (recentTap && cursorAtBody) new.copy(selection = TextRange(0)) else new
+internal fun toBody(value: TextFieldValue): TextFieldValue {
+    val text = if ('\n' in value.text) value.text else value.text + "\n"
+    return TextFieldValue(text, TextRange(text.length))
 }
 
-private const val EMPTY_TITLE_TAP_WINDOW_MS = 1000L
+/** True when [position] is on a line of the title (the first line of the text) and a body follows it. */
+private fun isOnTitle(position: Offset, text: String, layout: TextLayoutResult?): Boolean {
+    val newline = text.indexOf('\n')
+    if (layout == null || newline < 0) return false
+    return layout.getLineForVerticalPosition(position.y) <= layout.getLineForOffset(newline)
+}
+
+/**
+ * The title's line break is drawn as a zero-width character (see [TITLE_BREAK]), so a tap on the
+ * title line past its text (or on an empty title) places the cursor after it, at the start of the
+ * body. Right after a tap on the title, a cursor placed there goes to the end of the title instead
+ * (TIT-02).
+ */
+internal fun placeOnTitle(old: TextFieldValue, new: TextFieldValue, tapAt: Long?): TextFieldValue {
+    val recentTap = tapAt != null && SystemClock.uptimeMillis() - tapAt < TITLE_TAP_WINDOW_MS
+    val newline = new.text.indexOf('\n')
+    val cursorAtBody = newline >= 0 && new.text == old.text && new.selection == TextRange(newline + 1)
+    return if (recentTap && cursorAtBody) new.copy(selection = TextRange(newline)) else new
+}
+
+private const val TITLE_TAP_WINDOW_MS = 1000L
 
 /**
  * Index of the task line whose box is at [position], or null when the tap is elsewhere. [mapping]

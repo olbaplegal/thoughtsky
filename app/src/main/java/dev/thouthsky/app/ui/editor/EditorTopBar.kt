@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.ui.notes.CircleIconButton
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
@@ -105,11 +107,18 @@ private fun PillHalf(icon: ImageVector, description: String, onClick: () -> Unit
  * blocks panel).
  */
 @Composable
-fun TitleIndicator(layout: TextLayoutResult, style: TitleIconStyle = TitleIconStyle.Default, onClick: () -> Unit) {
+fun TitleIndicator(
+    layout: TextLayoutResult,
+    style: TitleIconStyle = TitleIconStyle.Default,
+    gap: TextUnit = 0.sp,
+    onClick: () -> Unit,
+) {
     val colors = ThouthskyTheme.colors
     val density = LocalDensity.current
     val top = with(density) { layout.getLineTop(0).toDp() }
-    val height = with(density) { (layout.getLineBottom(0) - layout.getLineTop(0)).toDp() }
+    // Centered on the title's text: the [gap] at the bottom of its line is the space down to the body.
+    // An empty note has the title's line height too, so the icon stays put on the first letter.
+    val height = with(density) { (layout.getLineBottom(0) - layout.getLineTop(0) - gap.toPx()).coerceAtLeast(0f).toDp() }
     Box(
         Modifier
             .offset(y = top)

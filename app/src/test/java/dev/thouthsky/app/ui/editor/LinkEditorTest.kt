@@ -16,8 +16,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
@@ -152,6 +154,8 @@ class LinkEditorTest {
         app.launch()
         open("A.md")
         field().performClick()
+        // At the end of the text: where the tap puts the cursor depends on the layout.
+        field().performTextInputSelection(TextRange("A\nVeja [[B]]".length))
         field().performTextInput(" fim")
         idle()
         rule.onNodeWithContentDescription("Desfazer").assertIsEnabled()
