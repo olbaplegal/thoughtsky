@@ -85,6 +85,10 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     val export: suspend (String, ExportFormat) -> ExportResult = { text, format ->
         NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format)
     }
+    /** "Exportar" of several selected notes: one zip (MULT-03). */
+    val exportNotes: suspend (List<Pair<String, String>>, ExportFormat, String) -> ExportResult = { notes, format, name ->
+        NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).exportZip(notes, format, name)
+    }
 
     LifecycleResumeEffect(Unit) {
         val onPermissionScreen = navController.currentDestination?.route.let { it == null || it == Routes.PERMISSION }
@@ -139,6 +143,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
                 onEmptyTrash = notesViewModel::emptyTrash,
                 onExport = export,
+                onExportNotes = exportNotes,
                 onStartSelection = notesViewModel::startSelection,
                 onToggleSelected = notesViewModel::toggleSelected,
                 onClearSelection = notesViewModel::clearSelection,

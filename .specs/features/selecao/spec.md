@@ -15,7 +15,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 | Feature | Reason |
 | ------- | ------ |
 | "Selecionar todas" | Não pedido |
-| Compartilhar/copiar/exportar várias notas de uma vez (juntas ou em zip) | Não pedido; com mais de uma nota essas ações ficam indisponíveis |
+| ~~Compartilhar/copiar/exportar várias notas de uma vez~~ | Feito em `varias-notas-saida` (2026-12-05): com 2+ notas, zip e texto juntos |
 | Arrastar para reordenar | Não pedido |
 
 ---

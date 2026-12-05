@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.platform.clearFileProviderCache
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
@@ -97,6 +98,7 @@ class AdvancedSettingsScreenTest {
     // ADV-01 AC 2: o compartilhamento recebe thouthsky-configuracoes.json (EXTRA_STREAM) com todas as opções
     @Test
     fun shareSendsTheSettingsFileWithEveryOption() {
+        clearFileProviderCache()
         rule.onNodeWithText("Compartilhar dados do aplicativo").performClick()
         rule.waitForIdle()
 

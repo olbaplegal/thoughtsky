@@ -26,6 +26,10 @@ import androidx.compose.runtime.setValue
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.ExportResult
 import dev.thouthsky.app.domain.ExportFormat
+import dev.thouthsky.app.domain.severalNotesText
+import dev.thouthsky.app.domain.severalNotesZipName
+import dev.thouthsky.app.platform.NoteSharer
+import java.time.LocalDate
 import dev.thouthsky.app.ui.editor.COPIED_MESSAGE
 import dev.thouthsky.app.ui.editor.CopyFormat
 import dev.thouthsky.app.ui.editor.NoteOutput
@@ -174,6 +178,9 @@ fun NotesScreen(
     onEmptyTrash: () -> Unit = {},
     /** Saves a copy of [text] in [format] where the person chooses ("Salvar como"), as the editor does. */
     onExport: suspend (text: String, format: ExportFormat) -> ExportResult = { _, _ -> ExportResult.CANCELLED },
+    /** Saves several notes (file name to text) as the zip `name`, one file per note in the format (MULT-03). */
+    onExportNotes: suspend (notes: List<Pair<String, String>>, format: ExportFormat, name: String) -> ExportResult =
+        { _, _, _ -> ExportResult.CANCELLED },
     /** Long press: the selection mode starts with this note (SEL-01 AC 1). */
     onStartSelection: (fileName: String) -> Unit = {},
     /** A tap in the selection mode marks or unmarks the note (SEL-01 AC 4). */
@@ -282,6 +289,27 @@ fun NotesScreen(
     fun export(note: Note, format: ExportFormat) = withNoteText(note) { text ->
         scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format))?.let(::show) }
     }
+    /** Several notes (MULT-04): when any is locked, one authentication before; cancelled, nothing happens. */
+    fun withNotes(notes: List<Note>, action: () -> Unit) {
+        if (notes.none { state.meta.isLocked(it.fileName) }) return action()
+        scope.launch { if (authenticate()) action() }
+    }
+    val zipName = { count: Int -> severalNotesZipName(count, LocalDate.now()) }
+    // MULT-02: the `.md` of each note as it is, in a zip.
+    fun shareAll(notes: List<Note>) = withNotes(notes) {
+        NoteSharer.shareZip(context, zipName(notes.size), notes.map { it.fileName to it.text })
+    }
+    // MULT-01: title, blank line, body, blank line... (without tags unless kept, as one note).
+    fun copyAll(notes: List<Note>, format: CopyFormat) = withNotes(notes) {
+        val texts = notes.map { NoteOutput.exportedText(it.text, keepTags) }
+        NoteSharer.copy(context, zipName(notes.size).removeSuffix(".zip"), severalNotesText(texts, plain = format == CopyFormat.PLAIN))
+        show(COPIED_MESSAGE)
+    }
+    // MULT-03: one zip with a file per note in the format.
+    fun exportAll(notes: List<Note>, format: ExportFormat) = withNotes(notes) {
+        val files = notes.map { it.fileName to NoteOutput.exportedText(it.text, keepTags) }
+        scope.launch { NoteOutput.exportMessage(onExportNotes(files, format, zipName(notes.size)))?.let(::show) }
+    }
     val selecting = state.selecting && !inTrash
     val selectingTrash = state.selecting && inTrash
     /** Count of the notes "Apagar para sempre" is asking about; null when not asking. */
@@ -343,19 +371,19 @@ fun NotesScreen(
                         onTrash = ::trashSelected,
                         onMore = { moreOpen = true },
                     ) {
-                        // Content actions work on exactly one note (SEL-03 AC 2).
-                        val note = state.selected.singleOrNull()?.let { name -> state.notes.firstOrNull { it.fileName == name } }
+                        // One note: as in the editor (SEL-03 AC 7); more: together, in the list's order (MULT-01..03).
+                        val notes = state.notes.filter { it.fileName in state.selected }
+                        val note = notes.singleOrNull()
                         SelectionMenu(
                             expanded = moreOpen,
                             archived = state.allSelectedArchived,
                             locked = state.allSelectedLocked,
-                            single = note != null,
                             onDismiss = { moreOpen = false },
                             onArchive = ::archiveSelected,
                             onLock = ::lockSelected,
-                            onShare = { note?.let(::share) },
-                            onCopy = { format -> note?.let { copy(it, format) } },
-                            onExport = { format -> note?.let { export(it, format) } },
+                            onShare = { if (note != null) share(note) else shareAll(notes) },
+                            onCopy = { format -> if (note != null) copy(note, format) else copyAll(notes, format) },
+                            onExport = { format -> if (note != null) export(note, format) else exportAll(notes, format) },
                         )
                     }
                 } else {

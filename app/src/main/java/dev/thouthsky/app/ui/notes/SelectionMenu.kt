@@ -32,7 +32,7 @@ private enum class Submenu { COPY, EXPORT }
 
 /**
  * "Mais opções" of the selection mode (SEL-03 AC 1, 2): Arquivar/Desarquivar, Bloquear/Desbloquear, a divider,
- * Compartilhar, Copiar como ▸ and Exportar ▸. The last three act on one note: disabled unless [single].
+ * Compartilhar, Copiar como ▸ and Exportar ▸ (of one note or, together, of several: MULT-01..03).
  * "Copiar como" and "Exportar" swap the menu's content for their formats, under "‹ Voltar", as in the editor.
  */
 @Composable
@@ -40,7 +40,6 @@ internal fun SelectionMenu(
     expanded: Boolean,
     archived: Boolean,
     locked: Boolean,
-    single: Boolean,
     onDismiss: () -> Unit,
     onArchive: () -> Unit,
     onLock: () -> Unit,
@@ -71,8 +70,8 @@ internal fun SelectionMenu(
         EditorMenuItem(ThouthskyIcons.Archive, if (archived) "Desarquivar" else "Arquivar") { pick(onArchive) }
         EditorMenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) "Desbloquear" else "Bloquear") { pick(onLock) }
         MenuDivider()
-        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar", enabled = single) { pick(onShare) }
-        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true, enabled = single) { submenu = Submenu.COPY }
-        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true, enabled = single) { submenu = Submenu.EXPORT }
+        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { pick(onShare) }
+        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { submenu = Submenu.COPY }
+        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { submenu = Submenu.EXPORT }
     }
 }
