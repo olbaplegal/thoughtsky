@@ -3,7 +3,6 @@ package dev.thouthsky.app.editor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.input.OffsetMapping
@@ -22,7 +21,7 @@ const val TITLE_SCALE = 1.25f
 const val TITLE_GAP = 0.5f
 
 /**
- * How the title (the first line) is drawn: [fontSize] in bold, each of its lines [lineHeight] tall
+ * How the title (the first line) is drawn: [fontSize], in the weight and color of the body, each of its lines [lineHeight] tall
  * with the text at the top, so the last [gap] of the line is the space down to the body.
  */
 data class TitleLook(val fontSize: TextUnit, val lineHeight: TextUnit, val gap: TextUnit) {
@@ -45,7 +44,7 @@ data class TitleLook(val fontSize: TextUnit, val lineHeight: TextUnit, val gap: 
  * title's '\n' (Enter just typed after the title), it stays a real line break, so the cursor is
  * drawn on the new line right below the title.
  *
- * With [look], the title line is also bold and larger (before the other spans, so the size of a
+ * With [look], the title line is also larger (before the other spans, so the size of a
  * `#` heading wins) and its paragraph gets the line height of [look], text at the top.
  */
 fun withTitleIndent(text: AnnotatedString, indent: TextUnit, look: TitleLook? = null): AnnotatedString {
@@ -56,7 +55,7 @@ fun withTitleIndent(text: AnnotatedString, indent: TextUnit, look: TitleLook? = 
     return AnnotatedString(
         shown,
         spanStyles = if (look == null) text.spanStyles else
-            listOf(AnnotatedString.Range(SpanStyle(fontSize = look.fontSize, fontWeight = FontWeight.Bold), 0, if (newline < 0) text.length else newline)) +
+            listOf(AnnotatedString.Range(SpanStyle(fontSize = look.fontSize), 0, if (newline < 0) text.length else newline)) +
                 text.spanStyles,
         paragraphStyles = text.paragraphStyles + AnnotatedString.Range(titleParagraph(indent, look), 0, end),
     )

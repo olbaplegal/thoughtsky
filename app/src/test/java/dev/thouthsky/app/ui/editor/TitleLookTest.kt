@@ -9,6 +9,15 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onNodeWithContentDescription
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.editor.TitleLook
 import dev.thouthsky.app.ui.TestApp
@@ -84,5 +93,76 @@ class TitleLookTest {
         open()
         rule.waitForIdle()
         assertEquals(text, File(tmp.root, "Thouthsky/Mercado.md").readText())
+    }
+
+    private fun iconBounds() = rule.onNodeWithTag(LINE_INDICATOR_TAG).fetchSemanticsNode().boundsInRoot
+
+    // TIT-01 AC 4: o ícone não muda de lugar quando a primeira letra é digitada numa nota nova
+    @Test
+    fun titleIconStaysPutOnTheFirstLetter() {
+        app.launch()
+        rule.onNodeWithContentDescription("Nova nota").performClick()
+        rule.waitForIdle()
+        val empty = iconBounds()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("su")
+        rule.waitForIdle()
+        val typed = iconBounds()
+        assertEquals(empty.top, typed.top, 0.5f)
+        assertEquals(empty.height, typed.height, 0.5f)
+    }
+
+    private fun fieldBounds() = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().boundsInRoot
+
+    private fun selection() = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+
+    private fun tapField(x: Float, y: Float) {
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTouchInput { click(Offset(x, y)) }
+        rule.waitForIdle()
+    }
+
+    // TIT-02: tocar na linha do título depois do texto põe o cursor no fim do título, não no corpo
+    @Test
+    fun tapPastTheTitleTextPutsTheCursorAtTheEndOfTheTitle() {
+        open()
+        val layout = fieldLayout()
+        tapField(fieldBounds().width - 10f, (layout.getLineTop(0) + layout.getLineBottom(0)) / 2)
+        assertEquals(TextRange("Mercado".length), selection())
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("!")
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Mercado!\nleite\npão")
+    }
+
+    // TIT-03: numa nota só com título, tocar abaixo do texto abre a primeira linha do corpo
+    @Test
+    fun tapBelowATitleOnlyNoteStartsTheBody() {
+        app.note("Ideia.md", "Ideia")
+        app.launch()
+        rule.onNode(hasText("Ideia") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performClick()
+        rule.waitForIdle()
+        val layout = fieldLayout()
+        val textBottom = layout.getLineBottom(layout.lineCount - 1)
+        assertTrue("the field reaches below the text", fieldBounds().height > textBottom + 100f)
+        tapField(fieldBounds().width / 2, textBottom + 60f)
+        assertEquals(TextRange("Ideia\n".length), selection())
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("corpo")
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Ideia\ncorpo")
+    }
+
+    // TIT-03: com corpo, tocar abaixo do texto põe o cursor no fim, sem linha nova
+    @Test
+    fun tapBelowTheTextGoesToTheEndOfTheBody() {
+        open()
+        val layout = fieldLayout()
+        tapField(fieldBounds().width / 2, layout.getLineBottom(layout.lineCount - 1) + 60f)
+        assertEquals(TextRange(text.length), selection())
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(text)
+    }
+
+    @Test
+    fun toBodyAddsALineOnlyWhenThereIsNoBody() {
+        assertEquals(TextFieldValue("su\n", TextRange(3)), toBody(TextFieldValue("su", TextRange(1))))
+        assertEquals(TextFieldValue("\n", TextRange(1)), toBody(TextFieldValue("")))
+        assertEquals(TextFieldValue("su\nab", TextRange(5)), toBody(TextFieldValue("su\nab", TextRange(0))))
     }
 }

@@ -2,7 +2,6 @@ package dev.thouthsky.app.editor
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.TextUnit
@@ -77,15 +76,16 @@ class TitleIndentTest {
         assertEquals((16 * 1.5f * 1.25f + 12).sp, look.lineHeight)
     }
 
-    // TIT-01 AC 1: só a primeira linha, em negrito e 1,25 × o tamanho
+    // TIT-01 AC 1: só a primeira linha, 1,25 × o tamanho, no peso e na cor do corpo
     @Test
-    fun titleLineIsBoldAndLargerUpToItsLineBreak() {
+    fun titleLineIsLargerInTheBodyWeightUpToItsLineBreak() {
         val out = withTitleIndent(AnnotatedString("ola\nisso e um teste"), 20.sp, look)
         val title = out.spanStyles.single()
         assertEquals(0, title.start)
         assertEquals("ola".length, title.end)
         assertEquals(20.sp, title.item.fontSize)
-        assertEquals(FontWeight.Bold, title.item.fontWeight)
+        assertEquals(null, title.item.fontWeight)
+        assertEquals(androidx.compose.ui.graphics.Color.Unspecified, title.item.color)
     }
 
     @Test

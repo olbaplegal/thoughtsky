@@ -117,10 +117,8 @@ fun TitleIndicator(
     val density = LocalDensity.current
     val top = with(density) { layout.getLineTop(0).toDp() }
     // Centered on the title's text: the [gap] at the bottom of its line is the space down to the body.
-    val height = with(density) {
-        val gapPx = if (layout.layoutInput.text.isEmpty()) 0f else gap.toPx()
-        (layout.getLineBottom(0) - layout.getLineTop(0) - gapPx).coerceAtLeast(0f).toDp()
-    }
+    // An empty note has the title's line height too, so the icon stays put on the first letter.
+    val height = with(density) { (layout.getLineBottom(0) - layout.getLineTop(0) - gap.toPx()).coerceAtLeast(0f).toDp() }
     Box(
         Modifier
             .offset(y = top)

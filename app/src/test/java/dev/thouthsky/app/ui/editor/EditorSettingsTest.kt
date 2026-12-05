@@ -157,6 +157,9 @@ class EditorSettingsTest {
         app.launch()
         openNewNote()
         settings { it.copy(font = TextFont.INTER, fontSize = 20, lineHeight = 1.8f, margin = 32) }
+        // The base style of a note with text (an empty one is drawn as its title, TIT-01 AC 4).
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Nota\ncorpo")
+        rule.waitForIdle()
         val style = fieldLayout().layoutInput.style
         assertEquals(InterFamily, style.fontFamily)
         assertEquals(20.sp, style.fontSize)
@@ -173,6 +176,8 @@ class EditorSettingsTest {
     fun editorDefaultTypography() {
         app.launch()
         openNewNote()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("Nota\ncorpo")
+        rule.waitForIdle()
         val style = fieldLayout().layoutInput.style
         assertEquals(LiterataFamily, style.fontFamily)
         assertEquals(17.sp, style.fontSize)
