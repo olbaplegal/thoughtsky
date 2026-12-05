@@ -75,8 +75,10 @@
 - **Em validação**: `recolher-secoes` (DOBRA-01): setinha nos títulos (2026-12-05, direto na `main`), instalado no celular, aguardando o usuário testar.
 - **Em validação**: `pares-automaticos` (PAR-01) em Geral › Editor (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
 - **Em validação**: `ao-abrir` (INI-01): "Ao abrir o app" em Geral (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
+- **Em validação**: escolhas em botão que abre a lista (componente `ChoiceButton`, 2026-12-05): Idioma (Perfil), Ao abrir o app e Criar novas notas com (Geral › Editor), Fonte do texto (Tipografia), Bloquear notas depois de (Privacidade); aguardando o usuário testar no celular.
 - **Em validação**: `perfil` (PERF-01..04): tela Perfil, app inteiro em português e inglês (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
-- **Next step**: aguardando o próximo pedido do usuário.
+- **Next step**: aguardando o próximo pedido do usuário. Todas as tasks do levantamento do Obsidian estão feitas ou tiradas; resta a "Fluidez do editor" (adiada).
+- **Decisão em aberto**: o backup (`Thoughtsky-backup-….zip`) não inclui `Modelos/`; oferecido ao usuário em 2026-12-05 incluir, sem resposta ainda.
 - **Abandonado**: rolar a tela ao arrastar a alça da seleção até a borda (SELTXT-01, decisão de 2026-12-05). Com um trecho selecionado a tela fica parada.
 - **Fluidez do editor (adiado pelo usuário em 2026-12-05)**: medido no celular (120 Hz, nota de 5 parágrafos) com `dumpsys gfxinfo`. Ao rolar com o teclado fechado, 10% dos quadros passam de 19 ms; ao fechar o teclado puxando a nota, de 32 ms. Todos os quadros atrasados são lentos no cálculo da tela (UI thread), não na GPU. Suspeitas e próximos passos, se o usuário retomar:
   1. Gravar um trace do Perfetto rolando com o teclado fechado, para achar o que é recalculado a cada quadro (ícone do título, números das linhas, anexos, desenho do cursor e dos divisores).
