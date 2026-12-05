@@ -6,6 +6,9 @@ import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
 import dev.thouthsky.app.editor.TitleIndentTransformation
+import dev.thouthsky.app.domain.markdownTables
+import dev.thouthsky.app.domain.MarkdownTable
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
@@ -74,6 +77,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -257,24 +261,63 @@ fun EditorScreen(
     val attachmentEntries = attachmentLines.mapNotNull { line ->
         kinds[line.path to line.image]?.let { line.start to AttachmentEntry(line, it) }
     }.toMap()
+    // The markup of an attachment line, or of a table, shows while the cursor is on it ("Ocultar markdown" or not).
+    val attachmentCursor = if (focused) value.selection else null
+    // Tables (TAB-02): each one away from the cursor is drawn as a grid, in a block of its height.
+    val tables = remember(value.text) { markdownTables(value.text) }
+    val closedTables = tables.filter { table ->
+        attachmentCursor == null || attachmentCursor.max < table.start || attachmentCursor.min > table.end
+    }
+    val tableMeasurer = rememberTextMeasurer()
+    val tableMetrics = rememberTableMetrics()
+    val tableStyle = TextStyle(fontFamily = settings.font.family(), fontSize = (settings.fontSize * TABLE_TEXT_SCALE).sp, color = colors.text)
+    val tableGeometries = remember(closedTables, fieldWidthPx, tableStyle, tableMetrics) {
+        if (fieldWidthPx == 0) emptyMap() else closedTables.associate { table ->
+            table.start to (table to measureTable(table, tableMeasurer, tableStyle, tableStyle.copy(fontWeight = FontWeight.Bold), fieldWidthPx.toFloat(), tableMetrics))
+        }
+    }
+    val tableEnds = closedTables.associate { it.start to it.end }
     val blockHeights = if (fieldWidthPx == 0) emptyMap() else with(density) {
         val width = fieldWidthPx.toDp()
-        attachmentEntries.mapValues { (_, entry) -> attachmentBlockHeight(entry.kind, width).value / fontScale }
+        attachmentEntries.mapValues { (_, entry) -> attachmentBlockHeight(entry.kind, width).value / fontScale } +
+            tableGeometries.mapValues { (_, table) -> table.second.blockHeight.toSp().value }
     }
-    // The markup of an attachment line shows while the cursor is on it ("Ocultar markdown" or not).
-    val attachmentCursor = if (focused) value.selection else null
-    val attachmentLayout = remember(value.text, blockHeights, attachmentCursor) { AttachmentLayout.of(value.text, blockHeights, attachmentCursor) }
+    val attachmentLayout = remember(value.text, blockHeights, attachmentCursor, tableEnds) {
+        AttachmentLayout.of(value.text, blockHeights, attachmentCursor, tableEnds)
+    }
     // The layout below was made with this one: offsets of the text go through its mapping.
     var layoutAttachments by remember { mutableStateOf(attachmentLayout) }
-    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor, blockHeights, attachmentCursor) {
+    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor, blockHeights, attachmentCursor, tableEnds) {
         AttachmentTransformation(
             TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp),
             blockHeights,
             attachmentCursor,
+            tableEnds,
         )
     }
+    // Read by the tap handler, which outlives this composition.
+    val currentClosedTables by rememberUpdatedState(closedTables)
 
-    val brokenLinks = remember(value.text, notes) { brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null } }
+    /** Whether [offset] is in a table drawn as a grid (its markdown hidden). */
+    fun inGrid(offset: Int) = currentClosedTables.any { offset in it.start..it.end }
+
+    /** The table whose grid is under [position] of the field, if any. */
+    fun gridAt(position: Offset): MarkdownTable? {
+        val textLayout = layout ?: return null
+        val shown = textLayout.layoutInput.text.length
+        return currentClosedTables.firstOrNull { table ->
+            val line = layoutAttachments.lines.find { it.start == table.start } ?: return@firstOrNull false
+            val offset = layoutAttachments.blockOffset(line)
+            if (offset > shown) return@firstOrNull false
+            val row = textLayout.getLineForOffset(offset)
+            position.y in textLayout.getLineTop(row)..textLayout.getLineBottom(row)
+        }
+    }
+
+    // A link hidden in a grid has no dashes (TAB-02 AC 7).
+    val brokenLinks = remember(value.text, notes, tableEnds) {
+        brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null }.filterNot { range -> tableEnds.any { (start, end) -> range.first in start..end } }
+    }
 
     fun notify(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
@@ -610,10 +653,25 @@ fun EditorScreen(
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                     emptyTitleTapAt = SystemClock.uptimeMillis().takeIf { isOnEmptyTitle(down.position, value.text, layout) }
                                     val line = taskLineAt(down.position, value.text, layout, layoutAttachments.mapping, slop)
+                                    // A quick tap on a grid puts the cursor at the end of its table, which shows the
+                                    // markdown (TAB-02 AC 4): the hidden text is too small to aim at.
+                                    val grid = if (line == null) gridAt(down.position) else null
+                                    if (grid != null) {
+                                        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                            waitForUpOrCancellation(PointerEventPass.Initial)
+                                        } ?: return@awaitEachGesture
+                                        if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                                        up.consume()
+                                        update(value.copy(selection = TextRange(grid.end)))
+                                        focusRequester.requestFocus()
+                                        keyboard?.show()
+                                        return@awaitEachGesture
+                                    }
                                     if (line == null) {
                                         // A quick tap on a link opens it without moving the cursor; a long
                                         // press or a drag is left to the field (select, scroll).
-                                        val link = linkUnderTap(down.position, value.text, layout, layoutAttachments.mapping) ?: return@awaitEachGesture
+                                        val link = linkUnderTap(down.position, value.text, layout, layoutAttachments.mapping)
+                                            ?.takeUnless { inGrid(it.start) } ?: return@awaitEachGesture
                                         val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                                             waitForUpOrCancellation(PointerEventPass.Initial)
                                         } ?: return@awaitEachGesture
@@ -648,6 +706,13 @@ fun EditorScreen(
                 val textLayout = layout
                 if (textLayout != null) {
                     TitleIndicator(textLayout, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    TableOverlay(
+                        layout = textLayout,
+                        blocks = layoutAttachments,
+                        tables = tableGeometries,
+                        border = colors.syntax,
+                        headerBackground = colors.syntax.copy(alpha = 0.12f),
+                    )
                     AttachmentOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
