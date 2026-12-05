@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -21,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import dev.thouthsky.app.platform.FakeDocumentCreator
 import dev.thouthsky.app.platform.FakePdfWriter
+import dev.thouthsky.app.platform.clearFileProviderCache
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.editor.EDITOR_MENU_DIVIDER_TAG
 import dev.thouthsky.app.ui.editor.EDITOR_MENU_ITEM_TAG
@@ -37,6 +37,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
+import java.time.LocalDate
+import java.util.zip.ZipFile
+import dev.thouthsky.app.domain.severalNotesText
+import dev.thouthsky.app.domain.severalNotesZipName
 
 /**
  * SEL-03: "Mais opções" of the selection mode. It replaced the long-press menu of VIS-05: Compartilhar,
@@ -155,22 +159,61 @@ class SelectionMenuTest {
         assertEquals(listOf("Arquivar", "Bloquear", "Compartilhar", "Copiar como", "Exportar"), menuLabels())
     }
 
-    // SEL-03 AC 2: com mais de uma nota, Compartilhar, Copiar como e Exportar ficam desabilitados
+    // MULT-01..03 (antes SEL-03 AC 2: desativadas): com 2 notas, as ações de conteúdo ficam ativas
     @Test
-    fun contentActionsAreDisabledWithMoreThanOneNote() {
+    fun contentActionsAreEnabledWithMoreThanOneNote() {
         launch()
         openMenu("Título", "Outra")
-        item("Arquivar").assertIsEnabled()
-        item("Bloquear").assertIsEnabled()
-        item("Compartilhar").assertIsNotEnabled()
-        item("Copiar como").assertIsNotEnabled()
-        item("Exportar").assertIsNotEnabled()
-        item("Copiar como").performClick()
-        rule.waitForIdle()
-        assertEquals(0, app.count("Markdown"))
-        item("Compartilhar").performClick()
-        rule.waitForIdle()
-        assertNull(startedActivity())
+        listOf("Arquivar", "Bloquear", "Compartilhar", "Copiar como", "Exportar").forEach { item(it).assertIsEnabled() }
+    }
+
+    // MULT-01: Copiar como com 2 notas junta título e corpo de cada uma, na ordem da lista
+    @Test
+    fun copyingSeveralNotesJoinsThemInTheListOrder() {
+        launch()
+        openMenu("Outra", "Título")
+        tap("Copiar como")
+        tap("Markdown")
+        assertEquals(severalNotesText(listOf(noteText, "Outra\nnada"), plain = false), clipboardText())
+        rule.onNodeWithText("Copiado").assertIsDisplayed()
+    }
+
+    // MULT-02: Compartilhar com 2 notas envia um zip com o .md de cada uma
+    @Test
+    fun sharingSeveralNotesSendsAZip() {
+        clearFileProviderCache()
+        launch()
+        openMenu("Título", "Outra")
+        tap("Compartilhar")
+        val send = sharedIntent()
+        assertEquals("application/zip", send.type)
+        val shared = File(File(rule.activity.cacheDir, "compartilhar"), severalNotesZipName(2, LocalDate.now()))
+        val entries = ZipFile(shared).use { zip -> zip.entries().toList().associate { it.name to zip.getInputStream(it).readBytes().toString(Charsets.UTF_8) } }
+        assertEquals(mapOf("Título.md" to noteText, "Outra.md" to "Outra\nnada"), entries)
+    }
+
+    // MULT-03 AC 1: Exportar ▸ formato com 2 notas pede onde salvar um zip (o conteúdo: ExportZipTest)
+    @Test
+    fun exportingSeveralNotesSavesAZip() {
+        launch()
+        openMenu("Título", "Outra")
+        tap("Exportar")
+        tap("Texto (.txt)")
+        assertEquals(listOf(severalNotesZipName(2, LocalDate.now()) to "application/zip"), creator.requests)
+        assertEquals(listOf("Título.txt", "Outra.txt"), ZipFile(File(downloads, creator.requests.single().first)).use { zip -> zip.entries().toList().map { it.name } })
+        rule.onNodeWithText("Exportado").assertIsDisplayed()
+    }
+
+    // MULT-04: com uma nota bloqueada entre as marcadas, pede a autenticação uma vez; cancelada, nada acontece
+    @Test
+    fun severalNotesWithALockedOneAuthenticateOnce() {
+        launchLocked()
+        app.authenticator.succeeds = false
+        openMenu("Título", "Outra")
+        tap("Copiar como")
+        tap("Markdown")
+        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertNull(clipboardText())
     }
 
     // SEL-03 AC 3: uma nota → "Nota arquivada" com "Desfazer"; sai do modo; o .md não muda

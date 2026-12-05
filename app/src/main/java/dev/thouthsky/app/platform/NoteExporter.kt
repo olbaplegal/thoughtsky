@@ -9,6 +9,8 @@ import android.text.TextPaint
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import dev.thouthsky.app.domain.ExportFormat
+import dev.thouthsky.app.domain.ZIP_MIME
+import dev.thouthsky.app.domain.zipEntryName
 import dev.thouthsky.app.domain.exportFileName
 import dev.thouthsky.app.domain.paginate
 import dev.thouthsky.app.domain.plainTextOf
@@ -18,7 +20,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.FilterOutputStream
 import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /** Android's "Salvar como": asks where to create a file. */
 interface DocumentCreator {
@@ -56,15 +61,46 @@ class ActivityDocumentCreator(private val activity: ComponentActivity) : Documen
 
 enum class ExportResult { EXPORTED, CANCELLED, FAILED }
 
-/** Exports a note as `.md` (its text), `.txt` ([plainTextOf]) or PDF ([pdfWriter]); the note itself is never touched. */
+/**
+ * Exports a note as `.md` (its text), `.txt` ([plainTextOf]) or PDF ([pdfWriter]), or several notes
+ * as a zip of those files (MULT-03); the notes themselves are never touched.
+ */
 class NoteExporter(
     private val creator: DocumentCreator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val pdfWriter: PdfWriter = A4PdfWriter,
 ) {
-    suspend fun export(text: String, format: ExportFormat): ExportResult {
+    suspend fun export(text: String, format: ExportFormat): ExportResult =
+        save(exportFileName(titleOf(text), format), format.mime) { out -> write(text, format, out) }
+
+    /** Saves [notes] (file name to text, in order) as the zip [name], one file per note in [format]. */
+    suspend fun exportZip(notes: List<Pair<String, String>>, format: ExportFormat, name: String): ExportResult =
+        save(name, ZIP_MIME) { out ->
+            val zip = ZipOutputStream(out, Charsets.UTF_8)
+            notes.forEach { (fileName, text) ->
+                zip.putNextEntry(ZipEntry(zipEntryName(fileName, format)))
+                write(text, format, NotClosing(zip))
+                zip.closeEntry()
+            }
+            zip.finish()
+        }
+
+    /** Writes [text] as [format] to [stream]. */
+    private fun write(text: String, format: ExportFormat, stream: OutputStream) {
+        when (format) {
+            ExportFormat.MARKDOWN -> stream.write(text.toByteArray(Charsets.UTF_8))
+            ExportFormat.TEXT -> stream.write(plainTextOf(text).toByteArray(Charsets.UTF_8))
+            ExportFormat.PDF -> {
+                val plain = plainTextOf(text)
+                pdfWriter.write(plain.substringBefore('\n'), plain.substringAfter('\n', ""), stream)
+            }
+        }
+    }
+
+    /** Asks where to save [name] ([mime]) and writes it with [content]; cancelling or failing writes nothing more. */
+    private suspend fun save(name: String, mime: String, content: (OutputStream) -> Unit): ExportResult {
         val out = try {
-            creator.create(exportFileName(titleOf(text), format), format.mime) ?: return ExportResult.CANCELLED
+            creator.create(name, mime) ?: return ExportResult.CANCELLED
         } catch (e: IOException) {
             return ExportResult.FAILED
         } catch (e: SecurityException) {
@@ -73,18 +109,7 @@ class NoteExporter(
             return ExportResult.FAILED // no app to "Salvar como"
         }
         return try {
-            withContext(ioDispatcher) {
-                out.use { stream ->
-                    when (format) {
-                        ExportFormat.MARKDOWN -> stream.write(text.toByteArray(Charsets.UTF_8))
-                        ExportFormat.TEXT -> stream.write(plainTextOf(text).toByteArray(Charsets.UTF_8))
-                        ExportFormat.PDF -> {
-                            val plain = plainTextOf(text)
-                            pdfWriter.write(plain.substringBefore('\n'), plain.substringAfter('\n', ""), stream)
-                        }
-                    }
-                }
-            }
+            withContext(ioDispatcher) { out.use(content) }
             ExportResult.EXPORTED
         } catch (e: IOException) {
             ExportResult.FAILED
@@ -92,6 +117,12 @@ class NoteExporter(
             ExportResult.FAILED
         }
     }
+}
+
+/** [out] that a writer may close without closing [out] (an entry of a zip). */
+private class NotClosing(out: OutputStream) : FilterOutputStream(out) {
+    override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+    override fun close() = flush()
 }
 
 /** Draws the PDF of an export. */
