@@ -317,6 +317,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 attachmentImages = container.attachmentImages,
                 io = container.ioDispatcher,
                 // A link opens on top of this note: Back comes back here (LINK-01 AC 5).
+                foldsOf = container.folds::read,
+                onFoldsChange = container.folds::write,
                 onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
             )
         }

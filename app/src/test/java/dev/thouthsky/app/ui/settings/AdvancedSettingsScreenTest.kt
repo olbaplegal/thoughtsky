@@ -117,7 +117,7 @@ class AdvancedSettingsScreenTest {
         val values = Json.parseToJsonElement(json).jsonObject.mapValues { (_, v) -> v.jsonPrimitive.value() }
         assertEquals(
             setOf(
-                "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "autoPairs", "isoDates", "moveDoneTasks", "lineNumbers",
+                "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "autoPairs", "foldHeadings", "isoDates", "moveDoneTasks", "lineNumbers",
                 "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "noteSort", "tagOrder",
                 "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags", "openAtStart",
             ),

@@ -32,7 +32,7 @@ class SettingsSearchTest {
             labels("import"),
         )
         assertEquals(
-            listOf("Ocultar markdown", "Autocompletar tags", "Pares automáticos", "Mover tarefas concluídas para o fim", "Mostrar números das linhas"),
+            listOf("Ocultar markdown", "Autocompletar tags", "Pares automáticos", "Recolher seções", "Mover tarefas concluídas para o fim", "Mostrar números das linhas"),
             labels("editor"),
         )
     }

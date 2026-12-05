@@ -75,6 +75,8 @@ fun GeneralSettingsScreen(
             GroupDivider()
             SwitchRow(stringResource(R.string.auto_pairs), settings.autoPairs) { on -> onUpdate { it.copy(autoPairs = on) } }
             GroupDivider()
+            SwitchRow(stringResource(R.string.fold_headings), settings.foldHeadings) { on -> onUpdate { it.copy(foldHeadings = on) } }
+            GroupDivider()
             SwitchRow(stringResource(R.string.move_done_tasks), settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
             GroupDivider()
             SwitchRow(stringResource(R.string.line_numbers), settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }

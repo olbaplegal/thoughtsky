@@ -253,4 +253,7 @@
     <string name="open_at_start_new_note">Criar uma nota nova</string>
     <string name="open_at_start_description">O que aparece quando o app é aberto do zero.</string>
     <string name="auto_pairs">Pares automáticos</string>
+    <string name="fold_headings">Recolher seções</string>
+    <string name="unfold_heading">Expandir %s</string>
+    <string name="fold_heading">Recolher %s</string>
 </resources>

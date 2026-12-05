@@ -35,7 +35,7 @@ val SETTING_ENTRIES: List<SettingEntry> = buildList {
     val general = SettingsSection.GENERAL
     add(SettingEntry(res(R.string.open_at_start), general, options = OpenAtStart.entries.map { it.label }))
     val editor = res(R.string.group_editor)
-    listOf(R.string.hide_markdown, R.string.autocomplete_tags, R.string.auto_pairs, R.string.move_done_tasks, R.string.line_numbers)
+    listOf(R.string.hide_markdown, R.string.autocomplete_tags, R.string.auto_pairs, R.string.fold_headings, R.string.move_done_tasks, R.string.line_numbers)
         .forEach { add(SettingEntry(res(it), general, editor)) }
     add(SettingEntry(res(R.string.new_note_start), general, options = NewNoteStart.entries.map { it.label }))
     add(SettingEntry(res(R.string.keep_tags), general, res(R.string.group_tags)))

@@ -52,6 +52,8 @@ data class Settings(
     val autocompleteTags: Boolean = true,
     /** "Pares automáticos" (PAR-01): on by default, as in Obsidian. */
     val autoPairs: Boolean = true,
+    /** "Recolher seções" (DOBRA-01): on by default. */
+    val foldHeadings: Boolean = true,
     val isoDates: Boolean = false,
     val moveDoneTasks: Boolean = false,
     /** "Mostrar números das linhas" (LIN-01): off by default. */
@@ -93,6 +95,7 @@ object SettingsKeys {
     const val HIDE_MARKDOWN = "hideMarkdown"
     const val AUTOCOMPLETE_TAGS = "autocompleteTags"
     const val AUTO_PAIRS = "autoPairs"
+    const val FOLD_HEADINGS = "foldHeadings"
     const val ISO_DATES = "isoDates"
     const val MOVE_DONE_TASKS = "moveDoneTasks"
     const val LINE_NUMBERS = "lineNumbers"
@@ -118,6 +121,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.HIDE_MARKDOWN to hideMarkdown,
     SettingsKeys.AUTOCOMPLETE_TAGS to autocompleteTags,
     SettingsKeys.AUTO_PAIRS to autoPairs,
+    SettingsKeys.FOLD_HEADINGS to foldHeadings,
     SettingsKeys.ISO_DATES to isoDates,
     SettingsKeys.MOVE_DONE_TASKS to moveDoneTasks,
     SettingsKeys.LINE_NUMBERS to lineNumbers,
@@ -144,6 +148,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         hideMarkdown = raw[SettingsKeys.HIDE_MARKDOWN] as? Boolean ?: d.hideMarkdown,
         autocompleteTags = raw[SettingsKeys.AUTOCOMPLETE_TAGS] as? Boolean ?: d.autocompleteTags,
         autoPairs = raw[SettingsKeys.AUTO_PAIRS] as? Boolean ?: d.autoPairs,
+        foldHeadings = raw[SettingsKeys.FOLD_HEADINGS] as? Boolean ?: d.foldHeadings,
         isoDates = raw[SettingsKeys.ISO_DATES] as? Boolean ?: d.isoDates,
         moveDoneTasks = raw[SettingsKeys.MOVE_DONE_TASKS] as? Boolean ?: d.moveDoneTasks,
         lineNumbers = raw[SettingsKeys.LINE_NUMBERS] as? Boolean ?: d.lineNumbers,

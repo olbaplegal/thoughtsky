@@ -18,6 +18,7 @@ class SettingsTest {
         hideMarkdown = false,
         autocompleteTags = false,
         autoPairs = false,
+        foldHeadings = false,
         isoDates = true,
         moveDoneTasks = true,
         lineNumbers = true,
@@ -44,6 +45,8 @@ class SettingsTest {
         assertTrue(defaults.autocompleteTags)
         // PAR-01: "Pares automáticos" começa ligada
         assertTrue(defaults.autoPairs)
+        // DOBRA-01: "Recolher seções" começa ligada
+        assertTrue(defaults.foldHeadings)
         assertFalse(defaults.isoDates)
         assertFalse(defaults.moveDoneTasks)
         assertFalse(defaults.lineNumbers)

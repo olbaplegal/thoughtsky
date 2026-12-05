@@ -140,7 +140,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag(settingsItemTag(SettingsSection.GENERAL)).assertDoesNotExist()
         rule.mainClock.autoAdvance = false
         rule.onNodeWithTag(settingResultTag(searchSettings("numeros", ::str).single())).performClick()
-        rule.mainClock.advanceTimeBy(500)
+        rule.mainClock.advanceTimeBy(1_000) // the pause, then the scroll down to it
         title().assertTextEquals(SettingsSection.GENERAL.title.str())
         rule.onNode(SemanticsMatcher.expectValue(SettingHighlighted, true)).assertIsDisplayed()
             .assert(hasText("Mostrar números das linhas", substring = false) or hasAnyDescendant(hasText("Mostrar números das linhas")))

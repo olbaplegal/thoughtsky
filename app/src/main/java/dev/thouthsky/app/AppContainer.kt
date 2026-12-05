@@ -1,5 +1,6 @@
 package dev.thouthsky.app
 
+import dev.thouthsky.app.data.FoldStore
 import dev.thouthsky.app.data.LastNoteStore
 import android.app.Application
 import android.os.SystemClock
@@ -82,6 +83,9 @@ class AppContainer(
 
     /** The note opened last, for "Ao abrir o app" › "Abrir a última nota" (INI-01). */
     val lastNote = LastNoteStore(File(settingsFile.parentFile, "thouthsky_last_note"))
+
+    /** The folded headings of each note (DOBRA-01). */
+    val folds = FoldStore(File(settingsFile.parentFile, "thouthsky_folds.json"))
 
     /** Locked notes unlocked right now; they lock again after the time chosen in Privacidade (read live). */
     val lockSession = LockSession(clock, relockAfter = { settingsStore.settings.value.relockAfter })

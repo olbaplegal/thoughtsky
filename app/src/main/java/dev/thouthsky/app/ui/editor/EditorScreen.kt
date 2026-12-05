@@ -1,5 +1,9 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.editor.FoldTransformation
+import dev.thouthsky.app.domain.unfoldedAround
+import dev.thouthsky.app.domain.foldedRanges
+import dev.thouthsky.app.domain.foldHeadings
 import dev.thouthsky.app.editor.autoPair
 import dev.thouthsky.app.R
 import dev.thouthsky.app.ui.rememberTexts
@@ -208,6 +212,9 @@ fun EditorScreen(
      * when the link finds none (LINK-01 AC 5, 6). The current note is saved first.
      */
     onOpenLink: (fileName: String?, title: String) -> Unit = { _, _ -> },
+    /** The heading lines folded in a note, and where a change of them is kept (DOBRA-01 AC 3). */
+    foldsOf: (fileName: String) -> Set<String> = { emptySet() },
+    onFoldsChange: (fileName: String, folded: Set<String>) -> Unit = { _, _ -> },
 ) {
     val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
@@ -243,6 +250,21 @@ fun EditorScreen(
         )
     }
     var focused by remember { mutableStateOf(false) }
+    // "Recolher seções" (DOBRA-01): the heading lines folded in this note, kept on the device.
+    var folded by remember { mutableStateOf(viewModel.state.value.fileName?.let(foldsOf).orEmpty()) }
+    fun setFolded(new: Set<String>) {
+        folded = new
+        viewModel.state.value.fileName?.let { onFoldsChange(it, new) }
+    }
+    val activeFolds = if (settings.foldHeadings) folded else emptySet()
+    val hiddenRanges = remember(value.text, activeFolds) { foldedRanges(value.text, activeFolds) }
+    fun hidden(offset: Int) = hiddenRanges.any { offset in it }
+    // The cursor never stays in folded text: the section opens (AC 4).
+    LaunchedEffect(value.selection, focused, hiddenRanges) {
+        if (!focused || hiddenRanges.isEmpty()) return@LaunchedEffect
+        val kept = unfoldedAround(value.text, folded, value.selection.min, value.selection.max)
+        if (kept != folded) setFolded(kept)
+    }
     // When the last tap landed on the title's line(s), with a body below: its uptime, else null.
     var titleTapAt by remember { mutableStateOf<Long?>(null) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -271,14 +293,15 @@ fun EditorScreen(
     val kinds by produceState(emptyMap<Pair<String, Boolean>, AttachmentKind>(), attachmentKeys) {
         this.value = attachmentKeys.associateWith { (path, image) -> attachmentImages.kind(attachments.file(path), image) }
     }
-    val attachmentEntries = attachmentLines.mapNotNull { line ->
+    // A folded attachment is no block: its line is hidden with the rest of the section.
+    val attachmentEntries = attachmentLines.filterNot { hidden(it.start) }.mapNotNull { line ->
         kinds[line.path to line.image]?.let { line.start to AttachmentEntry(line, it) }
     }.toMap()
     // The markup of an attachment line, or of a table, shows while the cursor is on it ("Ocultar markdown" or not).
     val attachmentCursor = if (focused) value.selection else null
     // Tables (TAB-02): each one away from the cursor is drawn as a grid, in a block of its height.
     val tables = remember(value.text) { markdownTables(value.text) }
-    val closedTables = tables.filter { table ->
+    val closedTables = tables.filter { table -> !hidden(table.start) }.filter { table ->
         attachmentCursor == null || attachmentCursor.max < table.start || attachmentCursor.min > table.end
     }
     val tableMeasurer = rememberTextMeasurer()
@@ -302,12 +325,16 @@ fun EditorScreen(
     var layoutAttachments by remember { mutableStateOf(attachmentLayout) }
     // The title is larger, with a gap down to the body (TIT-01).
     val titleLook = TitleLook.of(settings.fontSize, settings.lineHeight)
-    val transformation = remember(colors, gutterSp, titleLook, settings.hideMarkdown, cursor, blockHeights, attachmentCursor, tableEnds) {
-        AttachmentTransformation(
-            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp, titleLook),
-            blockHeights,
-            attachmentCursor,
-            tableEnds,
+    val transformation = remember(colors, gutterSp, titleLook, settings.hideMarkdown, cursor, blockHeights, attachmentCursor, tableEnds, hiddenRanges) {
+        FoldTransformation(
+            AttachmentTransformation(
+                TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp, titleLook),
+                blockHeights,
+                attachmentCursor,
+                tableEnds,
+            ),
+            hiddenRanges,
+            colors.syntax,
         )
     }
     // Read by the tap handler, which outlives this composition.
@@ -693,9 +720,30 @@ fun EditorScreen(
                     }
                 }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = settings.margin.dp, vertical = EDITOR_VERTICAL_PADDING),
+                // The left margin is the column of the fold arrows (DOBRA-01).
+                .padding(end = settings.margin.dp, top = EDITOR_VERTICAL_PADDING, bottom = EDITOR_VERTICAL_PADDING),
         ) {
             Row(Modifier.fillMaxWidth().offset { IntOffset(0, -titleShift.roundToInt()) }) {
+            FoldGutter(
+                width = settings.margin.dp,
+                layout = layout,
+                mapping = layoutAttachments.mapping,
+                headings = if (settings.foldHeadings) foldHeadings(layoutText) else emptyList(),
+                folded = activeFolds,
+                hidden = foldedRanges(layoutText, activeFolds),
+                color = colors.syntax,
+                describe = { line, isFolded -> texts.get(if (isFolded) R.string.unfold_heading else R.string.fold_heading, line) },
+                onToggle = { heading ->
+                    if (heading.line in folded) {
+                        setFolded(folded - heading.line)
+                    } else {
+                        // Folding with the cursor inside: it goes to the end of the heading line, which stays shown.
+                        val sel = value.selection
+                        if (sel.max > heading.end && sel.min <= heading.sectionEnd) show(value.copy(selection = TextRange(heading.end)))
+                        setFolded(folded + heading.line)
+                    }
+                },
+            )
             // "Mostrar números das linhas" (LIN-01): one number per line, left of the text.
             if (settings.lineNumbers) {
                 // The text the layout was made from: while typing, the new text comes before its layout.
@@ -703,6 +751,7 @@ fun EditorScreen(
                     text = layoutText,
                     layout = layout,
                     mapping = layoutAttachments.mapping,
+                    hidden = foldedRanges(layoutText, activeFolds),
                     fontSize = (settings.fontSize * LINE_NUMBER_SCALE).sp,
                     color = colors.syntax,
                 )

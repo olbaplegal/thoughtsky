@@ -48,6 +48,9 @@ fun lineBaselines(text: String, layout: TextLayoutResult, mapping: OffsetMapping
     }
 }
 
+/** Whether the body line ([index] from 0) starting at [start] is folded away: its line break is in [hidden] (DOBRA-01). */
+private fun isHiddenLine(start: Int, hidden: List<IntRange>) = hidden.any { start - 1 in it }
+
 /** Baselines (in px, from the top of the column) of the numbers drawn, in order: 1, 2, 3… (the body's lines). */
 val LineNumberBaselines = SemanticsPropertyKey<List<Float>>("LineNumberBaselines")
 private var SemanticsPropertyReceiver.lineNumberBaselines by LineNumberBaselines
@@ -64,13 +67,17 @@ fun LineNumbers(
     mapping: OffsetMapping,
     fontSize: TextUnit,
     color: Color,
+    /** Text folded away (DOBRA-01): its lines get no number; the others keep theirs. */
+    hidden: List<IntRange> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val style = TextStyle(fontSize = fontSize, fontFamily = FontFamily.Monospace, color = color)
     val count = lineStarts(text).size - 1
     val digitsWidth = remember(count, fontSize) { measurer.measure("0".repeat(maxOf(count, 1).toString().length), style).size.width }
     val numbers = remember(count, fontSize, color) { (1..count).map { measurer.measure(it.toString(), style) } }
-    val baselines = if (layout == null) emptyList() else lineBaselines(text, layout, mapping)
+    val shownLines = lineStarts(text).drop(1).map { !isHiddenLine(it, hidden) }
+    val baselines = if (layout == null) emptyList() else lineBaselines(text, layout, mapping).filterIndexed { i, _ -> shownLines[i] }
+    val numberOf = shownLines.indices.filter { shownLines[it] }
     val density = LocalDensity.current
     val width = with(density) { digitsWidth.toDp() } + LINE_NUMBER_PADDING
     val height = with(density) { (layout?.size?.height ?: 0).toDp() }
@@ -82,7 +89,7 @@ fun LineNumbers(
             .testTag(LINE_NUMBERS_TAG),
     ) {
         baselines.forEachIndexed { i, baseline ->
-            val number = numbers[i]
+            val number = numbers[numberOf[i]]
             drawText(number, topLeft = Offset(digitsWidth - number.size.width.toFloat(), baseline - number.firstBaseline))
         }
     }
