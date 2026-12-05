@@ -558,7 +558,18 @@ fun EditorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = settings.margin.dp, vertical = 6.dp),
         ) {
-            Box {
+            Row(Modifier.fillMaxWidth()) {
+            // "Mostrar números das linhas" (LIN-01): one number per line, left of the text.
+            if (settings.lineNumbers) {
+                LineNumbers(
+                    text = value.text,
+                    layout = layout,
+                    mapping = layoutAttachments.mapping,
+                    fontSize = (settings.fontSize * LINE_NUMBER_SCALE).sp,
+                    color = colors.syntax,
+                )
+            }
+            Box(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth()) {
                     BasicTextField(
                         value = value,
@@ -660,6 +671,7 @@ fun EditorScreen(
                         onRemove = { entry -> update(removeAttachmentLine(value, entry.line), action = true) },
                     )
                 }
+            }
             }
         }
     }

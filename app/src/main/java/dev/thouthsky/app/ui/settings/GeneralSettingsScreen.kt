@@ -61,6 +61,8 @@ fun GeneralSettingsScreen(
             SwitchRow("Autocompletar tags", settings.autocompleteTags) { on -> onUpdate { it.copy(autocompleteTags = on) } }
             GroupDivider()
             SwitchRow("Mover tarefas concluídas para o fim", settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
+            GroupDivider()
+            SwitchRow("Mostrar números das linhas", settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
         }
         SettingsGroup("Criar novas notas com") {
             NewNoteStart.entries.forEachIndexed { index, start ->
