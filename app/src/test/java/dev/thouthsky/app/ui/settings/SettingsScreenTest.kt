@@ -126,7 +126,7 @@ class SettingsScreenTest {
         rule.onNodeWithText("Ideia").assertIsDisplayed()
     }
 
-    // CFG-03 AC 1, 3, 4: a busca troca as seções pelos resultados; tocar abre a seção com a configuração destacada
+    // CFG-03 AC 1, 3, 4: a busca troca as seções pelos resultados; tocar abre a seção com a configuração destacada; voltar limpa a busca
     @Test
     fun searchResultOpensItsSectionWithTheSettingHighlighted() {
         openSettings()
@@ -143,9 +143,13 @@ class SettingsScreenTest {
         title().assertTextEquals(SettingsSection.GENERAL.title)
         rule.onNode(SemanticsMatcher.expectValue(SettingHighlighted, true)).assertIsDisplayed()
             .assert(hasText(LINE_NUMBERS_LABEL, substring = false) or hasAnyDescendant(hasText(LINE_NUMBERS_LABEL)))
-        rule.mainClock.advanceTimeBy(2_000) // after the highlight fades it is gone
+        rule.mainClock.advanceTimeBy(2_500) // after the highlight fades it is gone
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         rule.onNode(SemanticsMatcher.keyIsDefined(SettingHighlighted)).assertDoesNotExist()
+        rule.onNodeWithContentDescription(SETTINGS_BACK).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(SETTINGS_SEARCH_TAG).assertTextEquals("")
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.GENERAL)).assertIsDisplayed()
     }
 }

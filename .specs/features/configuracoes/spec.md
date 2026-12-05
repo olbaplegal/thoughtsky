@@ -84,7 +84,7 @@ O app já tem escolhas guardadas sem ter onde mudá-las: o ícone de título com
 1. The tela "Configurações" SHALL mostrar, acima das seções, um campo com a lupa e o texto "Localizar configurações...", com "Limpar" (✕) enquanto houver texto.
 2. WHEN o usuário digita THEN as seções SHALL dar lugar às configurações achadas, cada uma com o nome e, embaixo, onde fica ("Geral › Editor"). A busca ignora acentos e maiúsculas; primeiro vêm as que têm o texto no nome, depois as que o têm numa opção (ex.: "Literata"), no grupo ou na seção, cada parte na ordem das telas.
 3. IF nada é achado THEN a tela SHALL mostrar "Nenhuma configuração encontrada".
-4. WHEN o usuário toca num resultado THEN o app SHALL abrir a seção dele, rolar até a configuração e destacá-la na cor de destaque por um instante; voltar mostra a busca como estava.
+4. WHEN o usuário toca num resultado THEN o app SHALL abrir a seção dele no topo, parar um instante (400 ms), rolar até a configuração e destacá-la na cor de destaque por um instante; voltar mostra "Configurações" com a busca vazia (ajustes do usuário em 2026-12-05).
 5. The nome de cada configuração SHALL ser o mesmo na tela e na busca (uma constante só para os dois).
 
 **Independent Test**: Buscar "numeros", tocar em "Mostrar números das linhas" e ver a linha destacada em Geral.

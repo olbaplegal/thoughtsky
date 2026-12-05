@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.SolidColor
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.thouthsky.app.ui.search.CLEAR_DESCRIPTION
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +90,15 @@ fun settingResultTag(entry: SettingEntry) = "settings:result:${entry.section.pat
 @Composable
 fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEntry) -> Unit, onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    // Back from the setting a result opened, the search starts over (CFG-03 AC 4).
+    var clearOnReturn by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        if (clearOnReturn) {
+            query = ""
+            clearOnReturn = false
+        }
+        onPauseOrDispose { }
+    }
     val colors = ThouthskyTheme.colors
     SettingsScaffold(SETTINGS_TITLE, onBack = null, onClose = onClose) {
         SettingsSearchField(query, { query = it })
@@ -126,7 +136,10 @@ fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEnt
                 SettingsGroup {
                     found.forEachIndexed { index, entry ->
                         if (index > 0) GroupDivider()
-                        SettingResult(entry) { onOpenSetting(entry) }
+                        SettingResult(entry) {
+                            clearOnReturn = true
+                            onOpenSetting(entry)
+                        }
                     }
                 }
             }

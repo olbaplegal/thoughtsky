@@ -29,12 +29,15 @@ val LocalSettingTarget = compositionLocalOf<SettingTarget?> { null }
 val SettingHighlighted = SemanticsPropertyKey<Boolean>("SettingHighlighted")
 private var SemanticsPropertyReceiver.settingHighlighted by SettingHighlighted
 
+/** How long the screen of the setting stays still before scrolling to it (asked for on 2026-12-05). */
+private const val PAUSE_BEFORE_SCROLL_MS = 400L
+
 /** How long the highlight stays at full strength before fading. */
 private const val HIGHLIGHT_HOLD_MS = 900L
 
 /**
  * The row of the setting named [label]: when a search result opened it ([LocalSettingTarget]), it is
- * scrolled into view and its background flashes in the accent.
+ * scrolled into view after a short pause on the top of the screen, and its background flashes in the accent.
  */
 @Composable
 fun Modifier.findable(label: String): Modifier {
@@ -46,6 +49,7 @@ fun Modifier.findable(label: String): Modifier {
     val onShown by rememberUpdatedState(target.onShown)
     LaunchedEffect(label) {
         withFrameNanos {} // laid out before asking to be scrolled into view
+        delay(PAUSE_BEFORE_SCROLL_MS)
         requester.bringIntoView()
         strength.animateTo(1f, tween(200))
         delay(HIGHLIGHT_HOLD_MS)
