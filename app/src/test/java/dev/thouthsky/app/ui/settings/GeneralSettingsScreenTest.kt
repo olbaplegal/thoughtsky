@@ -109,10 +109,8 @@ class GeneralSettingsScreenTest {
     fun defaultsAreMarked() {
         icon(TitleIconStyle.THIN_BARS).assertIsSelected()
         TitleIconStyle.entries.filter { it != TitleIconStyle.THIN_BARS }.forEach { icon(it).assertIsNotSelected() }
-        rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
         // GER-07 AC 1 (antes GER-02 AC 3, "Texto"): o padrão passou a ser "Vazio"
-        row("Vazio").assertIsSelected()
-        newNoteLabels.filter { it != "Vazio" }.forEach { row(it).assertIsNotSelected() }
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().assertTextEquals("Vazio")
         // GER-08 AC 6: ligada por padrão
         row("Manter etiquetas na exportação").assertIsOn()
         row("Ocultar markdown").assertIsOn()
@@ -134,48 +132,26 @@ class GeneralSettingsScreenTest {
         }
     }
 
-    // GER-02 AC 3 (GER-07 AC 1: "Texto" passou a "Vazio"): "Data" e de volta "Vazio" gravam no store
-    @Test
-    fun choosingNewNoteStartSavesIt() {
-        row("Data").performClick()
-        assertStored(Settings(newNoteStart = NewNoteStart.DATE))
-        rule.waitForIdle()
-        row("Data").assertIsSelected()
-        row("Vazio").assertIsNotSelected()
-
-        row("Vazio").performClick()
-        assertStored(Settings(newNoteStart = NewNoteStart.EMPTY))
-        rule.waitForIdle()
-        row("Vazio").assertIsSelected()
-    }
-
-    // GER-07 AC 1: "Criar novas notas com" lista as 5 opções (sem Título 1–4), nesta ordem
+    // GER-07 AC 1: o botão de "Criar novas notas com" abre as 5 opções (sem Título 1–4), nesta ordem, com a em uso marcada
     @Test
     fun newNoteStartListsTheFiveOptionsInOrder() {
-        rule.onNodeWithText("Criar novas notas com").performScrollTo()
-        listOf("Título 1", "Título 2", "Título 3", "Título 4").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
-        rule.onNodeWithText("Criar novas notas com").performScrollTo().assertIsDisplayed()
-        newNoteLabels.forEach { row(it).assertIsDisplayed() }
-        // Positions read without scrolling in between
-        val tops = newNoteLabels.map { rule.onNodeWithText(it).getBoundsInRoot().top }
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().performClick()
+        assertEquals(newNoteLabels, NewNoteStart.entries.map { it.label.str() })
+        NewNoteStart.entries.forEach { rule.onNodeWithTag(newNoteStartOptionTag(it)).assertTextEquals(it.label.str()) }
+        val tops = NewNoteStart.entries.map { rule.onNodeWithTag(newNoteStartOptionTag(it)).getBoundsInRoot().top }
         assertEquals(tops.sorted(), tops)
-        assertEquals(tops.size, tops.toSet().size)
+        rule.onNodeWithTag(newNoteStartOptionTag(NewNoteStart.EMPTY)).assertIsSelected()
+        listOf("Título 1", "Título 2", "Título 3", "Título 4").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
 
-    // GER-07 AC 1 + AC 10: escolher cada opção grava a opção certa e só ela fica marcada
+    // GER-02 AC 3 + GER-07 AC 1 e 10: escolher cada opção na lista grava a opção certa e o botão passa a mostrá-la
     @Test
     fun choosingEachNewNoteStartSavesIt() {
-        val expected = listOf(
-            "Data" to NewNoteStart.DATE, "Data (ISO 8601)" to NewNoteStart.DATE_ISO,
-            "Data e hora" to NewNoteStart.DATE_TIME, "Data e hora (ISO 8601)" to NewNoteStart.DATE_TIME_ISO,
-            "Vazio" to NewNoteStart.EMPTY,
-        )
-        for ((label, start) in expected) {
-            row(label).performClick()
+        for (start in NewNoteStart.entries) {
+            rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().performClick()
+            rule.onNodeWithTag(newNoteStartOptionTag(start)).performClick()
             assertStored(Settings(newNoteStart = start))
-            rule.waitForIdle()
-            row(label).assertIsSelected()
-            newNoteLabels.filter { it != label }.forEach { row(it).assertIsNotSelected() }
+            rule.onNodeWithTag(NEW_NOTE_START_TAG).assertTextEquals(start.label.str())
         }
     }
 

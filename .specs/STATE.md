@@ -69,7 +69,7 @@
 ## Handoff
 
 - **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5), `selecao-de-texto` (PR #6) `rolar-esconde-teclado` (PR #8, aprovada pelo usuário no celular em 2026-12-05) e `varias-notas-saida` (PR #9, compartilhar, copiar e exportar várias notas; testada pelo usuário no celular em 2026-12-05); ajuste do `titulo-destacado` (PR #11: altura de linha do título 1,0 e título alinhado ao ícone pelo meio das minúsculas, aprovado pelo usuário no celular em 2026-12-05).
-- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1315 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
+- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1314 testes (PR #10 tirou 14 testes de tela repetidos), lint com 0 erros, `assembleDebug` ok.
 - **Em validação**: `configuracoes` CFG-03, busca nas configurações (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
 - **Em validação**: `modelos` (MOD-01..03): segurar o ✎ e "Salvar como modelo" (2026-12-05, direto na `main`), aguardando o usuário testar no celular.
 - **Em validação**: `recolher-secoes` (DOBRA-01): setinha nos títulos (2026-12-05, direto na `main`), instalado no celular, aguardando o usuário testar.

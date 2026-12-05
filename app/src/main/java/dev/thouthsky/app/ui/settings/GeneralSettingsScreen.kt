@@ -41,6 +41,11 @@ fun titleIconOptionTag(style: TitleIconStyle) = "settings:titleIcon:${style.name
 /**
  * "Geral": the editor switches, what new notes start with, keeping tags on export, the title icon (its 8 drawings) and the list dates. Each change is saved right away with [onUpdate].
  */
+const val NEW_NOTE_START_TAG = "settings:new_note_start"
+
+/** Test tag of [start] in the list that "Criar novas notas com" opens. */
+fun newNoteStartOptionTag(start: NewNoteStart) = "settings:new_note_start:${start.name}"
+
 const val OPEN_AT_START_TAG = "settings:open_at_start"
 
 /** Test tag of [option] in the list that "Ao abrir o app" opens. */
@@ -81,10 +86,18 @@ fun GeneralSettingsScreen(
             GroupDivider()
             SwitchRow(stringResource(R.string.line_numbers), settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
         }
-        SettingsGroup(stringResource(R.string.new_note_start)) {
-            NewNoteStart.entries.forEachIndexed { index, start ->
-                if (index > 0) GroupDivider()
-                ChoiceRow(start.label.text(), settings.newNoteStart == start, { onUpdate { it.copy(newNoteStart = start) } })
+        SettingsGroup {
+            val title = stringResource(R.string.new_note_start)
+            Column(Modifier.findable(title).padding(bottom = 16.dp)) {
+                Heading(title, stringResource(R.string.new_note_start_description))
+                ChoiceButton(
+                    options = NewNoteStart.entries,
+                    selected = settings.newNoteStart,
+                    label = { it.label.text() },
+                    onChoose = { start -> onUpdate { it.copy(newNoteStart = start) } },
+                    buttonTag = NEW_NOTE_START_TAG,
+                    optionTag = ::newNoteStartOptionTag,
+                )
             }
         }
         SettingsGroup(stringResource(R.string.group_tags)) {

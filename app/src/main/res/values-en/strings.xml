@@ -263,4 +263,5 @@
     <string name="template_saved">Template \"%s\" saved</string>
     <string name="template_save_failed">Could not save the template</string>
     <string name="choose_template">Choose template</string>
+    <string name="new_note_start_description">What a new note starts with.</string>
 </resources>

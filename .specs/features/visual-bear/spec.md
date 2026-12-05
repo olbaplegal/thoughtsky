@@ -151,7 +151,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 
 **Acceptance Criteria**:
 
-1. The opção "Criar novas notas com" SHALL listar Data, Data (ISO 8601), Data e hora, Data e hora (ISO 8601) e Vazio, com "Vazio" como padrão.
+1. The opção "Criar novas notas com" SHALL listar Data, Data (ISO 8601), Data e hora, Data e hora (ISO 8601) e Vazio, com "Vazio" como padrão. Desde 2026-12-05 (pedido do usuário) é um botão com a opção em uso e ⇕, que abre a lista, como "Idioma" e "Ao abrir o app".
 2. ~~WHILE uma opção de título está escolhida…~~ Removido em 2026-11-22 (ajuste de uso): nenhuma opção põe marcador de título; a nota nova SHALL começar sem `#` e o título é a primeira linha em texto puro.
 3. WHILE uma opção de data está escolhida uma nota nova SHALL começar com a data do momento no formato da opção (`20/11/2026`, `2026-11-20`, `20/11/2026 15:21` ou `2026-11-20 15:21`) na primeira linha e o cursor no início da linha seguinte.
 4. IF o usuário sai de uma nota nova sem digitar nada além do que foi inserido automaticamente THEN o app SHALL não deixar arquivo.

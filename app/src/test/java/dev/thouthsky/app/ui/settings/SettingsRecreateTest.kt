@@ -84,7 +84,8 @@ class SettingsRecreateTest {
     fun generalChoicesSurviveRecreation() {
         open(SettingsSection.GENERAL)
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().performClick()
-        rule.onNodeWithText("Data e hora").performScrollTo().performClick()
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(newNoteStartOptionTag(NewNoteStart.DATE_TIME)).performClick()
         rule.onNodeWithText("Ocultar markdown").performScrollTo().performClick()
         val expected = Settings(titleIcon = TitleIconChoice.H1_TEXT, newNoteStart = NewNoteStart.DATE_TIME, hideMarkdown = false)
         assertStored(expected)
@@ -94,7 +95,7 @@ class SettingsRecreateTest {
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Geral")
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.H1_TEXT)).performScrollTo().assertIsSelected()
         rule.onNodeWithTag(titleIconOptionTag(TitleIconStyle.THIN_BARS)).performScrollTo().assertIsNotSelected()
-        rule.onNodeWithText("Data e hora").performScrollTo().assertIsSelected()
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().assertTextEquals("Data e hora")
         rule.onNodeWithText("Ocultar markdown").performScrollTo().assertIsOff()
         assertEquals(expected, stored)
     }
@@ -103,7 +104,8 @@ class SettingsRecreateTest {
     @Test
     fun newGeneralOptionsSurviveRecreation() {
         open(SettingsSection.GENERAL)
-        rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().performClick()
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().performClick()
+        rule.onNodeWithTag(newNoteStartOptionTag(NewNoteStart.DATE_TIME_ISO)).performClick()
         rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().performClick()
         val expected = Settings(newNoteStart = NewNoteStart.DATE_TIME_ISO, keepTagsOnExport = false)
         assertStored(expected)
@@ -111,8 +113,7 @@ class SettingsRecreateTest {
         recreate()
 
         rule.onNodeWithTag(SETTINGS_TITLE_TAG).assertTextEquals("Geral")
-        rule.onNodeWithText("Data e hora (ISO 8601)").performScrollTo().assertIsSelected()
-        rule.onNodeWithText("Vazio").performScrollTo().assertIsNotSelected()
+        rule.onNodeWithTag(NEW_NOTE_START_TAG).performScrollTo().assertTextEquals("Data e hora (ISO 8601)")
         rule.onNodeWithText("Manter etiquetas na exportação").performScrollTo().assertIsOff()
         assertEquals(expected, stored)
     }
