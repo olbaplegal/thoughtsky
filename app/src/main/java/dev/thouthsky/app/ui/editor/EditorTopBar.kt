@@ -127,11 +127,14 @@ fun TitleIndicator(
             .testTag(LINE_INDICATOR_TAG),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.offset(y = with(density) { (middle - line.center.y).toDp() }).testTag(TITLE_ICON_TAG)) {
+        Box(Modifier.offset(y = with(density) { (middle - line.center.y).toDp() } - TITLE_ICON_LIFT).testTag(TITLE_ICON_TAG)) {
             TitleIcon(style, colors.secondary)
         }
     }
 }
+
+/** How much higher than the middle of the lowercase letters the icon is drawn (asked for on the phone, 2026-12-05). */
+private val TITLE_ICON_LIFT = 1.dp
 
 /** The drawing of the title icon, inside [LINE_INDICATOR_TAG] (its tap area). */
 const val TITLE_ICON_TAG = "title_icon"
