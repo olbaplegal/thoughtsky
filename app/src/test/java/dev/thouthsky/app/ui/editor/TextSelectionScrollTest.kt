@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
@@ -21,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** SELTXT-01: selecting text (dragging its handles) does not scroll the note away from the finger. */
+/** SELTXT-01: dragging a selection handle scrolls with the handle, never with the other end. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TextSelectionScrollTest {
@@ -52,16 +53,59 @@ class TextSelectionScrollTest {
         rule.waitForIdle()
     }
 
-    // SELTXT-01 AC 1: com um trecho selecionado, mudar a seleção não rola o texto
+    private fun at(line: Int) = text.indexOf("linha $line\n")
+
+    private fun fieldLayout(): androidx.compose.ui.text.TextLayoutResult {
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        field().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        return results.single()
+    }
+
+    /** Whether the line at [offset] is on the screen (between the top of the root and its bottom). */
+    private fun onScreen(offset: Int): Boolean {
+        val layout = fieldLayout()
+        val line = layout.getLineForOffset(offset)
+        val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val top = fieldTop() + layout.getLineTop(line)
+        return top >= root.top && fieldTop() + layout.getLineBottom(line) <= root.bottom
+    }
+
+    // SELTXT-01 AC 1: arrastando dentro da tela, nada rola
     @Test
-    fun changingARangeSelectionDoesNotScroll() {
+    fun draggingWithinTheScreenDoesNotScroll() {
         open()
         select(TextRange(3))
         val top = fieldTop()
-        select(TextRange(3, text.indexOf("linha 70")))
+        select(TextRange(3, at(4)))
+        select(TextRange(3, at(6)))
         assertEquals(top, fieldTop(), 0.5f)
-        select(TextRange(text.indexOf("linha 5"), text.indexOf("linha 75")))
-        assertEquals(top, fieldTop(), 0.5f)
+    }
+
+    // SELTXT-01 AC 1: arrastar a alça de baixo para fora da tela rola junto, para baixo
+    @Test
+    fun draggingTheEndPastTheScreenFollowsIt() {
+        open()
+        select(TextRange(3))
+        select(TextRange(3, at(70)))
+        assertTrue("the dragged end is shown", onScreen(at(70)))
+    }
+
+    // SELTXT-01 AC 1: arrastar a alça de cima para cima segue ela, não o fim da seleção
+    @Test
+    fun draggingTheStartUpFollowsTheStartNotTheEnd() {
+        open()
+        select(TextRange(3))
+        select(TextRange(at(3), at(70)))
+        assertTrue(onScreen(at(70)))
+        select(TextRange(at(2), at(70)))
+        assertTrue("the dragged start is shown", onScreen(at(2)))
+    }
+
+    @Test
+    fun draggedEndIsTheOneThatMoved() {
+        assertEquals(5, draggedEnd(TextRange(9, 20), TextRange(5, 20)))
+        assertEquals(30, draggedEnd(TextRange(9, 20), TextRange(9, 30)))
+        assertEquals(30, draggedEnd(TextRange(3), TextRange(9, 30)))
     }
 
     // SELTXT-01 AC 2: o cursor sozinho continua puxando a tela (digitar no fim da nota)

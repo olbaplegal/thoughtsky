@@ -460,15 +460,24 @@ fun EditorScreen(
     }
     // The screen follows the cursor while typing: after each change of the text, the cursor or the
     // keyboard, the line under the cursor (and a line below it) is scrolled above the keyboard.
-    // Not while a range is selected: dragging a selection handle would scroll the text away from the
-    // finger (SELTXT-01).
+    // While a range is selected it follows the end being dragged (the handle under the finger), and
+    // only that line: it scrolls once the handle reaches the edge, never the other end (SELTXT-01).
     val cursorView = remember { BringIntoViewRequester() }
+    val lastSelection = remember { arrayOf(value.selection) }
     LaunchedEffect(layout, value.selection, focused, imeVisible) {
         val textLayout = layout ?: return@LaunchedEffect
-        if (!focused || !value.selection.collapsed) return@LaunchedEffect
-        val offset = layoutAttachments.mapping.originalToTransformed(value.selection.end)
-        val rect = textLayout.getCursorRect(offset.coerceIn(0, textLayout.layoutInput.text.length))
-        cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
+        val selection = value.selection
+        val previous = lastSelection[0]
+        lastSelection[0] = selection
+        if (!focused) return@LaunchedEffect
+        val shown = textLayout.layoutInput.text.length
+        fun rectAt(offset: Int) = textLayout.getCursorRect(layoutAttachments.mapping.originalToTransformed(offset).coerceIn(0, shown))
+        if (selection.collapsed) {
+            val rect = rectAt(selection.end)
+            cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
+        } else if (selection != previous) {
+            cursorView.bringIntoView(rectAt(draggedEnd(previous, selection)))
+        }
     }
 
     Scaffold(
@@ -666,6 +675,13 @@ fun EditorScreen(
         }
     }
 }
+
+/**
+ * The end of [new] that moved from [old]: the one a selection handle is dragging. When the start
+ * did not move (or both did), the end.
+ */
+internal fun draggedEnd(old: TextRange, new: TextRange): Int =
+    if (new.start != old.start && new.end == old.end) new.start else new.end
 
 /** True when [position] is on the first line and the title is empty (the text starts with '\n'). */
 private fun isOnEmptyTitle(position: Offset, text: String, layout: TextLayoutResult?): Boolean =

@@ -8,5 +8,5 @@ O editor rola a tela para acompanhar o cursor ao digitar (commit e89bdbc): a cad
 
 ## Requisito SELTXT-01
 
-1. WHILE um trecho está selecionado (início ≠ fim), mudar a seleção SHALL não rolar o texto; o arrasto das alças fica com o próprio campo.
+1. WHILE um trecho está selecionado (início ≠ fim), WHEN a seleção muda THEN o editor SHALL trazer para a vista só a linha da ponta que se moveu (a alça arrastada): nada rola enquanto ela está na tela, e a tela acompanha a alça quando ela passa da borda (ajuste de 2026-12-05: o usuário quer que a tela siga a alça ao arrastar).
 2. WHILE nada está selecionado (só o cursor), o editor SHALL continuar trazendo a linha do cursor (e mais uma) para cima do teclado a cada mudança de texto, de cursor ou do teclado.
