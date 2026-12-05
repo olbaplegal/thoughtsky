@@ -68,9 +68,14 @@
 
 ## Handoff
 
-- **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5) e `selecao-de-texto` (PR #6).
-- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1274 testes, lint com 0 erros, `assembleDebug` ok.
+- **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5), `selecao-de-texto` (PR #6) e `rolar-esconde-teclado` (PR #8, aprovada pelo usuário no celular em 2026-12-05).
+- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1278 testes, lint com 0 erros, `assembleDebug` ok.
 - **Next step**: aguardando o próximo pedido do usuário.
+- **Abandonado**: rolar a tela ao arrastar a alça da seleção até a borda (SELTXT-01, decisão de 2026-12-05). Com um trecho selecionado a tela fica parada.
+- **Fluidez do editor (adiado pelo usuário em 2026-12-05)**: medido no celular (120 Hz, nota de 5 parágrafos) com `dumpsys gfxinfo`. Ao rolar com o teclado fechado, 10% dos quadros passam de 19 ms; ao fechar o teclado puxando a nota, de 32 ms. Todos os quadros atrasados são lentos no cálculo da tela (UI thread), não na GPU. Suspeitas e próximos passos, se o usuário retomar:
+  1. Gravar um trace do Perfetto rolando com o teclado fechado, para achar o que é recalculado a cada quadro (ícone do título, números das linhas, anexos, desenho do cursor e dos divisores).
+  2. Tirar o `BoxWithConstraints` do `EditorScreen` (usado para `minFieldHeight`, TIT-03): ele recompõe todo o editor a cada quadro da animação do teclado.
+  3. Se ainda travar ao puxar: esconder o teclado só ao soltar o dedo (muda ROLTEC-01, precisa de aval) e adiar a perda de foco até o fim da animação.
 - **Desvios do design de links** (registro):
   - A busca comparava o texto cru do `.md`, não o `plainBodyOf` como o design supunha; agora compara `withLinksShown(text)` (só os links trocados pelo texto exibido), o que cumpre LINK-05 AC 4 e 5 sem mudar o resto da busca.
   - `highlight` não ganhou `linkExists`: a cor é a mesma para link achado e quebrado; o tracejado é desenhado no `drawBehind` do editor a partir de `brokenLinkRanges`, exposto em semântica (`BrokenLinkRanges`) para os testes.
