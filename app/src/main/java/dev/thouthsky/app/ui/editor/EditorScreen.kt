@@ -460,10 +460,12 @@ fun EditorScreen(
     }
     // The screen follows the cursor while typing: after each change of the text, the cursor or the
     // keyboard, the line under the cursor (and a line below it) is scrolled above the keyboard.
+    // Not while a range is selected: dragging a selection handle would scroll the text away from the
+    // finger (SELTXT-01).
     val cursorView = remember { BringIntoViewRequester() }
     LaunchedEffect(layout, value.selection, focused, imeVisible) {
         val textLayout = layout ?: return@LaunchedEffect
-        if (!focused) return@LaunchedEffect
+        if (!focused || !value.selection.collapsed) return@LaunchedEffect
         val offset = layoutAttachments.mapping.originalToTransformed(value.selection.end)
         val rect = textLayout.getCursorRect(offset.coerceIn(0, textLayout.layoutInput.text.length))
         cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
