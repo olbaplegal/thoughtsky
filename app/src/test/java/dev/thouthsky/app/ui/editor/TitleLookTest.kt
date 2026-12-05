@@ -67,7 +67,7 @@ class TitleLookTest {
 
     // TIT-01 AC 1 + AC 3: the title's line is the title's line height (with the gap); the body's lines keep theirs
     @Test
-    fun titleLineIsTallerByTheLargerSizeAndTheGap() {
+    fun titleLineHasTheTitleLineHeightWithTheGap() {
         open()
         val settings = Settings()
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
@@ -76,7 +76,6 @@ class TitleLookTest {
         val body = layout.getLineBottom(1) - layout.getLineTop(1)
         assertEquals(px(look.lineHeight.value), title, 1.5f)
         assertEquals(px(settings.fontSize * settings.lineHeight), body, 1.5f)
-        assertTrue(title - body >= px(look.gap.value) - 1f)
     }
 
     // TIT-01 AC 4: the icon covers the title's text, not the gap below it
