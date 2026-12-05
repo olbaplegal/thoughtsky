@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
 import dev.thouthsky.app.editor.TitleIndentTransformation
+import dev.thouthsky.app.editor.TitleLook
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
@@ -266,9 +267,11 @@ fun EditorScreen(
     val attachmentLayout = remember(value.text, blockHeights, attachmentCursor) { AttachmentLayout.of(value.text, blockHeights, attachmentCursor) }
     // The layout below was made with this one: offsets of the text go through its mapping.
     var layoutAttachments by remember { mutableStateOf(attachmentLayout) }
-    val transformation = remember(colors, gutterSp, settings.hideMarkdown, cursor, blockHeights, attachmentCursor) {
+    // The title is larger, in bold, with a gap down to the body (TIT-01).
+    val titleLook = TitleLook.of(settings.fontSize, settings.lineHeight)
+    val transformation = remember(colors, gutterSp, titleLook, settings.hideMarkdown, cursor, blockHeights, attachmentCursor) {
         AttachmentTransformation(
-            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp),
+            TitleIndentTransformation(MarkdownVisualTransformation(colors.toEditorColors(), settings.hideMarkdown, cursor), gutterSp, titleLook),
             blockHeights,
             attachmentCursor,
         )
@@ -647,7 +650,7 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    TitleIndicator(textLayout, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    TitleIndicator(textLayout, settings.titleIcon.style(), gap = titleLook.gap, onClick = { panel = EditorPanel.BLOCKS })
                     AttachmentOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
