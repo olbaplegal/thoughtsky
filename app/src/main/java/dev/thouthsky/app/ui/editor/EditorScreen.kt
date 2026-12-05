@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.graphics.Color
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -649,6 +650,24 @@ fun EditorScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                // Pulling the note down with the finger (back towards its start) hides the keyboard
+                // (ROLTEC-01). Watched, not consumed: the scroll and the field still get the gesture.
+                // A drag after a long press selects text, so it does not count.
+                .pointerInput(keyboard) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        while (true) {
+                            val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                                .firstOrNull { it.id == down.id }?.takeIf { it.pressed } ?: break
+                            val pull = pullDown(
+                                change.position - down.position, change.uptimeMillis - down.uptimeMillis,
+                                viewConfiguration.touchSlop, viewConfiguration.longPressTimeoutMillis,
+                            ) ?: continue
+                            if (pull && focused) keyboard?.hide()
+                            break
+                        }
+                    }
+                }
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = settings.margin.dp, vertical = EDITOR_VERTICAL_PADDING),
         ) {
@@ -813,6 +832,17 @@ fun EditorScreen(
         }
         }
     }
+}
+
+/**
+ * Whether a finger [moved] by this much [elapsedMs] after touching down pulls the note down
+ * (ROLTEC-01): true once it went down past [slop] before a long press, false once it went up,
+ * sideways or past the long press (a drag that selects text), null while it has not moved enough.
+ */
+internal fun pullDown(moved: Offset, elapsedMs: Long, slop: Float, longPressMs: Long): Boolean? = when {
+    elapsedMs >= longPressMs -> false
+    moved.getDistance() <= slop -> null
+    else -> moved.y > abs(moved.x)
 }
 
 private val EDITOR_VERTICAL_PADDING = 6.dp
