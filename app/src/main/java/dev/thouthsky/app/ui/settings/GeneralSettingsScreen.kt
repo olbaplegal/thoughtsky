@@ -85,8 +85,7 @@ fun GeneralSettingsScreen(
             SwitchRow(stringResource(R.string.move_done_tasks), settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
             GroupDivider()
             SwitchRow(stringResource(R.string.line_numbers), settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
-        }
-        SettingsGroup {
+            GroupDivider()
             val title = stringResource(R.string.new_note_start)
             Column(Modifier.findable(title).padding(bottom = 16.dp)) {
                 Heading(title, stringResource(R.string.new_note_start_description))
