@@ -76,14 +76,15 @@ class LineNumbersTest {
         assertEquals(0, rule.onAllNodesWithTag(LINE_NUMBERS_TAG).fetchSemanticsNodes().size)
     }
 
-    // LIN-01 AC 3 + AC 4: um número por linha do texto (inclusive vazias), na linha de base da linha
+    // LIN-01 AC 3 + AC 4: um número por linha do corpo (inclusive vazias), na linha de base dela; o título não conta
     @Test
-    fun oneNumberPerLineOnItsBaseline() {
+    fun oneNumberPerBodyLineOnItsBaseline() {
         val text = "Nota\num\n\ntres"
         open(text)
         val layout = fieldLayout()
-        val expected = lineStarts(text).map { layout.getLineBaseline(layout.getLineForOffset(it)) }
-        assertEquals(4, baselines().size)
+        val expected = lineStarts(text).drop(1).map { layout.getLineBaseline(layout.getLineForOffset(it)) }
+        assertEquals(3, baselines().size)
+        assertEquals(layout.getLineBaseline(layout.getLineForOffset(text.indexOf("um"))), baselines().first(), 0.5f)
         baselines().zip(expected).forEach { (actual, wanted) -> assertEquals(wanted, actual, 0.5f) }
     }
 
@@ -95,8 +96,8 @@ class LineNumbersTest {
         open(text)
         val layout = fieldLayout()
         assertTrue("the line must wrap", layout.getLineForOffset(text.indexOf("fim")) > layout.getLineForOffset(text.indexOf(long)) + 1)
-        assertEquals(3, baselines().size)
-        assertEquals(layout.getLineBaseline(layout.getLineForOffset(text.indexOf("fim"))), baselines()[2], 0.5f)
+        assertEquals(2, baselines().size)
+        assertEquals(layout.getLineBaseline(layout.getLineForOffset(text.indexOf("fim"))), baselines()[1], 0.5f)
     }
 
     // LIN-01 AC 5: os números acompanham a edição
@@ -106,7 +107,14 @@ class LineNumbersTest {
         field().performTextInputSelection(TextRange("Nota\num".length))
         field().performTextInput("\ndois\ntres")
         rule.waitForIdle()
-        assertEquals(4, baselines().size)
+        assertEquals(3, baselines().size)
+    }
+
+    // LIN-01 AC 4: só o título, nenhum número
+    @Test
+    fun titleAloneHasNoNumber() {
+        open("Nota")
+        assertEquals(0, baselines().size)
     }
 
     // LIN-01 AC 3: a coluna fica à esquerda do texto, sem cobri-lo

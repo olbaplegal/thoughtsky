@@ -37,21 +37,24 @@ fun lineStarts(text: String): List<Int> = buildList {
     text.forEachIndexed { i, c -> if (c == '\n') add(i + 1) }
 }
 
-/** The baseline, in [layout], of each line of [text]; [mapping] goes from the text to the drawn text. */
+/**
+ * The baseline, in [layout], of each line of the body of [text] (every line but the first, the
+ * title, LIN-01 AC 4); [mapping] goes from the text to the drawn text.
+ */
 fun lineBaselines(text: String, layout: TextLayoutResult, mapping: OffsetMapping): List<Float> {
     val shown = layout.layoutInput.text.length
-    return lineStarts(text).map { start ->
+    return lineStarts(text).drop(1).map { start ->
         layout.getLineBaseline(layout.getLineForOffset(mapping.originalToTransformed(start).coerceIn(0, shown)))
     }
 }
 
-/** Baselines (in px, from the top of the column) of the numbers drawn, in order: 1, 2, 3… */
+/** Baselines (in px, from the top of the column) of the numbers drawn, in order: 1, 2, 3… (the body's lines). */
 val LineNumberBaselines = SemanticsPropertyKey<List<Float>>("LineNumberBaselines")
 private var SemanticsPropertyReceiver.lineNumberBaselines by LineNumberBaselines
 
 /**
- * The column of line numbers left of the editor (LIN-01): one number per line of [text], not per
- * wrapped row, on the baseline of the line's first row in [layout], right-aligned, in [color] at
+ * The column of line numbers left of the editor (LIN-01): one number per line of the body of [text]
+ * (the title has none; the body's first line is 1), not per wrapped row, on the baseline of the line's first row in [layout], right-aligned, in [color] at
  * [fontSize]. As wide as the largest number.
  */
 @Composable
@@ -64,8 +67,8 @@ fun LineNumbers(
 ) {
     val measurer = rememberTextMeasurer()
     val style = TextStyle(fontSize = fontSize, fontFamily = FontFamily.Monospace, color = color)
-    val count = lineStarts(text).size
-    val digitsWidth = remember(count, fontSize) { measurer.measure("0".repeat(count.toString().length), style).size.width }
+    val count = lineStarts(text).size - 1
+    val digitsWidth = remember(count, fontSize) { measurer.measure("0".repeat(maxOf(count, 1).toString().length), style).size.width }
     val numbers = remember(count, fontSize, color) { (1..count).map { measurer.measure(it.toString(), style) } }
     val baselines = if (layout == null) emptyList() else lineBaselines(text, layout, mapping)
     val density = LocalDensity.current
