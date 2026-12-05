@@ -89,6 +89,18 @@ class TitleLookTest {
         assertEquals(layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value), icon.height, 1.5f)
     }
 
+    // TIT-01 AC 4: o desenho do ícone fica centrado no texto do título (onde o cursor é desenhado), não no meio da linha
+    @Test
+    fun titleIconIsCenteredOnTheTitleText() {
+        open()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange("Mercado".length))
+        rule.waitForIdle()
+        val field = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().positionInRoot
+        val cursorCenter = field.y + cursor()!!.center.y
+        val icon = rule.onNodeWithTag(TITLE_ICON_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(cursorCenter, icon.center.y, 1.5f)
+    }
+
     // TIT-01 AC 5: only the look changes, never the file
     @Test
     fun fileKeepsItsText() {

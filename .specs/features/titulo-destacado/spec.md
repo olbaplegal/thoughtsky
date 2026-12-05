@@ -22,7 +22,7 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 1. WHEN uma nota é aberta no editor THEN a primeira linha SHALL aparecer com 1,25 × o tamanho do texto, no mesmo peso e na mesma cor do corpo.
 2. WHEN a primeira linha começa com `# `, `## `, `### ` ou `#### ` THEN o tamanho do nível de título SHALL valer no lugar do 1,25 ×.
 3. WHEN a nota tem texto abaixo do título THEN o corpo SHALL começar meia linha abaixo do fim do título.
-4. The editor SHALL manter o ícone do título centrado na primeira linha do título (sem contar o espaço), no mesmo lugar na nota vazia e depois da primeira letra.
+4. The editor SHALL manter o ícone do título centrado no texto da primeira linha do título, na altura em que o cursor é desenhado (ajuste de 2026-12-05: antes, no meio da linha sem o espaço, o que deixava o texto abaixo do ícone com a altura de linha 1,0 e fontes altas como a serifada), no mesmo lugar na nota vazia e depois da primeira letra. A área de toque do ícone continua sendo a linha sem o espaço.
 5. The app SHALL gravar o `.md` sem nenhuma mudança por causa do destaque.
 6. The editor SHALL desenhar as linhas do título com 1,0 × o tamanho dele (ajuste de 2026-12-05).
 

@@ -807,7 +807,13 @@ fun EditorScreen(
                 }
                 val textLayout = layout
                 if (textLayout != null) {
-                    TitleIndicator(textLayout, settings.titleIcon.style(), gap = titleLook.gap, onClick = { panel = EditorPanel.BLOCKS })
+                    // The title's line without the gap down to the body (the tap area), and where the cursor at
+                    // the end of the title is drawn (the icon lines up with it, typed or empty).
+                    val titleLine = Rect(0f, textLayout.getLineTop(0), 0f, textLayout.getLineBottom(0) - with(LocalDensity.current) { titleLook.gap.toPx() })
+                    // The end of the title's first line; past the title's break the offset is already on the next line.
+                    val titleEnd = textLayout.getLineEnd(0, visibleEnd = true).let { if (it > 0 && textLayout.getLineForOffset(it) != 0) it - 1 else it }
+                    val titleText = cursorRect(textLayout, titleEnd, 0f, ::glyph)
+                    TitleIndicator(titleLine, titleText, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
                     TableOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
