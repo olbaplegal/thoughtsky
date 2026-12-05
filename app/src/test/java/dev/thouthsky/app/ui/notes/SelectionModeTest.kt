@@ -2,6 +2,7 @@ package dev.thouthsky.app.ui.notes
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -105,7 +106,7 @@ class SelectionModeTest {
         assertEquals(Routes.NOTES, app.route)
     }
 
-    // SEL-01 AC 2: seta à esquerda, o número de notas selecionadas no centro, e Fixar, Mover para lixeira, Mais opções nessa ordem
+    // SEL-01 AC 2: seta à esquerda, o número de notas selecionadas logo após ela (à esquerda), e Fixar, Mover para lixeira, Mais opções nessa ordem
     @Test
     fun barShowsArrowCountAndTheThreeButtonsInOrder() {
         launch()
@@ -119,6 +120,8 @@ class SelectionModeTest {
         val trash = bounds("Mover para lixeira")
         val more = bounds("Mais opções")
         assertTrue(exit.right <= title.left)
+        // Aligned left, right after the arrow: not centered in the space before the buttons.
+        assertTrue(title.left - exit.right <= with(rule.density) { 16.dp.toPx() })
         assertTrue(title.right <= pin.left)
         assertTrue(pin.right <= trash.left)
         assertTrue(trash.right <= more.left)

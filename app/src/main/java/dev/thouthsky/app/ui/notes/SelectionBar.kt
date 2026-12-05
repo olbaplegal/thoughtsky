@@ -38,7 +38,7 @@ internal fun BarIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * Top bar of the selection mode (SEL-01 AC 2, SEL-05 AC 2): the arrow "Sair da seleção" on the left,
- * the count of selected notes in the middle and the [actions] on the right, in order. No ☰ and no magnifier.
+ * the count of selected notes right after it, aligned left, and the [actions] on the right, in order. No ☰ and no magnifier.
  */
 @Composable
 internal fun SelectionBar(count: Int, onExit: () -> Unit, actions: @Composable RowScope.() -> Unit) {
@@ -48,7 +48,7 @@ internal fun SelectionBar(count: Int, onExit: () -> Unit, actions: @Composable R
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(ThouthskyIcons.Back, EXIT_SELECTION_DESCRIPTION, onExit)
-        Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 selectedCountLabel(count),
                 fontSize = 16.sp,

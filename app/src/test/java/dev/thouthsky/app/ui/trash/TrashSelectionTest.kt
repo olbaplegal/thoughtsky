@@ -3,6 +3,7 @@ package dev.thouthsky.app.ui.trash
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -106,7 +107,7 @@ class TrashSelectionTest {
         app.assertOnTrashListRoute()
     }
 
-    // SEL-05 AC 2: seta à esquerda, o número de notas selecionadas, e Restaurar e Apagar para sempre nessa ordem; sem ⋮, lupa ou ☰
+    // SEL-05 AC 2: seta à esquerda, o número de notas selecionadas logo após ela, e Restaurar e Apagar para sempre nessa ordem; sem ⋮, lupa ou ☰
     @Test
     fun barShowsArrowCountRestoreAndDeleteOnly() {
         launch()
@@ -118,6 +119,8 @@ class TrashSelectionTest {
         val restore = bounds("Restaurar")
         val delete = bounds("Apagar para sempre")
         assertTrue(exit.right <= title.left)
+        // Aligned left, right after the arrow.
+        assertTrue(title.left - exit.right <= with(rule.density) { 16.dp.toPx() })
         assertTrue(title.right <= restore.left)
         assertTrue(restore.right <= delete.left)
         rule.onNodeWithContentDescription("Mais opções").assertDoesNotExist()
