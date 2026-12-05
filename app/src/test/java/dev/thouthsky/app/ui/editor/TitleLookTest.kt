@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.onNodeWithContentDescription
 import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.editor.TitleLook
@@ -164,5 +165,44 @@ class TitleLookTest {
         assertEquals(TextFieldValue("su\n", TextRange(3)), toBody(TextFieldValue("su", TextRange(1))))
         assertEquals(TextFieldValue("\n", TextRange(1)), toBody(TextFieldValue("")))
         assertEquals(TextFieldValue("su\nab", TextRange(5)), toBody(TextFieldValue("su\nab", TextRange(0))))
+    }
+
+    private fun cursor() = rule.onNodeWithTag(EDITOR_FIELD_TAG).fetchSemanticsNode().config.getOrElseNullable(TextCursorRect) { null }
+
+    // TIT-04: no título, o cursor tem a altura da fonte do título, não a da linha (que inclui o espaço)
+    @Test
+    fun cursorInTheTitleIsAsTallAsItsFont() {
+        open()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInputSelection(TextRange(3))
+        rule.waitForIdle()
+        val layout = fieldLayout()
+        val rect = cursor()!!
+        val settings = Settings()
+        val look = TitleLook.of(settings.fontSize, settings.lineHeight)
+        assertTrue("cursor ${rect.height} shorter than the title's text", rect.height < layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value))
+        assertTrue(rect.height > px(look.fontSize.value) * 0.9f)
+        assertTrue(rect.top >= layout.getLineTop(0) && rect.bottom <= layout.getLineBaseline(0) + px(look.fontSize.value) * 0.5f)
+    }
+
+    // TIT-04: na linha vazia do corpo logo depois do título, o cursor tem a altura da fonte do corpo
+    @Test
+    fun cursorOnTheEmptyBodyLineIsAsTallAsTheBodyFont() {
+        app.launch()
+        rule.onNodeWithContentDescription("Nova nota").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(EDITOR_FIELD_TAG).performTextInput("eu\n")
+        rule.waitForIdle()
+        val rect = cursor()!!
+        val settings = Settings()
+        assertTrue("cursor ${rect.height}", rect.height < px(settings.fontSize * 1.5f))
+        assertTrue(rect.height > px(settings.fontSize.toFloat()) * 0.9f)
+        val layout = fieldLayout()
+        assertTrue("below the title", rect.top >= layout.getLineBottom(0) - 0.5f)
+    }
+
+    @Test
+    fun noCursorWithoutFocus() {
+        open()
+        assertEquals(null, cursor())
     }
 }

@@ -5,6 +5,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -278,6 +284,27 @@ fun EditorScreen(
             blockHeights,
             attachmentCursor,
         )
+    }
+
+    // The cursor (TIT-04): as tall as the font where it is, blinking while the editor has the focus.
+    val cursorMeasurer = rememberTextMeasurer()
+    val glyphs = remember(settings.font) { mutableMapOf<TextUnit, GlyphBox>() }
+    fun glyph(size: TextUnit): GlyphBox = glyphs.getOrPut(size) {
+        val measured = cursorMeasurer.measure("Hg", TextStyle(fontFamily = settings.font.family(), fontSize = size))
+        GlyphBox(measured.firstBaseline, measured.size.height.toFloat())
+    }
+    val cursorWidth = with(LocalDensity.current) { CURSOR_WIDTH.toPx() }
+    val shownCursor = layout?.takeIf { focused && value.selection.collapsed }?.let { textLayout ->
+        cursorRect(textLayout, layoutAttachments.mapping.originalToTransformed(value.selection.start), cursorWidth, ::glyph)
+    }
+    var cursorOn by remember { mutableStateOf(true) }
+    LaunchedEffect(focused, value.selection, value.text) {
+        cursorOn = true
+        if (!focused) return@LaunchedEffect
+        while (true) {
+            delay(CURSOR_BLINK_MS)
+            cursorOn = !cursorOn
+        }
     }
 
     val brokenLinks = remember(value.text, notes) { brokenLinkRanges(value.text) { resolveLink(it.target, notes) != null } }
@@ -590,7 +617,8 @@ fun EditorScreen(
                                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None),
                             )
                         },
-                        cursorBrush = SolidColor(colors.accent),
+                        // The cursor is drawn below as tall as the font, not the line (TIT-04).
+                        cursorBrush = SolidColor(Color.Transparent),
                         visualTransformation = transformation,
                         onTextLayout = {
                             layout = it
@@ -603,6 +631,11 @@ fun EditorScreen(
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
+                            .drawWithContent {
+                                drawContent()
+                                val rect = shownCursor ?: return@drawWithContent
+                                if (cursorOn) drawRect(colors.accent, rect.topLeft, rect.size)
+                            }
                             .drawBehind {
                                 val textLayout = layout ?: return@drawBehind
                                 val shown = textLayout.layoutInput.text.length
@@ -668,6 +701,7 @@ fun EditorScreen(
                             // (the title's line break is drawn as a zero-width character).
                             .semantics {
                                 editableText = AnnotatedString(value.text)
+                                textCursor = shownCursor
                                 shownBrokenLinks = brokenLinks
                                 // Each link can be opened without aiming at it (TalkBack's actions menu).
                                 customActions = noteLinks(value.text).map { link ->
@@ -700,6 +734,12 @@ fun EditorScreen(
 }
 
 private val EDITOR_VERTICAL_PADDING = 6.dp
+private val CURSOR_WIDTH = 2.dp
+private const val CURSOR_BLINK_MS = 500L
+
+/** Where the editor draws its cursor, in the field (TIT-04); null when it draws none. */
+val TextCursorRect = SemanticsPropertyKey<Rect?>("TextCursorRect")
+private var SemanticsPropertyReceiver.textCursor by TextCursorRect
 
 /** True when [position] is below the last line of the text in [layout]. */
 private fun isBelowText(position: Offset, layout: TextLayoutResult?): Boolean =

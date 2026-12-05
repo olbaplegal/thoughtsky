@@ -34,3 +34,10 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 
 1. The editor SHALL ocupar ao menos a altura da tela, e tocar abaixo do texto SHALL pôr o cursor no fim do corpo.
 2. WHEN a nota não tem quebra de linha (só o título, ou vazia) e o usuário toca abaixo do texto THEN o editor SHALL acrescentar uma quebra de linha e pôr o cursor na primeira linha do corpo.
+
+## Requisito TIT-04: cursor do tamanho da fonte
+
+Ajuste de 2026-12-05: o cursor padrão do campo tem a altura da linha inteira, e a linha do título (e a linha vazia logo abaixo dele) inclui o espaço até o corpo, o que deixava o cursor enorme.
+
+1. WHILE o editor tem o foco e nada está selecionado o cursor SHALL ter a altura da fonte no ponto onde está (a do título, a do corpo ou a de um nível de título `#`), apoiado na linha de base, e não a altura da linha.
+2. The cursor SHALL piscar (500 ms aceso, 500 ms apagado) e voltar aceso a cada mudança de texto ou de posição.
