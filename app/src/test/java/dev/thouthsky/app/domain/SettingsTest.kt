@@ -19,6 +19,7 @@ class SettingsTest {
         autocompleteTags = false,
         isoDates = true,
         moveDoneTasks = true,
+        lineNumbers = true,
         font = TextFont.INTER,
         fontSize = 20,
         lineHeight = 1.8f,
@@ -41,6 +42,7 @@ class SettingsTest {
         assertTrue(defaults.autocompleteTags)
         assertFalse(defaults.isoDates)
         assertFalse(defaults.moveDoneTasks)
+        assertFalse(defaults.lineNumbers)
         assertEquals(TextFont.LITERATA, defaults.font)
         assertEquals(17, defaults.fontSize)
         assertEquals(1.6f, defaults.lineHeight)
@@ -218,6 +220,13 @@ class SettingsTest {
     @Test
     fun mistypedMoveDoneTasksIsDefault() {
         assertEquals(changed.copy(moveDoneTasks = false), settingsFrom(storedWith(SettingsKeys.MOVE_DONE_TASKS, 1)))
+    }
+
+    // LIN-01 AC 1: "Mostrar números das linhas" is stored; a mistyped value is the default (off)
+    @Test
+    fun mistypedLineNumbersIsDefault() {
+        assertEquals(true, changed.toRaw()[SettingsKeys.LINE_NUMBERS])
+        assertEquals(changed.copy(lineNumbers = false), settingsFrom(storedWith(SettingsKeys.LINE_NUMBERS, "sim")))
     }
 
     @Test

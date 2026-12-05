@@ -16,7 +16,9 @@ private const val ZWSP = '​'
 
 /**
  * Reserves the height of the attachment blocks drawn over the text. [blocks] goes from the start of
- * an attachment line (never the title) to the block's height in sp.
+ * an attachment line (never the title) to the block's height in sp. A block that spans several lines
+ * (a table, TAB-02) has its end in [ends]; while closed, its inner line breaks are drawn as ZWSP, so
+ * the whole block is a single line of the reserved height.
  *
  * - A line away from [cursor] keeps its text, drawn with [hiddenSyntax], in a paragraph of the block's
  *   height. The mapping stays the identity.
@@ -35,11 +37,12 @@ class AttachmentTransformation(
     private val inner: VisualTransformation,
     private val blocks: Map<Int, Float>,
     private val cursor: TextRange?,
+    private val ends: Map<Int, Int> = emptyMap(),
 ) : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {
         val styled = inner.filter(text)
-        val layout = AttachmentLayout.of(text.text, blocks, cursor)
+        val layout = AttachmentLayout.of(text.text, blocks, cursor, ends)
         if (layout.lines.isEmpty()) return styled
         val raw = text.text
         val source = styled.text
@@ -56,6 +59,7 @@ class AttachmentTransformation(
                 val at = mapping.originalToTransformed(line.end)
                 paragraphs += AnnotatedString.Range(style, at + 1, at + ATTACHMENT_INSERT_LENGTH + if (line.end < raw.length) 1 else 0)
             } else {
+                (line.start until line.end).filterTo(breaks) { raw[it] == '\n' }
                 val start = mapping.originalToTransformed(line.start)
                 val end = mapping.originalToTransformed(line.end) + if (line.end < raw.length) 1 else 0
                 spans += AnnotatedString.Range(hiddenSyntax, start, end)
@@ -71,9 +75,10 @@ class AttachmentTransformation(
     }
 
     override fun equals(other: Any?) =
-        other is AttachmentTransformation && other.inner == inner && other.blocks == blocks && other.cursor == cursor
+        other is AttachmentTransformation && other.inner == inner && other.blocks == blocks && other.cursor == cursor &&
+            other.ends == ends
 
-    override fun hashCode() = (31 * inner.hashCode() + blocks.hashCode()) * 31 + cursor.hashCode()
+    override fun hashCode() = ((31 * inner.hashCode() + blocks.hashCode()) * 31 + cursor.hashCode()) * 31 + ends.hashCode()
 }
 
 private fun blockStyle(heightSp: Float) = ParagraphStyle(
@@ -120,13 +125,16 @@ class AttachmentLayout private constructor(val lines: List<Line>) {
         if (line.open) mapping.originalToTransformed(line.end) + 1 else line.start
 
     companion object {
-        /** The [blocks] (line start → height in sp) that start a line of [text] after the first one. */
-        fun of(text: String, blocks: Map<Int, Float>, cursor: TextRange?): AttachmentLayout {
+        /**
+         * The [blocks] (line start → height in sp) that start a line of [text] after the first one. A
+         * block ends at the end of its line, or at its entry in [ends] (a block of several lines).
+         */
+        fun of(text: String, blocks: Map<Int, Float>, cursor: TextRange?, ends: Map<Int, Int> = emptyMap()): AttachmentLayout {
             val lines = blocks.entries
                 .filter { (start, _) -> start in 1..text.length && text[start - 1] == '\n' }
                 .sortedBy { it.key }
                 .map { (start, height) ->
-                    val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+                    val end = ends[start]?.coerceIn(start, text.length) ?: text.indexOf('\n', start).let { if (it < 0) text.length else it }
                     val open = cursor != null && cursor.min <= end && cursor.max >= start
                     Line(start, end, height, open)
                 }

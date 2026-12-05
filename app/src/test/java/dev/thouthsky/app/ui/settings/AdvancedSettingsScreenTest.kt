@@ -60,6 +60,7 @@ class AdvancedSettingsScreenTest {
         autocompleteTags = false,
         isoDates = true,
         moveDoneTasks = true,
+        lineNumbers = true,
         font = TextFont.INTER,
         fontSize = 20,
         lineHeight = 1.8f,
@@ -110,7 +111,7 @@ class AdvancedSettingsScreenTest {
         val values = Json.parseToJsonElement(json).jsonObject.mapValues { (_, v) -> v.jsonPrimitive.value() }
         assertEquals(
             setOf(
-                "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "isoDates", "moveDoneTasks",
+                "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "isoDates", "moveDoneTasks", "lineNumbers",
                 "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "noteSort", "tagOrder",
                 "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags",
             ),
