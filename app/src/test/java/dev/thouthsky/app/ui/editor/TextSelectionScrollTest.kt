@@ -117,4 +117,12 @@ class TextSelectionScrollTest {
         select(TextRange(text.length))
         assertTrue("the text scrolls up to show the cursor: $top -> ${fieldTop()}", fieldTop() < top - 100f)
     }
+
+    @Test
+    fun scrollToShowMovesJustEnough() {
+        // Screen shows 100..600 of the content, 10 px of margin.
+        assertEquals(0f, scrollToShow(200f, 230f, 100f, 500f, 10f), 0.01f)
+        assertEquals(40f, scrollToShow(600f, 630f, 100f, 500f, 10f), 0.01f)
+        assertEquals(-30f, scrollToShow(80f, 110f, 100f, 500f, 10f), 0.01f)
+    }
 }

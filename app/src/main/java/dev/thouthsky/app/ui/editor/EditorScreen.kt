@@ -45,6 +45,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -464,6 +467,11 @@ fun EditorScreen(
     // only that line: it scrolls once the handle reaches the edge, never the other end (SELTXT-01).
     val cursorView = remember { BringIntoViewRequester() }
     val lastSelection = remember { arrayOf(value.selection) }
+    val scrollState = rememberScrollState()
+    // The scrolled content and the field in it, to place a selection handle in the content.
+    var contentCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var fieldCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val handleMargin = with(LocalDensity.current) { HANDLE_EDGE_MARGIN.toPx() }
     LaunchedEffect(layout, value.selection, focused, imeVisible) {
         val textLayout = layout ?: return@LaunchedEffect
         val selection = value.selection
@@ -476,7 +484,13 @@ fun EditorScreen(
             val rect = rectAt(selection.end)
             cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
         } else if (selection != previous) {
-            cursorView.bringIntoView(rectAt(draggedEnd(previous, selection)))
+            // At once, by the exact amount: an animated scroll restarted at every move of the handle stutters.
+            val field = fieldCoordinates ?: return@LaunchedEffect
+            val content = contentCoordinates ?: return@LaunchedEffect
+            if (!field.isAttached || !content.isAttached) return@LaunchedEffect
+            val rect = rectAt(draggedEnd(previous, selection)).translate(content.localPositionOf(field, Offset.Zero))
+            val delta = scrollToShow(rect.top, rect.bottom, scrollState.value.toFloat(), scrollState.viewportSize.toFloat(), handleMargin)
+            if (delta != 0f) scrollState.scrollBy(delta)
         }
     }
 
@@ -566,7 +580,8 @@ fun EditorScreen(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
+                .onGloballyPositioned { contentCoordinates = it }
                 .padding(horizontal = settings.margin.dp, vertical = 6.dp),
         ) {
             Box {
@@ -591,6 +606,7 @@ fun EditorScreen(
                         modifier = Modifier
                             .weight(1f)
                             .onSizeChanged { fieldWidthPx = it.width }
+                            .onGloballyPositioned { fieldCoordinates = it }
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
@@ -674,6 +690,19 @@ fun EditorScreen(
             }
         }
     }
+}
+
+/** Room kept between a dragged selection handle and the edge of the screen. */
+private val HANDLE_EDGE_MARGIN = 24.dp
+
+/**
+ * How far to scroll (px, + is down) so that [top]..[bottom] of the content is on screen, [margin]
+ * away from its edges, when the screen shows [scroll]..[scroll] + [viewport] of it; 0 when it already is.
+ */
+internal fun scrollToShow(top: Float, bottom: Float, scroll: Float, viewport: Float, margin: Float): Float = when {
+    top - margin < scroll -> top - margin - scroll
+    bottom + margin > scroll + viewport -> bottom + margin - (scroll + viewport)
+    else -> 0f
 }
 
 /**
