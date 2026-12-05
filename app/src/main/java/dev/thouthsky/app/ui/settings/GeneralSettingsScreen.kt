@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.domain.OpenAtStart
 import dev.thouthsky.app.R
 import dev.thouthsky.app.ui.text
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,12 @@ fun GeneralSettingsScreen(
     onClose: () -> Unit,
 ) {
     SettingsScaffold(SettingsSection.GENERAL.title.text(), onBack, onClose) {
+        SettingsGroup(stringResource(R.string.open_at_start)) {
+            OpenAtStart.entries.forEachIndexed { index, option ->
+                if (index > 0) GroupDivider()
+                ChoiceRow(option.label.text(), settings.openAtStart == option, { onUpdate { it.copy(openAtStart = option) } })
+            }
+        }
         SettingsGroup(stringResource(R.string.group_editor)) {
             SwitchRow(stringResource(R.string.hide_markdown), settings.hideMarkdown) { on -> onUpdate { it.copy(hideMarkdown = on) } }
             GroupDivider()

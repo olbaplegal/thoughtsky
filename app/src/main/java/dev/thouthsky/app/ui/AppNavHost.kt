@@ -1,5 +1,12 @@
 package dev.thouthsky.app.ui
 
+import kotlinx.coroutines.CoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import dev.thouthsky.app.domain.OpenAtStart
 import androidx.compose.ui.platform.LocalResources
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -94,6 +101,8 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     val resources = LocalResources.current
     /** The setting a search result of "Configurações" opened, until its screen has shown it (CFG-03 AC 4). */
     var settingTarget by rememberSaveable { mutableStateOf<String?>(null) }
+    /** "Ao abrir o app" (INI-01) runs once per opening from scratch: a recreated screen stays where it was. */
+    var started by rememberSaveable { mutableStateOf(false) }
     /** "Salvar como" of Exportar, the same from the editor and from the list's long press. */
     val export: suspend (String, ExportFormat) -> ExportResult = { text, format ->
         NoteExporter(container.documentCreator, container.ioDispatcher, container.pdfWriter).export(text, format)
@@ -106,7 +115,12 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     LifecycleResumeEffect(Unit) {
         val onPermissionScreen = navController.currentDestination?.route.let { it == null || it == Routes.PERMISSION }
         if (permission.isGranted()) {
-            scope.launch { container.openFolder() }
+            val opening = !started
+            started = true
+            scope.launch {
+                container.openFolder()
+                if (opening && navController.currentDestination?.route == Routes.NOTES) openAtStart(container, navController, scope)
+            }
             if (onPermissionScreen && navController.currentDestination != null) {
                 navController.navigate(Routes.NOTES) { popUpTo(Routes.PERMISSION) { inclusive = true } }
             }
@@ -271,6 +285,11 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             val editorViewModel: EditorViewModel = viewModel {
                 EditorViewModel(container.repository, fileName, container.lockSession::renamed, initialText = title)
             }
+            LaunchedEffect(editorViewModel) {
+                editorViewModel.state.map { it.fileName }.filterNotNull().distinctUntilChanged().collect { name ->
+                    withContext(container.ioDispatcher) { container.lastNote.write(name) }
+                }
+            }
             EditorScreen(
                 editorViewModel,
                 focusOnOpen = fileName == null,
@@ -301,6 +320,24 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                 onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
             )
         }
+    }
+}
+
+/**
+ * What "Ao abrir o app" (INI-01) shows on top of the list: the last note opened, when it still exists
+ * (a locked one only after unlocking, as a tap on the list; refused, the list stays), or a new note.
+ */
+private fun openAtStart(container: AppContainer, navController: NavHostController, scope: CoroutineScope) {
+    when (container.settingsStore.settings.value.openAtStart) {
+        OpenAtStart.LIST -> Unit
+        OpenAtStart.LAST_NOTE -> {
+            val name = container.lastNote.read()?.takeIf { name -> container.repository.notes.value.any { it.fileName == name } } ?: return
+            val locked = container.repository.meta.value.isLocked(name)
+            scope.openWithUnlock(name, locked, container.authenticator, container.lockSession, container.texts, onNoCredential = {}) {
+                navController.navigate(Routes.editor(it))
+            }
+        }
+        OpenAtStart.NEW_NOTE -> navController.navigate(Routes.editor())
     }
 }
 

@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.domain.OpenAtStart
 import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
@@ -17,6 +18,16 @@ val NewNoteStart.label: Txt
             NewNoteStart.DATE_TIME -> R.string.new_note_date_time
             NewNoteStart.DATE_TIME_ISO -> R.string.new_note_date_time_iso
             NewNoteStart.EMPTY -> R.string.new_note_empty
+        },
+    )
+
+/** Name of each option of "Ao abrir o app" (INI-01). */
+val OpenAtStart.label: Txt
+    get() = Txt.res(
+        when (this) {
+            OpenAtStart.LIST -> R.string.open_at_start_list
+            OpenAtStart.LAST_NOTE -> R.string.open_at_start_last_note
+            OpenAtStart.NEW_NOTE -> R.string.open_at_start_new_note
         },
     )
 

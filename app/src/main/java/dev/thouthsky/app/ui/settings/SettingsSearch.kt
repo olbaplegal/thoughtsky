@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.domain.OpenAtStart
 import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
@@ -32,6 +33,7 @@ val SETTING_ENTRIES: List<SettingEntry> = buildList {
     val profile = SettingsSection.PROFILE
     listOf(R.string.language, R.string.get_help, R.string.share_app_data).forEach { add(SettingEntry(res(it), profile)) }
     val general = SettingsSection.GENERAL
+    add(SettingEntry(res(R.string.open_at_start), general, options = OpenAtStart.entries.map { it.label }))
     val editor = res(R.string.group_editor)
     listOf(R.string.hide_markdown, R.string.autocomplete_tags, R.string.move_done_tasks, R.string.line_numbers)
         .forEach { add(SettingEntry(res(it), general, editor)) }

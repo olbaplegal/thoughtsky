@@ -31,6 +31,7 @@ class SettingsTest {
         keepTagsOnExport = false,
         importUseFileName = true,
         importAvoidAccidentalTags = true,
+        openAtStart = OpenAtStart.LAST_NOTE,
     )
 
     // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)
@@ -56,6 +57,8 @@ class SettingsTest {
         // dados IMP-01 AC 7: as duas chaves de importação começam desligadas
         assertFalse(defaults.importUseFileName)
         assertFalse(defaults.importAvoidAccidentalTags)
+        // INI-01: "Ao abrir o app" começa em "Mostrar a lista"
+        assertEquals(OpenAtStart.LIST, defaults.openAtStart)
     }
 
     // IMP-01 AC 7: cada chave de importação volta igual depois de guardada
@@ -114,6 +117,13 @@ class SettingsTest {
         NewNoteStart.entries.forEach { start ->
             assertEquals(start, settingsFrom(Settings(newNoteStart = start).toRaw()).newNoteStart)
         }
+    }
+
+    // INI-01: cada opção de "Ao abrir o app" volta igual; um valor desconhecido vira "Mostrar a lista"
+    @Test
+    fun openAtStartRoundTripsAndUnknownIsList() {
+        OpenAtStart.entries.forEach { assertEquals(it, settingsFrom(Settings(openAtStart = it).toRaw()).openAtStart) }
+        assertEquals(changed.copy(openAtStart = OpenAtStart.LIST), settingsFrom(storedWith(SettingsKeys.OPEN_AT_START, "X")))
     }
 
     @Test

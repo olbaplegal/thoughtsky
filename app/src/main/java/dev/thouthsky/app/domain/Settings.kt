@@ -15,6 +15,9 @@ enum class TitleIconChoice { BARS, THIN_BARS, H1_TEXT, H_SUB_1, HASH, LETTER_T, 
  */
 enum class NewNoteStart { DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
 
+/** What the app shows when opened from scratch (INI-01): the list, the last note opened or a new note. */
+enum class OpenAtStart { LIST, LAST_NOTE, NEW_NOTE }
+
 /** Order of the notes in every list: last modified, created, or title A–Z (pinned always on top). */
 enum class NoteSort { MODIFIED, CREATED, TITLE }
 
@@ -69,6 +72,8 @@ data class Settings(
     val importUseFileName: Boolean = false,
     /** "Evitar etiquetas involuntárias" (Importação): off by default. */
     val importAvoidAccidentalTags: Boolean = false,
+    /** "Ao abrir o app" (INI-01): the list, as before it. */
+    val openAtStart: OpenAtStart = OpenAtStart.LIST,
 ) {
     companion object {
         val FONT_SIZES = 12..24
@@ -100,6 +105,7 @@ object SettingsKeys {
     const val KEEP_TAGS_ON_EXPORT = "keepTagsOnExport"
     const val IMPORT_USE_FILE_NAME = "importUseFileName"
     const val IMPORT_AVOID_ACCIDENTAL_TAGS = "importAvoidAccidentalTags"
+    const val OPEN_AT_START = "openAtStart"
 }
 
 /** Stored values: enums as their name, booleans, ints and the line height as a float. */
@@ -122,6 +128,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.KEEP_TAGS_ON_EXPORT to keepTagsOnExport,
     SettingsKeys.IMPORT_USE_FILE_NAME to importUseFileName,
     SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS to importAvoidAccidentalTags,
+    SettingsKeys.OPEN_AT_START to openAtStart.name,
 )
 
 /** Settings from stored values; a missing, mistyped, unknown or out-of-range value becomes its default. */
@@ -146,6 +153,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         keepTagsOnExport = raw[SettingsKeys.KEEP_TAGS_ON_EXPORT] as? Boolean ?: d.keepTagsOnExport,
         importUseFileName = raw[SettingsKeys.IMPORT_USE_FILE_NAME] as? Boolean ?: d.importUseFileName,
         importAvoidAccidentalTags = raw[SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS] as? Boolean ?: d.importAvoidAccidentalTags,
+        openAtStart = raw.enum(SettingsKeys.OPEN_AT_START) ?: d.openAtStart,
     )
 }
 

@@ -246,4 +246,8 @@
         <item quantity="other">%d notes imported</item>
     </plurals>
     <string name="import_errors">%1$s, %2$d with errors</string>
+    <string name="open_at_start">When the app opens</string>
+    <string name="open_at_start_list">Show the list</string>
+    <string name="open_at_start_last_note">Open the last note</string>
+    <string name="open_at_start_new_note">Create a new note</string>
 </resources>
