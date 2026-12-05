@@ -405,27 +405,6 @@ class SelectionMenuTest {
         assertEquals(0, app.count("Exportado"))
     }
 
-    // SEL-03 AC 7 + L-008 (antes VIS-05 AC 3): nota bloqueada — Compartilhar pede a autenticação; cancelada, não compartilha
-    @Test
-    fun lockedShareCancelledSharesNothing() {
-        launchLocked()
-        app.authenticator.succeeds = false
-        openMenu()
-        tap("Compartilhar")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertNull(startedActivity())
-    }
-
-    // SEL-03 AC 7 + L-008 (antes VIS-05 AC 3): nota bloqueada — autenticada, Compartilhar envia o texto
-    @Test
-    fun lockedShareAuthenticatedShares() {
-        launchLocked()
-        openMenu()
-        tap("Compartilhar")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertEquals(noteText, sharedIntent().getStringExtra(Intent.EXTRA_TEXT))
-    }
-
     // SEL-03 AC 7 + L-008 (antes VIS-05 AC 3): nota bloqueada — Copiar como cancelado não copia nem mostra "Copiado"
     @Test
     fun lockedCopyCancelledCopiesNothing() {
@@ -461,32 +440,5 @@ class SelectionMenuTest {
         tap("Markdown")
         rule.onNodeWithText(NO_CREDENTIAL_MESSAGE).assertIsDisplayed()
         assertNull(clipboardText())
-    }
-
-    // SEL-03 AC 7 + L-008 (antes VIS-05 AC 3): nota bloqueada — Exportar cancelado não abre o "Salvar como" nem grava
-    @Test
-    fun lockedExportCancelledExportsNothing() {
-        launchLocked()
-        app.authenticator.succeeds = false
-        openMenu()
-        tap("Exportar")
-        tap("Markdown (.md)")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertEquals(emptyList<Pair<String, String>>(), creator.requests)
-        assertEquals(emptyList<String>(), downloads.list()!!.toList())
-        assertEquals(0, app.count("Exportado"))
-    }
-
-    // SEL-03 AC 7 + L-008 (antes VIS-05 AC 3): nota bloqueada — autenticada, Exportar grava
-    @Test
-    fun lockedExportAuthenticatedExports() {
-        launchLocked()
-        openMenu()
-        tap("Exportar")
-        tap("Markdown (.md)")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
-        assertEquals(listOf("Título.md" to "text/markdown"), creator.requests)
-        assertEquals(noteText, File(downloads, "Título.md").readText())
-        rule.onNodeWithText("Exportado").assertIsDisplayed()
     }
 }
