@@ -31,7 +31,7 @@ import java.io.File
 
 /** EXP-01: Exportar ▸ Markdown (.md) / Texto (.txt) / PDF through the "Salvar como" (a fake one here). */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ExportNoteTest {
 
     @get:Rule

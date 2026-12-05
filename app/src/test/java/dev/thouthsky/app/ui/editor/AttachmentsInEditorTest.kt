@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
 /** ANX-01 AC 6 + AC 7, ANX-02 AC 4, ANX-03 AC 6: images and cards drawn inside the editor's text. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class AttachmentsInEditorTest {
 
     @get:Rule

@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,8 +26,6 @@ import dev.thouthsky.app.domain.Settings
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.launch
 
-const val IMPORT_NOTES_LABEL = "Importar notas"
-
 /**
  * "Importação" (IMP-01 AC 7, photo 9): the two import switches (off by default) and "Importar notas",
  * which runs [onImport]; its message shows here and the person stays on this screen.
@@ -41,13 +42,13 @@ fun ImportSettingsScreen(
     val scope = rememberCoroutineScope()
     val colors = ThouthskyTheme.colors
     Box(Modifier.fillMaxSize()) {
-        SettingsScaffold(SettingsSection.IMPORT.title, onBack, onClose) {
+        SettingsScaffold(SettingsSection.IMPORT.title.text(), onBack, onClose) {
             SettingsGroup {
-                SwitchRow(IMPORT_FILE_NAME_LABEL, settings.importUseFileName) { on ->
+                SwitchRow(stringResource(R.string.import_file_name), settings.importUseFileName) { on ->
                     onUpdate { it.copy(importUseFileName = on) }
                 }
                 GroupDivider()
-                SwitchRow(IMPORT_ACCIDENTAL_TAGS_LABEL, settings.importAvoidAccidentalTags) { on ->
+                SwitchRow(stringResource(R.string.import_accidental_tags), settings.importAvoidAccidentalTags) { on ->
                     onUpdate { it.copy(importAvoidAccidentalTags = on) }
                 }
             }
@@ -55,13 +56,13 @@ fun ImportSettingsScreen(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .findable(IMPORT_NOTES_LABEL)
+                        .findable(stringResource(R.string.import_notes))
                         .heightIn(min = 52.dp)
                         .clickable(role = Role.Button) { onImport { message -> scope.launch { snackbarHostState.showSnackbar(message) } } }
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(IMPORT_NOTES_LABEL, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                    Text(stringResource(R.string.import_notes), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
                 }
             }
         }

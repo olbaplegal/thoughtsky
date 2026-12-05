@@ -32,7 +32,7 @@ import java.io.File
  * and SelectionMenuTest; every format exports the same stripped text (NoteOutput.exportedText).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ExportTagsTest {
 
     @get:Rule

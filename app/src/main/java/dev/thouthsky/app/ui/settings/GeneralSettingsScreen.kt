@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,16 +34,6 @@ import dev.thouthsky.app.ui.editor.style
 import dev.thouthsky.app.ui.editor.titleIconStyle
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-/** Label of each option of "Criar novas notas com" (GER-07 AC 1), in the order of the list. */
-val NewNoteStart.label: String
-    get() = when (this) {
-        NewNoteStart.DATE -> "Data"
-        NewNoteStart.DATE_ISO -> "Data (ISO 8601)"
-        NewNoteStart.DATE_TIME -> "Data e hora"
-        NewNoteStart.DATE_TIME_ISO -> "Data e hora (ISO 8601)"
-        NewNoteStart.EMPTY -> "Vazio"
-    }
-
 /** Test tag of the option of [style] in "Ícone de título". */
 fun titleIconOptionTag(style: TitleIconStyle) = "settings:titleIcon:${style.name}"
 
@@ -54,26 +47,26 @@ fun GeneralSettingsScreen(
     onBack: () -> Unit,
     onClose: () -> Unit,
 ) {
-    SettingsScaffold(SettingsSection.GENERAL.title, onBack, onClose) {
-        SettingsGroup("Editor") {
-            SwitchRow(HIDE_MARKDOWN_LABEL, settings.hideMarkdown) { on -> onUpdate { it.copy(hideMarkdown = on) } }
+    SettingsScaffold(SettingsSection.GENERAL.title.text(), onBack, onClose) {
+        SettingsGroup(stringResource(R.string.group_editor)) {
+            SwitchRow(stringResource(R.string.hide_markdown), settings.hideMarkdown) { on -> onUpdate { it.copy(hideMarkdown = on) } }
             GroupDivider()
-            SwitchRow(AUTOCOMPLETE_TAGS_LABEL, settings.autocompleteTags) { on -> onUpdate { it.copy(autocompleteTags = on) } }
+            SwitchRow(stringResource(R.string.autocomplete_tags), settings.autocompleteTags) { on -> onUpdate { it.copy(autocompleteTags = on) } }
             GroupDivider()
-            SwitchRow(MOVE_DONE_TASKS_LABEL, settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
+            SwitchRow(stringResource(R.string.move_done_tasks), settings.moveDoneTasks) { on -> onUpdate { it.copy(moveDoneTasks = on) } }
             GroupDivider()
-            SwitchRow(LINE_NUMBERS_LABEL, settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
+            SwitchRow(stringResource(R.string.line_numbers), settings.lineNumbers) { on -> onUpdate { it.copy(lineNumbers = on) } }
         }
-        SettingsGroup(NEW_NOTE_START_LABEL) {
+        SettingsGroup(stringResource(R.string.new_note_start)) {
             NewNoteStart.entries.forEachIndexed { index, start ->
                 if (index > 0) GroupDivider()
-                ChoiceRow(start.label, settings.newNoteStart == start, { onUpdate { it.copy(newNoteStart = start) } })
+                ChoiceRow(start.label.text(), settings.newNoteStart == start, { onUpdate { it.copy(newNoteStart = start) } })
             }
         }
-        SettingsGroup("Etiquetas") {
-            SwitchRow(KEEP_TAGS_LABEL, settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
+        SettingsGroup(stringResource(R.string.group_tags)) {
+            SwitchRow(stringResource(R.string.keep_tags), settings.keepTagsOnExport) { on -> onUpdate { it.copy(keepTagsOnExport = on) } }
         }
-        SettingsGroup(TITLE_ICON_LABEL) {
+        SettingsGroup(stringResource(R.string.title_icon)) {
             val chosen = settings.titleIcon.style()
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TitleIconStyle.entries.chunked(4).forEach { row ->
@@ -87,8 +80,8 @@ fun GeneralSettingsScreen(
                 }
             }
         }
-        SettingsGroup("Lista") {
-            SwitchRow(ISO_DATES_LABEL, settings.isoDates) { on -> onUpdate { it.copy(isoDates = on) } }
+        SettingsGroup(stringResource(R.string.group_list)) {
+            SwitchRow(stringResource(R.string.iso_dates), settings.isoDates) { on -> onUpdate { it.copy(isoDates = on) } }
         }
     }
 }
@@ -112,7 +105,7 @@ private fun TitleIconOption(style: TitleIconStyle, selected: Boolean, modifier: 
             TitleIcon(style, if (selected) colors.accent else colors.text)
         }
         Text(
-            style.label,
+            style.label.text(),
             fontSize = 11.sp,
             lineHeight = 13.sp,
             color = if (selected) colors.accent else colors.secondary,

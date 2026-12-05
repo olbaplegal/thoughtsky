@@ -26,7 +26,7 @@ import java.io.File
 /** ANX-03 AC 1 + AC 2: a tap on an attachment opens it in the system app. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class OpenAttachmentTest {
 
     @get:Rule

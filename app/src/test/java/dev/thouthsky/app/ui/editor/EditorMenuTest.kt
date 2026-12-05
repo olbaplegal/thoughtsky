@@ -35,7 +35,7 @@ import java.io.File
 
 /** MENU-01: the ⋮ menu of the editor (items, order, dividers, danger color, pin, lock and trash). */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class EditorMenuTest {
 
     @get:Rule

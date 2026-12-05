@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.str
 import android.Manifest
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -65,7 +67,7 @@ class SettingsRecreateTest {
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Configurações").performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNodeWithText(section.title).performClick()
+        rule.onNodeWithText(section.title.str()).performClick()
         rule.waitForIdle()
     }
 
@@ -122,7 +124,7 @@ class SettingsRecreateTest {
     fun typographyChoicesSurviveRecreation() {
         open(SettingsSection.TYPOGRAPHY)
         rule.onNodeWithText("Inter").performScrollTo().performClick()
-        rule.onNodeWithContentDescription(increaseDescription(Adjustment.FONT_SIZE)).performScrollTo().performClick()
+        rule.onNodeWithContentDescription(str(R.string.increase, "tamanho da fonte")).performScrollTo().performClick()
         val expected = Settings(font = TextFont.INTER, fontSize = 18)
         assertStored(expected)
 

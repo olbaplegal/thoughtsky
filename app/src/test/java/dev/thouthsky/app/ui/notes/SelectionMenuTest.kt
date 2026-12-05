@@ -47,7 +47,7 @@ import dev.thouthsky.app.domain.severalNotesZipName
  * Copiar como and Exportar work on one note as in the editor, and a locked note authenticates first (L-008).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class SelectionMenuTest {
 
     @get:Rule

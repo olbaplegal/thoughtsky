@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.TitleIconChoice
+import dev.thouthsky.app.ui.Txt
 import dev.thouthsky.app.ui.theme.InterFamily
 import dev.thouthsky.app.ui.theme.LiterataFamily
 
@@ -30,15 +32,15 @@ import dev.thouthsky.app.ui.theme.LiterataFamily
  * Styles of the title icon, the 8 options of the design canvas ("Ícone de título — opções").
  * [Default] is used everywhere for now; the others are kept for a future setting.
  */
-enum class TitleIconStyle(val label: String) {
-    BARS("Atual"),
-    THIN_BARS("Barras finas"),
-    H1_TEXT("H1"),
-    H_SUB_1("H₁"),
-    HASH("#"),
-    LETTER_T("T"),
-    H1_CHIP("Etiqueta H1"),
-    PILCROW("¶");
+enum class TitleIconStyle(val label: Txt) {
+    BARS(Txt.res(R.string.title_icon_bars)),
+    THIN_BARS(Txt.res(R.string.title_icon_thin_bars)),
+    H1_TEXT(Txt.raw("H1")),
+    H_SUB_1(Txt.raw("H₁")),
+    HASH(Txt.raw("#")),
+    LETTER_T(Txt.raw("T")),
+    H1_CHIP(Txt.res(R.string.title_icon_h1_chip)),
+    PILCROW(Txt.raw("¶"));
 
     companion object {
         val Default = THIN_BARS

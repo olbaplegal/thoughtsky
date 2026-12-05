@@ -1,3 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Thoughtsky</string>
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
+    <string name="back">Voltar</string>
+    <string name="close">Fechar</string>
+    <string name="clear">Limpar</string>
+    <string name="section_profile">Perfil</string>
+    <string name="section_general">Geral</string>
+    <string name="section_typography">Tipografia</string>
+    <string name="section_themes">Temas</string>
+    <string name="section_privacy">Privacidade</string>
+    <string name="section_import">Importação</string>
+    <string name="section_advanced">Avançado</string>
+    <string name="settings_search_placeholder">Localizar configurações...</string>
+    <string name="no_setting_found">Nenhuma configuração encontrada</string>
+    <!-- Perfil -->
+    <string name="profile_version">Versão %1$s (%2$d)</string>
+    <string name="language">Idioma</string>
+    <string name="language_description">Alterar o idioma de exibição.</string>
+    <string name="get_help">Obter ajuda</string>
+    <string name="get_help_description">Obter ajuda ao usar o Thoughtsky.</string>
+    <string name="open">Abrir</string>
+    <!-- Geral -->
+    <string name="group_editor">Editor</string>
+    <string name="hide_markdown">Ocultar markdown</string>
+    <string name="autocomplete_tags">Autocompletar tags</string>
+    <string name="move_done_tasks">Mover tarefas concluídas para o fim</string>
+    <string name="line_numbers">Mostrar números das linhas</string>
+    <string name="new_note_start">Criar novas notas com</string>
+    <string name="new_note_date">Data</string>
+    <string name="new_note_date_iso">Data (ISO 8601)</string>
+    <string name="new_note_date_time">Data e hora</string>
+    <string name="new_note_date_time_iso">Data e hora (ISO 8601)</string>
+    <string name="new_note_empty">Vazio</string>
+    <string name="group_tags">Etiquetas</string>
+    <string name="keep_tags">Manter etiquetas na exportação</string>
+    <string name="title_icon">Ícone de título</string>
+    <string name="title_icon_bars">Atual</string>
+    <string name="title_icon_thin_bars">Barras finas</string>
+    <string name="title_icon_h1_chip">Etiqueta H1</string>
+    <string name="group_list">Lista</string>
+    <string name="iso_dates">Usar datas ISO 8601</string>
+    <!-- Tipografia -->
+    <string name="text_font">Fonte do texto</string>
+    <string name="font_system_sans">Sans do sistema</string>
+    <string name="font_system_serif">Serifa do sistema</string>
+    <string name="font_system_mono">Mono do sistema</string>
+    <string name="group_size_spacing">Tamanho e espaçamento</string>
+    <string name="font_size">Tamanho da fonte</string>
+    <string name="line_height">Altura da linha</string>
+    <string name="margins">Margens laterais</string>
+    <string name="decrease">Diminuir %s</string>
+    <string name="increase">Aumentar %s</string>
+    <string name="preview">Prévia</string>
+    <string name="typography_preview_text">O vento passa pela janela aberta e leva as folhas soltas. Uma nota guarda a ideia antes que ela vá embora.</string>
+    <string name="restore_defaults">Restaurar padrões</string>
+    <!-- Temas -->
+    <string name="theme_papel">Papel</string>
+    <string name="theme_noite">Noite</string>
+    <string name="theme_ardosia">Ardósia</string>
+    <string name="theme_alto_contraste">Alto contraste</string>
+    <string name="theme_preview_text">Ideias soltas</string>
+    <!-- Privacidade -->
+    <string name="relock">Bloquear notas depois de</string>
+    <string name="relock_immediately">Imediatamente</string>
+    <string name="relock_one_minute">1 minuto</string>
+    <string name="relock_five_minutes">5 minutos</string>
+    <string name="relock_fifteen_minutes">15 minutos</string>
+    <!-- Importação -->
+    <string name="import_file_name">Usar nome do arquivo como título</string>
+    <string name="import_accidental_tags">Evitar etiquetas involuntárias</string>
+    <string name="import_notes">Importar notas</string>
+    <!-- Avançado -->
+    <string name="share_app_data">Compartilhar dados do aplicativo</string>
+    <string name="delete_app_data">Excluir dados do aplicativo</string>
+    <string name="delete_app_data_title">Excluir dados do aplicativo?</string>
+    <string name="delete_app_data_text">Todas as configurações voltam ao padrão. As notas não mudam.</string>
+    <string name="delete">Excluir</string>
 </resources>

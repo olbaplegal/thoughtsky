@@ -31,7 +31,7 @@ import java.io.File
 /** ANX-03 AC 3, 4, 5: "Remover da nota" from the long press menu, undone by Desfazer. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class RemoveAttachmentTest {
 
     @get:Rule

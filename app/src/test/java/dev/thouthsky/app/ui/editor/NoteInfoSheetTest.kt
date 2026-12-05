@@ -29,7 +29,7 @@ import java.util.TimeZone
 
 /** INFO-01: the (i) sheet of the editor. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class NoteInfoSheetTest {
 
     @get:Rule

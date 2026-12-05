@@ -51,17 +51,17 @@ class ThemeTest {
 
     // TEMA-01 AC 1 + AC 4 (Inter na interface): Papel por padrão no modo claro
     @Test
-    @Config(qualifiers = "notnight")
+    @Config(qualifiers = "+notnight")
     fun defaultIsPapelInLightSystemMode() = assertPapel(themeColors())
 
     // TEMA-01 AC 1 + TEMA-02 AC 4: Papel por padrão também no modo escuro do Android
     @Test
-    @Config(qualifiers = "night")
+    @Config(qualifiers = "+night")
     fun defaultIsPapelInDarkSystemMode() = assertPapel(themeColors())
 
     // TEMA-01 AC 2: Noite escolhido → fundo, texto e destaque dele
     @Test
-    @Config(qualifiers = "notnight")
+    @Config(qualifiers = "+notnight")
     fun noiteHasItsColors() {
         val seen = themeColors(ThemeId.NOITE)
         assertEquals(Color(0xFF1C1D21), seen.background)
@@ -72,17 +72,17 @@ class ThemeTest {
 
     // TEMA-02 AC 4: Ardósia escolhida vale no modo claro do Android
     @Test
-    @Config(qualifiers = "notnight")
+    @Config(qualifiers = "+notnight")
     fun chosenArdosiaInLightSystemMode() = assertArdosia(themeColors(ThemeId.ARDOSIA))
 
     // TEMA-02 AC 4: Ardósia escolhida vale no modo escuro do Android
     @Test
-    @Config(qualifiers = "night")
+    @Config(qualifiers = "+night")
     fun chosenArdosiaInDarkSystemMode() = assertArdosia(themeColors(ThemeId.ARDOSIA))
 
     // TEMA-02 AC 4: Alto contraste (claro) escolhido vale no modo escuro do Android
     @Test
-    @Config(qualifiers = "night")
+    @Config(qualifiers = "+night")
     fun chosenAltoContrasteInDarkSystemMode() {
         val seen = themeColors(ThemeId.ALTO_CONTRASTE)
         assertEquals(Color(0xFFFFFFFF), seen.background)

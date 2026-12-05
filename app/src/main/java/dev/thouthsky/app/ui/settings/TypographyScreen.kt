@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,22 +40,15 @@ import java.util.Locale
 
 const val TYPOGRAPHY_PREVIEW_TAG = "settings:typography:preview"
 const val TYPOGRAPHY_PREVIEW_BOX_TAG = "settings:typography:previewBox"
-const val RESTORE_DEFAULTS = "Restaurar padrões"
-
 /** Test tag of the current value of [adjustment]. */
 fun adjustmentValueTag(adjustment: Adjustment) = "settings:value:${adjustment.name}"
 
-/** Label of each − + adjustment. */
-val Adjustment.label: String
-    get() = when (this) {
-        Adjustment.FONT_SIZE -> "Tamanho da fonte"
-        Adjustment.LINE_HEIGHT -> "Altura da linha"
-        Adjustment.MARGIN -> "Margens laterais"
-    }
-
 /** Content description of the − and + buttons of [adjustment]. */
-fun decreaseDescription(adjustment: Adjustment) = "Diminuir ${adjustment.label.lowercase()}"
-fun increaseDescription(adjustment: Adjustment) = "Aumentar ${adjustment.label.lowercase()}"
+@Composable
+fun decreaseDescription(adjustment: Adjustment) = stringResource(R.string.decrease, adjustment.label.text().lowercase())
+
+@Composable
+fun increaseDescription(adjustment: Adjustment) = stringResource(R.string.increase, adjustment.label.text().lowercase())
 
 private val PT_BR: Locale = Locale.forLanguageTag("pt-BR")
 
@@ -71,10 +67,6 @@ private fun Settings.step(adjustment: Adjustment, steps: Int) = when (adjustment
     Adjustment.MARGIN -> stepMargin(steps)
 }
 
-/** Text of the preview, long enough to wrap so the line height shows. */
-const val TYPOGRAPHY_PREVIEW_TEXT =
-    "O vento passa pela janela aberta e leva as folhas soltas. Uma nota guarda a ideia antes que ela vá embora."
-
 /**
  * "Tipografia": the note font (each name in its own font), size, line height and margins with
  * − and + that stop at the limits, a live preview and "Restaurar padrões" (photo 7).
@@ -87,14 +79,14 @@ fun TypographyScreen(
     onClose: () -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
-    SettingsScaffold(SettingsSection.TYPOGRAPHY.title, onBack, onClose) {
-        SettingsGroup(TEXT_FONT_LABEL) {
+    SettingsScaffold(SettingsSection.TYPOGRAPHY.title.text(), onBack, onClose) {
+        SettingsGroup(stringResource(R.string.text_font)) {
             TextFont.entries.forEachIndexed { index, font ->
                 if (index > 0) GroupDivider()
-                ChoiceRow(font.label, settings.font == font, { onUpdate { it.copy(font = font) } }, fontFamily = font.family())
+                ChoiceRow(font.label.text(), settings.font == font, { onUpdate { it.copy(font = font) } }, fontFamily = font.family())
             }
         }
-        SettingsGroup("Tamanho e espaçamento") {
+        SettingsGroup(stringResource(R.string.group_size_spacing)) {
             Adjustment.entries.forEachIndexed { index, adjustment ->
                 if (index > 0) GroupDivider()
                 AdjustmentRow(
@@ -106,10 +98,10 @@ fun TypographyScreen(
                 )
             }
         }
-        SettingsGroup("Prévia") {
+        SettingsGroup(stringResource(R.string.preview)) {
             Box(Modifier.fillMaxWidth().background(colors.background).testTag(TYPOGRAPHY_PREVIEW_BOX_TAG).padding(vertical = 16.dp)) {
                 Text(
-                    TYPOGRAPHY_PREVIEW_TEXT,
+                    stringResource(R.string.typography_preview_text),
                     color = colors.text,
                     fontFamily = settings.font.family(),
                     fontSize = settings.fontSize.sp,
@@ -120,14 +112,14 @@ fun TypographyScreen(
         }
         SettingsGroup {
             Text(
-                RESTORE_DEFAULTS,
+                stringResource(R.string.restore_defaults),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.accent,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .findable(RESTORE_DEFAULTS)
+                    .findable(stringResource(R.string.restore_defaults))
                     .clickable {
                         onUpdate {
                             val d = Settings()
@@ -150,10 +142,10 @@ private fun AdjustmentRow(
 ) {
     val colors = ThouthskyTheme.colors
     Row(
-        Modifier.fillMaxWidth().findable(adjustment.label).heightIn(min = 56.dp).padding(start = 16.dp, end = 10.dp),
+        Modifier.fillMaxWidth().findable(adjustment.label.text()).heightIn(min = 56.dp).padding(start = 16.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(adjustment.label, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
+        Text(adjustment.label.text(), fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
         StepButton(ThouthskyIcons.Minus, decreaseDescription(adjustment), canDecrease) { onStep(-1) }
         Text(
             value,

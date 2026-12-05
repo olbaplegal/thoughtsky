@@ -29,7 +29,7 @@ import java.io.File
 
 /** The real app (MainActivity) going through a system light → dark configuration change (AD-005). */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "notnight")
+@Config(qualifiers = "+notnight")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ThemeChangeTest {
 

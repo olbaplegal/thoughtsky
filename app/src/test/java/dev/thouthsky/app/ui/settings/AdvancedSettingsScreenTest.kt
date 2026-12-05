@@ -40,7 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 
-/** ADV-01 AC 2-4: Configurações › Avançado. */
+/** ADV-01 AC 2-4: Configurações › Avançado (e "Compartilhar dados do aplicativo", em Perfil). */
 @RunWith(RobolectricTestRunner::class)
 class AdvancedSettingsScreenTest {
 
@@ -87,7 +87,7 @@ class AdvancedSettingsScreenTest {
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Configurações").performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag(settingsItemTag(SettingsSection.ADVANCED)).performClick()
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.ADVANCED)).performScrollTo().performClick()
         rule.waitForIdle()
     }
 
@@ -95,11 +95,15 @@ class AdvancedSettingsScreenTest {
     private fun folder(): Map<String, List<Byte>> =
         app.root.walkTopDown().filter { it.isFile }.associate { it.relativeTo(app.root).path to it.readBytes().toList() }
 
-    // ADV-01 AC 2: o compartilhamento recebe thouthsky-configuracoes.json (EXTRA_STREAM) com todas as opções
+    // ADV-01 AC 2 (em Perfil desde PERF-04): o compartilhamento recebe thouthsky-configuracoes.json (EXTRA_STREAM) com todas as opções
     @Test
     fun shareSendsTheSettingsFileWithEveryOption() {
         clearFileProviderCache()
-        rule.onNodeWithText("Compartilhar dados do aplicativo").performClick()
+        rule.onNodeWithContentDescription("Voltar").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.PROFILE)).performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Compartilhar dados do aplicativo").performScrollTo().performClick()
         rule.waitForIdle()
 
         val chooser = shadowOf(rule.activity).nextStartedActivity

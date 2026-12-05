@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.str
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
@@ -48,7 +49,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "notnight")
+@Config(qualifiers = "+notnight")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ThemesScreenTest {
 
@@ -134,15 +135,15 @@ class ThemesScreenTest {
         order.forEach { theme ->
             card(theme).performScrollTo().assertIsDisplayed()
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
-                .assert(hasContentDescription(theme.label, substring = false))
+                .assert(hasContentDescription(theme.label.str(), substring = false))
                 .assertHasClickAction()
-            rule.onNode(hasText(theme.label) and inCard(theme), useUnmergedTree = true).assertIsDisplayed()
+            rule.onNode(hasText(theme.label.str()) and inCard(theme), useUnmergedTree = true).assertIsDisplayed()
             val palette = theme.colors()
             val bounds = rule.onNodeWithTag(themePreviewTag(theme), useUnmergedTree = true).performScrollTo()
                 .fetchSemanticsNode().boundsInWindow
             val pixel = Color(screen().getPixel(bounds.right.toInt() - 6, bounds.center.y.toInt()))
             assertEquals("${theme.label} preview background", palette.background, pixel)
-            val text = rule.onNode(hasText(THEME_PREVIEW_TEXT) and hasAnyAncestor(hasTestTag(themePreviewTag(theme))), useUnmergedTree = true)
+            val text = rule.onNode(hasText("Ideias soltas") and hasAnyAncestor(hasTestTag(themePreviewTag(theme))), useUnmergedTree = true)
             assertEquals("${theme.label} preview text", palette.text, text.textColor())
         }
         // Reading order (no scrolling between the reads)
@@ -155,7 +156,7 @@ class ThemesScreenTest {
     fun hasNoLightOrDarkModeButtonsOrTexts() {
         order.forEach { card(it).performScrollTo() }
         val labels = allLabels()
-        assertTrue("screen has labels", labels.contains(ThemeId.ARDOSIA.label))
+        assertTrue("screen has labels", labels.contains(ThemeId.ARDOSIA.label.str()))
         listOf("modo claro", "modo escuro", "☀", "☾").forEach { banned ->
             assertTrue("no \"$banned\" in $labels", labels.none { it.contains(banned, ignoreCase = true) })
         }
@@ -211,7 +212,7 @@ class ThemesScreenTest {
 
     // TEMA-02 AC 4 (Independent Test): no modo escuro do Android vale Papel por padrão e Ardósia ao escolher
     @Test
-    @Config(qualifiers = "night")
+    @Config(qualifiers = "+night")
     fun inDarkSystemModeTheChosenThemeIsUsed() {
         assertEquals(Color(0xFFFBFAF7), appBackground())
         assertTrue("dark icons on Papel in dark mode", lightStatusBarIcons())

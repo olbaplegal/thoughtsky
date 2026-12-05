@@ -31,7 +31,7 @@ import java.io.File
 /** CAT-01..03: the 7 categories of the drawer over a real notes folder. */
 /** A tall screen, so that the whole list and drawer fit. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class DrawerCategoriesTest {
 
     @get:Rule

@@ -41,7 +41,7 @@ import java.io.File
 
 /** SEL-05 (and SEL-01 AC 8): the selection mode of "Lixeira", with "Restaurar" and "Apagar para sempre". */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class TrashSelectionTest {
 
     @get:Rule

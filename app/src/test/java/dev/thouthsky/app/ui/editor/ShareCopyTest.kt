@@ -31,7 +31,7 @@ import java.io.File
 
 /** SHARE-01: Compartilhar and Copiar como ▸ Markdown / Texto puro from the editor's ⋮ menu. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ShareCopyTest {
 
     @get:Rule

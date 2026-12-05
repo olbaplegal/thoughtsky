@@ -32,7 +32,7 @@ import java.io.File
 
 /** ARQ-01 AC 1, 2, 6: Arquivar/Desarquivar from the editor's ⋮ menu, with "Desfazer" on the list. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ArchiveFromEditorTest {
 
     @get:Rule

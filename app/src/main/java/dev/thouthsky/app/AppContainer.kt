@@ -33,6 +33,10 @@ import dev.thouthsky.app.platform.PdfWriter
 import dev.thouthsky.app.platform.LockSession
 import dev.thouthsky.app.platform.NoAuthenticator
 import dev.thouthsky.app.platform.StoragePermission
+import dev.thouthsky.app.platform.AndroidTexts
+import dev.thouthsky.app.platform.LanguageChanger
+import dev.thouthsky.app.platform.NoLanguageChanger
+import dev.thouthsky.app.platform.Texts
 import dev.thouthsky.app.ui.attachments.AttachmentImages
 import dev.thouthsky.app.ui.attachments.BitmapAttachmentImages
 import kotlinx.coroutines.CoroutineDispatcher
@@ -60,7 +64,12 @@ class AppContainer(
     clock: () -> Long = SystemClock::elapsedRealtime,
     /** Reads a file's creation time (for "Criada em"). */
     creationTimeOf: (File) -> Long? = ::fileCreationTime,
+    /** The app's texts for messages made outside the screens, in the language in use. */
+    val texts: Texts,
 ) {
+    /** "Idioma" of Perfil; set by the activity that can apply it. */
+    var languageChanger: LanguageChanger = NoLanguageChanger
+
     private val store = NoteFileStore(root, creationTimeOf)
     val repository = NoteRepository(store, ioDispatcher)
 
@@ -132,6 +141,7 @@ open class ThouthskyApplication : Application() {
             root,
             AndroidStoragePermission(this, root),
             settingsFile = preferencesDataStoreFile("thouthsky_settings"),
+            texts = AndroidTexts(this),
         )
     }
 }

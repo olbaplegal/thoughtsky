@@ -1,6 +1,12 @@
 package dev.thouthsky.app.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.Txt
+import dev.thouthsky.app.ui.text
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -12,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.SolidColor
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.thouthsky.app.ui.search.CLEAR_DESCRIPTION
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,10 +60,6 @@ import dev.thouthsky.app.ui.notes.CircleIconButton
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-const val SETTINGS_TITLE = "Configurações"
-const val SETTINGS_BACK = "Voltar"
-const val SETTINGS_CLOSE = "Fechar"
-
 /** Test tag of the title of every settings screen. */
 const val SETTINGS_TITLE_TAG = "settings:title"
 
@@ -66,25 +67,26 @@ const val SETTINGS_TITLE_TAG = "settings:title"
 fun settingsItemTag(section: SettingsSection) = "settings:item:${section.path}"
 
 /** The sections of "Configurações", in screen order. */
-enum class SettingsSection(val title: String, val path: String, val icon: ImageVector) {
-    GENERAL("Geral", "geral", ThouthskyIcons.Sliders),
-    TYPOGRAPHY("Tipografia", "tipografia", ThouthskyIcons.Type),
-    THEMES("Temas", "temas", ThouthskyIcons.Palette),
-    PRIVACY("Privacidade", "privacidade", ThouthskyIcons.Lock),
-    IMPORT("Importação", "importacao", ThouthskyIcons.Import),
-    ADVANCED("Avançado", "avancado", ThouthskyIcons.Info),
+enum class SettingsSection(@StringRes titleId: Int, val path: String, val icon: ImageVector) {
+    PROFILE(R.string.section_profile, "perfil", ThouthskyIcons.Person),
+    GENERAL(R.string.section_general, "geral", ThouthskyIcons.Sliders),
+    TYPOGRAPHY(R.string.section_typography, "tipografia", ThouthskyIcons.Type),
+    THEMES(R.string.section_themes, "temas", ThouthskyIcons.Palette),
+    PRIVACY(R.string.section_privacy, "privacidade", ThouthskyIcons.Lock),
+    IMPORT(R.string.section_import, "importacao", ThouthskyIcons.Import),
+    ADVANCED(R.string.section_advanced, "avancado", ThouthskyIcons.Info);
+
+    val title: Txt = Txt.res(titleId)
 }
 
-const val SETTINGS_SEARCH_PLACEHOLDER = "Localizar configurações..."
 const val SETTINGS_SEARCH_TAG = "settings:search"
-const val NO_SETTING_FOUND = "Nenhuma configuração encontrada"
 
 /** Test tag of the search result of the setting [entry]. */
-fun settingResultTag(entry: SettingEntry) = "settings:result:${entry.section.path}:${entry.label}"
+fun settingResultTag(entry: SettingEntry) = "settings:result:${entry.section.path}:${entry.label.raw ?: entry.label.id}"
 
 /**
- * "Configurações": "Localizar configurações" (CFG-03) and, below it, Geral, Tipografia, Temas,
- * Privacidade, Importação and Avançado in a rounded group (photo 8, ADV-01 AC 1). While there is a
+ * "Configurações": "Localizar configurações" (CFG-03), Perfil in its own group (PERF-01) and, below,
+ * Geral, Tipografia, Temas, Privacidade, Importação and Avançado in a rounded group (photo 8, ADV-01 AC 1). While there is a
  * search, the settings it finds take the place of the sections; tapping one runs [onOpenSetting].
  */
 @Composable
@@ -100,33 +102,22 @@ fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEnt
         onPauseOrDispose { }
     }
     val colors = ThouthskyTheme.colors
-    SettingsScaffold(SETTINGS_TITLE, onBack = null, onClose = onClose) {
+    SettingsScaffold(stringResource(R.string.settings_title), onBack = null, onClose = onClose) {
         SettingsSearchField(query, { query = it })
         if (query.isBlank()) {
+            SettingsGroup { SectionRow(SettingsSection.PROFILE, onOpen) }
             SettingsGroup {
-                SettingsSection.entries.forEachIndexed { index, section ->
+                SettingsSection.entries.drop(1).forEachIndexed { index, section ->
                     if (index > 0) GroupDivider()
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                            .clickable { onOpen(section) }
-                            .padding(horizontal = 16.dp)
-                            .testTag(settingsItemTag(section)),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        Icon(section.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
-                        Text(section.title, fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
-                        Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
-                    }
+                    SectionRow(section, onOpen)
                 }
             }
         } else {
-            val found = searchSettings(query)
+            val resources = LocalContext.current.resources
+            val found = searchSettings(query, resources::getString)
             if (found.isEmpty()) {
                 Text(
-                    NO_SETTING_FOUND,
+                    stringResource(R.string.no_setting_found),
                     fontSize = 15.sp,
                     color = colors.secondary,
                     textAlign = TextAlign.Center,
@@ -147,6 +138,26 @@ fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEnt
     }
 }
 
+/** The row of [section] in "Configurações". */
+@Composable
+private fun SectionRow(section: SettingsSection, onOpen: (SettingsSection) -> Unit) {
+    val colors = ThouthskyTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable { onOpen(section) }
+            .padding(horizontal = 16.dp)
+            .testTag(settingsItemTag(section)),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(section.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+        Text(section.title.text(), fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
+        Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
+    }
+}
+
 /** A found setting: its name and, below, where it is ("Geral › Editor"). */
 @Composable
 private fun SettingResult(entry: SettingEntry, onClick: () -> Unit) {
@@ -161,8 +172,8 @@ private fun SettingResult(entry: SettingEntry, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(entry.label, fontSize = 15.sp, color = colors.text)
-            Text(entry.path, fontSize = 13.sp, color = colors.secondary)
+            Text(entry.label.text(), fontSize = 15.sp, color = colors.text)
+            Text(entry.path(LocalContext.current.resources::getString), fontSize = 13.sp, color = colors.secondary)
         }
         Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
     }
@@ -179,7 +190,7 @@ private fun SettingsSearchField(value: String, onValueChange: (String) -> Unit) 
         Icon(ThouthskyIcons.Search, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text(SETTINGS_SEARCH_PLACEHOLDER, fontSize = 15.sp, color = colors.secondary, maxLines = 1)
+            if (value.isEmpty()) Text(stringResource(R.string.settings_search_placeholder), fontSize = 15.sp, color = colors.secondary, maxLines = 1)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -191,7 +202,7 @@ private fun SettingsSearchField(value: String, onValueChange: (String) -> Unit) 
         }
         if (value.isNotEmpty()) {
             IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(40.dp)) {
-                Icon(ThouthskyIcons.Clear, contentDescription = CLEAR_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(16.dp))
+                Icon(ThouthskyIcons.Clear, contentDescription = stringResource(R.string.clear), tint = colors.secondary, modifier = Modifier.size(16.dp))
             }
         } else {
             Spacer(Modifier.width(14.dp))
@@ -211,7 +222,7 @@ fun SettingsScaffold(title: String, onBack: (() -> Unit)?, onClose: () -> Unit, 
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onBack != null) CircleIconButton(ThouthskyIcons.Back, SETTINGS_BACK, onBack) else Spacer(Modifier.size(44.dp))
+            if (onBack != null) CircleIconButton(ThouthskyIcons.Back, stringResource(R.string.back), onBack) else Spacer(Modifier.size(44.dp))
             Text(
                 title,
                 fontSize = 16.sp,
@@ -220,7 +231,7 @@ fun SettingsScaffold(title: String, onBack: (() -> Unit)?, onClose: () -> Unit, 
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).testTag(SETTINGS_TITLE_TAG).semantics { heading() },
             )
-            CircleIconButton(ThouthskyIcons.Clear, SETTINGS_CLOSE, onClose)
+            CircleIconButton(ThouthskyIcons.Clear, stringResource(R.string.close), onClose)
         }
         Column(
             Modifier

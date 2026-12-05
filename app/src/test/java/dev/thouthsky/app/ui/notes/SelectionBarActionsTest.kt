@@ -28,7 +28,7 @@ import java.io.File
 
 /** SEL-02: "Fixar"/"Desafixar" and "Mover para lixeira" of the selection bar act on every selected note. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class SelectionBarActionsTest {
 
     @get:Rule

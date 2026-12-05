@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -132,22 +133,22 @@ class SettingsScreenTest {
         openSettings()
         val field = rule.onNodeWithTag(SETTINGS_SEARCH_TAG)
         field.performTextInput("zzz")
-        rule.onNodeWithText(NO_SETTING_FOUND).assertIsDisplayed()
+        rule.onNodeWithText("Nenhuma configuração encontrada").assertIsDisplayed()
         field.performTextClearance()
         field.performTextInput("numeros")
         rule.waitForIdle()
         rule.onNodeWithTag(settingsItemTag(SettingsSection.GENERAL)).assertDoesNotExist()
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag(settingResultTag(searchSettings("numeros").single())).performClick()
+        rule.onNodeWithTag(settingResultTag(searchSettings("numeros", ::str).single())).performClick()
         rule.mainClock.advanceTimeBy(500)
-        title().assertTextEquals(SettingsSection.GENERAL.title)
+        title().assertTextEquals(SettingsSection.GENERAL.title.str())
         rule.onNode(SemanticsMatcher.expectValue(SettingHighlighted, true)).assertIsDisplayed()
-            .assert(hasText(LINE_NUMBERS_LABEL, substring = false) or hasAnyDescendant(hasText(LINE_NUMBERS_LABEL)))
+            .assert(hasText("Mostrar números das linhas", substring = false) or hasAnyDescendant(hasText("Mostrar números das linhas")))
         rule.mainClock.advanceTimeBy(2_500) // after the highlight fades it is gone
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         rule.onNode(SemanticsMatcher.keyIsDefined(SettingHighlighted)).assertDoesNotExist()
-        rule.onNodeWithContentDescription(SETTINGS_BACK).performClick()
+        rule.onNodeWithContentDescription("Voltar").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(SETTINGS_SEARCH_TAG).assertTextEquals("")
         rule.onNodeWithTag(settingsItemTag(SettingsSection.GENERAL)).assertIsDisplayed()

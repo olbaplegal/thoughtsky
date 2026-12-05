@@ -33,7 +33,7 @@ import java.io.File
 
 /** ADV-01 AC 1 (the list of sections) and IMP-01 AC 3, 4, 6, 7 (Configurações › Importação). */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ImportSettingsScreenTest {
 
     @get:Rule
@@ -62,7 +62,7 @@ class ImportSettingsScreenTest {
 
     private fun openImport() {
         openSettings()
-        rule.onNodeWithTag(settingsItemTag(SettingsSection.IMPORT)).performClick()
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.IMPORT)).performScrollTo().performClick()
         rule.waitForIdle()
     }
 
@@ -70,16 +70,16 @@ class ImportSettingsScreenTest {
 
     private fun notes() = app.root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.associate { it.name to it.readText() }
 
-    // ADV-01 AC 1: Geral, Tipografia, Temas, Privacidade, Importação e Avançado, nesta ordem
+    // ADV-01 AC 1 + PERF-01 AC 1: Perfil; depois Geral, Tipografia, Temas, Privacidade, Importação e Avançado, nesta ordem
     @Test
-    fun settingsListsTheSixSectionsInOrder() {
+    fun settingsListsTheSectionsInOrder() {
         openSettings()
-        val titles = listOf("Geral", "Tipografia", "Temas", "Privacidade", "Importação", "Avançado")
+        val titles = listOf("Perfil", "Geral", "Tipografia", "Temas", "Privacidade", "Importação", "Avançado")
         val tops = titles.map { rule.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top }
         assertEquals(tops.sorted(), tops)
-        assertEquals(6, tops.distinct().size)
+        assertEquals(7, tops.distinct().size)
         val rows = rule.onAllNodes(SemanticsMatcher("settings row") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("settings:item:") == true })
-        assertEquals(6, rows.fetchSemanticsNodes().size)
+        assertEquals(7, rows.fetchSemanticsNodes().size)
     }
 
     // ADV-01 AC 1: Importação e Avançado abrem a subtela com o título; Voltar volta à lista
@@ -118,7 +118,7 @@ class ImportSettingsScreenTest {
 
         rule.onNodeWithContentDescription("Voltar").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag(settingsItemTag(SettingsSection.IMPORT)).performClick()
+        rule.onNodeWithTag(settingsItemTag(SettingsSection.IMPORT)).performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Usar nome do arquivo como título").assertIsOn()
         rule.onNodeWithText("Evitar etiquetas involuntárias").assertIsOn()

@@ -32,7 +32,7 @@ import java.io.File
 
 /** SEL-01: the long press starts the selection mode of the note lists. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class SelectionModeTest {
 
     @get:Rule

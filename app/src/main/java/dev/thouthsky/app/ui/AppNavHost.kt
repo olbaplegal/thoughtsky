@@ -44,6 +44,9 @@ import dev.thouthsky.app.platform.NoteSharer
 import dev.thouthsky.app.domain.reset
 import dev.thouthsky.app.domain.toJson
 import dev.thouthsky.app.ui.settings.SettingsScreen
+import dev.thouthsky.app.ui.settings.ProfileScreen
+import dev.thouthsky.app.ui.settings.appVersion
+import dev.thouthsky.app.ui.settings.openHelp
 import dev.thouthsky.app.ui.settings.SettingsSection
 import dev.thouthsky.app.ui.settings.ThemesScreen
 import dev.thouthsky.app.ui.settings.TypographyScreen
@@ -168,7 +171,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             SettingsScreen(
                 onOpen = { navController.navigate(Routes.settings(it)) },
                 onOpenSetting = {
-                    settingTarget = it.label
+                    settingTarget = it.label.resolve(context.resources::getString)
                     navController.navigate(Routes.settings(it.section))
                 },
                 onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },
@@ -187,8 +190,15 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                     SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.PRIVACY -> PrivacyScreen(settings, onUpdate, onBack, onClose)
                     SettingsSection.IMPORT -> ImportSettingsScreen(settings, onUpdate, container.dataActions::import, onBack, onClose)
-                    SettingsSection.ADVANCED -> AdvancedSettingsScreen(
+                    SettingsSection.PROFILE -> ProfileScreen(
+                        version = remember { appVersion(context) },
+                        onLanguage = { container.languageChanger.change(it) },
+                        onHelp = { openHelp(context) },
                         onShare = { NoteSharer.shareFile(context, SETTINGS_FILE_NAME, "application/json", settings.toJson()) },
+                        onBack = onBack,
+                        onClose = onClose,
+                    )
+                    SettingsSection.ADVANCED -> AdvancedSettingsScreen(
                         onReset = { onUpdate { it.reset() } },
                         onBack = onBack,
                         onClose = onClose,

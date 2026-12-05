@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -74,11 +75,11 @@ class GeneralSettingsScreenTest {
     fun listsTheEightTitleIconStylesWithDrawingAndName() {
         rule.onNodeWithText("Ícone de título").performScrollTo().assertIsDisplayed()
         val names = listOf("Atual", "Barras finas", "H1", "H₁", "#", "T", "Etiqueta H1", "¶")
-        assertEquals(names, TitleIconStyle.entries.map { it.label })
+        assertEquals(names, TitleIconStyle.entries.map { it.label.str() })
         TitleIconStyle.entries.forEach { style ->
             icon(style)
                 .assertIsDisplayed()
-                .assert(hasText(style.label))
+                .assert(hasText(style.label.str()))
                 .assert(SemanticsMatcher.expectValue(TitleIconStyleKey, style))
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         }

@@ -160,15 +160,6 @@ class SettingsTest {
     // Spec Assumptions: listas de opções, rótulos e tempos de rebloqueio
     @Test
     fun choicesHaveTheSpecLabelsInOrder() {
-        assertEquals(
-            listOf("Literata", "Inter", "Sans do sistema", "Serifa do sistema", "Mono do sistema"),
-            TextFont.entries.map { it.label },
-        )
-        assertEquals(listOf("Papel", "Noite", "Ardósia", "Alto contraste"), ThemeId.entries.map { it.label })
-        assertEquals(
-            listOf("Imediatamente", "1 minuto", "5 minutos", "15 minutos"),
-            RelockAfter.entries.map { it.label },
-        )
         assertEquals(listOf(0L, 60_000L, 300_000L, 900_000L), RelockAfter.entries.map { it.millis })
     }
 

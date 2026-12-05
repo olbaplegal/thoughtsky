@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,32 +23,27 @@ import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import dev.thouthsky.app.ui.trash.ConfirmDialog
 
-const val SHARE_APP_DATA_LABEL = "Compartilhar dados do aplicativo"
-const val DELETE_APP_DATA_LABEL = "Excluir dados do aplicativo"
-
 /** Name of the file "Compartilhar dados do aplicativo" sends (ADV-01 AC 2). */
 const val SETTINGS_FILE_NAME = "thouthsky-configuracoes.json"
 
 /**
- * "Avançado" (ADV-01): [onShare] sends the settings; "Excluir dados do aplicativo" asks first and then
+ * "Avançado" (ADV-01): "Excluir dados do aplicativo" asks first and then
  * runs [onReset] (settings back to the defaults; the notes are not touched).
  */
 @Composable
-fun AdvancedSettingsScreen(onShare: () -> Unit, onReset: () -> Unit, onBack: () -> Unit, onClose: () -> Unit) {
+fun AdvancedSettingsScreen(onReset: () -> Unit, onBack: () -> Unit, onClose: () -> Unit) {
     val colors = ThouthskyTheme.colors
     var confirming by rememberSaveable { mutableStateOf(false) }
-    SettingsScaffold(SettingsSection.ADVANCED.title, onBack, onClose) {
+    SettingsScaffold(SettingsSection.ADVANCED.title.text(), onBack, onClose) {
         SettingsGroup {
-            ActionRow(SHARE_APP_DATA_LABEL, colors.text, onShare)
-            GroupDivider()
-            ActionRow(DELETE_APP_DATA_LABEL, colors.danger) { confirming = true }
+            ActionRow(stringResource(R.string.delete_app_data), colors.danger) { confirming = true }
         }
     }
     if (confirming) {
         ConfirmDialog(
-            title = "Excluir dados do aplicativo?",
-            text = "Todas as configurações voltam ao padrão. As notas não mudam.",
-            confirmLabel = "Excluir",
+            title = stringResource(R.string.delete_app_data_title),
+            text = stringResource(R.string.delete_app_data_text),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 confirming = false
                 onReset()
@@ -56,7 +54,7 @@ fun AdvancedSettingsScreen(onShare: () -> Unit, onReset: () -> Unit, onBack: () 
 }
 
 @Composable
-private fun ActionRow(label: String, color: Color, onClick: () -> Unit) {
+internal fun ActionRow(label: String, color: Color, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().findable(label).heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,

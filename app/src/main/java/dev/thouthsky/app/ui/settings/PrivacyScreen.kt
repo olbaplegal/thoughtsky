@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.Settings
@@ -12,11 +15,11 @@ fun PrivacyScreen(
     onBack: () -> Unit,
     onClose: () -> Unit,
 ) {
-    SettingsScaffold(SettingsSection.PRIVACY.title, onBack, onClose) {
-        SettingsGroup(RELOCK_LABEL) {
+    SettingsScaffold(SettingsSection.PRIVACY.title.text(), onBack, onClose) {
+        SettingsGroup(stringResource(R.string.relock)) {
             RelockAfter.entries.forEachIndexed { index, option ->
                 if (index > 0) GroupDivider()
-                ChoiceRow(option.label, settings.relockAfter == option, { onUpdate { it.copy(relockAfter = option) } })
+                ChoiceRow(option.label.text(), settings.relockAfter == option, { onUpdate { it.copy(relockAfter = option) } })
             }
         }
     }

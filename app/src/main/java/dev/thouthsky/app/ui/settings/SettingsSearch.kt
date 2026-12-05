@@ -1,71 +1,64 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
 import dev.thouthsky.app.domain.Adjustment
 import dev.thouthsky.app.domain.NewNoteStart
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
 import dev.thouthsky.app.domain.fold
+import dev.thouthsky.app.ui.Txt
 import dev.thouthsky.app.ui.editor.TitleIconStyle
 
-// Labels shown on the settings screens and found by "Localizar configurações" (CFG-03): one constant
-// for both, so renaming a setting renames its search result.
-const val HIDE_MARKDOWN_LABEL = "Ocultar markdown"
-const val AUTOCOMPLETE_TAGS_LABEL = "Autocompletar tags"
-const val MOVE_DONE_TASKS_LABEL = "Mover tarefas concluídas para o fim"
-const val LINE_NUMBERS_LABEL = "Mostrar números das linhas"
-const val NEW_NOTE_START_LABEL = "Criar novas notas com"
-const val KEEP_TAGS_LABEL = "Manter etiquetas na exportação"
-const val TITLE_ICON_LABEL = "Ícone de título"
-const val ISO_DATES_LABEL = "Usar datas ISO 8601"
-const val TEXT_FONT_LABEL = "Fonte do texto"
-const val RELOCK_LABEL = "Bloquear notas depois de"
-const val IMPORT_FILE_NAME_LABEL = "Usar nome do arquivo como título"
-const val IMPORT_ACCIDENTAL_TAGS_LABEL = "Evitar etiquetas involuntárias"
-
 /**
- * A setting that "Localizar configurações" finds (CFG-03): its [label] as on its screen, the [section]
- * and the [group] it is in, and [options] (the names of its choices) that also find it.
+ * A setting that "Localizar configurações" finds (CFG-03): its [label] (the same text its screen
+ * shows, CFG-03 AC 5), the [section] and the [group] it is in, and [options] (the names of its
+ * choices) that also find it.
  */
 data class SettingEntry(
-    val label: String,
+    val label: Txt,
     val section: SettingsSection,
-    val group: String? = null,
-    val options: List<String> = emptyList(),
+    val group: Txt? = null,
+    val options: List<Txt> = emptyList(),
 ) {
     /** Where it is: "Geral › Editor". */
-    val path: String get() = listOfNotNull(section.title, group).joinToString(" › ")
+    fun path(get: (Int) -> String): String = listOfNotNull(section.title, group).joinToString(" › ") { it.resolve(get) }
 }
+
+private fun res(id: Int) = Txt.res(id)
 
 /** Every setting of every section, in screen order. */
 val SETTING_ENTRIES: List<SettingEntry> = buildList {
+    val profile = SettingsSection.PROFILE
+    listOf(R.string.language, R.string.get_help, R.string.share_app_data).forEach { add(SettingEntry(res(it), profile)) }
     val general = SettingsSection.GENERAL
-    listOf(HIDE_MARKDOWN_LABEL, AUTOCOMPLETE_TAGS_LABEL, MOVE_DONE_TASKS_LABEL, LINE_NUMBERS_LABEL)
-        .forEach { add(SettingEntry(it, general, "Editor")) }
-    add(SettingEntry(NEW_NOTE_START_LABEL, general, options = NewNoteStart.entries.map { it.label }))
-    add(SettingEntry(KEEP_TAGS_LABEL, general, "Etiquetas"))
-    add(SettingEntry(TITLE_ICON_LABEL, general, options = TitleIconStyle.entries.map { it.label }))
-    add(SettingEntry(ISO_DATES_LABEL, general, "Lista"))
+    val editor = res(R.string.group_editor)
+    listOf(R.string.hide_markdown, R.string.autocomplete_tags, R.string.move_done_tasks, R.string.line_numbers)
+        .forEach { add(SettingEntry(res(it), general, editor)) }
+    add(SettingEntry(res(R.string.new_note_start), general, options = NewNoteStart.entries.map { it.label }))
+    add(SettingEntry(res(R.string.keep_tags), general, res(R.string.group_tags)))
+    add(SettingEntry(res(R.string.title_icon), general, options = TitleIconStyle.entries.map { it.label }))
+    add(SettingEntry(res(R.string.iso_dates), general, res(R.string.group_list)))
     val typography = SettingsSection.TYPOGRAPHY
-    add(SettingEntry(TEXT_FONT_LABEL, typography, options = TextFont.entries.map { it.label }))
-    Adjustment.entries.forEach { add(SettingEntry(it.label, typography, "Tamanho e espaçamento")) }
-    add(SettingEntry(RESTORE_DEFAULTS, typography))
+    add(SettingEntry(res(R.string.text_font), typography, options = TextFont.entries.map { it.label }))
+    Adjustment.entries.forEach { add(SettingEntry(it.label, typography, res(R.string.group_size_spacing))) }
+    add(SettingEntry(res(R.string.restore_defaults), typography))
     ThemeId.entries.forEach { add(SettingEntry(it.label, SettingsSection.THEMES)) }
-    add(SettingEntry(RELOCK_LABEL, SettingsSection.PRIVACY, options = RelockAfter.entries.map { it.label }))
-    listOf(IMPORT_FILE_NAME_LABEL, IMPORT_ACCIDENTAL_TAGS_LABEL, IMPORT_NOTES_LABEL)
-        .forEach { add(SettingEntry(it, SettingsSection.IMPORT)) }
-    listOf(SHARE_APP_DATA_LABEL, DELETE_APP_DATA_LABEL).forEach { add(SettingEntry(it, SettingsSection.ADVANCED)) }
+    add(SettingEntry(res(R.string.relock), SettingsSection.PRIVACY, options = RelockAfter.entries.map { it.label }))
+    listOf(R.string.import_file_name, R.string.import_accidental_tags, R.string.import_notes)
+        .forEach { add(SettingEntry(res(it), SettingsSection.IMPORT)) }
+    add(SettingEntry(res(R.string.delete_app_data), SettingsSection.ADVANCED))
 }
 
 /**
  * The settings that [query] finds, ignoring accents and case (CFG-03 AC 2): first those whose name
  * has it, then those found by an option, their group or their section; each part in screen order.
- * A blank query finds nothing.
+ * A blank query finds nothing. [get] reads the texts in the app's language.
  */
-fun searchSettings(query: String, entries: List<SettingEntry> = SETTING_ENTRIES): List<SettingEntry> {
+fun searchSettings(query: String, get: (Int) -> String, entries: List<SettingEntry> = SETTING_ENTRIES): List<SettingEntry> {
     val q = fold(query.trim())
     if (q.isEmpty()) return emptyList()
-    fun has(text: String?) = text != null && q in fold(text)
+    fun has(text: Txt?) = text != null && q in fold(text.resolve(get))
     val byName = entries.filter { has(it.label) }
     val byPlace = entries.filter { it !in byName && (it.options.any(::has) || has(it.group) || has(it.section.title)) }
     return byName + byPlace

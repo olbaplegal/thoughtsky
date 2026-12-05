@@ -36,6 +36,16 @@ import dev.thouthsky.app.platform.ExportResult
 import dev.thouthsky.app.ui.editor.EditorScreen
 import dev.thouthsky.app.ui.editor.EditorViewModel
 import java.io.File
+import dev.thouthsky.app.appTexts
+import dev.thouthsky.app.platform.AppLanguage
+import dev.thouthsky.app.platform.LanguageChanger
+
+class FakeLanguageChanger : LanguageChanger {
+    val changes = mutableListOf<AppLanguage>()
+    override fun change(language: AppLanguage) {
+        changes += language
+    }
+}
 
 private object GrantedPermission : StoragePermission {
     override fun isGranted() = true
@@ -64,6 +74,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
 
     /** Types and sizes of the attachments seen by the app; replace it before [launch] to set sizes. */
     var attachmentImages = FakeAttachmentImages()
+
+    /** The languages chosen in Perfil, in order (the real change recreates the activity). */
+    val languageChanger = FakeLanguageChanger()
 
     /** Opens attachments for the app: records the files and answers `opens`. */
     val fileOpener = FakeFileOpener()
@@ -104,7 +117,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             settingsFile = settingsFile,
             clock = { clock },
             creationTimeOf = creationTimeOf,
+            texts = appTexts(),
         )
+        container.languageChanger = languageChanger
         container.authenticator = authenticator
         container.attachmentPicker = attachmentPicker
         container.fileOpener = fileOpener
@@ -133,7 +148,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
             settingsFile = settingsFile,
             clock = { clock },
             creationTimeOf = creationTimeOf,
+            texts = appTexts(),
         )
+        container.languageChanger = languageChanger
         container.authenticator = authenticator
         container.attachmentPicker = attachmentPicker
         container.fileOpener = fileOpener

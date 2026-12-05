@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
@@ -30,7 +31,7 @@ class TitleIconTest {
     fun thereAreTheEightStylesOfTheCanvas() {
         assertEquals(
             listOf("Atual", "Barras finas", "H1", "H₁", "#", "T", "Etiqueta H1", "¶"),
-            TitleIconStyle.entries.map { it.label },
+            TitleIconStyle.entries.map { it.label.str() },
         )
     }
 
@@ -47,8 +48,8 @@ class TitleIconTest {
         for (s in TitleIconStyle.entries) {
             rule.runOnIdle { style = s }
             val bounds = rule.onNodeWithTag("icon").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            assertTrue("${s.label} must have a size", bounds.width > 0f && bounds.height > 0f)
-            assertTrue("${s.label} must fit the gutter", bounds.width <= gutter - with(rule.density) { 4.dp.toPx() })
+            assertTrue("${s.label.str()} must have a size", bounds.width > 0f && bounds.height > 0f)
+            assertTrue("${s.label.str()} must fit the gutter", bounds.width <= gutter - with(rule.density) { 4.dp.toPx() })
         }
     }
 }

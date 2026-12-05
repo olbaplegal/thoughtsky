@@ -22,30 +22,19 @@ enum class NoteSort { MODIFIED, CREATED, TITLE }
 enum class TagOrder { TITLE, COUNT, RECENT }
 
 /** Font of the note text. */
-enum class TextFont(val label: String) {
-    LITERATA("Literata"),
-    INTER("Inter"),
-    SYSTEM_SANS("Sans do sistema"),
-    SYSTEM_SERIF("Serifa do sistema"),
-    SYSTEM_MONO("Mono do sistema"),
-}
+enum class TextFont { LITERATA, INTER, SYSTEM_SANS, SYSTEM_SERIF, SYSTEM_MONO }
 
 // SPEC_DEVIATION: the design puts ThemeId in ui/theme; it lives here (colors() stays in ui/theme).
 // Reason: Settings (pure domain) holds the chosen theme and must not depend on the UI.
 /** The app themes; the one chosen is used whatever the Android light or dark mode. */
-enum class ThemeId(val label: String) {
-    PAPEL("Papel"),
-    NOITE("Noite"),
-    ARDOSIA("Ardósia"),
-    ALTO_CONTRASTE("Alto contraste"),
-}
+enum class ThemeId { PAPEL, NOITE, ARDOSIA, ALTO_CONTRASTE }
 
 /** How long an unlocked note stays unlocked after leaving it or the app going to the background. */
-enum class RelockAfter(val label: String, val millis: Long) {
-    IMMEDIATELY("Imediatamente", 0),
-    ONE_MINUTE("1 minuto", 60_000),
-    FIVE_MINUTES("5 minutos", 5 * 60_000),
-    FIFTEEN_MINUTES("15 minutos", 15 * 60_000),
+enum class RelockAfter(val millis: Long) {
+    IMMEDIATELY(0),
+    ONE_MINUTE(60_000),
+    FIVE_MINUTES(5 * 60_000),
+    FIFTEEN_MINUTES(15 * 60_000),
 }
 
 /**

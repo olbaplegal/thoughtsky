@@ -33,7 +33,7 @@ import java.io.File
 
 /** ARQ-01 / ARQ-02: "Arquivo" in the drawer and Arquivar/Desarquivar from the long-press menu. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h1000dp")
+@Config(qualifiers = "+w411dp-h1000dp")
 class ArchiveFromListTest {
 
     @get:Rule

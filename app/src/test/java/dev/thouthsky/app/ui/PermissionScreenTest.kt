@@ -50,6 +50,7 @@ class PermissionScreenTest {
         val container = AppContainer(
             root, permission, Dispatchers.Unconfined,
             settingsFile = File(tmp.root, "thouthsky_settings.preferences_pb"),
+            texts = dev.thouthsky.app.appTexts(),
         )
         rule.setContent { ThouthskyTheme { AppNavHost(container) } }
     }

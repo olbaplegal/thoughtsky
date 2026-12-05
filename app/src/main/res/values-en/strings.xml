@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Configurações -->
+    <string name="settings_title">Settings</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="clear">Clear</string>
+    <string name="section_profile">Profile</string>
+    <string name="section_general">General</string>
+    <string name="section_typography">Typography</string>
+    <string name="section_themes">Themes</string>
+    <string name="section_privacy">Privacy</string>
+    <string name="section_import">Import</string>
+    <string name="section_advanced">Advanced</string>
+    <string name="settings_search_placeholder">Search settings...</string>
+    <string name="no_setting_found">No settings found</string>
+    <!-- Perfil -->
+    <string name="profile_version">Version %1$s (%2$d)</string>
+    <string name="language">Language</string>
+    <string name="language_description">Change the display language.</string>
+    <string name="get_help">Get help</string>
+    <string name="get_help_description">Get help using Thoughtsky.</string>
+    <string name="open">Open</string>
+    <!-- Geral -->
+    <string name="group_editor">Editor</string>
+    <string name="hide_markdown">Hide markdown</string>
+    <string name="autocomplete_tags">Autocomplete tags</string>
+    <string name="move_done_tasks">Move completed tasks to the end</string>
+    <string name="line_numbers">Show line numbers</string>
+    <string name="new_note_start">Start new notes with</string>
+    <string name="new_note_date">Date</string>
+    <string name="new_note_date_iso">Date (ISO 8601)</string>
+    <string name="new_note_date_time">Date and time</string>
+    <string name="new_note_date_time_iso">Date and time (ISO 8601)</string>
+    <string name="new_note_empty">Empty</string>
+    <string name="group_tags">Tags</string>
+    <string name="keep_tags">Keep tags when exporting</string>
+    <string name="title_icon">Title icon</string>
+    <string name="title_icon_bars">Current</string>
+    <string name="title_icon_thin_bars">Thin bars</string>
+    <string name="title_icon_h1_chip">H1 label</string>
+    <string name="group_list">List</string>
+    <string name="iso_dates">Use ISO 8601 dates</string>
+    <!-- Tipografia -->
+    <string name="text_font">Text font</string>
+    <string name="font_system_sans">System sans</string>
+    <string name="font_system_serif">System serif</string>
+    <string name="font_system_mono">System mono</string>
+    <string name="group_size_spacing">Size and spacing</string>
+    <string name="font_size">Font size</string>
+    <string name="line_height">Line height</string>
+    <string name="margins">Side margins</string>
+    <string name="decrease">Decrease %s</string>
+    <string name="increase">Increase %s</string>
+    <string name="preview">Preview</string>
+    <string name="typography_preview_text">The wind comes through the open window and carries off the loose leaves. A note keeps the idea before it goes away.</string>
+    <string name="restore_defaults">Restore defaults</string>
+    <!-- Temas -->
+    <string name="theme_papel">Paper</string>
+    <string name="theme_noite">Night</string>
+    <string name="theme_ardosia">Slate</string>
+    <string name="theme_alto_contraste">High contrast</string>
+    <string name="theme_preview_text">Loose ideas</string>
+    <!-- Privacidade -->
+    <string name="relock">Lock notes after</string>
+    <string name="relock_immediately">Immediately</string>
+    <string name="relock_one_minute">1 minute</string>
+    <string name="relock_five_minutes">5 minutes</string>
+    <string name="relock_fifteen_minutes">15 minutes</string>
+    <!-- Importação -->
+    <string name="import_file_name">Use the file name as the title</string>
+    <string name="import_accidental_tags">Avoid accidental tags</string>
+    <string name="import_notes">Import notes</string>
+    <!-- Avançado -->
+    <string name="share_app_data">Share app data</string>
+    <string name="delete_app_data">Delete app data</string>
+    <string name="delete_app_data_title">Delete app data?</string>
+    <string name="delete_app_data_text">All settings go back to their defaults. The notes do not change.</string>
+    <string name="delete">Delete</string>
+</resources>

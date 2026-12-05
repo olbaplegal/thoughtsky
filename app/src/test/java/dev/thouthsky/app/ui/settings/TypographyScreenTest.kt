@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.settings
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -63,8 +65,10 @@ class TypographyScreenTest {
     }
 
     private fun value(adjustment: Adjustment) = rule.onNodeWithTag(adjustmentValueTag(adjustment)).performScrollTo()
-    private fun plus(adjustment: Adjustment) = rule.onNodeWithContentDescription(increaseDescription(adjustment)).performScrollTo()
-    private fun minus(adjustment: Adjustment) = rule.onNodeWithContentDescription(decreaseDescription(adjustment)).performScrollTo()
+    private fun plus(adjustment: Adjustment) =
+        rule.onNodeWithContentDescription(str(R.string.increase, adjustment.label.str().lowercase())).performScrollTo()
+    private fun minus(adjustment: Adjustment) =
+        rule.onNodeWithContentDescription(str(R.string.decrease, adjustment.label.str().lowercase())).performScrollTo()
 
     private fun SemanticsNodeInteraction.layout(): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
@@ -85,7 +89,7 @@ class TypographyScreenTest {
             "Serifa do sistema" to FontFamily.Serif,
             "Mono do sistema" to FontFamily.Monospace,
         )
-        assertEquals(expected.map { it.first }, TextFont.entries.map { it.label })
+        assertEquals(expected.map { it.first }, TextFont.entries.map { it.label.str() })
         val tops = expected.map { (name, family) ->
             val text = rule.onNodeWithText(name, useUnmergedTree = true)
             assertEquals(name, family, text.layout().layoutInput.style.fontFamily)
