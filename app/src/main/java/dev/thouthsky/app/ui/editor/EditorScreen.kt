@@ -45,9 +45,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -463,35 +460,15 @@ fun EditorScreen(
     }
     // The screen follows the cursor while typing: after each change of the text, the cursor or the
     // keyboard, the line under the cursor (and a line below it) is scrolled above the keyboard.
-    // While a range is selected it follows the end being dragged (the handle under the finger), and
-    // only that line: it scrolls once the handle reaches the edge, never the other end (SELTXT-01).
+    // Not while a range is selected: dragging a selection handle would scroll the text away from the
+    // finger (SELTXT-01).
     val cursorView = remember { BringIntoViewRequester() }
-    val lastSelection = remember { arrayOf(value.selection) }
-    val scrollState = rememberScrollState()
-    // The scrolled content and the field in it, to place a selection handle in the content.
-    var contentCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var fieldCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val handleMargin = with(LocalDensity.current) { HANDLE_EDGE_MARGIN.toPx() }
     LaunchedEffect(layout, value.selection, focused, imeVisible) {
         val textLayout = layout ?: return@LaunchedEffect
-        val selection = value.selection
-        val previous = lastSelection[0]
-        lastSelection[0] = selection
-        if (!focused) return@LaunchedEffect
-        val shown = textLayout.layoutInput.text.length
-        fun rectAt(offset: Int) = textLayout.getCursorRect(layoutAttachments.mapping.originalToTransformed(offset).coerceIn(0, shown))
-        if (selection.collapsed) {
-            val rect = rectAt(selection.end)
-            cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
-        } else if (selection != previous) {
-            // At once, by the exact amount: an animated scroll restarted at every move of the handle stutters.
-            val field = fieldCoordinates ?: return@LaunchedEffect
-            val content = contentCoordinates ?: return@LaunchedEffect
-            if (!field.isAttached || !content.isAttached) return@LaunchedEffect
-            val rect = rectAt(draggedEnd(previous, selection)).translate(content.localPositionOf(field, Offset.Zero))
-            val delta = scrollToShow(rect.top, rect.bottom, scrollState.value.toFloat(), scrollState.viewportSize.toFloat(), handleMargin)
-            if (delta != 0f) scrollState.scrollBy(delta)
-        }
+        if (!focused || !value.selection.collapsed) return@LaunchedEffect
+        val offset = layoutAttachments.mapping.originalToTransformed(value.selection.end)
+        val rect = textLayout.getCursorRect(offset.coerceIn(0, textLayout.layoutInput.text.length))
+        cursorView.bringIntoView(rect.copy(bottom = rect.bottom + rect.height))
     }
 
     Scaffold(
@@ -580,8 +557,7 @@ fun EditorScreen(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .fillMaxSize()
-                .verticalScroll(scrollState)
-                .onGloballyPositioned { contentCoordinates = it }
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = settings.margin.dp, vertical = 6.dp),
         ) {
             Box {
@@ -606,7 +582,6 @@ fun EditorScreen(
                         modifier = Modifier
                             .weight(1f)
                             .onSizeChanged { fieldWidthPx = it.width }
-                            .onGloballyPositioned { fieldCoordinates = it }
                             .focusRequester(focusRequester)
                             .bringIntoViewRequester(cursorView)
                             // Dividers (`---`) are drawn as a thin line across the text (their dashes are invisible).
@@ -691,26 +666,6 @@ fun EditorScreen(
         }
     }
 }
-
-/** Room kept between a dragged selection handle and the edge of the screen. */
-private val HANDLE_EDGE_MARGIN = 24.dp
-
-/**
- * How far to scroll (px, + is down) so that [top]..[bottom] of the content is on screen, [margin]
- * away from its edges, when the screen shows [scroll]..[scroll] + [viewport] of it; 0 when it already is.
- */
-internal fun scrollToShow(top: Float, bottom: Float, scroll: Float, viewport: Float, margin: Float): Float = when {
-    top - margin < scroll -> top - margin - scroll
-    bottom + margin > scroll + viewport -> bottom + margin - (scroll + viewport)
-    else -> 0f
-}
-
-/**
- * The end of [new] that moved from [old]: the one a selection handle is dragging. When the start
- * did not move (or both did), the end.
- */
-internal fun draggedEnd(old: TextRange, new: TextRange): Int =
-    if (new.start != old.start && new.end == old.end) new.start else new.end
 
 /** True when [position] is on the first line and the title is empty (the text starts with '\n'). */
 private fun isOnEmptyTitle(position: Offset, text: String, layout: TextLayoutResult?): Boolean =
