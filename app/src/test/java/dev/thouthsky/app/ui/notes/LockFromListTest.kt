@@ -58,7 +58,7 @@ class LockFromListTest {
         row(title).performTouchInput { longClick() }
         rule.waitForIdle()
         // SEL-01: the long press selects the note; its actions are in the selection bar's ⋮.
-        rule.onNodeWithContentDescription(MORE_OPTIONS_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Mais opções").performClick()
         rule.waitForIdle()
     }
 
@@ -107,9 +107,9 @@ class LockFromListTest {
 
         assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.readText())
         assertEquals("Segredo", rowTexts("Segredo")[0])
-        assertEquals(LOCKED_PREVIEW, rowTexts("Segredo")[1])
+        assertEquals("Nota bloqueada", rowTexts("Segredo")[1])
         assertEquals(0, previewsShown())
-        assertEquals(listOf(LOCKED_DESCRIPTION), rowDescriptions("Segredo"))
+        assertEquals(listOf("Bloqueada"), rowDescriptions("Segredo"))
         assertEquals(emptyList<String>(), rowDescriptions("Ideia"))
         assertArrayEquals(secretBytes, secretFile.readBytes())
         assertEquals(emptyList<String>(), app.authenticator.prompts)
@@ -125,7 +125,7 @@ class LockFromListTest {
 
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
         assertFalse(metaFile.exists())
-        assertEquals(0, app.count(LOCKED_PREVIEW))
+        assertEquals(0, app.count("Nota bloqueada"))
     }
 
     // LOCK-02 AC 4: tocar numa nota bloqueada pede a autenticação; com sucesso abre e mostra o texto
@@ -135,7 +135,7 @@ class LockFromListTest {
         row("Segredo").performClick()
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.EDITOR, app.route)
         assertEquals("Segredo.md", app.argument("file"))
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(String(secretBytes))
@@ -149,7 +149,7 @@ class LockFromListTest {
         row("Segredo").performClick()
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.NOTES, app.route)
         assertEquals(0, previewsShown())
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertDoesNotExist()
@@ -163,9 +163,9 @@ class LockFromListTest {
         longPress("Segredo")
         choose("Desbloquear")
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.readText())
-        assertEquals(LOCKED_PREVIEW, rowTexts("Segredo")[1])
+        assertEquals("Nota bloqueada", rowTexts("Segredo")[1])
     }
 
     // LOCK-02 AC 7 + LOCK-01 AC 9: autenticado, Desbloquear tira o bloqueio do .thouthsky.json sem mexer no .md
@@ -175,10 +175,10 @@ class LockFromListTest {
         longPress("Segredo")
         choose("Desbloquear")
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
         assertEquals(1, previewsShown())
-        assertEquals(0, app.count(LOCKED_PREVIEW))
+        assertEquals(0, app.count("Nota bloqueada"))
         assertEquals(emptyList<String>(), rowDescriptions("Segredo"))
         assertArrayEquals(secretBytes, secretFile.readBytes())
     }
@@ -212,7 +212,7 @@ class LockFromListTest {
             choose("Bloquear")
             rule.onNodeWithText("Não foi possível salvar. Tentaremos de novo.").assertIsDisplayed()
             assertFalse(metaFile.exists())
-            assertEquals(0, app.count(LOCKED_PREVIEW))
+            assertEquals(0, app.count("Nota bloqueada"))
         } finally {
             app.root.setWritable(true)
         }

@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.activity.ComponentActivity
 import dev.thouthsky.app.domain.TagOrder
 import dev.thouthsky.app.domain.ThemeId
-import dev.thouthsky.app.platform.COMING_SOON_MESSAGE
 import dev.thouthsky.app.platform.DataActions
 import dev.thouthsky.app.platform.FakeDocumentPicker
 import dev.thouthsky.app.ui.TestApp
@@ -71,7 +70,7 @@ class DrawerMenuTest {
     }
 
     private fun openMenu() {
-        rule.onNodeWithContentDescription(DRAWER_MORE_DESCRIPTION).performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Mais opções da gaveta").performScrollTo().performClick()
         rule.waitForIdle()
     }
 
@@ -89,7 +88,7 @@ class DrawerMenuTest {
     @Test
     fun topHasTheMoreButtonOnTheLeftAndNoLogoNorName() {
         launchWithNotes()
-        val more = rule.onNodeWithContentDescription(DRAWER_MORE_DESCRIPTION).assertIsDisplayed().getBoundsInRoot()
+        val more = rule.onNodeWithContentDescription("Mais opções da gaveta").assertIsDisplayed().getBoundsInRoot()
         val drawer = rule.onNodeWithTag(DRAWER_TAG).getBoundsInRoot()
         assertTrue(more.left - drawer.left < (drawer.right - drawer.left) / 4)
         assertEquals(more.right - more.left, more.bottom - more.top)
@@ -142,7 +141,7 @@ class DrawerMenuTest {
         item("Restaurar backup").performClick()
         rule.waitForIdle()
         assertEquals(listOf("open" to listOf("application/zip", "application/x-zip-compressed", "application/octet-stream")), picker.requests)
-        assertEquals(0, app.count(COMING_SOON_MESSAGE))
+        assertEquals(0, app.count("Disponível em breve"))
     }
 
     // VIS-06 AC 5: o submenu mostra as 3 ordens com a atual marcada (padrão "Título")
@@ -150,9 +149,9 @@ class DrawerMenuTest {
     fun tagOrderSubmenuShowsTheOrdersWithTheCurrentChecked() {
         launchWithNotes()
         openMenu()
-        item(TAG_ORDER_LABEL).performClick()
+        item("Ordem da lista de etiquetas").performClick()
         rule.waitForIdle()
-        assertEquals(listOf(TAG_ORDER_LABEL, "Título", "Número de notas", "Mais usada primeiro"), menuLabels())
+        assertEquals(listOf("Ordem da lista de etiquetas", "Título", "Número de notas", "Mais usada primeiro"), menuLabels())
         item("Título").assertIsSelected()
         item("Número de notas").assertIsNotSelected()
         item("Mais usada primeiro").assertIsNotSelected()
@@ -163,23 +162,24 @@ class DrawerMenuTest {
     fun choosingATagOrderReordersTheDrawerAndSavesIt() {
         launchWithNotes()
         assertTrue(listOf("alfa", "beta", "zeta").map { top(it) }.toString(), tagOrderOnScreen("alfa", "beta", "zeta"))
+        val labels = mapOf(TagOrder.COUNT to "Número de notas", TagOrder.RECENT to "Mais usada primeiro", TagOrder.TITLE to "Título")
         listOf(
             TagOrder.COUNT to listOf("zeta", "beta", "alfa"),
             TagOrder.RECENT to listOf("alfa", "beta", "zeta"),
             TagOrder.TITLE to listOf("alfa", "beta", "zeta"),
         ).forEach { (order, expected) ->
             openMenu()
-            item(TAG_ORDER_LABEL).performClick()
+            item("Ordem da lista de etiquetas").performClick()
             rule.waitForIdle()
-            item(order.label).performClick()
+            item(labels.getValue(order)).performClick()
             rule.waitUntil(5_000) { app.container.settingsStore.settings.value.tagOrder == order }
             rule.waitForIdle()
             assertTrue("$order", tagOrderOnScreen(*expected.toTypedArray()))
             openMenu()
-            item(TAG_ORDER_LABEL).performClick()
+            item("Ordem da lista de etiquetas").performClick()
             rule.waitForIdle()
-            item(order.label).assertIsSelected()
-            rule.onNodeWithText(TAG_ORDER_LABEL).performClick() // back to the main list
+            item(labels.getValue(order)).assertIsSelected()
+            rule.onNodeWithText("Ordem da lista de etiquetas").performClick() // back to the main list
             rule.waitForIdle()
             item("Recolher todas as tags").performClick()
             rule.waitForIdle()

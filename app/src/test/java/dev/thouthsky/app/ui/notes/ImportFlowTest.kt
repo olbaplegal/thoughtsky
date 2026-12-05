@@ -43,7 +43,7 @@ class ImportFlowTest {
     private fun chooseImport() {
         rule.onNodeWithContentDescription("Abrir tags").performClick()
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(DRAWER_MORE_DESCRIPTION).performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Mais opções da gaveta").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText("Importar notas")).performClick()
         rule.waitForIdle()

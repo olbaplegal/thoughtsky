@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.Txt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.thouthsky.app.data.NoteRepository
@@ -23,23 +25,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import dev.thouthsky.app.ui.editor.SAVE_FAILED_MESSAGE
 import java.io.IOException
 import java.time.Clock
 
-const val ALL_NOTES_TITLE = "Notas"
-const val UNTAGGED_TITLE = "Sem tag"
-const val TASKS_TITLE = "Tarefas"
-const val TODAY_TITLE = "Hoje"
-const val LOCKED_TITLE = "Bloqueadas"
-const val PINNED_TITLE = "Fixado"
-const val ARCHIVED_TITLE = "Arquivo"
-const val TRASH_TITLE = "Lixeira"
 
 data class NotesUiState(
     val selection: ListSelection = ListSelection.All,
     /** Shown in the top bar: "Notas", "Sem tag", "Tarefas", "Hoje", "Bloqueadas", "Fixado", "Arquivo" or the tag path. */
-    val title: String = ALL_NOTES_TITLE,
+    val title: Txt = Txt.res(R.string.list_all_notes),
     /** Notes of the current selection (the trashed ones for "Lixeira"), in the order chosen, pinned first. */
     val notes: List<Note> = emptyList(),
     /** Pinned and locked notes (only notes that exist). */
@@ -51,7 +44,7 @@ data class NotesUiState(
     val expandedTags: Set<String> = emptySet(),
     val trash: List<Note> = emptyList(),
     /** One-off message for the snackbar (a failed write); cleared by [NotesViewModel.messageShown]. */
-    val message: String? = null,
+    val message: Txt? = null,
     /**
      * Notes marked in the selection mode (SEL-01), in the order they were marked: file names of [notes]
      * (names inside `.lixeira/` for "Lixeira"). The mode is on while it is not empty.
@@ -83,7 +76,7 @@ class NotesViewModel(
     private val selection = MutableStateFlow<ListSelection>(ListSelection.All)
     private val expandedTags = MutableStateFlow<Set<String>>(emptySet())
     private val notesExpanded = MutableStateFlow(true)
-    private val message = MutableStateFlow<String?>(null)
+    private val message = MutableStateFlow<Txt?>(null)
     /** Marked notes; [NotesUiState.selected] keeps only those still in the list shown. */
     private val selectedNames = MutableStateFlow<Set<String>>(emptySet())
     private val ui = combine(expandedTags, notesExpanded, message, settings, selectedNames, ::UiInputs)
@@ -272,7 +265,7 @@ class NotesViewModel(
             try {
                 write()
             } catch (e: IOException) {
-                message.value = SAVE_FAILED_MESSAGE
+                message.value = Txt.res(R.string.save_failed)
             }
         }
     }
@@ -310,20 +303,20 @@ class NotesViewModel(
     private data class UiInputs(
         val expanded: Set<String>,
         val notesOpen: Boolean,
-        val message: String?,
+        val message: Txt?,
         val settings: Settings,
         val selected: Set<String>,
     )
 
     private fun titleOf(selection: ListSelection) = when (selection) {
-        ListSelection.All -> ALL_NOTES_TITLE
-        ListSelection.Untagged -> UNTAGGED_TITLE
-        is ListSelection.Tag -> selection.path
-        ListSelection.Tasks -> TASKS_TITLE
-        ListSelection.Today -> TODAY_TITLE
-        ListSelection.Locked -> LOCKED_TITLE
-        ListSelection.Pinned -> PINNED_TITLE
-        ListSelection.Archived -> ARCHIVED_TITLE
-        ListSelection.Trash -> TRASH_TITLE
+        ListSelection.All -> Txt.res(R.string.list_all_notes)
+        ListSelection.Untagged -> Txt.res(R.string.list_untagged)
+        is ListSelection.Tag -> Txt.raw(selection.path)
+        ListSelection.Tasks -> Txt.res(R.string.list_tasks)
+        ListSelection.Today -> Txt.res(R.string.list_today)
+        ListSelection.Locked -> Txt.res(R.string.list_locked)
+        ListSelection.Pinned -> Txt.res(R.string.list_pinned)
+        ListSelection.Archived -> Txt.res(R.string.list_archived)
+        ListSelection.Trash -> Txt.res(R.string.list_trash)
     }
 }

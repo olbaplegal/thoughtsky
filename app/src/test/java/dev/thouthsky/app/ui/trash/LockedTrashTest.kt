@@ -15,11 +15,7 @@ import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.notes.DRAWER_ALL_TAG
-import dev.thouthsky.app.ui.notes.LOCKED_DESCRIPTION
-import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,8 +66,8 @@ class LockedTrashTest {
     @Test
     fun trashRowShowsLockAndLockedPreviewInsteadOfText() {
         openTrash()
-        assertEquals(1, inTrashList(hasContentDescription(LOCKED_DESCRIPTION)))
-        assertEquals(1, inTrashList(hasText(LOCKED_PREVIEW)))
+        assertEquals(1, inTrashList(hasContentDescription("Bloqueada")))
+        assertEquals(1, inTrashList(hasText("Nota bloqueada")))
         assertEquals(0, secretShown())
     }
 
@@ -80,7 +76,7 @@ class LockedTrashTest {
     fun openingAsksForAuthenticationAndSuccessShowsText() {
         openTrash()
         tapSecret()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.TRASH_NOTE, app.route)
         rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertTextEquals(secret)
     }
@@ -91,7 +87,7 @@ class LockedTrashTest {
         app.authenticator.succeeds = false
         openTrash()
         tapSecret()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         app.assertOnTrashList()
         assertEquals(0, secretShown())
         rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertDoesNotExist()
@@ -103,7 +99,7 @@ class LockedTrashTest {
         app.authenticator.available = false
         openTrash()
         tapSecret()
-        rule.onNodeWithText(NO_CREDENTIAL_MESSAGE).assertExists()
+        rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertExists()
         app.assertOnTrashList()
         assertEquals(0, secretShown())
     }
@@ -138,7 +134,7 @@ class LockedTrashTest {
 
         app.authenticator.succeeds = false
         tapSecret()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(0, secretShown())
     }
 
@@ -154,7 +150,7 @@ class LockedTrashTest {
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         app.assertOnTrashList()
         assertEquals(0, secretShown())
     }
@@ -170,14 +166,14 @@ class LockedTrashTest {
         // o app vai para segundo plano e volta: pede de novo, e a pessoa escolhe o PIN
         app.authenticator.hold = true
         leaveAndReturn()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
 
         // a tela do PIN cobre o app inteiro enquanto o pedido está aberto
         leaveAndReturn()
         app.authenticator.finish(true)
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.TRASH_NOTE, app.route)
         assertTrue(app.container.lockSession.isUnlocked(trashKey))
         rule.onNodeWithTag(TRASH_NOTE_TEXT_TAG).assertTextEquals(secret)
@@ -210,7 +206,7 @@ class LockedTrashTest {
         rule.waitForIdle()
         rule.onNodeWithTag(DRAWER_ALL_TAG).performClick()
         rule.waitForIdle()
-        assertEquals(1, rule.onAllNodes(hasText(LOCKED_PREVIEW) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodes(hasText("Nota bloqueada") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().size)
         assertEquals(0, secretShown())
     }
 

@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.search
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,10 +21,10 @@ import dev.thouthsky.app.domain.SearchFilter
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 /** Chip labels, in the order they are shown. */
-val FILTER_LABELS: Map<SearchFilter, String> = linkedMapOf(
-    SearchFilter.ALL to "Tudo",
-    SearchFilter.TITLES to "Só títulos",
-    SearchFilter.TASKS to "Tarefas",
+val FILTER_LABELS: Map<SearchFilter, Int> = linkedMapOf(
+    SearchFilter.ALL to R.string.filter_all,
+    SearchFilter.TITLES to R.string.filter_titles,
+    SearchFilter.TASKS to R.string.filter_tasks,
 )
 
 /** "Tudo", "Só títulos" and "Tarefas": exactly one is selected. */
@@ -30,7 +32,7 @@ val FILTER_LABELS: Map<SearchFilter, String> = linkedMapOf(
 internal fun SearchFilters(selected: SearchFilter, onSelect: (SearchFilter) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FILTER_LABELS.forEach { (filter, label) ->
-            FilterChip(label, filter == selected, onClick = { onSelect(filter) })
+            FilterChip(stringResource(label), filter == selected, onClick = { onSelect(filter) })
         }
     }
 }

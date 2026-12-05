@@ -16,7 +16,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import dev.thouthsky.app.ui.TestApp
-import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -123,7 +122,7 @@ class SearchFiltersTest {
         type("obsidian")
         tap("Só títulos")
         val row = rule.onNode(hasText("Obsidian") and hasAnyAncestor(hasTestTag(SEARCH_RESULTS_TAG)))
-        assertEquals(listOf("Obsidian", LOCKED_PREVIEW), row.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }.take(2))
+        assertEquals(listOf("Obsidian", "Nota bloqueada"), row.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }.take(2))
         assertEquals(0, rule.onAllNodes(hasText("anotações", substring = true)).fetchSemanticsNodes().size)
     }
 }

@@ -9,8 +9,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import dev.thouthsky.app.ui.editor.EDITOR_FIELD_TAG
-import dev.thouthsky.app.ui.editor.OPEN_LINK_ACTION
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,7 +47,7 @@ class LinkNavigationTest {
 
     private fun openLink(shown: String) {
         val actions = field().fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        rule.runOnUiThread { actions.single { it.label == "$OPEN_LINK_ACTION $shown" }.action() }
+        rule.runOnUiThread { actions.single { it.label == "Abrir link $shown" }.action() }
         idle()
     }
 
@@ -127,7 +125,7 @@ class LinkNavigationTest {
 
         app.authenticator.succeeds = false
         openLink("Segredo")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals("A.md", app.argument("file"))
 
         app.authenticator.succeeds = true

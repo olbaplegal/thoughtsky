@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -22,11 +24,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 /** The count of selected notes, the title of the selection bar. */
 const val SELECTION_TITLE_TAG = "selection_title"
-const val EXIT_SELECTION_DESCRIPTION = "Sair da seleção"
-const val PIN_DESCRIPTION = "Fixar"
-const val UNPIN_DESCRIPTION = "Desafixar"
-const val TRASH_DESCRIPTION = "Mover para lixeira"
-const val MORE_OPTIONS_DESCRIPTION = "Mais opções"
 
 /** Size of the count of selected notes in the selection bar. */
 val SELECTION_COUNT_SIZE = 22.sp
@@ -50,7 +47,7 @@ internal fun SelectionBar(count: Int, onExit: () -> Unit, actions: @Composable R
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircleIconButton(ThouthskyIcons.Back, EXIT_SELECTION_DESCRIPTION, onExit)
+        CircleIconButton(ThouthskyIcons.Back, stringResource(R.string.exit_selection), onExit)
         Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 selectedCountLabel(count),
@@ -82,10 +79,10 @@ internal fun NotesSelectionBar(
 ) {
     SelectionBar(state.selected.size, onExit) {
         val unpin = state.allSelectedPinned
-        BarIconButton(if (unpin) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (unpin) UNPIN_DESCRIPTION else PIN_DESCRIPTION, onPin)
-        BarIconButton(ThouthskyIcons.Trash, TRASH_DESCRIPTION, onTrash)
+        BarIconButton(if (unpin) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (unpin) stringResource(R.string.unpin) else stringResource(R.string.pin), onPin)
+        BarIconButton(ThouthskyIcons.Trash, stringResource(R.string.move_to_trash), onTrash)
         Box {
-            BarIconButton(ThouthskyIcons.More, MORE_OPTIONS_DESCRIPTION, onMore)
+            BarIconButton(ThouthskyIcons.More, stringResource(R.string.more_options), onMore)
             moreMenu()
         }
     }

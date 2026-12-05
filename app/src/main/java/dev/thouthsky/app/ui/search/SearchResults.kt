@@ -1,5 +1,9 @@
 package dev.thouthsky.app.ui.search
 
+import dev.thouthsky.app.platform.Texts
+import dev.thouthsky.app.ui.rememberTexts
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,22 +35,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thouthsky.app.domain.SearchHit
-import dev.thouthsky.app.ui.notes.LOCKED_DESCRIPTION
-import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
-import dev.thouthsky.app.ui.notes.PINNED_DESCRIPTION
 import dev.thouthsky.app.ui.LocalSettings
 import dev.thouthsky.app.ui.notes.listDate
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val SEARCH_RESULTS_TAG = "search_results"
-const val NO_RESULTS_MESSAGE = "Nenhuma nota encontrada"
 
 /** Alpha of the accent behind each found word. */
 const val HIGHLIGHT_ALPHA = 0.35f
 
 /** "1 nota" or "N notas". */
-fun resultCount(count: Int) = if (count == 1) "1 nota" else "$count notas"
+fun resultCount(count: Int, texts: Texts) = texts.count(R.plurals.result_count, count)
 
 /** [text] with the accent fill behind each of [ranges]. */
 fun highlighted(text: String, ranges: List<IntRange>, fill: Color): AnnotatedString = buildAnnotatedString {
@@ -63,13 +63,13 @@ internal fun SearchResults(
     onOpen: (SearchHit) -> Unit,
 ) {
     val colors = ThouthskyTheme.colors
-    if (hits.isEmpty()) return CenteredMessage(NO_RESULTS_MESSAGE)
+    if (hits.isEmpty()) return CenteredMessage(stringResource(R.string.no_results))
     val listState = rememberLazyListState()
     // New results start from the top (the list would otherwise follow the key of the first row seen).
     LaunchedEffect(hits) { listState.scrollToItem(0) }
     Column(Modifier.fillMaxSize()) {
         Text(
-            resultCount(hits.size),
+            resultCount(hits.size, rememberTexts()),
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             color = colors.secondary,
@@ -104,7 +104,7 @@ private fun ResultItem(hit: SearchHit, pinned: Boolean, now: Long, onClick: () -
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hit.locked) {
-                    Icon(ThouthskyIcons.Lock, contentDescription = LOCKED_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(15.dp))
+                    Icon(ThouthskyIcons.Lock, contentDescription = stringResource(R.string.locked_description), tint = colors.secondary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
@@ -118,7 +118,7 @@ private fun ResultItem(hit: SearchHit, pinned: Boolean, now: Long, onClick: () -
             }
             if (hit.locked) {
                 // Never the note's text: the domain leaves the snippet empty and this shows the placeholder.
-                Text(LOCKED_PREVIEW, fontSize = 14.sp, lineHeight = 20.sp, color = colors.secondary, maxLines = 1)
+                Text(stringResource(R.string.locked_preview), fontSize = 14.sp, lineHeight = 20.sp, color = colors.secondary, maxLines = 1)
             } else if (hit.snippet.isNotEmpty()) {
                 Text(
                     highlighted(hit.snippet, hit.snippetRanges, fill),
@@ -131,10 +131,10 @@ private fun ResultItem(hit: SearchHit, pinned: Boolean, now: Long, onClick: () -
             }
             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pinned) {
-                    Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
+                    Icon(ThouthskyIcons.Pin, contentDescription = stringResource(R.string.pinned_note), tint = colors.accent, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(listDate(hit.note.modifiedAt, now, iso = LocalSettings.current.isoDates), fontSize = 12.sp, color = colors.secondary)
+                Text(listDate(hit.note.modifiedAt, now, iso = LocalSettings.current.isoDates, texts = rememberTexts()), fontSize = 12.sp, color = colors.secondary)
             }
         }
         HorizontalDivider(color = colors.divider)

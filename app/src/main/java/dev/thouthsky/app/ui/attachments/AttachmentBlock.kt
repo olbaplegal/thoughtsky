@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.attachments
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,9 +44,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val ATTACHMENT_IMAGE_TAG = "attachment_image:"
 const val ATTACHMENT_CARD_TAG = "attachment_card:"
 const val ATTACHMENT_MISSING_TAG = "attachment_missing:"
-const val MISSING_FILE_LABEL = "Arquivo não encontrado"
-const val OPEN_ATTACHMENT_LABEL = "Abrir"
-const val REMOVE_ATTACHMENT_LABEL = "Remover da nota"
 
 /** Tallest an image is drawn. */
 val MAX_IMAGE_HEIGHT = 400.dp
@@ -89,7 +88,7 @@ fun AttachmentBlock(
         }
         val current = image
         when {
-            missing -> Card(name, MISSING_FILE_LABEL, gestures.testTag(ATTACHMENT_MISSING_TAG + name))
+            missing -> Card(name, stringResource(R.string.missing_file), gestures.testTag(ATTACHMENT_MISSING_TAG + name))
             kind is AttachmentKind.Image && current !is ImageState.Failed -> Box(
                 gestures.fillMaxWidth().height(attachmentBlockHeight(kind, width)).testTag(ATTACHMENT_IMAGE_TAG + name),
                 contentAlignment = Alignment.Center,
@@ -101,8 +100,8 @@ fun AttachmentBlock(
             else -> Card(name, null, gestures.testTag(ATTACHMENT_CARD_TAG + name))
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = ThouthskyTheme.colors.surface) {
-            if (!missing) MenuItem(OPEN_ATTACHMENT_LABEL) { menuOpen = false; onOpen?.invoke() }
-            MenuItem(REMOVE_ATTACHMENT_LABEL) { menuOpen = false; onRemove?.invoke() }
+            if (!missing) MenuItem(stringResource(R.string.open_attachment)) { menuOpen = false; onOpen?.invoke() }
+            MenuItem(stringResource(R.string.remove_attachment)) { menuOpen = false; onRemove?.invoke() }
         }
     }
 }

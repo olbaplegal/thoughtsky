@@ -66,7 +66,7 @@ class PreviewLinksTest {
         runBlocking { app.container.repository.setLocked("A.md", true) }
         rule.waitForIdle()
         val shown = preview()
-        assertEquals(LOCKED_PREVIEW, shown.text)
+        assertEquals("Nota bloqueada", shown.text)
         assertEquals(emptyList<IntRange>(), shown.linkRanges())
     }
 

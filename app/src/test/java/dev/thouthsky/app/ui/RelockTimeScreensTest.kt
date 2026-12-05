@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.domain.RelockAfter
 import dev.thouthsky.app.ui.editor.EDITOR_FIELD_TAG
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.search.SEARCH_FIELD_TAG
 import dev.thouthsky.app.ui.search.SEARCH_RESULTS_TAG
 import dev.thouthsky.app.ui.trash.TRASH_LIST_TAG
@@ -103,7 +102,7 @@ class RelockTimeScreensTest {
         app.clock += 60_000
         app.authenticator.succeeds = false
         openSecretFromList()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.NOTES, app.route)
         assertEquals(0, shown("senha do cofre"))
     }

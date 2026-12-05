@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.thouthsky.app.domain.ExportFormat
-import dev.thouthsky.app.ui.editor.BACK_LABEL
 import dev.thouthsky.app.ui.editor.CopyFormat
 import dev.thouthsky.app.ui.editor.EditorMenuItem
 import dev.thouthsky.app.ui.editor.MenuDivider
@@ -15,17 +16,9 @@ import dev.thouthsky.app.ui.editor.label
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-/** Shown instead of the preview of a locked note. */
-const val LOCKED_PREVIEW = "Nota bloqueada"
 
-/** Content description of the lock beside the title of a locked note. */
-const val LOCKED_DESCRIPTION = "Bloqueada"
 
-/** Shown when the phone has no biometrics nor screen lock to protect a note with. */
-const val NO_CREDENTIAL_MESSAGE = "Configure um bloqueio de tela no Android para bloquear notas."
 
-/** Title of the system prompt that opens or unlocks a locked note. */
-const val UNLOCK_PROMPT_TITLE = "Desbloquear nota"
 
 /** Second list shown in place of the main one, with "‹ Voltar" on top. */
 private enum class Submenu { COPY, EXPORT }
@@ -56,22 +49,22 @@ internal fun SelectionMenu(
         }
         when (submenu) {
             Submenu.COPY -> {
-                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                EditorMenuItem(null, stringResource(R.string.back_label)) { submenu = null }
                 CopyFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onCopy(format) } } }
                 return@DropdownMenu
             }
             Submenu.EXPORT -> {
-                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                EditorMenuItem(null, stringResource(R.string.back_label)) { submenu = null }
                 ExportFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onExport(format) } } }
                 return@DropdownMenu
             }
             null -> Unit
         }
-        EditorMenuItem(ThouthskyIcons.Archive, if (archived) "Desarquivar" else "Arquivar") { pick(onArchive) }
-        EditorMenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) "Desbloquear" else "Bloquear") { pick(onLock) }
+        EditorMenuItem(ThouthskyIcons.Archive, if (archived) stringResource(R.string.unarchive) else stringResource(R.string.archive)) { pick(onArchive) }
+        EditorMenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) stringResource(R.string.unlock) else stringResource(R.string.lock)) { pick(onLock) }
         MenuDivider()
-        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { pick(onShare) }
-        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { submenu = Submenu.COPY }
-        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { submenu = Submenu.EXPORT }
+        EditorMenuItem(ThouthskyIcons.Share, stringResource(R.string.share)) { pick(onShare) }
+        EditorMenuItem(ThouthskyIcons.Copy, stringResource(R.string.copy_as), submenu = true) { submenu = Submenu.COPY }
+        EditorMenuItem(ThouthskyIcons.Export, stringResource(R.string.export), submenu = true) { submenu = Submenu.EXPORT }
     }
 }

@@ -122,6 +122,7 @@ class AppContainer(
         importService = ImportService(repository, store),
         importOptions = { settingsStore.settings.value.let { ImportOptions(it.importUseFileName, it.importAvoidAccidentalTags) } },
         today = { Instant.ofEpochMilli(wallClock()).atZone(zone()).toLocalDate() },
+        texts = texts,
     )
 
     /** Draws the PDF exports (A4 with Android's PdfDocument). */

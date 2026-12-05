@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.trash
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +21,6 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val TRASH_LIST_TAG = "trash_list"
 const val NIGHT_SKY_TAG = "night_sky"
-const val EMPTY_TRASH_TEXT = "Oba! A lixeira está vazia!"
-const val EMPTY_TRASH_LABEL = "Esvaziar lixeira"
 
 /** Confirmation for an action that cannot be undone; [text] is left out when null. */
 @Composable
@@ -35,7 +35,7 @@ fun ConfirmDialog(title: String, text: String?, confirmLabel: String, onConfirm:
             TextButton(onClick = onConfirm) { Text(confirmLabel, color = colors.danger, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancelar", color = colors.text) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = colors.text) }
         },
     )
 }
@@ -50,6 +50,6 @@ fun EmptyTrash(modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         NightSky(lineColor = colors.syntax, moonColor = colors.accent, modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag(NIGHT_SKY_TAG))
-        Text(EMPTY_TRASH_TEXT, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+        Text(stringResource(R.string.empty_trash_message), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
     }
 }

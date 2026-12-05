@@ -46,7 +46,7 @@ class TrashFromListTest {
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).performTouchInput { longClick() }
         rule.waitForIdle()
         // SEL-02 AC 3: "Mover para lixeira" of the selection bar.
-        rule.onNodeWithContentDescription(TRASH_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Mover para lixeira").performClick()
         rule.waitForIdle()
     }
 

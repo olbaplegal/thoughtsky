@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,16 +36,16 @@ const val BLOCK_PANEL_TAG = "block_panel"
 
 /** Items of the blocks panel, in order, with their names. */
 val BLOCK_ITEMS = listOf(
-    Block.H1 to "Título 1",
-    Block.H2 to "Título 2",
-    Block.H3 to "Título 3",
-    Block.BULLET to "Lista",
-    Block.NUMBERED to "Lista numerada",
-    Block.TASK to "Tarefa",
-    Block.QUOTE to "Citação",
-    Block.CODE to "Bloco de código",
-    Block.DIVIDER to "Linha divisória",
-    Block.LINK to "Link",
+    Block.H1 to R.string.block_h1,
+    Block.H2 to R.string.block_h2,
+    Block.H3 to R.string.block_h3,
+    Block.BULLET to R.string.block_bullet,
+    Block.NUMBERED to R.string.block_numbered,
+    Block.TASK to R.string.block_task,
+    Block.QUOTE to R.string.block_quote,
+    Block.CODE to R.string.block_code,
+    Block.DIVIDER to R.string.block_divider,
+    Block.LINK to R.string.block_link,
 )
 
 /** Grid of the 10 blocks (icon and name), shown above the bar while the keyboard stays open. */
@@ -53,7 +55,7 @@ fun BlockPanel(onChoose: (Block) -> Unit) {
         BLOCK_ITEMS.chunked(5).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { (block, name) ->
-                    PanelItem(name, Modifier.weight(1f), onClick = { onChoose(block) }) { BlockGlyph(block) }
+                    PanelItem(stringResource(name), Modifier.weight(1f), onClick = { onChoose(block) }) { BlockGlyph(block) }
                 }
             }
         }

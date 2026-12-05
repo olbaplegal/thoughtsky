@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
@@ -14,17 +16,17 @@ import dev.thouthsky.app.domain.NoteSort
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
-const val SORT_MENU_TITLE = "Ordenar por"
 const val SORT_MENU_TITLE_TAG = "sort_menu:title"
-const val SORT_NOTES_DESCRIPTION = "Ordenar notas"
 
 /** Label of each note order in the "Ordenar por" menu (SORT-01 AC 3). */
 val NoteSort.label: String
-    get() = when (this) {
-        NoteSort.MODIFIED -> "Data de modificação"
-        NoteSort.CREATED -> "Data de criação"
-        NoteSort.TITLE -> "Título (A–Z)"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            NoteSort.MODIFIED -> R.string.sort_modified
+            NoteSort.CREATED -> R.string.sort_created
+            NoteSort.TITLE -> R.string.sort_title
+        },
+    )
 
 /**
  * "Ordenar por" menu, opened by ⇕ in the drawer and by the list title: the 3 note orders with
@@ -41,7 +43,7 @@ fun SortMenu(
     val colors = ThouthskyTheme.colors
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = colors.surface) {
         Text(
-            SORT_MENU_TITLE,
+            stringResource(R.string.sort_by),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.secondary,

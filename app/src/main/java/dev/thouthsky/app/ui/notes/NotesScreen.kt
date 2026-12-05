@@ -1,5 +1,10 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.text
+import dev.thouthsky.app.platform.Texts
+import dev.thouthsky.app.ui.rememberTexts
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
@@ -30,7 +35,6 @@ import dev.thouthsky.app.domain.severalNotesText
 import dev.thouthsky.app.domain.severalNotesZipName
 import dev.thouthsky.app.platform.NoteSharer
 import java.time.LocalDate
-import dev.thouthsky.app.ui.editor.COPIED_MESSAGE
 import dev.thouthsky.app.ui.editor.CopyFormat
 import dev.thouthsky.app.ui.editor.NoteOutput
 import androidx.compose.ui.platform.LocalContext
@@ -94,7 +98,6 @@ import dev.thouthsky.app.domain.ListSelection
 import dev.thouthsky.app.domain.Note
 import dev.thouthsky.app.domain.TRASH_PREFIX
 import dev.thouthsky.app.ui.trash.ConfirmDialog
-import dev.thouthsky.app.ui.trash.EMPTY_TRASH_LABEL
 import dev.thouthsky.app.ui.trash.EmptyTrash
 import dev.thouthsky.app.ui.trash.TRASH_LIST_TAG
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -116,23 +119,17 @@ val TitleIconKey = SemanticsPropertyKey<ImageVector>("TitleIcon")
 /** Background of a note row (the theme's selection color when the note is selected), exposed to tests. */
 val NoteBackgroundKey = SemanticsPropertyKey<Color>("NoteBackground")
 
-/** Content description of the pin shown beside the date of a pinned note. */
-const val PINNED_DESCRIPTION = "Fixada"
 
-/** Content description of the magnifier at the right of the list title. */
-const val SEARCH_DESCRIPTION = "Buscar"
 
 /** How long "Desfazer" stays available after a note goes to the trash. */
 const val UNDO_MILLIS = 4_000L
 
-const val TRASHED_MESSAGE = "Nota movida para a lixeira"
-const val ARCHIVED_MESSAGE = "Nota arquivada"
 
 /** "Nota arquivada" for one note, "N notas arquivadas" for more (SEL-03 AC 3). */
-fun archivedMessage(count: Int) = if (count == 1) ARCHIVED_MESSAGE else "$count notas arquivadas"
+fun archivedMessage(count: Int, texts: Texts) = texts.count(R.plurals.archived, count)
 
 /** "Nota movida para a lixeira" for one note, "N notas movidas para a lixeira" for more (SEL-02 AC 3). */
-fun trashedMessage(count: Int) = if (count == 1) TRASHED_MESSAGE else "$count notas movidas para a lixeira"
+fun trashedMessage(count: Int, texts: Texts) = texts.count(R.plurals.trashed, count)
 
 /** Key, in the list's SavedStateHandle, of what the editor just did to the note it left ([EditorResult] name). */
 const val EDITOR_RESULT_KEY = "editor_result"
@@ -165,7 +162,7 @@ fun NotesScreen(
     lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
     /** Backup, restore and import of the drawer ⋮ menu. */
-    dataActions: DataActions = ComingSoonDataActions,
+    dataActions: DataActions = ComingSoonDataActions(rememberTexts()),
     /** Saves the chosen order of the drawer tags. */
     onTagOrder: (TagOrder) -> Unit = {},
     onExpandAllTags: () -> Unit = {},
@@ -202,6 +199,7 @@ fun NotesScreen(
     /** "Apagar para sempre" of the trash selection bar, once confirmed. */
     onDeleteSelected: () -> Unit = {},
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -211,7 +209,7 @@ fun NotesScreen(
         snackbarHostState.currentSnackbarData?.dismiss()
         scope.launch {
             val result = withTimeoutOrNull(UNDO_MILLIS) {
-                snackbarHostState.showSnackbar(message, "Desfazer", duration = SnackbarDuration.Indefinite)
+                snackbarHostState.showSnackbar(message, texts.get(R.string.undo), duration = SnackbarDuration.Indefinite)
             }
             if (result == SnackbarResult.ActionPerformed) onUndo()
         }
@@ -220,17 +218,17 @@ fun NotesScreen(
     fun trashSelected() {
         val count = state.selected.size
         onTrashSelected()
-        offerUndo(trashedMessage(count), onUndoTrash)
+        offerUndo(trashedMessage(count, texts), onUndoTrash)
     }
     LaunchedEffect(editorResult) {
         when (editorResult ?: return@LaunchedEffect) {
-            EditorResult.TRASHED -> offerUndo(TRASHED_MESSAGE, onUndoTrash)
-            EditorResult.ARCHIVED -> offerUndo(ARCHIVED_MESSAGE, onUndoArchive)
+            EditorResult.TRASHED -> offerUndo(trashedMessage(1, texts), onUndoTrash)
+            EditorResult.ARCHIVED -> offerUndo(archivedMessage(1, texts), onUndoArchive)
         }
         onEditorResultShown()
     }
     LaunchedEffect(state.message) {
-        val message = state.message ?: return@LaunchedEffect
+        val message = state.message?.resolve { texts.get(it) } ?: return@LaunchedEffect
         scope.launch { snackbarHostState.showSnackbar(message) }
         onMessageShown()
     }
@@ -238,14 +236,14 @@ fun NotesScreen(
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
     /** Asks for biometrics/PIN; without any credential on the phone, explains how to set one up. */
-    suspend fun authenticate(): Boolean = authenticateToUnlock(authenticator) { show(NO_CREDENTIAL_MESSAGE) }
+    suspend fun authenticate(): Boolean = authenticateToUnlock(authenticator, texts) { show(texts.get(R.string.no_credential)) }
     fun open(fileName: String) {
-        scope.openWithUnlock(fileName, state.meta.isLocked(fileName), authenticator, lockSession, { show(NO_CREDENTIAL_MESSAGE) }, onOpenNote)
+        scope.openWithUnlock(fileName, state.meta.isLocked(fileName), authenticator, lockSession, texts, { show(texts.get(R.string.no_credential)) }, onOpenNote)
     }
     /** A trashed note is keyed `.lixeira/<name>`: the same guard as the other lists, on that key (L-008, L-011). */
     fun openTrashed(fileName: String) {
         val key = TRASH_PREFIX + fileName
-        scope.openWithUnlock(key, state.meta.isLocked(key), authenticator, lockSession, { show(NO_CREDENTIAL_MESSAGE) }) {
+        scope.openWithUnlock(key, state.meta.isLocked(key), authenticator, lockSession, texts, { show(texts.get(R.string.no_credential)) }) {
             onOpenTrashNote(fileName)
         }
     }
@@ -256,7 +254,7 @@ fun NotesScreen(
         val count = state.selected.size
         val archiving = !state.allSelectedArchived
         onArchiveSelected()
-        if (archiving) offerUndo(archivedMessage(count), onUndoArchive)
+        if (archiving) offerUndo(archivedMessage(count, texts), onUndoArchive)
     }
     /**
      * SEL-03 AC 5, 6: "Bloquear" locks without asking (not at all without a credential on the phone);
@@ -268,7 +266,7 @@ fun NotesScreen(
         } else if (authenticator.canAuthenticate()) {
             onLockSelected()
         } else {
-            show(NO_CREDENTIAL_MESSAGE)
+            show(texts.get(R.string.no_credential))
         }
     }
     val context = LocalContext.current
@@ -284,10 +282,10 @@ fun NotesScreen(
     fun share(note: Note) = withNoteText(note) { NoteOutput.share(context, it) }
     fun copy(note: Note, format: CopyFormat) = withNoteText(note) { text ->
         NoteOutput.copy(context, text, format, keepTags)
-        show(COPIED_MESSAGE)
+        show(texts.get(R.string.copied))
     }
     fun export(note: Note, format: ExportFormat) = withNoteText(note) { text ->
-        scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format))?.let(::show) }
+        scope.launch { NoteOutput.exportMessage(onExport(NoteOutput.exportedText(text, keepTags), format), texts)?.let(::show) }
     }
     /** Several notes (MULT-04): when any is locked, one authentication before; cancelled, nothing happens. */
     fun withNotes(notes: List<Note>, action: () -> Unit) {
@@ -301,14 +299,14 @@ fun NotesScreen(
     }
     // MULT-01: title, blank line, body, blank line... (without tags unless kept, as one note).
     fun copyAll(notes: List<Note>, format: CopyFormat) = withNotes(notes) {
-        val texts = notes.map { NoteOutput.exportedText(it.text, keepTags) }
-        NoteSharer.copy(context, zipName(notes.size).removeSuffix(".zip"), severalNotesText(texts, plain = format == CopyFormat.PLAIN))
-        show(COPIED_MESSAGE)
+        val bodies = notes.map { NoteOutput.exportedText(it.text, keepTags) }
+        NoteSharer.copy(context, zipName(notes.size).removeSuffix(".zip"), severalNotesText(bodies, plain = format == CopyFormat.PLAIN))
+        show(texts.get(R.string.copied))
     }
     // MULT-03: one zip with a file per note in the format.
     fun exportAll(notes: List<Note>, format: ExportFormat) = withNotes(notes) {
         val files = notes.map { it.fileName to NoteOutput.exportedText(it.text, keepTags) }
-        scope.launch { NoteOutput.exportMessage(onExportNotes(files, format, zipName(notes.size)))?.let(::show) }
+        scope.launch { NoteOutput.exportMessage(onExportNotes(files, format, zipName(notes.size)), texts)?.let(::show) }
     }
     val selecting = state.selecting && !inTrash
     val selectingTrash = state.selecting && inTrash
@@ -318,7 +316,7 @@ fun NotesScreen(
     fun restoreSelected() {
         val count = state.selected.size
         onRestoreSelected()
-        show(restoredMessage(count))
+        show(restoredMessage(count, texts))
     }
     // SEL-01 AC 6: Android's back leaves the selection mode (of the lists and of the trash).
     BackHandler(enabled = state.selecting, onBack = onClearSelection)
@@ -408,7 +406,7 @@ fun NotesScreen(
                     contentColor = colors.onAccent,
                     modifier = Modifier.size(56.dp).testTag(NEW_NOTE_BUTTON_TAG),
                 ) {
-                    Icon(ThouthskyIcons.Pen, contentDescription = "Nova nota", modifier = Modifier.size(23.dp))
+                    Icon(ThouthskyIcons.Pen, contentDescription = texts.get(R.string.new_note), modifier = Modifier.size(23.dp))
                 }
             },
         ) { padding ->
@@ -457,9 +455,9 @@ fun NotesScreen(
     confirmingDelete?.let { count ->
         // SEL-05 AC 5, 6: cancelling keeps the selection mode.
         ConfirmDialog(
-            title = deleteForeverQuestion(count),
+            title = deleteForeverQuestion(count, texts),
             text = null,
-            confirmLabel = "Apagar",
+            confirmLabel = texts.get(R.string.delete_confirm),
             onConfirm = {
                 confirmingDelete = null
                 onDeleteSelected()
@@ -469,9 +467,9 @@ fun NotesScreen(
     }
     if (confirmingEmpty) {
         ConfirmDialog(
-            title = "Esvaziar lixeira?",
-            text = "As notas da lixeira serão apagadas para sempre.",
-            confirmLabel = "Esvaziar",
+            title = texts.get(R.string.empty_trash_title),
+            text = texts.get(R.string.empty_trash_text),
+            confirmLabel = texts.get(R.string.empty_trash_confirm),
             onConfirm = {
                 confirmingEmpty = false
                 onEmptyTrash()
@@ -489,13 +487,14 @@ private fun TopBar(
     onNoteSort: (NoteSort) -> Unit,
     onEmptyTrash: () -> Unit,
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircleIconButton(ThouthskyIcons.Menu, "Abrir tags", onOpenDrawer)
+        CircleIconButton(ThouthskyIcons.Menu, texts.get(R.string.open_tags), onOpenDrawer)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
         // The touch target is a layer over the title, so the title keeps its own semantics node.
         Box(Modifier.clip(RoundedCornerShape(10.dp))) {
@@ -518,7 +517,7 @@ private fun TopBar(
                 Spacer(Modifier.size(6.dp))
             }
             Text(
-                state.title,
+                state.title.text(),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.text,
@@ -540,14 +539,14 @@ private fun TopBar(
             // VIS-04 AC 3: in the trash, "Esvaziar lixeira" comes below "Ordenar por".
             if (state.selection == ListSelection.Trash) {
                 DrawerMenuDivider()
-                DrawerMenuItem(ThouthskyIcons.Trash, EMPTY_TRASH_LABEL) {
+                DrawerMenuItem(ThouthskyIcons.Trash, texts.get(R.string.empty_trash)) {
                     close()
                     onEmptyTrash()
                 }
             }
         }
         }
-        CircleIconButton(ThouthskyIcons.Search, SEARCH_DESCRIPTION, onOpenSearch)
+        CircleIconButton(ThouthskyIcons.Search, texts.get(R.string.search), onOpenSearch)
     }
 }
 
@@ -585,6 +584,7 @@ internal fun NoteItem(
     thumbnail: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     val background = if (selected) colors.selected else colors.background
     Column(
@@ -605,7 +605,7 @@ internal fun NoteItem(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (locked) {
-                    Icon(ThouthskyIcons.Lock, contentDescription = LOCKED_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(15.dp))
+                    Icon(ThouthskyIcons.Lock, contentDescription = texts.get(R.string.locked_description), tint = colors.secondary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
@@ -618,7 +618,7 @@ internal fun NoteItem(
                 )
             }
             // Links show their text in the link color, without brackets (LINK-05); a locked note shows none.
-            val preview = if (locked) AnnotatedString(LOCKED_PREVIEW) else previewWithLinks(note, colors.link)
+            val preview = if (locked) AnnotatedString(texts.get(R.string.locked_preview)) else previewWithLinks(note, colors.link)
             if (preview.isNotEmpty()) {
                 Text(
                     preview,
@@ -632,10 +632,10 @@ internal fun NoteItem(
             }
             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pinned) {
-                    Icon(ThouthskyIcons.Pin, contentDescription = PINNED_DESCRIPTION, tint = colors.accent, modifier = Modifier.size(13.dp))
+                    Icon(ThouthskyIcons.Pin, contentDescription = texts.get(R.string.pinned_note), tint = colors.accent, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(listDate(note.modifiedAt, now, iso = LocalSettings.current.isoDates), fontSize = 12.sp, color = colors.secondary)
+                Text(listDate(note.modifiedAt, now, iso = LocalSettings.current.isoDates, texts = rememberTexts()), fontSize = 12.sp, color = colors.secondary)
             }
         }
         if (thumbnail != null) {
@@ -680,11 +680,12 @@ internal fun NoteThumbnail(text: String, attachments: AttachmentStore, images: A
 
 @Composable
 private fun EmptyNotes(modifier: Modifier) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Nenhuma nota ainda", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-            Text("Toque no lápis para escrever a primeira.", fontSize = 14.sp, color = colors.secondary)
+            Text(texts.get(R.string.no_notes_yet), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(texts.get(R.string.no_notes_hint), fontSize = 14.sp, color = colors.secondary)
         }
     }
 }

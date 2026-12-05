@@ -98,10 +98,10 @@ class SortMenuTest {
     fun drawerSortButtonOpensTheMenuWithTheDefaultChecked() {
         givenNotes()
         openDrawer()
-        val sort = rule.onNodeWithContentDescription(SORT_NOTES_DESCRIPTION).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val sort = rule.onNodeWithContentDescription("Ordenar notas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val notesRow = rule.onNodeWithTag(DRAWER_ALL_TAG).fetchSemanticsNode().boundsInRoot
         assertTrue(sort.top >= notesRow.top && sort.bottom <= notesRow.bottom)
-        rule.onNodeWithContentDescription(SORT_NOTES_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Ordenar notas").performClick()
         rule.waitForIdle()
         assertSortMenu(current = "Data de modificação")
     }
@@ -153,7 +153,7 @@ class SortMenuTest {
         app.creationTimeOf = { created[it.name] }
         givenNotes()
         openDrawer()
-        rule.onNodeWithContentDescription(SORT_NOTES_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Ordenar notas").performClick()
         rule.waitForIdle()
         choose("Data de criação", NoteSort.CREATED)
         assertEquals(listOf("Árvore", "Casa", "banana"), listed())
@@ -175,7 +175,7 @@ class SortMenuTest {
         givenNotes()
         openFromTitle()
         choose("Título (A–Z)", NoteSort.TITLE)
-        rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Buscar").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("fruta")
         rule.waitUntil(5_000) { rule.onAllNodesWithTag(SEARCH_RESULTS_TAG).fetchSemanticsNodes().isNotEmpty() }

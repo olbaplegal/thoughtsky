@@ -13,7 +13,6 @@ import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.editor.EDITOR_FIELD_TAG
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,7 +45,7 @@ class AuthInProgressTest {
     /** Starts a prompt through the app's authenticator; it stays open until [FakeAuthenticator.finish]. */
     @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     private fun startPrompt() = GlobalScope.async(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) {
-        app.container.authenticator.authenticate(UNLOCK_PROMPT_TITLE)
+        app.container.authenticator.authenticate("Desbloquear nota")
     }
 
     // A tela do PIN leva o app para segundo plano: isso não rebloqueia durante a autenticação
@@ -97,14 +96,14 @@ class AuthInProgressTest {
         // o app vai para segundo plano e volta: pede de novo, e a pessoa escolhe o PIN
         app.authenticator.hold = true
         leaveAndReturn()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
 
         // a tela do PIN cobre o app inteiro enquanto o pedido está aberto
         leaveAndReturn()
         app.authenticator.finish(true)
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.EDITOR, app.route)
         assertTrue(app.container.lockSession.isUnlocked("Segredo.md"))
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(secret)

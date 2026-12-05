@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.trash
 
+import dev.thouthsky.app.ui.rememberTexts
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -14,7 +17,6 @@ import dev.thouthsky.app.platform.FileOpener
 import dev.thouthsky.app.ui.attachments.AttachmentBlock
 import dev.thouthsky.app.ui.attachments.AttachmentImages
 import dev.thouthsky.app.ui.attachments.AttachmentKind
-import dev.thouthsky.app.ui.editor.NO_APP_TO_OPEN_MESSAGE
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -65,6 +67,7 @@ fun TrashNoteScreen(
     attachmentImages: AttachmentImages,
     fileOpener: FileOpener,
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
     var confirming by rememberSaveable { mutableStateOf(false) }
@@ -78,9 +81,9 @@ fun TrashNoteScreen(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircleIconButton(ThouthskyIcons.Back, "Voltar", onBack)
+                CircleIconButton(ThouthskyIcons.Back, stringResource(R.string.back), onBack)
                 Text(
-                    "Na lixeira",
+                    stringResource(R.string.in_trash),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.secondary,
@@ -98,11 +101,11 @@ fun TrashNoteScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = { confirming = true }, modifier = Modifier.height(48.dp)) {
-                        Text("Apagar para sempre", color = colors.danger, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.delete_forever), color = colors.danger, fontWeight = FontWeight.SemiBold)
                     }
                     Spacer(Modifier.weight(1f))
                     Button(onClick = onRestore, shape = RoundedCornerShape(14.dp), modifier = Modifier.height(48.dp)) {
-                        Text("Restaurar", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.restore), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -141,7 +144,7 @@ fun TrashNoteScreen(
                                 Modifier.padding(horizontal = settings.margin.dp, vertical = 8.dp),
                             ) {
                                 if (!fileOpener.open(attachments.file(line.path))) {
-                                    scope.launch { snackbarHostState.showSnackbar(NO_APP_TO_OPEN_MESSAGE) }
+                                    scope.launch { snackbarHostState.showSnackbar(texts.get(R.string.no_app_to_open)) }
                                 }
                             }
                         }
@@ -153,9 +156,9 @@ fun TrashNoteScreen(
     }
     if (confirming) {
         ConfirmDialog(
-            title = "Apagar para sempre?",
-            text = "O arquivo da nota será excluído e não poderá ser recuperado.",
-            confirmLabel = "Apagar",
+            title = stringResource(R.string.delete_forever_title),
+            text = stringResource(R.string.delete_forever_text),
+            confirmLabel = stringResource(R.string.delete_confirm),
             onConfirm = {
                 confirming = false
                 onDeleteForever()

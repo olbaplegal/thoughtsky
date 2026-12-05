@@ -109,13 +109,13 @@ class SearchScreenTest {
         rule.waitForIdle()
         openSearch()
         field().assertTextEquals("")
-        rule.onNodeWithText(EMPTY_SEARCH_MESSAGE).assertIsDisplayed()
+        rule.onNodeWithText("Busque no título e no texto das notas").assertIsDisplayed()
 
         field().performTextInput("ideia")
         pressBack()
         openSearch()
         field().assertTextEquals("")
-        rule.onNodeWithText(EMPTY_SEARCH_MESSAGE).assertIsDisplayed()
+        rule.onNodeWithText("Busque no título e no texto das notas").assertIsDisplayed()
     }
 
     // SRCH-04 AC 9: campo vazio ou só com espaços mostra a mensagem e nenhum resultado
@@ -140,11 +140,11 @@ class SearchScreenTest {
     fun clearEmptiesTheField() {
         app.launch()
         openSearch()
-        rule.onNodeWithContentDescription(CLEAR_DESCRIPTION).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Limpar").assertDoesNotExist()
         field().performTextInput("ideia")
         rule.onNodeWithContentDescription("Limpar").performClick()
         rule.waitForIdle()
         field().assertTextEquals("")
-        rule.onNodeWithText(EMPTY_SEARCH_MESSAGE).assertIsDisplayed()
+        rule.onNodeWithText("Busque no título e no texto das notas").assertIsDisplayed()
     }
 }

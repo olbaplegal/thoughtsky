@@ -16,9 +16,6 @@ import androidx.compose.ui.test.performTextInput
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.editor.EDITOR_FIELD_TAG
-import dev.thouthsky.app.ui.notes.LOCKED_DESCRIPTION
-import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -90,8 +87,8 @@ class LockedSearchTest {
         givenLockedNote()
         type("senhas")
         rule.onNodeWithText("1 nota").assertIsDisplayed()
-        assertEquals(listOf("Senhas", LOCKED_PREVIEW), rowTexts().take(2))
-        assertEquals(listOf(LOCKED_DESCRIPTION), rowDescriptions())
+        assertEquals(listOf("Senhas", "Nota bloqueada"), rowTexts().take(2))
+        assertEquals(listOf("Bloqueada"), rowDescriptions())
         assertEquals(0, secretShown())
     }
 
@@ -100,10 +97,10 @@ class LockedSearchTest {
     fun shortcutsListLockedNoteWithoutText() {
         givenLockedNote()
         type("@bloqueadas")
-        assertEquals(listOf("Senhas", LOCKED_PREVIEW), rowTexts().take(2))
+        assertEquals(listOf("Senhas", "Nota bloqueada"), rowTexts().take(2))
         rule.onNodeWithContentDescription("Limpar").performClick()
         type("@tarefas")
-        assertEquals(listOf("Senhas", LOCKED_PREVIEW), rowTexts().take(2))
+        assertEquals(listOf("Senhas", "Nota bloqueada"), rowTexts().take(2))
         assertEquals(0, secretShown())
     }
 
@@ -115,7 +112,7 @@ class LockedSearchTest {
         lockedRow().performClick()
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.EDITOR, app.route)
         assertEquals("Senhas.md", app.argument("file"))
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(secret)
@@ -130,11 +127,11 @@ class LockedSearchTest {
         lockedRow().performClick()
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.SEARCH, app.route)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertDoesNotExist()
         assertEquals(0, secretShown())
-        assertEquals(LOCKED_PREVIEW, rowTexts()[1])
+        assertEquals("Nota bloqueada", rowTexts()[1])
     }
 
     // Design (Error Handling): sem credencial, a mesma mensagem da lista e nada abre
@@ -163,7 +160,7 @@ class LockedSearchTest {
         rule.waitForIdle()
 
         assertEquals(Routes.SEARCH, app.route)
-        assertEquals(LOCKED_PREVIEW, rowTexts()[1])
+        assertEquals("Nota bloqueada", rowTexts()[1])
         assertEquals(0, secretShown())
         assertEquals(false, app.container.lockSession.isUnlocked("Senhas.md"))
     }

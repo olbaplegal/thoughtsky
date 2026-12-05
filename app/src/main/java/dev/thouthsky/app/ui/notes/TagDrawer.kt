@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,19 +66,18 @@ const val DRAWER_PINNED_TAG = "drawer:pinned"
 const val DRAWER_ARCHIVE_TAG = "drawer:archive"
 const val DRAWER_TRASH_TAG = "drawer:trash"
 const val DRAWER_TAG = "drawer"
-const val SETTINGS_DESCRIPTION = "Configurações"
-const val DRAWER_MORE_DESCRIPTION = "Mais opções da gaveta"
 const val DRAWER_MENU_ITEM_TAG = "drawer:menu:item"
 const val DRAWER_MENU_DIVIDER_TAG = "drawer:menu:divider"
-const val TAG_ORDER_LABEL = "Ordem da lista de etiquetas"
 
 /** Label of each tag order in the drawer ⋮ menu (VIS-06 AC 5). */
 val TagOrder.label: String
-    get() = when (this) {
-        TagOrder.TITLE -> "Título"
-        TagOrder.COUNT -> "Número de notas"
-        TagOrder.RECENT -> "Mais usada primeiro"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            TagOrder.TITLE -> R.string.tag_order_title
+            TagOrder.COUNT -> R.string.tag_order_count
+            TagOrder.RECENT -> R.string.tag_order_recent
+        },
+    )
 
 /** Background and content colors of a drawer row, exposed to tests (VIS-02). */
 val DrawerRowColorsKey = SemanticsPropertyKey<Pair<Color, Color>>("DrawerRowColors")
@@ -88,14 +90,14 @@ fun drawerTagTestTag(path: String) = "drawer:tag:$path"
 
 /** The 5 categories inside "Notas", in drawer order. */
 private val NOTE_CATEGORIES = listOf(
-    Category(ListSelection.Untagged, UNTAGGED_TITLE, ThouthskyIcons.Untagged, DRAWER_UNTAGGED_TAG),
-    Category(ListSelection.Tasks, TASKS_TITLE, ThouthskyIcons.Square, DRAWER_TASKS_TAG),
-    Category(ListSelection.Today, TODAY_TITLE, ThouthskyIcons.Calendar, DRAWER_TODAY_TAG),
-    Category(ListSelection.Locked, LOCKED_TITLE, ThouthskyIcons.Lock, DRAWER_LOCKED_TAG),
-    Category(ListSelection.Pinned, PINNED_TITLE, ThouthskyIcons.Pin, DRAWER_PINNED_TAG),
+    Category(ListSelection.Untagged, R.string.list_untagged, ThouthskyIcons.Untagged, DRAWER_UNTAGGED_TAG),
+    Category(ListSelection.Tasks, R.string.list_tasks, ThouthskyIcons.Square, DRAWER_TASKS_TAG),
+    Category(ListSelection.Today, R.string.list_today, ThouthskyIcons.Calendar, DRAWER_TODAY_TAG),
+    Category(ListSelection.Locked, R.string.list_locked, ThouthskyIcons.Lock, DRAWER_LOCKED_TAG),
+    Category(ListSelection.Pinned, R.string.list_pinned, ThouthskyIcons.Pin, DRAWER_PINNED_TAG),
 )
 
-private data class Category(val selection: ListSelection, val title: String, val icon: ImageVector, val testTag: String)
+private data class Category(val selection: ListSelection, @StringRes val title: Int, val icon: ImageVector, val testTag: String)
 
 /** What the drawer ⋮ menu does (VIS-01, VIS-06). */
 class DrawerMenuActions(
@@ -139,7 +141,7 @@ fun TagDrawer(
             DrawerItems(state, onSelect, onToggleTag, onToggleNotes, menu.onNoteSort)
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
-                CircleIconButton(ThouthskyIcons.Sliders, SETTINGS_DESCRIPTION, onOpenSettings, containerColor = colors.background)
+                CircleIconButton(ThouthskyIcons.Sliders, stringResource(R.string.settings_title), onOpenSettings, containerColor = colors.background)
             }
         }
     }
@@ -157,21 +159,21 @@ private fun DrawerItems(
     Column(Modifier.padding(bottom = 12.dp)) {
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             DrawerRow(
-                ThouthskyIcons.Notes, ALL_NOTES_TITLE,
+                ThouthskyIcons.Notes, stringResource(R.string.list_all_notes),
                 selected = state.selection == ListSelection.All,
                 onClick = { onSelect(ListSelection.All) },
                 modifier = Modifier.testTag(DRAWER_ALL_TAG),
                 trailing = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SortButton(onNoteSort)
-                        ExpandButton(state.notesExpanded, ALL_NOTES_TITLE, onToggleNotes)
+                        ExpandButton(state.notesExpanded, stringResource(R.string.list_all_notes), onToggleNotes)
                     }
                 },
             )
             if (state.notesExpanded) {
                 NOTE_CATEGORIES.forEach { category ->
                     DrawerRow(
-                        category.icon, category.title,
+                        category.icon, stringResource(category.title),
                         selected = state.selection == category.selection,
                         onClick = { onSelect(category.selection) },
                         modifier = Modifier.testTag(category.testTag),
@@ -180,13 +182,13 @@ private fun DrawerItems(
                 }
             }
             DrawerRow(
-                ThouthskyIcons.Archive, ARCHIVED_TITLE,
+                ThouthskyIcons.Archive, stringResource(R.string.list_archived),
                 selected = state.selection == ListSelection.Archived,
                 onClick = { onSelect(ListSelection.Archived) },
                 modifier = Modifier.testTag(DRAWER_ARCHIVE_TAG),
             )
             DrawerRow(
-                ThouthskyIcons.Trash, TRASH_TITLE,
+                ThouthskyIcons.Trash, stringResource(R.string.list_trash),
                 selected = state.selection == ListSelection.Trash,
                 onClick = { onSelect(ListSelection.Trash) },
                 modifier = Modifier.testTag(DRAWER_TRASH_TAG),
@@ -211,14 +213,14 @@ private fun DrawerTop(menu: DrawerMenuActions) {
     val current = LocalSettings.current.tagOrder
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 12.dp)) {
         Box {
-            CircleIconButton(ThouthskyIcons.More, DRAWER_MORE_DESCRIPTION, { open = true }, containerColor = colors.background)
+            CircleIconButton(ThouthskyIcons.More, stringResource(R.string.drawer_more), { open = true }, containerColor = colors.background)
             DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
                 fun pick(action: () -> Unit) {
                     open = false
                     action()
                 }
                 if (orders) {
-                    DrawerMenuItem(ThouthskyIcons.SortArrows, TAG_ORDER_LABEL, trailing = ThouthskyIcons.ChevronDown, bold = true) { orders = false }
+                    DrawerMenuItem(ThouthskyIcons.SortArrows, stringResource(R.string.tag_order), trailing = ThouthskyIcons.ChevronDown, bold = true) { orders = false }
                     DrawerMenuDivider()
                     TagOrder.entries.forEach { order ->
                         DrawerMenuItem(
@@ -229,13 +231,13 @@ private fun DrawerTop(menu: DrawerMenuActions) {
                     }
                     return@DropdownMenu
                 }
-                DrawerMenuItem(ThouthskyIcons.Backup, "Fazer backup de todas as notas") { pick(menu.onBackup) }
-                DrawerMenuItem(ThouthskyIcons.Restore, "Restaurar backup") { pick(menu.onRestore) }
-                DrawerMenuItem(ThouthskyIcons.Import, "Importar notas") { pick(menu.onImport) }
+                DrawerMenuItem(ThouthskyIcons.Backup, stringResource(R.string.backup_all)) { pick(menu.onBackup) }
+                DrawerMenuItem(ThouthskyIcons.Restore, stringResource(R.string.restore_backup)) { pick(menu.onRestore) }
+                DrawerMenuItem(ThouthskyIcons.Import, stringResource(R.string.import_notes)) { pick(menu.onImport) }
                 DrawerMenuDivider()
-                DrawerMenuItem(ThouthskyIcons.SortArrows, TAG_ORDER_LABEL, trailing = ThouthskyIcons.ChevronRight) { orders = true }
-                DrawerMenuItem(ThouthskyIcons.ExpandAll, "Expandir todas as tags") { pick(menu.onExpandAllTags) }
-                DrawerMenuItem(ThouthskyIcons.CollapseAll, "Recolher todas as tags") { pick(menu.onCollapseAllTags) }
+                DrawerMenuItem(ThouthskyIcons.SortArrows, stringResource(R.string.tag_order), trailing = ThouthskyIcons.ChevronRight) { orders = true }
+                DrawerMenuItem(ThouthskyIcons.ExpandAll, stringResource(R.string.expand_all_tags)) { pick(menu.onExpandAllTags) }
+                DrawerMenuItem(ThouthskyIcons.CollapseAll, stringResource(R.string.collapse_all_tags)) { pick(menu.onCollapseAllTags) }
             }
         }
     }
@@ -272,7 +274,7 @@ private fun SortButton(onNoteSort: (NoteSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(36.dp)) {
-            Icon(ThouthskyIcons.UpDown, contentDescription = SORT_NOTES_DESCRIPTION, modifier = Modifier.size(16.dp))
+            Icon(ThouthskyIcons.UpDown, contentDescription = stringResource(R.string.sort_notes), modifier = Modifier.size(16.dp))
         }
         SortMenu(open, LocalSettings.current.noteSort, onDismiss = { open = false }, onSort = onNoteSort)
     }
@@ -284,7 +286,7 @@ private fun ExpandButton(expanded: Boolean, name: String, onToggle: () -> Unit) 
     IconButton(onClick = onToggle, modifier = Modifier.size(36.dp)) {
         Icon(
             if (expanded) ThouthskyIcons.ChevronDown else ThouthskyIcons.ChevronRight,
-            contentDescription = (if (expanded) "Recolher " else "Expandir ") + name,
+            contentDescription = stringResource(if (expanded) R.string.collapse_named else R.string.expand_named, name),
             modifier = Modifier.size(16.dp),
         )
     }

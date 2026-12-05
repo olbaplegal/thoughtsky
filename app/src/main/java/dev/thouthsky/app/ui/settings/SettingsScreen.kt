@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.settings
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalContext
@@ -113,7 +114,7 @@ fun SettingsScreen(onOpen: (SettingsSection) -> Unit, onOpenSetting: (SettingEnt
                 }
             }
         } else {
-            val resources = LocalContext.current.resources
+            val resources = LocalResources.current
             val found = searchSettings(query, resources::getString)
             if (found.isEmpty()) {
                 Text(
@@ -173,7 +174,7 @@ private fun SettingResult(entry: SettingEntry, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(entry.label.text(), fontSize = 15.sp, color = colors.text)
-            Text(entry.path(LocalContext.current.resources::getString), fontSize = 13.sp, color = colors.secondary)
+            Text(entry.path(LocalResources.current::getString), fontSize = 13.sp, color = colors.secondary)
         }
         Icon(ThouthskyIcons.ChevronRight, contentDescription = null, tint = colors.syntax, modifier = Modifier.size(16.dp))
     }

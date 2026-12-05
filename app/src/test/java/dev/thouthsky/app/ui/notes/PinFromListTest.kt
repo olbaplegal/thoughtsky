@@ -64,7 +64,7 @@ class PinFromListTest {
     private fun pinsIn(title: String) =
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNode()
             .config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-            .count { it == PINNED_DESCRIPTION }
+            .count { it == "Fixada" }
 
     // PIN-01 AC 1 + AC 3 + Fixar AC 2: Fixar grava no .thouthsky.json e leva a nota ao topo com o alfinete
     @Test

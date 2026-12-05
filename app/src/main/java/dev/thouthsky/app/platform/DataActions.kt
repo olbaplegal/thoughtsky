@@ -1,11 +1,10 @@
 package dev.thouthsky.app.platform
 
+import dev.thouthsky.app.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Shown by [ComingSoonDataActions] until the `dados` feature provides the real flows. */
-const val COMING_SOON_MESSAGE = "Disponível em breve"
 
 private val NOTHING_PENDING: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
 
@@ -29,8 +28,8 @@ interface DataActions {
 }
 
 /** Default until the `dados` feature: every flow only says it is coming soon. */
-object ComingSoonDataActions : DataActions {
-    override fun backup(show: (String) -> Unit) = show(COMING_SOON_MESSAGE)
-    override fun restore(show: (String) -> Unit) = show(COMING_SOON_MESSAGE)
-    override fun import(show: (String) -> Unit) = show(COMING_SOON_MESSAGE)
+class ComingSoonDataActions(private val texts: Texts) : DataActions {
+    override fun backup(show: (String) -> Unit) = show(texts.get(R.string.coming_soon))
+    override fun restore(show: (String) -> Unit) = show(texts.get(R.string.coming_soon))
+    override fun import(show: (String) -> Unit) = show(texts.get(R.string.coming_soon))
 }

@@ -33,8 +33,6 @@ import java.io.File
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import dev.thouthsky.app.ui.notes.DRAWER_MENU_ITEM_TAG
-import dev.thouthsky.app.ui.notes.DRAWER_MORE_DESCRIPTION
-import dev.thouthsky.app.ui.notes.TAG_ORDER_LABEL
 import dev.thouthsky.app.domain.TextFont
 import dev.thouthsky.app.domain.ThemeId
 import dev.thouthsky.app.domain.TitleIconChoice
@@ -193,9 +191,9 @@ class SettingsRecreateTest {
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Abrir tags").performClick()
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(DRAWER_MORE_DESCRIPTION).performClick()
+        rule.onNodeWithContentDescription("Mais opções da gaveta").performClick()
         rule.waitForIdle()
-        menuItem(TAG_ORDER_LABEL).performClick()
+        menuItem("Ordem da lista de etiquetas").performClick()
         rule.waitForIdle()
     }
 

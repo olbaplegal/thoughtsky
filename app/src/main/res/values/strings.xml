@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Thoughtsky</string>
+    <string name="app_name" translatable="false">Thoughtsky</string>
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>
     <string name="back">Voltar</string>
@@ -13,7 +13,7 @@
     <string name="section_privacy">Privacidade</string>
     <string name="section_import">Importação</string>
     <string name="section_advanced">Avançado</string>
-    <string name="settings_search_placeholder">Localizar configurações...</string>
+    <string name="settings_search_placeholder">Localizar configurações…</string>
     <string name="no_setting_found">Nenhuma configuração encontrada</string>
     <!-- Perfil -->
     <string name="profile_version">Versão %1$s (%2$d)</string>
@@ -78,4 +78,173 @@
     <string name="delete_app_data_title">Excluir dados do aplicativo?</string>
     <string name="delete_app_data_text">Todas as configurações voltam ao padrão. As notas não mudam.</string>
     <string name="delete">Excluir</string>
+    <!-- Lista de notas e gaveta -->
+    <string name="list_all_notes">Notas</string>
+    <string name="list_untagged">Sem tag</string>
+    <string name="list_tasks">Tarefas</string>
+    <string name="list_today">Hoje</string>
+    <string name="list_locked">Bloqueadas</string>
+    <string name="list_pinned">Fixado</string>
+    <string name="list_archived">Arquivo</string>
+    <string name="list_trash">Lixeira</string>
+    <string name="restore_question">Restaurar o backup? As notas atuais são mantidas.</string>
+    <string name="restore">Restaurar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="locked_preview">Nota bloqueada</string>
+    <string name="locked_description">Bloqueada</string>
+    <string name="no_credential">Configure um bloqueio de tela no Android para bloquear notas.</string>
+    <string name="unlock_prompt_title">Desbloquear nota</string>
+    <string name="unarchive">Desarquivar</string>
+    <string name="archive">Arquivar</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="lock">Bloquear</string>
+    <string name="share">Compartilhar</string>
+    <string name="copy_as">Copiar como</string>
+    <string name="export">Exportar</string>
+    <string name="exit_selection">Sair da seleção</string>
+    <string name="pin">Fixar</string>
+    <string name="pin_to_top">Fixar no topo</string>
+    <string name="unpin">Desafixar</string>
+    <string name="move_to_trash">Mover para lixeira</string>
+    <string name="more_options">Mais opções</string>
+    <string name="drawer_more">Mais opções da gaveta</string>
+    <string name="tag_order">Ordem da lista de etiquetas</string>
+    <string name="tag_order_title">Título</string>
+    <string name="tag_order_count">Número de notas</string>
+    <string name="tag_order_recent">Mais usada primeiro</string>
+    <string name="backup_all">Fazer backup de todas as notas</string>
+    <string name="restore_backup">Restaurar backup</string>
+    <string name="expand_all_tags">Expandir todas as tags</string>
+    <string name="collapse_all_tags">Recolher todas as tags</string>
+    <string name="expand_named">Expandir %s</string>
+    <string name="collapse_named">Recolher %s</string>
+    <string name="delete_forever">Apagar para sempre</string>
+    <plurals name="restored">
+        <item quantity="one">Nota restaurada</item>
+        <item quantity="other">%d notas restauradas</item>
+    </plurals>
+    <plurals name="delete_forever_question">
+        <item quantity="one">Apagar %d nota para sempre?</item>
+        <item quantity="other">Apagar %d notas para sempre?</item>
+    </plurals>
+    <string name="sort_by">Ordenar por</string>
+    <string name="sort_notes">Ordenar notas</string>
+    <string name="sort_modified">Data de modificação</string>
+    <string name="sort_created">Data de criação</string>
+    <string name="sort_title">Título (A–Z)</string>
+    <string name="pinned_note">Fixada</string>
+    <string name="search">Buscar</string>
+    <plurals name="trashed">
+        <item quantity="one">Nota movida para a lixeira</item>
+        <item quantity="other">%d notas movidas para a lixeira</item>
+    </plurals>
+    <plurals name="archived">
+        <item quantity="one">Nota arquivada</item>
+        <item quantity="other">%d notas arquivadas</item>
+    </plurals>
+    <string name="undo">Desfazer</string>
+    <string name="new_note">Nova nota</string>
+    <string name="delete_confirm">Apagar</string>
+    <string name="empty_trash_title">Esvaziar lixeira?</string>
+    <string name="empty_trash_text">As notas da lixeira serão apagadas para sempre.</string>
+    <string name="empty_trash_confirm">Esvaziar</string>
+    <string name="open_tags">Abrir tags</string>
+    <string name="no_notes_yet">Nenhuma nota ainda</string>
+    <string name="no_notes_hint">Toque no lápis para escrever a primeira.</string>
+    <!-- Datas -->
+    <string name="date_now">Agora</string>
+    <string name="date_minutes_ago">%d min atrás</string>
+    <string name="date_hours_ago">%d h atrás</string>
+    <string name="date_yesterday">Ontem</string>
+    <string name="date_days_ago">%d dias atrás</string>
+    <string name="months_short">jan fev mar abr mai jun jul ago set out nov dez</string>
+    <string name="date_short">%1$d %2$s</string>
+    <string name="date_short_year">%1$d %2$s %3$d</string>
+    <string name="info_date_pattern">dd/MM/yyyy HH:mm</string>
+    <!-- Editor -->
+    <string name="format_markdown">Markdown</string>
+    <string name="format_plain">Texto puro</string>
+    <string name="format_md">Markdown (.md)</string>
+    <string name="format_txt">Texto (.txt)</string>
+    <string name="format_pdf">PDF</string>
+    <string name="back_label">‹ Voltar</string>
+    <string name="attach_failed">Não foi possível anexar o arquivo</string>
+    <string name="no_camera">Nenhum app de câmera</string>
+    <string name="attach_image">Imagem</string>
+    <string name="attach_camera">Câmera</string>
+    <string name="attach_file">Arquivo</string>
+    <string name="block_h1">Título 1</string>
+    <string name="block_h2">Título 2</string>
+    <string name="block_h3">Título 3</string>
+    <string name="block_bullet">Lista</string>
+    <string name="block_numbered">Lista numerada</string>
+    <string name="block_task">Tarefa</string>
+    <string name="block_quote">Citação</string>
+    <string name="block_code">Bloco de código</string>
+    <string name="block_divider">Linha divisória</string>
+    <string name="block_link">Link</string>
+    <string name="toolbar_undo">Desfazer</string>
+    <string name="toolbar_redo">Refazer</string>
+    <string name="toolbar_attach">Anexar</string>
+    <string name="toolbar_blocks">Formatação</string>
+    <string name="toolbar_styles">Estilos</string>
+    <string name="style_bold">Negrito</string>
+    <string name="style_italic">Itálico</string>
+    <string name="style_underline">Sublinhado</string>
+    <string name="style_strike">Riscado</string>
+    <string name="style_code">Código</string>
+    <string name="style_highlight">Marca-texto</string>
+    <string name="save_failed">Não foi possível salvar. Tentaremos de novo.</string>
+    <string name="copied">Copiado</string>
+    <string name="exported">Exportado</string>
+    <string name="export_failed">Não foi possível exportar.</string>
+    <string name="no_app_to_open">Nenhum app para abrir este arquivo</string>
+    <string name="open_link">Abrir link %s</string>
+    <string name="info">Informações</string>
+    <string name="title">Título</string>
+    <string name="cited_by">Citada por</string>
+    <string name="info_words">Palavras</string>
+    <string name="info_characters">Caracteres</string>
+    <string name="info_paragraphs">Parágrafos</string>
+    <string name="info_reading_time">Tempo de leitura</string>
+    <string name="info_reading_minutes">%d min</string>
+    <string name="info_created">Criada em</string>
+    <string name="info_modified">Modificada em</string>
+    <string name="info_file">Arquivo</string>
+    <string name="info_tags">Tags</string>
+    <string name="missing_file">Arquivo não encontrado</string>
+    <string name="open_attachment">Abrir</string>
+    <string name="remove_attachment">Remover da nota</string>
+    <!-- Lixeira -->
+    <string name="empty_trash_message">Oba! A lixeira está vazia!</string>
+    <string name="empty_trash">Esvaziar lixeira</string>
+    <string name="in_trash">Na lixeira</string>
+    <string name="delete_forever_title">Apagar para sempre?</string>
+    <string name="delete_forever_text">O arquivo da nota será excluído e não poderá ser recuperado.</string>
+    <!-- Busca -->
+    <string name="filter_all">Tudo</string>
+    <string name="filter_titles">Só títulos</string>
+    <string name="filter_tasks">Tarefas</string>
+    <string name="no_results">Nenhuma nota encontrada</string>
+    <plurals name="result_count">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d notas</item>
+    </plurals>
+    <string name="empty_search">Busque no título e no texto das notas</string>
+    <!-- Permissão -->
+    <string name="permission_title">Permitir acesso às notas</string>
+    <string name="permission_text">Cada nota é um arquivo .md na pasta Documents/Thoughtsky, para você sincronizar e abrir no Obsidian. Para ler e gravar nessa pasta, o Android pede o acesso a todos os arquivos.</string>
+    <string name="permission_allow">Permitir</string>
+    <!-- Dados -->
+    <string name="coming_soon">Disponível em breve</string>
+    <string name="backup_done">Backup concluído</string>
+    <string name="backup_failed">Não foi possível fazer o backup.</string>
+    <string name="backup_restored">Backup restaurado</string>
+    <string name="not_a_backup">Este arquivo não é um backup do Thoughtsky.</string>
+    <string name="restore_failed">Não foi possível restaurar o backup.</string>
+    <plurals name="imported">
+        <item quantity="one">%d nota importada</item>
+        <item quantity="other">%d notas importadas</item>
+    </plurals>
+    <string name="import_errors">%1$s, %2$d com erro</string>
 </resources>

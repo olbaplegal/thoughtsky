@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -36,8 +38,6 @@ const val INFO_ROW_TAG = "info:row"
 const val INFO_SHEET_TAG = "info:sheet"
 const val CITED_BY_TAG = "info:cited_by"
 
-/** Label of the section listing the notes that link to this one (LINK-04). */
-const val CITED_BY_LABEL = "Citada por"
 
 /** Shown for the dates and the file of a note that has no file yet. */
 const val NO_VALUE = "—"
@@ -67,19 +67,20 @@ fun NoteInfoSheet(
     val colors = ThouthskyTheme.colors
     val stats = noteStats(text)
     val tags = tagsOf(text)
-    fun date(millis: Long?) = millis?.let { infoDate(it, zone) } ?: NO_VALUE
+    val datePattern = stringResource(R.string.info_date_pattern)
+    fun date(millis: Long?) = millis?.let { infoDate(it, zone, datePattern) } ?: NO_VALUE
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surface, modifier = Modifier.testTag(INFO_SHEET_TAG)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
-            InfoRow("Palavras", stats.words.toString())
-            InfoRow("Caracteres", stats.characters.toString())
-            InfoRow("Parágrafos", stats.paragraphs.toString())
-            InfoRow("Tempo de leitura", "${stats.readingMinutes} min")
+            InfoRow(stringResource(R.string.info_words), stats.words.toString())
+            InfoRow(stringResource(R.string.info_characters), stats.characters.toString())
+            InfoRow(stringResource(R.string.info_paragraphs), stats.paragraphs.toString())
+            InfoRow(stringResource(R.string.info_reading_time), stringResource(R.string.info_reading_minutes, stats.readingMinutes))
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.divider)
-            InfoRow("Criada em", date(createdAt))
-            InfoRow("Modificada em", date(modifiedAt))
-            InfoRow("Arquivo", fileName ?: NO_VALUE)
+            InfoRow(stringResource(R.string.info_created), date(createdAt))
+            InfoRow(stringResource(R.string.info_modified), date(modifiedAt))
+            InfoRow(stringResource(R.string.info_file), fileName ?: NO_VALUE)
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.divider)
-            InfoRow("Tags") { TagChips(tags) }
+            InfoRow(stringResource(R.string.info_tags)) { TagChips(tags) }
             if (citedBy.isNotEmpty()) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), color = colors.divider)
                 CitedBy(citedBy, onOpenNote)
@@ -110,7 +111,7 @@ private fun InfoRow(label: String, value: @Composable () -> Unit) {
 private fun CitedBy(notes: List<Note>, onOpenNote: (fileName: String) -> Unit) {
     val colors = ThouthskyTheme.colors
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(CITED_BY_TAG), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(CITED_BY_LABEL, fontSize = 15.sp, color = colors.secondary, modifier = Modifier.padding(top = 4.dp))
+        Text(stringResource(R.string.cited_by), fontSize = 15.sp, color = colors.secondary, modifier = Modifier.padding(top = 4.dp))
         Column(horizontalAlignment = Alignment.End) {
             notes.forEach { note ->
                 Text(

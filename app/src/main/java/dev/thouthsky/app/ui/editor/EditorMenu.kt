@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.editor
 
+import androidx.annotation.StringRes
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
@@ -28,18 +31,23 @@ const val EDITOR_MENU_ITEM_TAG = "editor_menu:item"
 const val EDITOR_MENU_DIVIDER_TAG = "editor_menu:divider"
 
 /** Formats of "Copiar como". */
-enum class CopyFormat(val label: String) { MARKDOWN("Markdown"), PLAIN("Texto puro") }
+enum class CopyFormat(@StringRes val labelId: Int) { MARKDOWN(R.string.format_markdown), PLAIN(R.string.format_plain) }
+
+val CopyFormat.label: String
+    @Composable get() = stringResource(labelId)
 
 /** Second list shown in place of the main one, with "‹ Voltar" on top. */
 private enum class Submenu { COPY, EXPORT }
 
 /** Label of each format under "Exportar". */
 val ExportFormat.label: String
-    get() = when (this) {
-        ExportFormat.MARKDOWN -> "Markdown (.md)"
-        ExportFormat.TEXT -> "Texto (.txt)"
-        ExportFormat.PDF -> "PDF"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            ExportFormat.MARKDOWN -> R.string.format_md
+            ExportFormat.TEXT -> R.string.format_txt
+            ExportFormat.PDF -> R.string.format_pdf
+        },
+    )
 
 /** Color of the label of an editor menu item, exposed to tests ("Mover para lixeira" is in the danger color). */
 val MenuLabelColorKey = SemanticsPropertyKey<Color>("MenuLabelColor")
@@ -74,31 +82,29 @@ fun EditorMenu(
         }
         when (submenu) {
             Submenu.COPY -> {
-                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                EditorMenuItem(null, stringResource(R.string.back_label)) { submenu = null }
                 CopyFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onCopy(format) } } }
                 return@DropdownMenu
             }
             Submenu.EXPORT -> {
-                EditorMenuItem(null, BACK_LABEL) { submenu = null }
+                EditorMenuItem(null, stringResource(R.string.back_label)) { submenu = null }
                 ExportFormat.entries.forEach { format -> EditorMenuItem(null, format.label) { pick { onExport(format) } } }
                 return@DropdownMenu
             }
             null -> Unit
         }
-        EditorMenuItem(ThouthskyIcons.Share, "Compartilhar") { pick(onShare) }
-        EditorMenuItem(ThouthskyIcons.Copy, "Copiar como", submenu = true) { submenu = Submenu.COPY }
-        EditorMenuItem(ThouthskyIcons.Export, "Exportar", submenu = true) { submenu = Submenu.EXPORT }
+        EditorMenuItem(ThouthskyIcons.Share, stringResource(R.string.share)) { pick(onShare) }
+        EditorMenuItem(ThouthskyIcons.Copy, stringResource(R.string.copy_as), submenu = true) { submenu = Submenu.COPY }
+        EditorMenuItem(ThouthskyIcons.Export, stringResource(R.string.export), submenu = true) { submenu = Submenu.EXPORT }
         MenuDivider()
-        EditorMenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) "Desafixar" else "Fixar no topo") { pick(onTogglePin) }
-        EditorMenuItem(ThouthskyIcons.Archive, if (archived) "Desarquivar" else "Arquivar") { pick(onToggleArchive) }
-        EditorMenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) "Desbloquear" else "Bloquear") { pick(onToggleLock) }
+        EditorMenuItem(if (pinned) ThouthskyIcons.Unpin else ThouthskyIcons.Pin, if (pinned) stringResource(R.string.unpin) else stringResource(R.string.pin_to_top)) { pick(onTogglePin) }
+        EditorMenuItem(ThouthskyIcons.Archive, if (archived) stringResource(R.string.unarchive) else stringResource(R.string.archive)) { pick(onToggleArchive) }
+        EditorMenuItem(if (locked) ThouthskyIcons.Unlock else ThouthskyIcons.Lock, if (locked) stringResource(R.string.unlock) else stringResource(R.string.lock)) { pick(onToggleLock) }
         MenuDivider()
-        EditorMenuItem(ThouthskyIcons.Trash, "Mover para lixeira", color = colors.danger) { pick(onTrash) }
+        EditorMenuItem(ThouthskyIcons.Trash, stringResource(R.string.move_to_trash), color = colors.danger) { pick(onTrash) }
     }
 }
 
-/** First row of a submenu: goes back to the main list. */
-const val BACK_LABEL = "‹ Voltar"
 
 @Composable
 internal fun MenuDivider() {

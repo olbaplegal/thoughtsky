@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.rememberTexts
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.semantics
@@ -113,8 +116,6 @@ import dev.thouthsky.app.ui.search.applySuggestion
 import androidx.compose.runtime.rememberUpdatedState
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
-import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.authenticateToUnlock
 import androidx.compose.ui.platform.LocalContext
 import dev.thouthsky.app.platform.ExportResult
@@ -155,13 +156,6 @@ import dev.thouthsky.app.ui.attachments.AttachmentOverlay
 import dev.thouthsky.app.ui.attachments.attachmentBlockHeight
 
 const val EDITOR_FIELD_TAG = "editor_field"
-const val SAVE_FAILED_MESSAGE = "Não foi possível salvar. Tentaremos de novo."
-const val COPIED_MESSAGE = "Copiado"
-const val EXPORTED_MESSAGE = "Exportado"
-const val EXPORT_FAILED_MESSAGE = "Não foi possível exportar."
-const val NO_APP_TO_OPEN_MESSAGE = "Nenhum app para abrir este arquivo"
-/** Label of the accessibility action that opens a link, followed by the link's shown text. */
-const val OPEN_LINK_ACTION = "Abrir link"
 
 /**
  * Note editor in the chosen typography (Settings) with quiet markdown. Saves through [viewModel] 1 s after typing
@@ -214,6 +208,7 @@ fun EditorScreen(
      */
     onOpenLink: (fileName: String?, title: String) -> Unit = { _, _ -> },
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     val settings = LocalSettings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -403,7 +398,7 @@ fun EditorScreen(
     fun openNote(fileName: String, title: String) {
         scope.launch {
             viewModel.flush()
-            openWithUnlock(fileName, isLocked(fileName), authenticator, lockSession, { notify(NO_CREDENTIAL_MESSAGE) }) {
+            openWithUnlock(fileName, isLocked(fileName), authenticator, lockSession, texts, { notify(texts.get(R.string.no_credential)) }) {
                 onOpenLink(it, title)
             }
         }
@@ -426,24 +421,24 @@ fun EditorScreen(
     /** The same rules as the list: unlocking asks for biometrics/PIN; without a credential, explains how to set one. */
     fun toggleLock() = withSavedNote { name ->
         if (meta.isLocked(name)) {
-            if (authenticateToUnlock(authenticator) { notify(NO_CREDENTIAL_MESSAGE) }) onToggleLock(name)
+            if (authenticateToUnlock(authenticator, texts) { notify(texts.get(R.string.no_credential)) }) onToggleLock(name)
         } else if (authenticator.canAuthenticate()) {
             onToggleLock(name)
         } else {
-            notify(NO_CREDENTIAL_MESSAGE)
+            notify(texts.get(R.string.no_credential))
         }
     }
 
     /** Copies the editor's current text (a new note may have no file yet) and confirms with "Copiado". */
     fun copy(format: CopyFormat) {
         NoteOutput.copy(context, value.text, format, settings.keepTagsOnExport)
-        notify(COPIED_MESSAGE)
+        notify(texts.get(R.string.copied))
     }
 
     /** Exports the editor's current text; cancelling says nothing. */
     fun export(format: ExportFormat) {
         val text = NoteOutput.exportedText(value.text, settings.keepTagsOnExport)
-        scope.launch { NoteOutput.exportMessage(onExport(text, format))?.let(::notify) }
+        scope.launch { NoteOutput.exportMessage(onExport(text, format), texts)?.let(::notify) }
     }
 
     /** Saves, then runs [action] on the note's file and leaves; a note without a file just leaves. */
@@ -484,14 +479,14 @@ fun EditorScreen(
         scope.launch {
             when (val picked = attachmentPicker.pick(source)) {
                 PickResult.Cancelled -> Unit
-                PickResult.NoApp -> notify(if (source == AttachmentSource.CAMERA) NO_CAMERA_MESSAGE else ATTACH_FAILED_MESSAGE)
+                PickResult.NoApp -> notify(if (source == AttachmentSource.CAMERA) texts.get(R.string.no_camera) else texts.get(R.string.attach_failed))
                 is PickResult.Picked -> try {
                     val name = picked.displayName ?: cameraPhotoName(now(), zone())
                     val path = withContext(io) { attachments.copyIn(name, picked.open) }
                     update(insertAttachmentLink(value, attachmentMarkdown(path.substringAfter('/'))), action = true)
                     viewModel.saveNow()
                 } catch (e: IOException) {
-                    notify(ATTACH_FAILED_MESSAGE)
+                    notify(texts.get(R.string.attach_failed))
                 } finally {
                     picked.cleanup()
                 }
@@ -538,7 +533,7 @@ fun EditorScreen(
         hidden = true
         scope.launch {
             val name = viewModel.state.value.fileName
-            if (name != null && authenticator.canAuthenticate() && authenticator.authenticate(UNLOCK_PROMPT_TITLE)) {
+            if (name != null && authenticator.canAuthenticate() && authenticator.authenticate(texts.get(R.string.unlock_prompt_title))) {
                 lockSession.unlock(name)
                 hidden = false
             } else {
@@ -551,7 +546,7 @@ fun EditorScreen(
         return
     }
     LaunchedEffect(state.saveFailed) {
-        if (state.saveFailed) snackbarHostState.showSnackbar(SAVE_FAILED_MESSAGE)
+        if (state.saveFailed) snackbarHostState.showSnackbar(texts.get(R.string.save_failed))
     }
     LaunchedEffect(Unit) {
         if (focusOnOpen) {
@@ -827,7 +822,7 @@ fun EditorScreen(
                                 // Each link can be opened without aiming at it (TalkBack's actions menu).
                                 customActions = noteLinks(value.text).map { link ->
                                     val shownText = value.text.substring(link.shownStart, link.shownEnd)
-                                    CustomAccessibilityAction("$OPEN_LINK_ACTION $shownText") { openLink(link); true }
+                                    CustomAccessibilityAction(texts.get(R.string.open_link, shownText)) { openLink(link); true }
                                 }
                             }
                             .testTag(EDITOR_FIELD_TAG),
@@ -850,7 +845,7 @@ fun EditorScreen(
                         entries = attachmentEntries,
                         bitmap = { entry, width -> attachmentImages.bitmap(attachments.file(entry.line.path), width) },
                         onOpen = { entry ->
-                            if (!fileOpener.open(attachments.file(entry.line.path))) notify(NO_APP_TO_OPEN_MESSAGE)
+                            if (!fileOpener.open(attachments.file(entry.line.path))) notify(texts.get(R.string.no_app_to_open))
                         },
                         // "Remover da nota" deletes the link's line as one undo step; the file stays in anexos/.
                         onRemove = { entry -> update(removeAttachmentLine(value, entry.line), action = true) },

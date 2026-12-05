@@ -1,5 +1,6 @@
 package dev.thouthsky.app.platform
 
+import dev.thouthsky.app.R
 import android.content.ActivityNotFoundException
 import dev.thouthsky.app.data.BackupService
 import dev.thouthsky.app.data.ImportOptions
@@ -22,11 +23,6 @@ const val BACKUP_MIME = "application/zip"
 
 /** What the restore picker offers: some apps label a zip as x-zip-compressed or octet-stream. */
 val RESTORE_MIMES = listOf(BACKUP_MIME, "application/x-zip-compressed", "application/octet-stream")
-const val BACKUP_DONE_MESSAGE = "Backup concluído"
-const val BACKUP_FAILED_MESSAGE = "Não foi possível fazer o backup."
-const val RESTORED_MESSAGE = "Backup restaurado"
-const val NOT_A_BACKUP_MESSAGE = "Este arquivo não é um backup do Thoughtsky."
-const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 
 /**
  * What the import picker offers (IMP-01 AC 1): `.md` and `.txt`, which some providers only label as any text
@@ -35,9 +31,9 @@ const val RESTORE_FAILED_MESSAGE = "Não foi possível restaurar o backup."
 val IMPORT_MIMES = listOf("text/markdown", "text/plain", "text/*", "application/octet-stream")
 
 /** IMP-01 AC 6: "N notas importadas" ("1 nota importada"), plus ", M com erro" when some files failed. */
-fun importMessage(result: ImportResult): String {
-    val imported = if (result.ok == 1) "1 nota importada" else "${result.ok} notas importadas"
-    return if (result.failed == 0) imported else "$imported, ${result.failed} com erro"
+fun importMessage(result: ImportResult, texts: Texts): String {
+    val imported = texts.count(R.plurals.imported, result.ok)
+    return if (result.failed == 0) imported else texts.get(R.string.import_errors, imported, result.failed)
 }
 
 /** Suggested name of a backup made on [date]: `Thoughtsky-backup-AAAA-MM-DD.zip` (BKP-01 AC 1). */
@@ -63,6 +59,8 @@ class RealDataActions(
     private val importOptions: () -> ImportOptions,
     /** Today's date, for the backup's name. */
     private val today: () -> LocalDate,
+    /** The messages' texts, in the language in use. */
+    private val texts: Texts,
 ) : DataActions {
 
     /** BKP-01: "Salvar como" `Thoughtsky-backup-AAAA-MM-DD.zip`, then the zip; nothing when cancelled. */
@@ -83,7 +81,7 @@ class RealDataActions(
                 picker().open(RESTORE_MIMES) ?: return@launch
             } catch (e: Exception) {
                 if (!e.isFileError()) throw e
-                return@launch show(RESTORE_FAILED_MESSAGE)
+                return@launch show(texts.get(R.string.restore_failed))
             }
             chosen?.close()
             chosen = input
@@ -105,9 +103,9 @@ class RealDataActions(
             }
             show(
                 when (result) {
-                    RestoreResult.RESTORED -> RESTORED_MESSAGE
-                    RestoreResult.INVALID -> NOT_A_BACKUP_MESSAGE
-                    RestoreResult.FAILED -> RESTORE_FAILED_MESSAGE
+                    RestoreResult.RESTORED -> texts.get(R.string.backup_restored)
+                    RestoreResult.INVALID -> texts.get(R.string.not_a_backup)
+                    RestoreResult.FAILED -> texts.get(R.string.restore_failed)
                 },
             )
         }
@@ -132,7 +130,7 @@ class RealDataActions(
                 return@launch
             }
             if (files.isEmpty()) return@launch
-            show(importMessage(importService.import(files, importOptions())))
+            show(importMessage(importService.import(files, importOptions()), texts))
         }
     }
 
@@ -141,14 +139,14 @@ class RealDataActions(
             creator().create(backupFileName(today()), BACKUP_MIME) ?: return null
         } catch (e: Exception) {
             if (!e.isFileError()) throw e
-            return BACKUP_FAILED_MESSAGE
+            return texts.get(R.string.backup_failed)
         }
         return try {
             withContext(ioDispatcher) { out.use(backupService::writeBackup) }
-            BACKUP_DONE_MESSAGE
+            texts.get(R.string.backup_done)
         } catch (e: Exception) {
             if (!e.isFileError()) throw e
-            BACKUP_FAILED_MESSAGE
+            texts.get(R.string.backup_failed)
         }
     }
 }

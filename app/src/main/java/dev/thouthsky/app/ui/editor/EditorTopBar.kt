@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,7 +49,7 @@ fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit, mor
         Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircleIconButton(ThouthskyIcons.Back, "Voltar", onBack)
+        CircleIconButton(ThouthskyIcons.Back, stringResource(R.string.back), onBack)
         Spacer(Modifier.weight(1f))
         val pill = RoundedCornerShape(PILL_RADIUS)
         Row(
@@ -59,9 +61,9 @@ fun EditorTopBar(onBack: () -> Unit, onInfo: () -> Unit, onMore: () -> Unit, mor
                 .testTag(EDITOR_PILL_TAG),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PillHalf(ThouthskyIcons.Info, "Informações", onInfo)
+            PillHalf(ThouthskyIcons.Info, stringResource(R.string.info), onInfo)
             Box {
-                PillHalf(ThouthskyIcons.More, "Mais opções", onMore)
+                PillHalf(ThouthskyIcons.More, stringResource(R.string.more_options), onMore)
                 moreMenu()
             }
         }
@@ -114,6 +116,7 @@ fun TitleIndicator(
 ) {
     val colors = ThouthskyTheme.colors
     val density = LocalDensity.current
+    val titleDescription = stringResource(R.string.title)
     Box(
         Modifier
             .offset(y = with(density) { line.top.toDp() })
@@ -121,7 +124,7 @@ fun TitleIndicator(
             .height(with(density) { line.height.toDp() })
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
-                contentDescription = "Título"
+                contentDescription = titleDescription
                 titleIconStyle = style
             }
             .testTag(LINE_INDICATOR_TAG),

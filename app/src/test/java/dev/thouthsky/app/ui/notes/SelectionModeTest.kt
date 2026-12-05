@@ -79,10 +79,10 @@ class SelectionModeTest {
 
     private fun assertNotSelecting() {
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertDoesNotExist()
-        rule.onNodeWithContentDescription(EXIT_SELECTION_DESCRIPTION).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Sair da seleção").assertDoesNotExist()
         rule.onNodeWithTag(TOP_TITLE_TAG).assertIsDisplayed()
         rule.onNodeWithContentDescription("Abrir tags").assertIsDisplayed()
-        rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).assertIsDisplayed()
+        rule.onNodeWithContentDescription("Buscar").assertIsDisplayed()
         rule.onNodeWithTag(NEW_NOTE_BUTTON_TAG).assertIsDisplayed()
         listOf("Ideia", "Livro", "Solta", "Segredo").forEach {
             if (rule.onAllNodes(hasText(it) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().isNotEmpty()) {
@@ -114,7 +114,7 @@ class SelectionModeTest {
         tap("Ideia")
         tap("Solta")
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("3")
-        val exit = bounds(EXIT_SELECTION_DESCRIPTION)
+        val exit = bounds("Sair da seleção")
         val title = rule.onNodeWithTag(SELECTION_TITLE_TAG).fetchSemanticsNode().boundsInRoot
         val pin = bounds("Fixar")
         val trash = bounds("Mover para lixeira")
@@ -149,9 +149,9 @@ class SelectionModeTest {
     @Test
     fun modeHidesSearchMenuAndNewNote() {
         launch()
-        rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).assertIsDisplayed()
+        rule.onNodeWithContentDescription("Buscar").assertIsDisplayed()
         longPress("Livro")
-        rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Buscar").assertDoesNotExist()
         rule.onNodeWithContentDescription("Abrir tags").assertDoesNotExist()
         rule.onNodeWithContentDescription("Nova nota").assertDoesNotExist()
         rule.onNodeWithTag(NEW_NOTE_BUTTON_TAG).assertDoesNotExist()
@@ -200,7 +200,7 @@ class SelectionModeTest {
         launch()
         longPress("Livro")
         tap("Ideia")
-        tapButton(EXIT_SELECTION_DESCRIPTION)
+        tapButton("Sair da seleção")
         assertNotSelecting()
         assertEquals(Routes.NOTES, app.route)
         // Out of the mode a tap opens the note again.

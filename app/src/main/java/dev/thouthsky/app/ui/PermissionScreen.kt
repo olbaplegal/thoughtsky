@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,18 +41,16 @@ fun PermissionScreen(onAllow: () -> Unit) {
                 Text("Thoughtsky", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.text)
             }
             Spacer(Modifier.weight(1f))
-            Text("Permitir acesso às notas", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = colors.text)
+            Text(stringResource(R.string.permission_title), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = colors.text)
             Text(
-                "Cada nota é um arquivo .md na pasta Documents/Thoughtsky, " +
-                    "para você sincronizar e abrir no Obsidian. Para ler e gravar nessa pasta, " +
-                    "o Android pede o acesso a todos os arquivos.",
+                stringResource(R.string.permission_text),
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
                 color = colors.secondary,
             )
             Spacer(Modifier.height(8.dp))
             Button(onClick = onAllow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text("Permitir", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.permission_allow), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.weight(1f))
         }

@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 import kotlinx.coroutines.launch
 
@@ -37,13 +38,14 @@ fun LockedNoteGate(
     val refused = remember { needsAuthentication() }
     var hidden by remember { mutableStateOf(refused) }
     val scope = rememberCoroutineScope()
+    val unlockTitle = stringResource(R.string.unlock_prompt_title)
     LaunchedEffect(Unit) { if (refused) onRefused() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         // Coming back from the PIN screen of a prompt still open is not a new opening.
         if (refused || lockSession.isAuthenticating || !needsAuthentication()) return@LifecycleEventEffect
         hidden = true
         scope.launch {
-            if (authenticator.canAuthenticate() && authenticator.authenticate(UNLOCK_PROMPT_TITLE)) {
+            if (authenticator.canAuthenticate() && authenticator.authenticate(unlockTitle)) {
                 lockSession.unlock(key)
                 hidden = false
             } else {

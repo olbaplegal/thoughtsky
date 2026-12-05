@@ -19,7 +19,6 @@ import dev.thouthsky.app.MainActivity
 import dev.thouthsky.app.ThouthskyApplication
 import dev.thouthsky.app.platform.FakeAuthenticator
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -78,7 +77,7 @@ class RenameLockedNoteTest {
         rule.waitForIdle()
 
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Cofre\nsenha do cofre")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), authenticator.prompts)
         assertTrue(container.lockSession.isUnlocked("Cofre.md"))
         assertFalse(File(root, "Segredo.md").exists())
     }

@@ -20,7 +20,6 @@ import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.notes.DRAWER_ARCHIVE_TAG
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.PINNED_DESCRIPTION
 import dev.thouthsky.app.ui.theme.PapelColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -141,7 +140,7 @@ class EditorMenuTest {
         rule.waitForIdle()
         assertEquals(listOf("Ideia", "Livro"), listedTitles())
         val row = rule.onNode(hasText("Ideia") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNode()
-        assertEquals(listOf(PINNED_DESCRIPTION), row.config[SemanticsProperties.ContentDescription])
+        assertEquals(listOf("Fixada"), row.config[SemanticsProperties.ContentDescription])
     }
 
     // MENU-01 AC 4: "Bloquear" grava sem pedir autenticação

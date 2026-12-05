@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
@@ -36,7 +38,7 @@ import dev.thouthsky.app.ui.theme.ThouthskyTheme
 const val FORMAT_TOOLBAR_TAG = "format_toolbar"
 
 /** Names of the bar's buttons, left to right. */
-val TOOLBAR_BUTTONS = listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos")
+val TOOLBAR_BUTTONS = listOf(R.string.toolbar_undo, R.string.toolbar_redo, R.string.toolbar_attach, R.string.toolbar_blocks, R.string.toolbar_styles)
 
 /** Panels opened from the bar, shown above it. */
 enum class EditorPanel { BLOCKS, STYLES, ATTACH }
@@ -67,13 +69,13 @@ fun EditorToolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val disabled = icon.copy(alpha = 0.35f)
-        ToolButton(TOOLBAR_BUTTONS[0], ThouthskyIcons.Undo, if (canUndo) icon else disabled, canUndo, onUndo)
-        ToolButton(TOOLBAR_BUTTONS[1], ThouthskyIcons.Redo, if (canRedo) icon else disabled, canRedo, onRedo)
+        ToolButton(stringResource(TOOLBAR_BUTTONS[0]), ThouthskyIcons.Undo, if (canUndo) icon else disabled, canUndo, onUndo)
+        ToolButton(stringResource(TOOLBAR_BUTTONS[1]), ThouthskyIcons.Redo, if (canRedo) icon else disabled, canRedo, onRedo)
         // Anexar sits on the right, with Formatação and Estilos (user's choice, 2026-11-23).
         Spacer(Modifier.weight(1f))
-        ToolButton(TOOLBAR_BUTTONS[2], ThouthskyIcons.Paperclip, icon, true, onAttach)
-        ToolButton(TOOLBAR_BUTTONS[3], ThouthskyIcons.Document, icon, true, onBlocks)
-        BiuButton(TOOLBAR_BUTTONS[4], icon, onStyles)
+        ToolButton(stringResource(TOOLBAR_BUTTONS[2]), ThouthskyIcons.Paperclip, icon, true, onAttach)
+        ToolButton(stringResource(TOOLBAR_BUTTONS[3]), ThouthskyIcons.Document, icon, true, onBlocks)
+        BiuButton(stringResource(TOOLBAR_BUTTONS[4]), icon, onStyles)
     }
 }
 

@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
 import dev.thouthsky.app.ui.notes.NOTE_LIST_TAG
-import dev.thouthsky.app.ui.notes.UNLOCK_PROMPT_TITLE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -75,7 +74,7 @@ class RelockEditorTest {
 
         app.authenticator.succeeds = false
         openSecretFromList()
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.NOTES, app.route)
         assertEquals(0, secretShown())
 
@@ -93,7 +92,7 @@ class RelockEditorTest {
         app.authenticator.succeeds = false
         backgroundAndReturn()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.NOTES, app.route)
         assertEquals(0, secretShown())
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertDoesNotExist()
@@ -106,7 +105,7 @@ class RelockEditorTest {
         openSecretFromList()
         backgroundAndReturn()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota", "Desbloquear nota"), app.authenticator.prompts)
         assertEquals(Routes.EDITOR, app.route)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(secret)
     }
@@ -119,7 +118,7 @@ class RelockEditorTest {
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
 
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals(secret)
     }
 
@@ -133,7 +132,7 @@ class RelockEditorTest {
         rule.waitForIdle()
 
         assertTrue(File(app.root, "Cofre.md").exists())
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertTrue(app.container.lockSession.isUnlocked("Cofre.md"))
         assertEquals(Routes.EDITOR, app.route)
         rule.onNodeWithTag(EDITOR_FIELD_TAG).assertTextEquals("Cofre\nsenha do cofre")

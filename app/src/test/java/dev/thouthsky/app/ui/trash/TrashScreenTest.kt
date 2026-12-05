@@ -25,7 +25,6 @@ import dev.thouthsky.app.ui.notes.DRAWER_TRASH_TAG
 import dev.thouthsky.app.ui.notes.DRAWER_ARCHIVE_TAG
 import dev.thouthsky.app.ui.notes.NEW_NOTE_BUTTON_TAG
 import dev.thouthsky.app.ui.notes.DrawerRowColorsKey
-import dev.thouthsky.app.ui.notes.SEARCH_DESCRIPTION
 import dev.thouthsky.app.ui.notes.SORT_MENU_TITLE_TAG
 import dev.thouthsky.app.ui.notes.TOP_TITLE_ARROW_TAG
 import dev.thouthsky.app.ui.notes.TOP_TITLE_BUTTON_TAG
@@ -75,7 +74,7 @@ class TrashScreenTest {
     private fun emptyFromTitleMenu() {
         rule.onNodeWithTag(TOP_TITLE_BUTTON_TAG).performClick()
         rule.waitForIdle()
-        rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText(EMPTY_TRASH_LABEL)).performClick()
+        rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText("Esvaziar lixeira")).performClick()
         rule.waitForIdle()
     }
 
@@ -96,7 +95,7 @@ class TrashScreenTest {
         openTrash()
         val menu = rule.onNodeWithContentDescription("Abrir tags").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val title = rule.onNodeWithTag(TOP_TITLE_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val search = rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val search = rule.onNodeWithContentDescription("Buscar").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertTrue(menu.right <= title.left && title.right <= search.left)
         val icon = rule.onNodeWithTag(TOP_TITLE_ICON_TAG, useUnmergedTree = true).fetchSemanticsNode()
         assertEquals(ThouthskyIcons.Trash, icon.config[TitleIconKey])
@@ -113,7 +112,7 @@ class TrashScreenTest {
         openTrash()
         assertEquals(0, app.count("2 notas"))
         assertEquals(0, app.count("1 nota"))
-        assertEquals(0, app.count(EMPTY_TRASH_LABEL))
+        assertEquals(0, app.count("Esvaziar lixeira"))
     }
 
     // VIS-04 AC 3: o menu do título mostra "Ordenar por" e, abaixo, "Esvaziar lixeira"
@@ -123,9 +122,9 @@ class TrashScreenTest {
         openTrash()
         rule.onNodeWithTag(TOP_TITLE_BUTTON_TAG).performClick()
         rule.waitForIdle()
-        assertEquals(listOf("Data de modificação", "Data de criação", "Título (A–Z)", EMPTY_TRASH_LABEL), menuLabels())
+        assertEquals(listOf("Data de modificação", "Data de criação", "Título (A–Z)", "Esvaziar lixeira"), menuLabels())
         val sortTitle = rule.onNodeWithTag(SORT_MENU_TITLE_TAG).fetchSemanticsNode().boundsInRoot
-        val empty = rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText(EMPTY_TRASH_LABEL)).fetchSemanticsNode().boundsInRoot
+        val empty = rule.onNode(hasTestTag(DRAWER_MENU_ITEM_TAG) and hasText("Esvaziar lixeira")).fetchSemanticsNode().boundsInRoot
         assertTrue(sortTitle.bottom <= empty.top)
     }
 
@@ -155,7 +154,7 @@ class TrashScreenTest {
         rule.waitForIdle()
         assertFalse(File(app.trashDir, "Velha.md").exists())
         assertTrue(File(app.trashDir, "outro.txt").exists())
-        rule.onNodeWithText(EMPTY_TRASH_TEXT).assertIsDisplayed()
+        rule.onNodeWithText("Oba! A lixeira está vazia!").assertIsDisplayed()
         app.assertOnTrashList()
     }
 

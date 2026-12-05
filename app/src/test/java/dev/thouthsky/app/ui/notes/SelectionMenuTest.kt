@@ -212,7 +212,7 @@ class SelectionMenuTest {
         openMenu("Título", "Outra")
         tap("Copiar como")
         tap("Markdown")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertNull(clipboardText())
     }
 
@@ -288,7 +288,7 @@ class SelectionMenuTest {
         assertEquals("""{"version":1,"pinned":[],"locked":["Outra.md","Terceira.md","Título.md"]}""", metaFile.readText())
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         assertFalse(selecting())
-        assertEquals(3, app.count(LOCKED_PREVIEW))
+        assertEquals(3, app.count("Nota bloqueada"))
         assertEquals(noteText, File(app.root, "Título.md").readText())
     }
 
@@ -301,7 +301,7 @@ class SelectionMenuTest {
         tap("Bloquear")
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
         assertFalse(metaFile.exists())
-        assertEquals(0, app.count(LOCKED_PREVIEW))
+        assertEquals(0, app.count("Nota bloqueada"))
     }
 
     // SEL-03 AC 6: "Desbloquear" pede a autenticação uma vez e desbloqueia todas
@@ -310,10 +310,10 @@ class SelectionMenuTest {
         launch("""{"version":1,"pinned":[],"locked":["Título.md","Outra.md","Terceira.md"]}""")
         openMenu("Título", "Outra")
         tap("Desbloquear")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals("""{"version":1,"pinned":[],"locked":["Terceira.md"]}""", metaFile.readText())
         assertFalse(selecting())
-        assertEquals(1, app.count(LOCKED_PREVIEW))
+        assertEquals(1, app.count("Nota bloqueada"))
     }
 
     // SEL-03 AC 6: cancelar a autenticação não muda nada (nem a seleção)
@@ -324,9 +324,9 @@ class SelectionMenuTest {
         app.authenticator.succeeds = false
         openMenu("Título", "Outra")
         tap("Desbloquear")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals(meta, metaFile.readText())
-        assertEquals(2, app.count(LOCKED_PREVIEW))
+        assertEquals(2, app.count("Nota bloqueada"))
         assertEquals(0, rule.onAllNodes(hasText("negrito", substring = true)).fetchSemanticsNodes().size)
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
     }
@@ -413,7 +413,7 @@ class SelectionMenuTest {
         openMenu()
         tap("Copiar como")
         tap("Markdown")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertNull(clipboardText())
         assertEquals(0, app.count("Copiado"))
     }
@@ -425,7 +425,7 @@ class SelectionMenuTest {
         openMenu()
         tap("Copiar como")
         tap("Texto puro")
-        assertEquals(listOf(UNLOCK_PROMPT_TITLE), app.authenticator.prompts)
+        assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
         assertEquals("Título\nnegrito e itálico #casa\n☐ pão\n☑ leite", clipboardText())
         rule.onNodeWithText("Copiado").assertIsDisplayed()
     }
@@ -438,7 +438,7 @@ class SelectionMenuTest {
         openMenu()
         tap("Copiar como")
         tap("Markdown")
-        rule.onNodeWithText(NO_CREDENTIAL_MESSAGE).assertIsDisplayed()
+        rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
         assertNull(clipboardText())
     }
 }

@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui
 
+import androidx.compose.ui.platform.LocalResources
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -90,6 +91,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
     val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository, settings = container.settingsStore.settings) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     /** The setting a search result of "Configurações" opened, until its screen has shown it (CFG-03 AC 4). */
     var settingTarget by rememberSaveable { mutableStateOf<String?>(null) }
     /** "Salvar como" of Exportar, the same from the editor and from the list's long press. */
@@ -171,7 +173,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             SettingsScreen(
                 onOpen = { navController.navigate(Routes.settings(it)) },
                 onOpenSetting = {
-                    settingTarget = it.label.resolve(context.resources::getString)
+                    settingTarget = it.label.resolve(resources::getString)
                     navController.navigate(Routes.settings(it.section))
                 },
                 onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },

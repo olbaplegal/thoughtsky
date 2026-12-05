@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.str
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -200,7 +201,7 @@ class EditorScreenTest {
     fun toolbarShowsWhileFieldIsFocused() {
         openNewNote()
         rule.onNodeWithTag(FORMAT_TOOLBAR_TAG).assertIsDisplayed()
-        toolbarButtons.forEach { rule.onNodeWithContentDescription(it).assertIsDisplayed() }
+        toolbarButtons.forEach { rule.onNodeWithContentDescription(str(it)).assertIsDisplayed() }
     }
 
     // EDIT-02 AC 8: sem foco (teclado fechado) a barra não aparece; tocar no texto a mostra

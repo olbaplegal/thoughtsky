@@ -56,7 +56,7 @@ class CitedByTest {
     fun citingNotesAreListedInTheGivenOrder() {
         show(listOf(Note("A.md", "# Ata\nveja [[B]]", 2), Note("Z.md", "Zeta\n[[B]]", 1)))
         rule.onNodeWithTag(CITED_BY_TAG).assertExists()
-        assertEquals(1, rule.onAllNodesWithText(CITED_BY_LABEL).fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodesWithText("Citada por").fetchSemanticsNodes().size)
         assertEquals(listOf("Ata", "Zeta"), citedTitles())
     }
 
@@ -73,7 +73,7 @@ class CitedByTest {
     fun withoutCitationsThereIsNoSection() {
         show(emptyList())
         assertEquals(0, rule.onAllNodesWithTag(CITED_BY_TAG).fetchSemanticsNodes().size)
-        assertEquals(0, rule.onAllNodesWithText(CITED_BY_LABEL).fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText("Citada por").fetchSemanticsNodes().size)
     }
 
     @Test

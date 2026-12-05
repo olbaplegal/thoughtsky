@@ -1,16 +1,17 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.platform.Texts
+import dev.thouthsky.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 
-const val RESTORE_DESCRIPTION = "Restaurar"
-const val DELETE_FOREVER_DESCRIPTION = "Apagar para sempre"
 
 /** "Nota restaurada" for one note, "N notas restauradas" for more (SEL-05 AC 4). */
-fun restoredMessage(count: Int) = if (count == 1) "Nota restaurada" else "$count notas restauradas"
+fun restoredMessage(count: Int, texts: Texts) = texts.count(R.plurals.restored, count)
 
 /** "Apagar 1 nota para sempre?" / "Apagar N notas para sempre?" (SEL-05 AC 5). */
-fun deleteForeverQuestion(count: Int) = if (count == 1) "Apagar 1 nota para sempre?" else "Apagar $count notas para sempre?"
+fun deleteForeverQuestion(count: Int, texts: Texts) = texts.count(R.plurals.delete_forever_question, count)
 
 /**
  * Selection bar of "Lixeira" (SEL-05 AC 2): "Restaurar" and "Apagar para sempre", in this order; no ⋮,
@@ -19,7 +20,7 @@ fun deleteForeverQuestion(count: Int) = if (count == 1) "Apagar 1 nota para semp
 @Composable
 internal fun TrashSelectionBar(count: Int, onExit: () -> Unit, onRestore: () -> Unit, onDeleteForever: () -> Unit) {
     SelectionBar(count, onExit) {
-        BarIconButton(ThouthskyIcons.Restore, RESTORE_DESCRIPTION, onRestore)
-        BarIconButton(ThouthskyIcons.Trash, DELETE_FOREVER_DESCRIPTION, onDeleteForever)
+        BarIconButton(ThouthskyIcons.Restore, stringResource(R.string.restore), onRestore)
+        BarIconButton(ThouthskyIcons.Trash, stringResource(R.string.delete_forever), onDeleteForever)
     }
 }

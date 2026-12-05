@@ -1,5 +1,6 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.str
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -61,9 +62,9 @@ class EditorToolbarTest {
     @Test
     fun barShowsTheFiveButtonsInOrder() {
         openNewNote()
-        assertEquals(listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos"), TOOLBAR_BUTTONS)
+        assertEquals(listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos"), TOOLBAR_BUTTONS.map { str(it) })
         val lefts = TOOLBAR_BUTTONS.map {
-            rule.onNode(hasContentDescription(it) and hasAnyAncestor(hasTestTag(FORMAT_TOOLBAR_TAG)))
+            rule.onNode(hasContentDescription(str(it)) and hasAnyAncestor(hasTestTag(FORMAT_TOOLBAR_TAG)))
                 .fetchSemanticsNode().boundsInRoot.left
         }
         assertEquals(lefts.sorted(), lefts)

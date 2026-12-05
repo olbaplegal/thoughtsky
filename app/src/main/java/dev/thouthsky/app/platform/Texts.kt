@@ -8,6 +8,12 @@ import androidx.annotation.StringRes
 interface Texts {
     fun get(@StringRes id: Int, vararg args: Any): String
     fun plural(@PluralsRes id: Int, count: Int, vararg args: Any): String
+
+    /**
+     * [id] for [n] things, with [n] in it: its "one" text only for 1. (Android's own rule for Portuguese
+     * also takes 0 as "one": "0 nota".)
+     */
+    fun count(@PluralsRes id: Int, n: Int): String = plural(id, if (n == 1) 1 else 2, n)
 }
 
 /** [Texts] from the app's resources, read at each call so a change of language shows at once. */

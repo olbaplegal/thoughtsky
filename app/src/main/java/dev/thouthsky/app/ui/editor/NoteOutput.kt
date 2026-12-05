@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.editor
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.platform.Texts
 import android.content.Context
 import dev.thouthsky.app.domain.plainTextOf
 import dev.thouthsky.app.domain.stripTags
@@ -21,16 +23,16 @@ internal object NoteOutput {
      */
     fun exportedText(text: String, keepTags: Boolean): String = if (keepTags) text else stripTags(text)
 
-    /** Copies [text] as [format] (without tags unless [keepTags]); the caller confirms with [COPIED_MESSAGE]. */
+    /** Copies [text] as [format] (without tags unless [keepTags]); the caller confirms with "Copiado". */
     fun copy(context: Context, text: String, format: CopyFormat, keepTags: Boolean) {
         val copied = exportedText(text, keepTags)
         NoteSharer.copy(context, titleOf(copied), if (format == CopyFormat.MARKDOWN) copied else plainTextOf(copied))
     }
 
     /** What to say after an export: "Exportado", "Não foi possível exportar." or nothing when cancelled. */
-    fun exportMessage(result: ExportResult): String? = when (result) {
-        ExportResult.EXPORTED -> EXPORTED_MESSAGE
-        ExportResult.FAILED -> EXPORT_FAILED_MESSAGE
+    fun exportMessage(result: ExportResult, texts: Texts): String? = when (result) {
+        ExportResult.EXPORTED -> texts.get(R.string.exported)
+        ExportResult.FAILED -> texts.get(R.string.export_failed)
         ExportResult.CANCELLED -> null
     }
 }

@@ -1,5 +1,8 @@
 package dev.thouthsky.app.ui.search
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.rememberTexts
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,17 +50,12 @@ import dev.thouthsky.app.domain.SearchFilter
 import dev.thouthsky.app.domain.suggestionsAt
 import dev.thouthsky.app.platform.Authenticator
 import dev.thouthsky.app.platform.LockSession
-import dev.thouthsky.app.ui.notes.NO_CREDENTIAL_MESSAGE
 import dev.thouthsky.app.ui.openWithUnlock
 import dev.thouthsky.app.ui.theme.ThouthskyIcons
 import kotlinx.coroutines.launch
 import dev.thouthsky.app.ui.theme.ThouthskyTheme
 
 const val SEARCH_FIELD_TAG = "search_field"
-const val SEARCH_PLACEHOLDER = "Buscar"
-const val CANCEL_LABEL = "Cancelar"
-const val CLEAR_DESCRIPTION = "Limpar"
-const val EMPTY_SEARCH_MESSAGE = "Busque no título e no texto das notas"
 
 /**
  * Search over every note outside the trash: a rounded field (focused, keyboard open) with
@@ -79,6 +77,7 @@ fun SearchScreen(
     lockSession: LockSession,
     now: Long = System.currentTimeMillis(),
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -89,7 +88,8 @@ fun SearchScreen(
             state.meta.isLocked(fileName),
             authenticator,
             lockSession,
-            onNoCredential = { scope.launch { snackbarHostState.showSnackbar(NO_CREDENTIAL_MESSAGE) } },
+            texts,
+            onNoCredential = { scope.launch { snackbarHostState.showSnackbar(texts.get(R.string.no_credential)) } },
             onOpen = onOpenNote,
         )
     }
@@ -126,7 +126,7 @@ fun SearchScreen(
                 Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     SearchField(value, ::change, focusRequester, { focused = it }, Modifier.weight(1f))
                     TextButton(onClick = onCancel) {
-                        Text(CANCEL_LABEL, fontSize = 15.sp, color = colors.accent)
+                        Text(texts.get(R.string.cancel), fontSize = 15.sp, color = colors.accent)
                     }
                 }
                 SearchFilters(state.filter, onFilterChange, Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
@@ -135,7 +135,7 @@ fun SearchScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (state.query.isBlank()) {
-                CenteredMessage(EMPTY_SEARCH_MESSAGE)
+                CenteredMessage(texts.get(R.string.empty_search))
             } else {
                 SearchResults(state.hits, state.meta::isPinned, now, onOpen = { open(it.note.fileName) })
             }
@@ -152,6 +152,7 @@ private fun SearchField(
     onFocusChange: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
+    val texts = rememberTexts()
     val colors = ThouthskyTheme.colors
     Row(
         modifier
@@ -163,7 +164,7 @@ private fun SearchField(
         Icon(ThouthskyIcons.Search, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.text.isEmpty()) Text(SEARCH_PLACEHOLDER, fontSize = 15.sp, color = colors.secondary)
+            if (value.text.isEmpty()) Text(texts.get(R.string.search), fontSize = 15.sp, color = colors.secondary)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -179,7 +180,7 @@ private fun SearchField(
         }
         if (value.text.isNotEmpty()) {
             IconButton(onClick = { onValueChange(TextFieldValue()) }, modifier = Modifier.size(40.dp)) {
-                Icon(ThouthskyIcons.Clear, contentDescription = CLEAR_DESCRIPTION, tint = colors.secondary, modifier = Modifier.size(16.dp))
+                Icon(ThouthskyIcons.Clear, contentDescription = texts.get(R.string.clear), tint = colors.secondary, modifier = Modifier.size(16.dp))
             }
         } else {
             Spacer(Modifier.width(14.dp))

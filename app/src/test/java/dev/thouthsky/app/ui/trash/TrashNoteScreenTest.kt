@@ -90,7 +90,7 @@ class TrashNoteScreenTest {
         assertFalse(File(app.trashDir, "Ideia velha.md").exists())
         assertEquals(Routes.NOTES, app.route)
         // The list stays on "Lixeira" (VIS-04), now empty; the note is back under "Notas".
-        rule.onNodeWithText(EMPTY_TRASH_TEXT).assertIsDisplayed()
+        rule.onNodeWithText("Oba! A lixeira está vazia!").assertIsDisplayed()
         rule.onNodeWithContentDescription("Abrir tags").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(DRAWER_ALL_TAG).performClick()
@@ -123,7 +123,7 @@ class TrashNoteScreenTest {
         assertFalse(File(app.trashDir, "Ideia velha.md").exists())
         assertFalse(File(app.root, "Ideia velha.md").exists())
         app.assertOnTrashList()
-        rule.onNodeWithText(EMPTY_TRASH_TEXT).assertIsDisplayed()
+        rule.onNodeWithText("Oba! A lixeira está vazia!").assertIsDisplayed()
     }
 
     // LIX-02 AC 7: cancelar não exclui

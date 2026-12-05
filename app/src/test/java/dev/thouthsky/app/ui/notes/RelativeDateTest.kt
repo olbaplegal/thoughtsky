@@ -1,11 +1,15 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.appTexts
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 // NOTA-05 AC 9: data relativa da modificação, no formato de "Data relativa na lista" (spec.md, Assumptions)
+@RunWith(RobolectricTestRunner::class)
 class RelativeDateTest {
 
     private val zone = ZoneOffset.UTC
@@ -14,7 +18,9 @@ class RelativeDateTest {
     private fun at(y: Int, m: Int, d: Int, h: Int, min: Int) =
         LocalDateTime.of(y, m, d, h, min).toInstant(zone).toEpochMilli()
 
-    private fun rel(time: Long) = relativeDate(time, now, zone)
+    private val texts = appTexts()
+
+    private fun rel(time: Long) = relativeDate(time, now, zone, texts)
 
     @Test
     fun underAMinuteIsNow() = assertEquals("Agora", rel(now - 30_000))
@@ -49,7 +55,7 @@ class RelativeDateTest {
     @Test
     fun minutesWinOverThePreviousDay() {
         val justAfterMidnight = at(2026, 11, 18, 0, 10)
-        assertEquals("20 min atrás", relativeDate(at(2026, 11, 17, 23, 50), justAfterMidnight, zone))
+        assertEquals("20 min atrás", relativeDate(at(2026, 11, 17, 23, 50), justAfterMidnight, zone, texts))
     }
 
     @Test
@@ -65,30 +71,30 @@ class RelativeDateTest {
 
     @Test
     fun isoShowsTheModificationDay() =
-        assertEquals("2026-11-17", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = true))
+        assertEquals("2026-11-17", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = true, texts = texts))
 
     @Test
     fun isoIsUsedEvenForRecentChanges() =
-        assertEquals("2026-11-18", listDate(now - 30_000, now, zone, iso = true))
+        assertEquals("2026-11-18", listDate(now - 30_000, now, zone, iso = true, texts = texts))
 
     @Test
     fun isoPadsMonthAndDay() =
-        assertEquals("2025-03-05", listDate(at(2025, 3, 5, 9, 0), now, zone, iso = true))
+        assertEquals("2025-03-05", listDate(at(2025, 3, 5, 9, 0), now, zone, iso = true, texts = texts))
 
     // O dia é o do fuso dado: 23:30 UTC de 18/11 já é 19/11 em UTC+3
     @Test
     fun isoUsesTheGivenZone() {
         val time = at(2026, 11, 18, 23, 30)
-        assertEquals("2026-11-18", listDate(time, now, zone, iso = true))
-        assertEquals("2026-11-19", listDate(time, now, ZoneOffset.ofHours(3), iso = true))
+        assertEquals("2026-11-18", listDate(time, now, zone, iso = true, texts = texts))
+        assertEquals("2026-11-19", listDate(time, now, ZoneOffset.ofHours(3), iso = true, texts = texts))
     }
 
     // Desligado: igual à data relativa de hoje
     @Test
     fun notIsoIsTheRelativeDate() {
         for (time in listOf(now - 30_000, at(2026, 11, 18, 12, 0), at(2026, 11, 17, 23, 30), at(2025, 12, 15, 9, 0))) {
-            assertEquals(relativeDate(time, now, zone), listDate(time, now, zone, iso = false))
+            assertEquals(relativeDate(time, now, zone, texts), listDate(time, now, zone, iso = false, texts = texts))
         }
-        assertEquals("Ontem", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = false))
+        assertEquals("Ontem", listDate(at(2026, 11, 17, 23, 30), now, zone, iso = false, texts = texts))
     }
 }

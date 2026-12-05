@@ -3,7 +3,7 @@ package dev.thouthsky.app.ui.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -46,7 +46,7 @@ fun appVersion(context: Context): Pair<String, Long> {
 
 /** Opens "Obter ajuda" in the browser; false when there is no app for it. */
 fun openHelp(context: Context): Boolean = try {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(HELP_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent(Intent.ACTION_VIEW, HELP_URL.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     true
 } catch (_: ActivityNotFoundException) {
     false

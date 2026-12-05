@@ -1,5 +1,7 @@
 package dev.thouthsky.app.ui.notes
 
+import dev.thouthsky.app.R
+import dev.thouthsky.app.ui.Txt
 import dev.thouthsky.app.data.NoteFileStore
 import dev.thouthsky.app.data.NoteRepository
 import dev.thouthsky.app.domain.ListSelection
@@ -77,7 +79,7 @@ class NotesViewModelTest {
     fun startsShowingAllNotesMostRecentFirst() = runTest {
         val vm = loadedViewModel()
         assertEquals(ListSelection.All, vm.state.value.selection)
-        assertEquals("Notas", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_all_notes), vm.state.value.title)
         assertEquals(listOf("App.md", "Ideia.md", "Livro.md", "Solta.md"), vm.names())
     }
 
@@ -87,11 +89,11 @@ class NotesViewModelTest {
         val vm = loadedViewModel()
         vm.select(ListSelection.Tag("ideias"))
         assertEquals(listOf("App.md", "Ideia.md"), vm.names())
-        assertEquals("ideias", vm.state.value.title)
+        assertEquals(Txt.raw("ideias"), vm.state.value.title)
 
         vm.select(ListSelection.Tag("ideias/app"))
         assertEquals(listOf("App.md"), vm.names())
-        assertEquals("ideias/app", vm.state.value.title)
+        assertEquals(Txt.raw("ideias/app"), vm.state.value.title)
     }
 
     // TAG-03 AC 6
@@ -100,7 +102,7 @@ class NotesViewModelTest {
         val vm = loadedViewModel()
         vm.select(ListSelection.Untagged)
         assertEquals(listOf("Solta.md"), vm.names())
-        assertEquals("Sem tag", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_untagged), vm.state.value.title)
     }
 
     // TAG-02 AC 3, 4: árvore com contagens para a gaveta
@@ -214,7 +216,7 @@ class NotesViewModelTest {
         repository.refresh()
         val vm = NotesViewModel(repository)
         vm.select(ListSelection.Tasks)
-        assertEquals("Tarefas", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_tasks), vm.state.value.title)
         assertEquals(listOf("Compras.md", "Misto.md"), vm.names())
     }
 
@@ -230,7 +232,7 @@ class NotesViewModelTest {
         val clock = Clock.fixed(Instant.ofEpochMilli(at("2026-11-19T12:00:00")), zone)
         val vm = NotesViewModel(repository, clock)
         vm.select(ListSelection.Today)
-        assertEquals("Hoje", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_today), vm.state.value.title)
         assertEquals(listOf("Agora.md", "Cedo.md"), vm.names())
     }
 
@@ -241,7 +243,7 @@ class NotesViewModelTest {
         repository.setLocked("Livro.md", true)
         repository.setLocked("App.md", true)
         vm.select(ListSelection.Locked)
-        assertEquals("Bloqueadas", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_locked), vm.state.value.title)
         assertEquals(listOf("App.md", "Livro.md"), vm.names())
     }
 
@@ -252,7 +254,7 @@ class NotesViewModelTest {
         repository.setPinned("Solta.md", true)
         repository.setPinned("Ideia.md", true)
         vm.select(ListSelection.Pinned)
-        assertEquals("Fixado", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_pinned), vm.state.value.title)
         assertEquals(listOf("Ideia.md", "Solta.md"), vm.names())
     }
 
@@ -339,7 +341,7 @@ class NotesViewModelTest {
         repository.setArchived("Ideia.md", true)
         assertEquals(listOf("App.md", "Livro.md", "Solta.md"), vm.names())
         vm.select(ListSelection.Archived)
-        assertEquals("Arquivo", vm.state.value.title)
+        assertEquals(Txt.res(R.string.list_archived), vm.state.value.title)
         assertEquals(listOf("Ideia.md"), vm.names())
     }
 

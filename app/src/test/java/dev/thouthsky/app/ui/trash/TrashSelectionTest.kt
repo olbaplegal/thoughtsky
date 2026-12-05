@@ -20,10 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import dev.thouthsky.app.ui.Routes
 import dev.thouthsky.app.ui.TestApp
-import dev.thouthsky.app.ui.notes.EXIT_SELECTION_DESCRIPTION
-import dev.thouthsky.app.ui.notes.LOCKED_PREVIEW
 import dev.thouthsky.app.ui.notes.NoteBackgroundKey
-import dev.thouthsky.app.ui.notes.SEARCH_DESCRIPTION
 import dev.thouthsky.app.ui.notes.SELECTION_TITLE_TAG
 import dev.thouthsky.app.ui.notes.TOP_TITLE_BUTTON_TAG
 import dev.thouthsky.app.ui.theme.PapelColors
@@ -114,7 +111,7 @@ class TrashSelectionTest {
         select("Antiga", "Velha")
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         fun bounds(description: String) = rule.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
-        val exit = bounds(EXIT_SELECTION_DESCRIPTION)
+        val exit = bounds("Sair da seleção")
         val title = rule.onNodeWithTag(SELECTION_TITLE_TAG).fetchSemanticsNode().boundsInRoot
         val restore = bounds("Restaurar")
         val delete = bounds("Apagar para sempre")
@@ -124,7 +121,7 @@ class TrashSelectionTest {
         assertTrue(title.right <= restore.left)
         assertTrue(restore.right <= delete.left)
         rule.onNodeWithContentDescription("Mais opções").assertDoesNotExist()
-        rule.onNodeWithContentDescription(SEARCH_DESCRIPTION).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Buscar").assertDoesNotExist()
         rule.onNodeWithContentDescription("Abrir tags").assertDoesNotExist()
         rule.onNodeWithContentDescription("Fixar").assertDoesNotExist()
         rule.onNodeWithContentDescription("Mover para lixeira").assertDoesNotExist()
@@ -147,7 +144,7 @@ class TrashSelectionTest {
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         assertEquals(0, secretShown())
         rule.onNodeWithTag(TOP_TITLE_BUTTON_TAG).assertDoesNotExist()
-        assertEquals(0, app.count(EMPTY_TRASH_LABEL))
+        assertEquals(0, app.count("Esvaziar lixeira"))
     }
 
     // SEL-01 AC 6 na Lixeira: o voltar do Android e a seta saem do modo, que volta ao título da Lixeira
@@ -161,7 +158,7 @@ class TrashSelectionTest {
         app.assertOnTrashList()
         assertFalse(isMarked("Antiga"))
         select("Antiga")
-        tapBar(EXIT_SELECTION_DESCRIPTION)
+        tapBar("Sair da seleção")
         assertFalse(selecting())
         app.assertOnTrashList()
     }
@@ -244,7 +241,7 @@ class TrashSelectionTest {
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         assertTrue(isMarked("Segredo"))
         assertTrue(isMarked("Antiga"))
-        assertEquals(1, app.count(LOCKED_PREVIEW))
+        assertEquals(1, app.count("Nota bloqueada"))
     }
 
     private fun TestApp.assertOnTrashListRoute() = assertEquals(Routes.NOTES, route)
