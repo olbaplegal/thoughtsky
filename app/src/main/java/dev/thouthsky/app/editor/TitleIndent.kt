@@ -21,7 +21,7 @@ const val TITLE_SCALE = 1.25f
  * Line height of the title, in times its size: tighter than the body's (TIT-01 AC 6), or the body's
  * when that one is tighter still.
  */
-const val TITLE_LINE_HEIGHT = 1.3f
+const val TITLE_LINE_HEIGHT = 1.15f
 
 /** Space below the title, in lines of the body (TIT-01 AC 3). */
 const val TITLE_GAP = 0.5f

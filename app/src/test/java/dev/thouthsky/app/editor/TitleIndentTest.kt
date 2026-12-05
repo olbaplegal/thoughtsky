@@ -73,13 +73,13 @@ class TitleIndentTest {
     fun lookIsAQuarterLargerWithHalfABodyLineOfGap() {
         assertEquals(20.sp, look.fontSize)
         assertEquals(12.sp, look.gap)
-        assertEquals((20 * 1.3f + 12).sp, look.lineHeight)
+        assertEquals((20 * 1.15f + 12).sp, look.lineHeight)
     }
 
     // TIT-01 AC 6: as linhas do título são mais justas que as do corpo; nunca mais altas que as dele
     @Test
     fun titleLinesAreTighterThanTheBodyOnes() {
-        assertEquals((20 * 1.3f + 12).sp, look.lineHeight)
+        assertEquals((20 * 1.15f + 12).sp, look.lineHeight)
         val tight = TitleLook.of(fontSize = 16, lineHeight = 1.0f)
         assertEquals((20 * 1.0f + 8).sp, tight.lineHeight)
     }

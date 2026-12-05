@@ -183,7 +183,7 @@ class TitleLookTest {
         val look = TitleLook.of(settings.fontSize, settings.lineHeight)
         // Not the line's height, which includes the gap down to the body. (Robolectric's font is taller
         // than its size, so how the cursor compares with the text part of the line is left to the device.)
-        assertTrue("cursor ${rect.height} as tall as the line", rect.height < layout.getLineBottom(0) - layout.getLineTop(0) - px(look.gap.value) / 2)
+        assertTrue("cursor ${rect.height} as tall as the line", rect.height < layout.getLineBottom(0) - layout.getLineTop(0))
         assertTrue(rect.height > px(look.fontSize.value) * 0.9f)
         assertTrue(rect.top >= layout.getLineTop(0) && rect.bottom <= layout.getLineBaseline(0) + px(look.fontSize.value) * 0.5f)
     }

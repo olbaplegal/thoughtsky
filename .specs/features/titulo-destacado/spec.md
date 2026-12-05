@@ -9,7 +9,7 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 | Qual linha | A primeira linha do texto, a mesma que já recua para o ícone do título (EDTOP-01 AC 6) | É o parágrafo que o editor já trata como título |
 | Tamanho | 1,25 × o tamanho do texto (Configurações → Tipografia), no mesmo peso e na mesma cor do corpo | "Um pouco maior"; acompanha o tamanho escolhido. Ajuste de 2026-12-05: sem negrito, que deixava o título com aparência mais escura que o corpo |
 | Título com `#` | Os tamanhos de `#`, `##`… continuam valendo sobre o do título | Quem escreve `# Título` já escolheu o tamanho |
-| Altura de linha | 1,3 × o tamanho do título (ou a do corpo, se ela for menor), em vez de seguir a altura de linha do corpo | Ajuste de 2026-12-05: o título longo ficava com as linhas muito espaçadas |
+| Altura de linha | 1,15 × o tamanho do título (ou a do corpo, se ela for menor), em vez de seguir a altura de linha do corpo | Ajuste de 2026-12-05: o título longo ficava com as linhas muito espaçadas; 1,3 ainda ficou solto |
 | Espaço | Meia linha do corpo (0,5 × tamanho × altura da linha) abaixo do título | Separação visível sem parecer linha vazia |
 | Título longo | Quando o título quebra em várias linhas, cada uma ganha o mesmo espaço abaixo | Limite do `ParagraphStyle` do Compose (a altura da linha vale para o parágrafo todo) |
 | Nota vazia | Desenhada com o tamanho e a altura de linha do título | O ícone do título não muda de lugar ao digitar a primeira letra (ajuste de 2026-12-05) |
@@ -24,7 +24,7 @@ Pedido do usuário (2026-12-04): o título (a primeira linha, que também dá no
 3. WHEN a nota tem texto abaixo do título THEN o corpo SHALL começar meia linha abaixo do fim do título.
 4. The editor SHALL manter o ícone do título centrado na primeira linha do título (sem contar o espaço), no mesmo lugar na nota vazia e depois da primeira letra.
 5. The app SHALL gravar o `.md` sem nenhuma mudança por causa do destaque.
-6. The editor SHALL desenhar as linhas do título com 1,3 × o tamanho dele, ou com a altura de linha do corpo quando ela for menor (ajuste de 2026-12-05).
+6. The editor SHALL desenhar as linhas do título com 1,15 × o tamanho dele, ou com a altura de linha do corpo quando ela for menor (ajuste de 2026-12-05).
 
 **Independent Test**: abrir uma nota com título e corpo; o título fica maior e com um respiro até o corpo.
 
