@@ -180,6 +180,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: AttachmentTransformation.kt:30 (editor)
 - last seen: 2026-11-23T15:36:22Z
 
+### L-029 - Escape `{` and `}` in every Regex: Android's ICU rejects a bare `}` that the JVM of the unit tests accepts
+- signal: `crash_on_device` · recurrence: 1 feature(s) · scope: `domain` · harmful: 0
+- features: modelos
+- evidence: Templates.kt:13 (`\{\{...}}` crashed on the phone with PatternSyntaxException; 1315 JVM tests passed)
+- last seen: 2026-12-05T17:30:00Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

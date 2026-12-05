@@ -10,7 +10,7 @@ const val TEMPLATES_FOLDER = "Modelos"
 /** A template: a `.md` of [TEMPLATES_FOLDER], by its file [name] without `.md`. */
 data class NoteTemplate(val name: String, val text: String)
 
-private val VARIABLE = Regex("""\{\{\s*(date|time|title)\s*}}""", RegexOption.IGNORE_CASE)
+private val VARIABLE = Regex("""\{\{\s*(date|time|title)\s*\}\}""", RegexOption.IGNORE_CASE)
 private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val DATE_ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
