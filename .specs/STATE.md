@@ -96,10 +96,12 @@
   - Editor e markdown: 18. Formatação viva de links `[texto](url)`, como já acontece com `[[…]]` · 19. Esconder os marcadores de lista `- ` e de citação `> `
   - Links entre notas: 22. Links para seção (`[[Nota#Seção]]`) e para bloco (`[[Nota^id]]`) · 23. Mostrar a nota embutida (`![[Nota]]`) · 24. Reconhecer `[texto](Nota.md)` como link de nota
   - Anexos: 29. Comprimir ou redimensionar a imagem ao anexar · 31. GIF animado (hoje aparece parado)
-  - Configurações e dados: 33. Bloquear o app inteiro com biometria · 34. Backup automático ou agendado
+  - Configurações e dados: 34. Backup automático ou agendado
   - Tirados pelo usuário em 2026-12-07: 1 (miniatura da imagem na lista), 2 (arrastar para reordenar), 3 (selecionar todas), 5 (filtro "Com imagem"), 7 (histórico de buscas), 8 (busca com operadores), 12 (duplicar nota), 15 (histórico de navegação), 16 (PDF com formatação), 20 (tags com espaço), 25 (grafo), 26 (links no PDF/cópia/Compartilhar), 27 (receber imagem pelo Compartilhar), 28 (imagens da internet), 30 (editar imagens), 32 (anexos no PDF/cópia/Compartilhar), 35 (importar de outros formatos), 36 (emoji no autocompletar), 37 (espaço entre parágrafos e recuo).
   - Do levantamento do Obsidian, "talvez valham a pena" (não escolhidos ainda): ação ao puxar para baixo (ex.: abrir a busca; hoje o gesto esconde o teclado) · barra de ferramentas configurável · tela cheia na leitura · converter HTML ao colar · sumário dos `#` títulos da nota · comandos de barra (`/`) · excluir anexos junto com a nota quando nenhuma outra os usa
   - Fora da lista: fluidez do editor (adiada; plano acima, começa por um trace do Perfetto)
+- **Bloquear o app** (`bloquear-app`, APP-LOCK-01, item 33 do backlog, 2026-12-07): feito; aguarda o teste do usuário no celular.
+- **Tela de abertura** (2026-12-07): a logo fica até a primeira leitura da pasta (no máximo 2 s), para a lista não aparecer vazia; o zoom da logo foi feito e tirado a pedido do usuário.
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main

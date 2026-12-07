@@ -559,7 +559,9 @@ fun EditorScreen(
     // Back from the background (which locked everything): a locked note asks again before showing.
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         // Coming back from the PIN screen of a prompt still open is not a new opening.
-        if (refused || lockSession.isAuthenticating || !needsAuthentication()) return@LifecycleEventEffect
+        if (refused || lockSession.isAuthenticating) return@LifecycleEventEffect
+        // The app's lock screen covers the note and asks instead: unlocking the app opens the note too (APP-LOCK-01).
+        if (lockSession.appNeedsUnlock() || !needsAuthentication()) return@LifecycleEventEffect
         hidden = true
         scope.launch {
             val name = viewModel.state.value.fileName

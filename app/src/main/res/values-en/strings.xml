@@ -93,6 +93,12 @@
     <string name="locked_description">Locked</string>
     <string name="no_credential">Set up a screen lock on Android to lock notes.</string>
     <string name="unlock_prompt_title">Unlock note</string>
+    <string name="lock_app">Lock the app</string>
+    <string name="lock_app_description">Asks for your fingerprint or the phone PIN when you open the app and when you come back to it after the \"Lock notes after\" time. Unlocking the app also opens the locked notes.</string>
+    <string name="lock_app_unavailable">Set up a screen lock on Android to lock the app.</string>
+    <string name="app_unlock_prompt_title">Unlock Thoughtsky</string>
+    <string name="app_locked_text">The app is locked.</string>
+    <string name="app_unlock">Unlock</string>
     <string name="unarchive">Unarchive</string>
     <string name="archive">Archive</string>
     <string name="unlock">Unlock</string>
@@ -265,5 +271,5 @@
     <string name="choose_template">Choose template</string>
     <string name="new_note_start_description">What a new note starts with.</string>
     <string name="text_font_description">The font of the notes\' text.</string>
-    <string name="relock_description">How long an unlocked note stays open after you leave it.</string>
+    <string name="relock_description">How long an unlocked note stays open after you leave it (and the app, with \"Lock the app\", after you leave it).</string>
 </resources>

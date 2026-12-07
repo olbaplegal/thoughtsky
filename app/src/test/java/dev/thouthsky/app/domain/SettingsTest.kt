@@ -28,6 +28,7 @@ class SettingsTest {
         margin = 32,
         theme = ThemeId.ARDOSIA,
         relockAfter = RelockAfter.FIVE_MINUTES,
+        lockApp = true,
         noteSort = NoteSort.TITLE,
         tagOrder = TagOrder.RECENT,
         keepTagsOnExport = false,
@@ -56,6 +57,8 @@ class SettingsTest {
         assertEquals(16, defaults.margin)
         assertEquals(ThemeId.PAPEL, defaults.theme)
         assertEquals(RelockAfter.IMMEDIATELY, defaults.relockAfter)
+        // APP-LOCK-01: "Bloquear o app" começa desligada
+        assertFalse(defaults.lockApp)
         // visual-bear: SORT-01, VIS-06 AC 5, GER-08 AC 6
         assertEquals(NoteSort.MODIFIED, defaults.noteSort)
         assertEquals(TagOrder.TITLE, defaults.tagOrder)
@@ -74,6 +77,13 @@ class SettingsTest {
         assertEquals(false, settingsFrom(Settings(importUseFileName = true).toRaw()).importAvoidAccidentalTags)
         assertEquals(true, settingsFrom(Settings(importAvoidAccidentalTags = true).toRaw()).importAvoidAccidentalTags)
         assertEquals(false, settingsFrom(Settings(importAvoidAccidentalTags = true).toRaw()).importUseFileName)
+    }
+
+    // APP-LOCK-01: "Bloquear o app" volta igual depois de guardada; valor inválido vira desligada
+    @Test
+    fun lockAppRoundTripsAndMistypedIsOff() {
+        assertTrue(settingsFrom(Settings(lockApp = true).toRaw()).lockApp)
+        assertEquals(changed.copy(lockApp = false), settingsFrom(storedWith(SettingsKeys.LOCK_APP, "true")))
     }
 
     // IMP-01 AC 7: valor inválido de cada chave vira o padrão (desligada), só daquela opção

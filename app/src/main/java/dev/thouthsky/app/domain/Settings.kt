@@ -68,6 +68,8 @@ data class Settings(
     /** The single theme of the app (AD-005). */
     val theme: ThemeId = ThemeId.PAPEL,
     val relockAfter: RelockAfter = RelockAfter.IMMEDIATELY,
+    /** "Bloquear o app" (APP-LOCK-01): off by default. */
+    val lockApp: Boolean = false,
     val noteSort: NoteSort = NoteSort.MODIFIED,
     val tagOrder: TagOrder = TagOrder.TITLE,
     /** "Manter etiquetas na exportação": on by default. */
@@ -106,6 +108,7 @@ object SettingsKeys {
     /** Replaces the old "lightTheme" and "darkTheme" keys, which are ignored (→ Papel). */
     const val THEME = "theme"
     const val RELOCK_AFTER = "relockAfter"
+    const val LOCK_APP = "lockApp"
     const val NOTE_SORT = "noteSort"
     const val TAG_ORDER = "tagOrder"
     const val KEEP_TAGS_ON_EXPORT = "keepTagsOnExport"
@@ -131,6 +134,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.MARGIN to margin,
     SettingsKeys.THEME to theme.name,
     SettingsKeys.RELOCK_AFTER to relockAfter.name,
+    SettingsKeys.LOCK_APP to lockApp,
     SettingsKeys.NOTE_SORT to noteSort.name,
     SettingsKeys.TAG_ORDER to tagOrder.name,
     SettingsKeys.KEEP_TAGS_ON_EXPORT to keepTagsOnExport,
@@ -158,6 +162,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         margin = (raw[SettingsKeys.MARGIN] as? Int)?.takeIf(::validMargin) ?: d.margin,
         theme = raw.enum(SettingsKeys.THEME) ?: d.theme,
         relockAfter = raw.enum(SettingsKeys.RELOCK_AFTER) ?: d.relockAfter,
+        lockApp = raw[SettingsKeys.LOCK_APP] as? Boolean ?: d.lockApp,
         noteSort = raw.enum(SettingsKeys.NOTE_SORT) ?: d.noteSort,
         tagOrder = raw.enum(SettingsKeys.TAG_ORDER) ?: d.tagOrder,
         keepTagsOnExport = raw[SettingsKeys.KEEP_TAGS_ON_EXPORT] as? Boolean ?: d.keepTagsOnExport,

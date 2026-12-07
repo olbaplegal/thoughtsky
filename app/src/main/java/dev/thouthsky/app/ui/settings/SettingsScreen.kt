@@ -273,16 +273,17 @@ private val SmallCaps = TextStyle(fontFeatureSettings = "c2sc, smcp")
 @Composable
 fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), color = ThouthskyTheme.colors.divider)
 
-/** A row with a Material switch tinted with the accent; tapping anywhere on the row toggles it. */
+/** A row with a Material switch tinted with the accent; tapping anywhere on the row toggles it (unless not [enabled]). */
 @Composable
-fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, tag: String? = null, onCheckedChange: (Boolean) -> Unit) {
     val colors = ThouthskyTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
             .findable(label)
             .heightIn(min = 52.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -290,6 +291,7 @@ fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = colors.accent,
                 checkedThumbColor = colors.onAccent,

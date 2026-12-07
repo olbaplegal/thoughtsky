@@ -46,6 +46,7 @@ val SETTING_ENTRIES: List<SettingEntry> = buildList {
     Adjustment.entries.forEach { add(SettingEntry(it.label, typography, res(R.string.group_size_spacing))) }
     add(SettingEntry(res(R.string.restore_defaults), typography))
     ThemeId.entries.forEach { add(SettingEntry(it.label, SettingsSection.THEMES)) }
+    add(SettingEntry(res(R.string.lock_app), SettingsSection.PRIVACY))
     add(SettingEntry(res(R.string.relock), SettingsSection.PRIVACY, options = RelockAfter.entries.map { it.label }))
     listOf(R.string.import_file_name, R.string.import_accidental_tags, R.string.import_notes)
         .forEach { add(SettingEntry(res(it), SettingsSection.IMPORT)) }

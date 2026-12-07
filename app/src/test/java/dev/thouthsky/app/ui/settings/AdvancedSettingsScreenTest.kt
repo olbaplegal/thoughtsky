@@ -118,7 +118,7 @@ class AdvancedSettingsScreenTest {
         assertEquals(
             setOf(
                 "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "autoPairs", "foldHeadings", "isoDates", "moveDoneTasks", "lineNumbers",
-                "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "noteSort", "tagOrder",
+                "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "lockApp", "noteSort", "tagOrder",
                 "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags", "openAtStart",
             ),
             values.keys,

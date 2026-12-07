@@ -94,6 +94,12 @@
     <string name="locked_description">Bloqueada</string>
     <string name="no_credential">Configure um bloqueio de tela no Android para bloquear notas.</string>
     <string name="unlock_prompt_title">Desbloquear nota</string>
+    <string name="lock_app">Bloquear o app</string>
+    <string name="lock_app_description">Pede a digital ou o PIN do celular ao abrir o app e ao voltar a ele depois do tempo de \"Bloquear notas depois de\". Desbloquear o app abre também as notas bloqueadas.</string>
+    <string name="lock_app_unavailable">Configure um bloqueio de tela no Android para bloquear o app.</string>
+    <string name="app_unlock_prompt_title">Desbloquear o Thoughtsky</string>
+    <string name="app_locked_text">O app está bloqueado.</string>
+    <string name="app_unlock">Desbloquear</string>
     <string name="unarchive">Desarquivar</string>
     <string name="archive">Arquivar</string>
     <string name="unlock">Desbloquear</string>
@@ -266,5 +272,5 @@
     <string name="choose_template">Escolher modelo</string>
     <string name="new_note_start_description">O que uma nota nova já traz escrito.</string>
     <string name="text_font_description">A fonte do texto das notas.</string>
-    <string name="relock_description">Quanto tempo uma nota desbloqueada fica aberta depois de você sair dela.</string>
+    <string name="relock_description">Quanto tempo uma nota desbloqueada fica aberta depois de você sair dela (e o app, com \"Bloquear o app\", depois de você sair dele).</string>
 </resources>

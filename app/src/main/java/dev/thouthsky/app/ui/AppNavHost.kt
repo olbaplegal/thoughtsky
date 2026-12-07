@@ -2,6 +2,7 @@ package dev.thouthsky.app.ui
 
 import dev.thouthsky.app.domain.fillTemplate
 import kotlinx.coroutines.CoroutineScope
+import dev.thouthsky.app.R
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -131,204 +132,217 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
         onPauseOrDispose { }
     }
 
-    NavHost(
-        navController,
-        startDestination = startDestination,
-        enterTransition = AppTransitions.enter,
-        exitTransition = AppTransitions.exit,
-        popEnterTransition = AppTransitions.popEnter,
-        popExitTransition = AppTransitions.popExit,
-    ) {
-        composable(Routes.PERMISSION) {
-            PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
-        }
-        composable(Routes.NOTES) { entry ->
-            val state by notesViewModel.state.collectAsStateWithLifecycle()
-            val editorResult by entry.savedStateHandle.getStateFlow<String?>(EDITOR_RESULT_KEY, null).collectAsStateWithLifecycle()
-            NotesScreen(
-                state,
-                onSelect = notesViewModel::select,
-                onToggleTag = notesViewModel::toggleExpanded,
-                onToggleNotes = notesViewModel::toggleNotesExpanded,
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onOpenSearch = { navController.navigate(Routes.SEARCH) },
-                onOpenNote = { navController.navigate(Routes.editor(it)) },
-                onNewNote = { navController.navigate(Routes.editor()) },
-                onListTemplates = { withContext(container.ioDispatcher) { container.templates.list() } },
-                onNewNoteFromTemplate = { template ->
-                    val text = fillTemplate(template, container.wallClock(), container.zone(), container.settingsStore.settings.value.isoDates)
-                    navController.navigate(Routes.editor(title = text))
-                },
-                onDeleteTemplate = { template -> withContext(container.ioDispatcher) { container.templates.delete(template.name) } },
-                onUndoTrash = notesViewModel::undoTrash,
-                onMessageShown = notesViewModel::messageShown,
-                authenticator = container.authenticator,
-                attachments = container.attachments,
-                attachmentImages = container.attachmentImages,
-                lockSession = container.lockSession,
-                editorResult = editorResult?.let(EditorResult::valueOf),
-                onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
-                onUndoArchive = notesViewModel::undoArchive,
-                dataActions = container.dataActions,
-                onTagOrder = { order -> scope.launch { container.settingsStore.update { it.copy(tagOrder = order) } } },
-                onExpandAllTags = notesViewModel::expandAllTags,
-                onCollapseAllTags = notesViewModel::collapseAllTags,
-                onNoteSort = { sort -> scope.launch { container.settingsStore.update { it.copy(noteSort = sort) } } },
-                onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
-                onEmptyTrash = notesViewModel::emptyTrash,
-                onExport = export,
-                onExportNotes = exportNotes,
-                onStartSelection = notesViewModel::startSelection,
-                onToggleSelected = notesViewModel::toggleSelected,
-                onClearSelection = notesViewModel::clearSelection,
-                onPinSelected = notesViewModel::pinSelected,
-                onTrashSelected = notesViewModel::trashSelected,
-                onArchiveSelected = notesViewModel::archiveSelected,
-                onLockSelected = notesViewModel::lockSelected,
-                onUnlockSelected = notesViewModel::unlockSelected,
-                onRestoreSelected = notesViewModel::restoreSelected,
-                onDeleteSelected = notesViewModel::deleteSelectedForever,
-            )
-        }
-        composable(Routes.SETTINGS) {
-            SettingsScreen(
-                onOpen = { navController.navigate(Routes.settings(it)) },
-                onOpenSetting = {
-                    settingTarget = it.label.resolve(resources::getString)
-                    navController.navigate(Routes.settings(it.section))
-                },
-                onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },
-            )
-        }
-        SettingsSection.entries.forEach { section ->
-            composable(Routes.settings(section)) {
-                val onBack: () -> Unit = { navController.popBackStack() }
-                val onClose: () -> Unit = { navController.popBackStack(Routes.NOTES, inclusive = false) }
-                val settings = LocalSettings.current
-                val onUpdate: ((Settings) -> Settings) -> Unit = { change -> scope.launch { container.settingsStore.update(change) } }
-                val target = settingTarget?.let { label -> SettingTarget(label) { settingTarget = null } }
-                CompositionLocalProvider(LocalSettingTarget provides target) { when (section) {
-                    SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.TYPOGRAPHY -> TypographyScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.PRIVACY -> PrivacyScreen(settings, onUpdate, onBack, onClose)
-                    SettingsSection.IMPORT -> ImportSettingsScreen(settings, onUpdate, container.dataActions::import, onBack, onClose)
-                    SettingsSection.PROFILE -> ProfileScreen(
-                        version = remember { appVersion(context) },
-                        onLanguage = { container.languageChanger.change(it) },
-                        onHelp = { openHelp(context) },
-                        onShare = { NoteSharer.shareFile(context, SETTINGS_FILE_NAME, "application/json", settings.toJson()) },
-                        onBack = onBack,
-                        onClose = onClose,
-                    )
-                    SettingsSection.ADVANCED -> AdvancedSettingsScreen(
-                        onReset = { onUpdate { it.reset() } },
-                        onBack = onBack,
-                        onClose = onClose,
-                    )
-                } }
+    AppLockGate(container.lockSession, container.authenticator) {
+        NavHost(
+            navController,
+            startDestination = startDestination,
+            enterTransition = AppTransitions.enter,
+            exitTransition = AppTransitions.exit,
+            popEnterTransition = AppTransitions.popEnter,
+            popExitTransition = AppTransitions.popExit,
+        ) {
+            composable(Routes.PERMISSION) {
+                PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
             }
-        }
-        composable(Routes.SEARCH) {
-            // Scoped to this destination: every opening starts with an empty search.
-            val searchViewModel: SearchViewModel = viewModel {
-                SearchViewModel(container.repository, dispatcher = container.searchDispatcher)
-            }
-            val state by searchViewModel.state.collectAsStateWithLifecycle()
-            SearchScreen(
-                state,
-                onQueryChange = searchViewModel::setQuery,
-                onFilterChange = searchViewModel::setFilter,
-                onCancel = { navController.popBackStack() },
-                onOpenNote = { navController.navigate(Routes.editor(it)) },
-                authenticator = container.authenticator,
-                lockSession = container.lockSession,
-            )
-        }
-        composable(Routes.TRASH_NOTE) { entry ->
-            val fileName = entry.arguments?.getString("file").orEmpty()
-            val state by notesViewModel.state.collectAsStateWithLifecycle()
-            // Leaving a trashed note locks every locked note again (now or after the chosen time), as leaving the editor does.
-            fun leave() {
-                container.lockSession.left()
-                navController.popBackStack()
-            }
-            BackHandler(onBack = ::leave)
-            LockedNoteGate(
-                key = TRASH_PREFIX + fileName,
-                isLocked = { container.repository.meta.value.isLocked(it) },
-                lockSession = container.lockSession,
-                authenticator = container.authenticator,
-                onRefused = ::leave,
-            ) {
-                TrashNoteScreen(
-                    note = state.trash.find { it.fileName == fileName },
+            composable(Routes.NOTES) { entry ->
+                val state by notesViewModel.state.collectAsStateWithLifecycle()
+                val editorResult by entry.savedStateHandle.getStateFlow<String?>(EDITOR_RESULT_KEY, null).collectAsStateWithLifecycle()
+                NotesScreen(
+                    state,
+                    onSelect = notesViewModel::select,
+                    onToggleTag = notesViewModel::toggleExpanded,
+                    onToggleNotes = notesViewModel::toggleNotesExpanded,
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onOpenSearch = { navController.navigate(Routes.SEARCH) },
+                    onOpenNote = { navController.navigate(Routes.editor(it)) },
+                    onNewNote = { navController.navigate(Routes.editor()) },
+                    onListTemplates = { withContext(container.ioDispatcher) { container.templates.list() } },
+                    onNewNoteFromTemplate = { template ->
+                        val text = fillTemplate(template, container.wallClock(), container.zone(), container.settingsStore.settings.value.isoDates)
+                        navController.navigate(Routes.editor(title = text))
+                    },
+                    onDeleteTemplate = { template -> withContext(container.ioDispatcher) { container.templates.delete(template.name) } },
+                    onUndoTrash = notesViewModel::undoTrash,
+                    onMessageShown = notesViewModel::messageShown,
+                    authenticator = container.authenticator,
                     attachments = container.attachments,
                     attachmentImages = container.attachmentImages,
-                    fileOpener = container.fileOpener,
-                    onBack = ::leave,
-                    onRestore = {
-                        container.lockSession.left()
-                        notesViewModel.restore(fileName)
-                        navController.popBackStack(Routes.NOTES, inclusive = false)
-                    },
-                    onDeleteForever = {
-                        container.lockSession.left()
-                        notesViewModel.deleteForever(fileName)
-                        navController.popBackStack()
-                    },
+                    lockSession = container.lockSession,
+                    editorResult = editorResult?.let(EditorResult::valueOf),
+                    onEditorResultShown = { entry.savedStateHandle[EDITOR_RESULT_KEY] = null },
+                    onUndoArchive = notesViewModel::undoArchive,
+                    dataActions = container.dataActions,
+                    onTagOrder = { order -> scope.launch { container.settingsStore.update { it.copy(tagOrder = order) } } },
+                    onExpandAllTags = notesViewModel::expandAllTags,
+                    onCollapseAllTags = notesViewModel::collapseAllTags,
+                    onNoteSort = { sort -> scope.launch { container.settingsStore.update { it.copy(noteSort = sort) } } },
+                    onOpenTrashNote = { navController.navigate(Routes.trashNote(it)) },
+                    onEmptyTrash = notesViewModel::emptyTrash,
+                    onExport = export,
+                    onExportNotes = exportNotes,
+                    onStartSelection = notesViewModel::startSelection,
+                    onToggleSelected = notesViewModel::toggleSelected,
+                    onClearSelection = notesViewModel::clearSelection,
+                    onPinSelected = notesViewModel::pinSelected,
+                    onTrashSelected = notesViewModel::trashSelected,
+                    onArchiveSelected = notesViewModel::archiveSelected,
+                    onLockSelected = notesViewModel::lockSelected,
+                    onUnlockSelected = notesViewModel::unlockSelected,
+                    onRestoreSelected = notesViewModel::restoreSelected,
+                    onDeleteSelected = notesViewModel::deleteSelectedForever,
                 )
             }
-        }
-        composable(
-            Routes.EDITOR,
-            arguments = listOf(
-                navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null },
-                navArgument("title") { type = NavType.StringType; nullable = true; defaultValue = null },
-            ),
-        ) { entry ->
-            val fileName = entry.arguments?.getString("file")
-            val title = entry.arguments?.getString("title")
-            val editorViewModel: EditorViewModel = viewModel {
-                EditorViewModel(container.repository, fileName, container.lockSession::renamed, initialText = title)
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    onOpen = { navController.navigate(Routes.settings(it)) },
+                    onOpenSetting = {
+                        settingTarget = it.label.resolve(resources::getString)
+                        navController.navigate(Routes.settings(it.section))
+                    },
+                    onClose = { navController.popBackStack(Routes.NOTES, inclusive = false) },
+                )
             }
-            LaunchedEffect(editorViewModel) {
-                editorViewModel.state.map { it.fileName }.filterNotNull().distinctUntilChanged().collect { name ->
-                    withContext(container.ioDispatcher) { container.lastNote.write(name) }
+            SettingsSection.entries.forEach { section ->
+                composable(Routes.settings(section)) {
+                    val onBack: () -> Unit = { navController.popBackStack() }
+                    val onClose: () -> Unit = { navController.popBackStack(Routes.NOTES, inclusive = false) }
+                    val settings = LocalSettings.current
+                    val onUpdate: ((Settings) -> Settings) -> Unit = { change -> scope.launch { container.settingsStore.update(change) } }
+                    val target = settingTarget?.let { label -> SettingTarget(label) { settingTarget = null } }
+                    CompositionLocalProvider(LocalSettingTarget provides target) { when (section) {
+                        SettingsSection.GENERAL -> GeneralSettingsScreen(settings, onUpdate, onBack, onClose)
+                        SettingsSection.TYPOGRAPHY -> TypographyScreen(settings, onUpdate, onBack, onClose)
+                        SettingsSection.THEMES -> ThemesScreen(settings, onUpdate, onBack, onClose)
+                        SettingsSection.PRIVACY -> PrivacyScreen(
+                        settings, onUpdate, onBack, onClose,
+                        canLockApp = remember { container.authenticator.canAuthenticate() },
+                        onLockApp = { on ->
+                            scope.launch {
+                                // Turning it on asks first: nobody locks the app without being able to open it.
+                                if (on && !container.authenticator.authenticate(resources.getString(R.string.app_unlock_prompt_title))) return@launch
+                                if (on) container.lockSession.unlockApp()
+                                container.settingsStore.update { it.copy(lockApp = on) }
+                            }
+                        },
+                    )
+                        SettingsSection.IMPORT -> ImportSettingsScreen(settings, onUpdate, container.dataActions::import, onBack, onClose)
+                        SettingsSection.PROFILE -> ProfileScreen(
+                            version = remember { appVersion(context) },
+                            onLanguage = { container.languageChanger.change(it) },
+                            onHelp = { openHelp(context) },
+                            onShare = { NoteSharer.shareFile(context, SETTINGS_FILE_NAME, "application/json", settings.toJson()) },
+                            onBack = onBack,
+                            onClose = onClose,
+                        )
+                        SettingsSection.ADVANCED -> AdvancedSettingsScreen(
+                            onReset = { onUpdate { it.reset() } },
+                            onBack = onBack,
+                            onClose = onClose,
+                        )
+                    } }
                 }
             }
-            EditorScreen(
-                editorViewModel,
-                focusOnOpen = fileName == null,
-                onBack = { navController.popBackStack() },
-                lockSession = container.lockSession,
-                authenticator = container.authenticator,
-                isLocked = { container.repository.meta.value.isLocked(it) },
-                onTogglePin = notesViewModel::togglePin,
-                onToggleLock = notesViewModel::toggleLock,
-                onTrash = { name ->
-                    notesViewModel.trash(name)
-                    backToList(navController, EditorResult.TRASHED)
-                },
-                onArchive = { name ->
-                    notesViewModel.archive(name)
-                    backToList(navController, EditorResult.ARCHIVED)
-                },
-                onUnarchive = notesViewModel::unarchive,
-                onExport = export,
-                now = { container.wallClock() },
-                zone = { container.zone() },
-                attachments = container.attachments,
-                attachmentPicker = container.attachmentPicker,
-                fileOpener = container.fileOpener,
-                attachmentImages = container.attachmentImages,
-                io = container.ioDispatcher,
-                // A link opens on top of this note: Back comes back here (LINK-01 AC 5).
-                foldsOf = container.folds::read,
-                onSaveAsTemplate = { text -> withContext(container.ioDispatcher) { container.templates.save(text) } },
-                onFoldsChange = container.folds::write,
-                onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
-            )
+            composable(Routes.SEARCH) {
+                // Scoped to this destination: every opening starts with an empty search.
+                val searchViewModel: SearchViewModel = viewModel {
+                    SearchViewModel(container.repository, dispatcher = container.searchDispatcher)
+                }
+                val state by searchViewModel.state.collectAsStateWithLifecycle()
+                SearchScreen(
+                    state,
+                    onQueryChange = searchViewModel::setQuery,
+                    onFilterChange = searchViewModel::setFilter,
+                    onCancel = { navController.popBackStack() },
+                    onOpenNote = { navController.navigate(Routes.editor(it)) },
+                    authenticator = container.authenticator,
+                    lockSession = container.lockSession,
+                )
+            }
+            composable(Routes.TRASH_NOTE) { entry ->
+                val fileName = entry.arguments?.getString("file").orEmpty()
+                val state by notesViewModel.state.collectAsStateWithLifecycle()
+                // Leaving a trashed note locks every locked note again (now or after the chosen time), as leaving the editor does.
+                fun leave() {
+                    container.lockSession.left()
+                    navController.popBackStack()
+                }
+                BackHandler(onBack = ::leave)
+                LockedNoteGate(
+                    key = TRASH_PREFIX + fileName,
+                    isLocked = { container.repository.meta.value.isLocked(it) },
+                    lockSession = container.lockSession,
+                    authenticator = container.authenticator,
+                    onRefused = ::leave,
+                ) {
+                    TrashNoteScreen(
+                        note = state.trash.find { it.fileName == fileName },
+                        attachments = container.attachments,
+                        attachmentImages = container.attachmentImages,
+                        fileOpener = container.fileOpener,
+                        onBack = ::leave,
+                        onRestore = {
+                            container.lockSession.left()
+                            notesViewModel.restore(fileName)
+                            navController.popBackStack(Routes.NOTES, inclusive = false)
+                        },
+                        onDeleteForever = {
+                            container.lockSession.left()
+                            notesViewModel.deleteForever(fileName)
+                            navController.popBackStack()
+                        },
+                    )
+                }
+            }
+            composable(
+                Routes.EDITOR,
+                arguments = listOf(
+                    navArgument("file") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("title") { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) { entry ->
+                val fileName = entry.arguments?.getString("file")
+                val title = entry.arguments?.getString("title")
+                val editorViewModel: EditorViewModel = viewModel {
+                    EditorViewModel(container.repository, fileName, container.lockSession::renamed, initialText = title)
+                }
+                LaunchedEffect(editorViewModel) {
+                    editorViewModel.state.map { it.fileName }.filterNotNull().distinctUntilChanged().collect { name ->
+                        withContext(container.ioDispatcher) { container.lastNote.write(name) }
+                    }
+                }
+                EditorScreen(
+                    editorViewModel,
+                    focusOnOpen = fileName == null,
+                    onBack = { navController.popBackStack() },
+                    lockSession = container.lockSession,
+                    authenticator = container.authenticator,
+                    isLocked = { container.repository.meta.value.isLocked(it) },
+                    onTogglePin = notesViewModel::togglePin,
+                    onToggleLock = notesViewModel::toggleLock,
+                    onTrash = { name ->
+                        notesViewModel.trash(name)
+                        backToList(navController, EditorResult.TRASHED)
+                    },
+                    onArchive = { name ->
+                        notesViewModel.archive(name)
+                        backToList(navController, EditorResult.ARCHIVED)
+                    },
+                    onUnarchive = notesViewModel::unarchive,
+                    onExport = export,
+                    now = { container.wallClock() },
+                    zone = { container.zone() },
+                    attachments = container.attachments,
+                    attachmentPicker = container.attachmentPicker,
+                    fileOpener = container.fileOpener,
+                    attachmentImages = container.attachmentImages,
+                    io = container.ioDispatcher,
+                    // A link opens on top of this note: Back comes back here (LINK-01 AC 5).
+                    foldsOf = container.folds::read,
+                    onSaveAsTemplate = { text -> withContext(container.ioDispatcher) { container.templates.save(text) } },
+                    onFoldsChange = container.folds::write,
+                    onOpenLink = { file, linkTitle -> navController.navigate(Routes.editor(file, if (file == null) linkTitle else null)) },
+                )
+            }
         }
     }
 }

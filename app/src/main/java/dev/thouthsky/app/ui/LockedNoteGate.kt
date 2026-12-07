@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 /**
  * Shows [content] only while the note keyed [key] is not locked or is unlocked in [lockSession].
  * Opened without an unlocked session (e.g. a direct route) it shows nothing and calls [onRefused];
- * back from the background (which locked everything) it asks again and calls [onRefused] on failure.
+ * back from the background (which locked everything) it asks again and calls [onRefused] on failure, unless the app
+ * itself is locked ([AppLockGate] asks then, and unlocking the app unlocks the note).
  */
 @Composable
 fun LockedNoteGate(
@@ -42,7 +43,9 @@ fun LockedNoteGate(
     LaunchedEffect(Unit) { if (refused) onRefused() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         // Coming back from the PIN screen of a prompt still open is not a new opening.
-        if (refused || lockSession.isAuthenticating || !needsAuthentication()) return@LifecycleEventEffect
+        if (refused || lockSession.isAuthenticating) return@LifecycleEventEffect
+        // The app's lock screen covers the note and asks instead: unlocking the app opens the note too.
+        if (lockSession.appNeedsUnlock() || !needsAuthentication()) return@LifecycleEventEffect
         hidden = true
         scope.launch {
             if (authenticator.canAuthenticate() && authenticator.authenticate(unlockTitle)) {

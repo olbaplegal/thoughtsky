@@ -92,8 +92,12 @@ class AppContainer(
     /** The templates, in `Modelos/` inside the notes folder (MOD-01). */
     val templates = TemplateStore(File(root, TEMPLATES_FOLDER))
 
-    /** Locked notes unlocked right now; they lock again after the time chosen in Privacidade (read live). */
-    val lockSession = LockSession(clock, relockAfter = { settingsStore.settings.value.relockAfter })
+    /** Locked notes (and the app, with "Bloquear o app") unlocked right now; they lock again after the time chosen in Privacidade (read live). */
+    val lockSession = LockSession(
+        clock,
+        relockAfter = { settingsStore.settings.value.relockAfter },
+        lockAppOn = { settingsStore.settings.value.lockApp },
+    )
         .apply { lockAllOnStop(processLifecycle) }
 
     /** Biometric/PIN prompt; set by the activity that can show it (guarded by [lockSession]). */
