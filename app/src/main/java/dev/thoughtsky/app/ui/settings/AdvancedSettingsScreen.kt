@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.Column
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.ui.text
 import androidx.compose.ui.res.stringResource
@@ -26,15 +28,34 @@ import dev.thoughtsky.app.ui.trash.ConfirmDialog
 /** Name of the file "Compartilhar dados do aplicativo" sends (ADV-01 AC 2). */
 const val SETTINGS_FILE_NAME = "thoughtsky-configuracoes.json"
 
+const val NOTES_FOLDER_TAG = "settings:notes_folder"
+
 /**
- * "Avançado" (ADV-01): "Excluir dados do aplicativo" asks first and then
+ * "Avançado" (ADV-01): "Pasta das notas" shows the picked folder ([folderName]) and [onChangeFolder] opens the
+ * system folder picker (AD-011); "Excluir dados do aplicativo" asks first and then
  * runs [onReset] (settings back to the defaults; the notes are not touched).
  */
 @Composable
-fun AdvancedSettingsScreen(onReset: () -> Unit, onBack: () -> Unit, onClose: () -> Unit) {
+fun AdvancedSettingsScreen(
+    onReset: () -> Unit,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    folderName: String? = null,
+    onChangeFolder: () -> Unit = {},
+) {
     val colors = ThoughtskyTheme.colors
     var confirming by rememberSaveable { mutableStateOf(false) }
     SettingsScaffold(SettingsSection.ADVANCED.title.text(), onBack, onClose) {
+        SettingsGroup {
+            val title = stringResource(R.string.notes_folder)
+            Column(Modifier.findable(title).padding(bottom = 16.dp)) {
+                Heading(title, stringResource(R.string.notes_folder_description))
+                PillButton(Modifier.testTag(NOTES_FOLDER_TAG), onClick = onChangeFolder) {
+                    Text(folderName ?: "—", fontSize = 15.sp, color = colors.text, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.notes_folder_change), fontSize = 15.sp, color = colors.accent)
+                }
+            }
+        }
         SettingsGroup {
             ActionRow(stringResource(R.string.delete_app_data), colors.danger) { confirming = true }
         }

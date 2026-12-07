@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files handed to other apps: the data share (Avançado), a note's attachment opened in a viewer
-     (the notes folder, or its old spelling), and the camera's photo before it is copied into the note. -->
+<!-- Files handed to other apps: the data share (Avançado) and the camera's photo before it is copied into the note.
+     An attachment opens through the address of the picked folder (AD-011), not through this provider. -->
 <paths>
     <cache-path name="compartilhar" path="compartilhar/" />
     <cache-path name="camera" path="camera/" />
-    <external-path name="notas" path="Documents/Thoughtsky/" />
-    <external-path name="notas_antigas" path="Documents/Thouthsky/" />
 </paths>

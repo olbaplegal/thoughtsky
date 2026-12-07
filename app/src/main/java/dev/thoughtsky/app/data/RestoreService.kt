@@ -8,7 +8,6 @@ import dev.thoughtsky.app.domain.uniqueFileName
 import kotlinx.serialization.SerializationException
 import java.io.ByteArrayInputStream
 import java.io.EOFException
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipException
@@ -31,7 +30,7 @@ private const val MAX_COMMENT = 0xFFFF
 class RestoreService(
     private val repository: NoteRepository,
     private val store: NoteFileStore,
-    private val metaStore: MetaStore = MetaStore(store.root),
+    private val metaStore: MetaStore = MetaStore(store.storage),
 ) {
 
     /** Restores the zip read from [input]; closing [input] is up to the caller. */
@@ -113,24 +112,21 @@ class RestoreService(
 
     /** Copies the templates of the backup into `Modelos/`: one already there with the same bytes is skipped, another name is found for different bytes. */
     private fun copyTemplates(templates: Map<String, ByteArray>) {
-        val dir = File(store.root, TEMPLATES_FOLDER)
         for ((name, bytes) in templates) {
-            val taken = dir.list().orEmpty().toSet()
+            val taken = store.storage.files(TEMPLATES_FOLDER).map { it.name }.toSet()
             val base = name.removeSuffix(EXTENSION)
             val same = taken.filter { it == name || it.startsWith("$base ") && it.endsWith(EXTENSION) }
-                .any { File(dir, it).readBytes().contentEquals(bytes) }
+                .any { store.readBytes("$TEMPLATES_FOLDER/$it")?.contentEquals(bytes) == true }
             if (same) continue
-            dir.mkdirs()
             store.writeBytes("$TEMPLATES_FOLDER/${uniqueFileName(base, taken, null)}", bytes)
         }
     }
 
     /** Copies the attachments of the backup that are not in `anexos/`; one that is there stays as it is. */
     private fun copyAttachments(attachments: Map<String, ByteArray>) {
-        val dir = File(store.root, ATTACHMENTS_DIR)
+        val present = store.storage.files(ATTACHMENTS_DIR).map { it.name }.toSet()
         for ((name, bytes) in attachments) {
-            if (File(dir, name).exists()) continue
-            dir.mkdirs()
+            if (name in present) continue
             store.writeBytes("$ATTACHMENTS_DIR/$name", bytes)
         }
     }

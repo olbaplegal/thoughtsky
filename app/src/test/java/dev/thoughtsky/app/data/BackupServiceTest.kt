@@ -36,7 +36,7 @@ class BackupServiceTest {
 
     private fun backup(): Map<String, ByteArray> {
         val out = ByteArrayOutputStream()
-        BackupService(root).writeBackup(out)
+        BackupService(FileStorage(root)).writeBackup(out)
         return unzip(out.toByteArray())
     }
 
@@ -128,7 +128,7 @@ class BackupServiceTest {
             override fun write(b: Int) = throw IOException("disco cheio")
         }
 
-        assertThrows(IOException::class.java) { BackupService(root).writeBackup(broken) }
+        assertThrows(IOException::class.java) { BackupService(FileStorage(root)).writeBackup(broken) }
     }
 
     // ANX-06: anexos no backup

@@ -29,8 +29,8 @@ private const val MD = ".md"
 class NoteRepository(
     private val store: NoteFileStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val metaStore: MetaStore = MetaStore(store.root),
-    private val attachments: AttachmentStore = AttachmentStore(store.root),
+    private val metaStore: MetaStore = MetaStore(store.storage),
+    private val attachments: AttachmentStore = AttachmentStore(store.storage),
 ) {
     private val mutex = Mutex()
 

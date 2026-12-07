@@ -1,6 +1,5 @@
 package dev.thoughtsky.app.ui
 
-import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,7 +25,8 @@ import dev.thoughtsky.app.platform.DataActions
 import dev.thoughtsky.app.platform.FakeAttachmentPicker
 import dev.thoughtsky.app.platform.FakeAuthenticator
 import dev.thoughtsky.app.platform.FakeFileOpener
-import dev.thoughtsky.app.platform.StoragePermission
+import dev.thoughtsky.app.platform.FolderAccess
+import dev.thoughtsky.app.data.FileStorage
 import dev.thoughtsky.app.ui.attachments.FakeAttachmentImages
 import dev.thoughtsky.app.ui.theme.ThoughtskyTheme
 import kotlinx.coroutines.Dispatchers
@@ -47,9 +47,10 @@ class FakeLanguageChanger : LanguageChanger {
     }
 }
 
-private object GrantedPermission : StoragePermission {
+private object GrantedFolder : FolderAccess {
     override fun isGranted() = true
-    override fun requestIntent() = Intent()
+    override fun pick(onPicked: () -> Unit) = onPicked()
+    override fun folderName() = "Thoughtsky"
 }
 
 /** The whole app UI over a real temporary notes folder, with the permission granted. */
@@ -113,10 +114,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
     /** [keyboard], when given, replaces the software keyboard controller seen by the app. */
     fun launch(keyboard: SoftwareKeyboardController? = null) {
         container = AppContainer(
-            root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
+            FileStorage(root, creationTimeOf), GrantedFolder, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
             settingsFile = settingsFile,
             clock = { clock },
-            creationTimeOf = creationTimeOf,
             texts = appTexts(),
         )
         container.languageChanger = languageChanger
@@ -144,10 +144,9 @@ class TestApp(private val rule: AndroidComposeTestRule<*, ComponentActivity>, va
      */
     fun launchEditor(fileName: String?, onOpenLink: (fileName: String?, title: String) -> Unit) {
         container = AppContainer(
-            root, GrantedPermission, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
+            FileStorage(root, creationTimeOf), GrantedFolder, Dispatchers.Unconfined, process.lifecycle, Dispatchers.Unconfined,
             settingsFile = settingsFile,
             clock = { clock },
-            creationTimeOf = creationTimeOf,
             texts = appTexts(),
         )
         container.languageChanger = languageChanger

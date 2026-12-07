@@ -1,8 +1,5 @@
 package dev.thoughtsky.app.ui
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -13,8 +10,8 @@ import dev.thoughtsky.app.ui.notes.TOP_TITLE_TAG
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import dev.thoughtsky.app.AppContainer
-import dev.thoughtsky.app.platform.AndroidStoragePermission
-import dev.thoughtsky.app.platform.StoragePermission
+import dev.thoughtsky.app.platform.FolderAccess
+import dev.thoughtsky.app.data.FileStorage
 import dev.thoughtsky.app.ui.theme.ThoughtskyTheme
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -24,7 +21,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -36,19 +32,23 @@ class PermissionScreenTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    /** Simulated permission; the intent is the real one. */
-    private inner class FakePermission(var granted: Boolean) : StoragePermission {
+    /** Simulated folder access: [picks] counts the times the system folder picker was asked for. */
+    private class FakeFolder(var granted: Boolean) : FolderAccess {
+        var picks = 0
         override fun isGranted() = granted
-        override fun requestIntent(): Intent = AndroidStoragePermission(rule.activity, root).requestIntent()
+        override fun pick(onPicked: () -> Unit) {
+            picks++
+        }
+        override fun folderName() = "Thoughtsky"
     }
 
-    private lateinit var permission: FakePermission
+    private lateinit var permission: FakeFolder
     private val root by lazy { File(tmp.root, "Thoughtsky") }
 
     private fun launch(granted: Boolean) {
-        permission = FakePermission(granted)
+        permission = FakeFolder(granted)
         val container = AppContainer(
-            root, permission, Dispatchers.Unconfined,
+            FileStorage(root), permission, Dispatchers.Unconfined,
             settingsFile = File(tmp.root, "thoughtsky_settings.preferences_pb"),
             texts = dev.thoughtsky.app.appTexts(),
         )
@@ -61,25 +61,23 @@ class PermissionScreenTest {
         rule.waitForIdle()
     }
 
-    // PASTA-01 AC 1
+    // PASTA-01 AC 1 (AD-011): sem pasta escolhida, a tela pede a pasta
     @Test
-    fun withoutPermissionShowsPermissionScreen() {
+    fun withoutFolderShowsTheScreenThatAsksForIt() {
         launch(granted = false)
-        rule.onNodeWithText("Permitir acesso às notas").assertIsDisplayed()
-        rule.onNodeWithText("Permitir").assertIsDisplayed()
+        rule.onNodeWithText("Escolher a pasta das notas").assertIsDisplayed()
+        rule.onNodeWithText("Escolher pasta").assertIsDisplayed()
     }
 
-    // PASTA-01 AC 2
+    // PASTA-01 AC 2 (AD-011): o botão abre o seletor de pastas do Android
     @Test
-    fun tappingAllowOpensAllFilesAccessSettingsForThisApp() {
+    fun tappingTheButtonOpensTheFolderPicker() {
         launch(granted = false)
-        rule.onNodeWithText("Permitir").performClick()
-        val started = shadowOf(rule.activity).nextStartedActivity
-        assertEquals(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, started.action)
-        assertEquals(Uri.parse("package:dev.thoughtsky.app"), started.data)
+        rule.onNodeWithText("Escolher pasta").performClick()
+        assertEquals(1, permission.picks)
     }
 
-    // PASTA-01 AC 3: volta com permissão concedida → cria a pasta e mostra a lista
+    // PASTA-01 AC 3: volta com a pasta escolhida → cria a lixeira e mostra a lista
     @Test
     fun comingBackWithPermissionCreatesFolderAndShowsList() {
         launch(granted = false)
@@ -88,7 +86,7 @@ class PermissionScreenTest {
         leaveAndComeBack()
         assertTrue(File(root, ".lixeira").isDirectory)
         rule.onNodeWithTag(TOP_TITLE_TAG).assertIsDisplayed().assertTextEquals("Notas")
-        assertEquals(0, rule.onAllNodesWithTextCount("Permitir acesso às notas"))
+        assertEquals(0, rule.onAllNodesWithTextCount("Escolher a pasta das notas"))
     }
 
     // PASTA-01 AC 3 + NOTA-05 AC 9: com permissão mostra a lista com as notas da pasta

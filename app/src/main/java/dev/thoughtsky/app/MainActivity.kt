@@ -30,7 +30,9 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val container = (application as ThoughtskyApplication).container
+        val app = application as ThoughtskyApplication
+        app.folderAccess.attach(this)
+        val container = app.container
         container.authenticator = BiometricAuthenticator(this)
         container.documentCreator = ActivityDocumentCreator(this)
         container.documentPicker = ActivityDocumentPicker(this)
@@ -48,10 +50,10 @@ class MainActivity : FragmentActivity() {
 
     /**
      * Holds the first frame (the system keeps the opening screen with the logo) until the notes folder has been
-     * read, so the list never shows up empty for a moment. Without the permission nothing is read: no wait.
+     * read, so the list never shows up empty for a moment. Without a folder picked nothing is read: no wait.
      */
     private fun keepSplashUntilNotesLoad(container: AppContainer) {
-        if (!container.permission.isGranted() || container.repository.loaded.value) return
+        if (!container.folder.isGranted() || container.repository.loaded.value) return
         val content = findViewById<View>(android.R.id.content)
         val deadline = SystemClock.uptimeMillis() + SPLASH_LIMIT_MS
         content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 import dev.thoughtsky.app.ui.theme.ThoughtskyIcons
 import dev.thoughtsky.app.ui.theme.ThoughtskyTheme
 
-/** Shown while the app has no all files access. */
+/** Shown while no notes folder is picked: its button opens the system folder picker (AD-011). */
 @Composable
 fun PermissionScreen(onAllow: () -> Unit) {
     val colors = ThoughtskyTheme.colors

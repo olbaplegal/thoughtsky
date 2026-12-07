@@ -16,7 +16,7 @@
 - **Trade-off**: Publicar na Play Store exige justificativa ou a migração para o SAF.
 - **Scope**: `data/NoteFileStore`, `platform/StoragePermission`.
 - **Date**: 2026-11-18
-- **Status**: active
+- **Status**: superseded by AD-011
 
 ### AD-003
 - **Decision**: Kotlin + Jetpack Compose, módulo único, injeção manual; a lógica fica em `domain/`, em Kotlin puro testado na JVM, e as telas são testadas com Robolectric.
@@ -55,6 +55,14 @@
 - **Reason**: Pedido do usuário (2026-12-07), antes de publicar na Play Store, onde o applicationId não pode mudar depois.
 - **Trade-off**: Para o Android é outro app: as configurações, a última nota e as seções recolhidas do app antigo não passam sozinhas (no celular do usuário foram copiadas pelo adb); o app antigo é desinstalado à mão.
 - **Scope**: Projeto inteiro.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-011
+- **Decision**: A pasta das notas é escolhida no seletor de pastas do Android (SAF, `ACTION_OPEN_DOCUMENT_TREE`, permissão persistente), um caminho só; o app não pede mais `MANAGE_EXTERNAL_STORAGE`. Os arquivos passam pela interface `Storage`: `SafStorage` no app, `FileStorage` nos testes; o mesmo teste de contrato (`StorageContractTest`) roda nas duas, a SAF sobre um provedor falso que imita o do Android. "Pasta das notas" em Configurações › Avançado troca a pasta.
+- **Reason**: Passo 2 para a Play Store, que restringe o acesso a todos os arquivos; decisão do usuário (2026-12-07).
+- **Trade-off**: O SAF não troca um arquivo de forma atômica (grava `<nome>.tmp`, apaga o velho e renomeia), não muda a data de modificação (as notas cujos `[[links]]` mudam num renomear ganham data nova, aceito pelo usuário) e não informa a criação (AD-010). Anexos abrem pelo endereço do documento em vez do FileProvider.
+- **Scope**: `data/Storage`, `data/SafStorage`, `platform/FolderAccess`, todos os stores, `PermissionScreen`, `AdvancedSettingsScreen`.
 - **Date**: 2026-12-07
 - **Status**: active
 

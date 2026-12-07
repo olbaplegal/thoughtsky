@@ -1,20 +1,29 @@
 package dev.thoughtsky.app
 
-import android.app.AppOpsManager
-import org.robolectric.Shadows.shadowOf
+import android.os.Environment
+import androidx.datastore.preferences.preferencesDataStoreFile
+import dev.thoughtsky.app.data.FileStorage
+import dev.thoughtsky.app.platform.AndroidTexts
+import dev.thoughtsky.app.platform.FolderAccess
+import java.io.File
 
 /**
- * Robolectric allows every app op by default; a freshly installed app has no all files access,
- * so the app op starts in its device default (fall back to the permission, not granted).
+ * The app under Robolectric: the notes are a plain folder ([notesFolder], Documents/Thoughtsky) and no folder
+ * counts as picked until a test sets [folderPicked] (as the user choosing it in the system folder picker).
  */
 class TestThoughtskyApplication : ThoughtskyApplication() {
-    override fun onCreate() {
-        super.onCreate()
-        shadowOf(getSystemService(AppOpsManager::class.java)).setMode(
-            "android:manage_external_storage", // AppOpsManager.OPSTR_MANAGE_EXTERNAL_STORAGE (hidden)
-            applicationInfo.uid,
-            packageName,
-            AppOpsManager.MODE_DEFAULT,
-        )
-    }
+    var folderPicked = false
+
+    val notesFolder get() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thoughtsky")
+
+    override fun createContainer() = AppContainer(
+        FileStorage(notesFolder),
+        object : FolderAccess {
+            override fun isGranted() = folderPicked
+            override fun pick(onPicked: () -> Unit) = Unit
+            override fun folderName() = notesFolder.name
+        },
+        settingsFile = preferencesDataStoreFile("thoughtsky_settings"),
+        texts = AndroidTexts(this),
+    )
 }

@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.search
 
+import dev.thoughtsky.app.data.FileStorage
 import dev.thoughtsky.app.data.NoteFileStore
 import dev.thoughtsky.app.data.NoteRepository
 import dev.thoughtsky.app.domain.SearchFilter
@@ -41,7 +42,7 @@ class SearchViewModelTest {
         dispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(dispatcher)
         root = File(tmp.root, "Thoughtsky")
-        val store = NoteFileStore(root).apply { ensureRoot() }
+        val store = NoteFileStore(FileStorage(root)).apply { ensureRoot() }
         repository = NoteRepository(store, dispatcher)
     }
 

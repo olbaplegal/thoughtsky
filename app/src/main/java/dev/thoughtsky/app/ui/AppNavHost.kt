@@ -90,12 +90,12 @@ object Routes {
 }
 
 /**
- * App navigation. Every time the app is resumed it checks the permission: without it the
- * permission screen is shown; with it the notes folder is created if needed and re-read.
+ * App navigation. Every time the app is resumed it checks the notes folder: without one picked the screen
+ * that asks for it is shown; with it the folder is re-read (its trash created when missing).
  */
 @Composable
 fun AppNavHost(container: AppContainer, navController: NavHostController = rememberNavController()) {
-    val permission = container.permission
+    val permission = container.folder
     val startDestination = remember { if (permission.isGranted()) Routes.NOTES else Routes.PERMISSION }
     val notesViewModel: NotesViewModel = viewModel { NotesViewModel(container.repository, settings = container.settingsStore.settings) }
     val scope = rememberCoroutineScope()
@@ -142,7 +142,7 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
             popExitTransition = AppTransitions.popExit,
         ) {
             composable(Routes.PERMISSION) {
-                PermissionScreen(onAllow = { context.startActivity(permission.requestIntent()) })
+                PermissionScreen(onAllow = { permission.pick() })
             }
             composable(Routes.NOTES) { entry ->
                 val state by notesViewModel.state.collectAsStateWithLifecycle()
@@ -234,11 +234,25 @@ fun AppNavHost(container: AppContainer, navController: NavHostController = remem
                             onBack = onBack,
                             onClose = onClose,
                         )
-                        SettingsSection.ADVANCED -> AdvancedSettingsScreen(
-                            onReset = { onUpdate { it.reset() } },
-                            onBack = onBack,
-                            onClose = onClose,
-                        )
+                        SettingsSection.ADVANCED -> {
+                            var folderName by remember { mutableStateOf<String?>(null) }
+                            LaunchedEffect(Unit) { folderName = withContext(container.ioDispatcher) { container.folder.folderName() } }
+                            AdvancedSettingsScreen(
+                                onReset = { onUpdate { it.reset() } },
+                                onBack = onBack,
+                                onClose = onClose,
+                                folderName = folderName,
+                                // Another folder: its notes are read at once (AD-011).
+                                onChangeFolder = {
+                                    container.folder.pick {
+                                        scope.launch {
+                                            container.openFolder()
+                                            folderName = withContext(container.ioDispatcher) { container.folder.folderName() }
+                                        }
+                                    }
+                                },
+                            )
+                        }
                     } }
                 }
             }

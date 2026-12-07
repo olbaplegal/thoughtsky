@@ -73,6 +73,9 @@
     <string name="import_accidental_tags">Evitar etiquetas involuntárias</string>
     <string name="import_notes">Importar notas</string>
     <!-- Avançado -->
+    <string name="notes_folder">Pasta das notas</string>
+    <string name="notes_folder_description">A pasta do celular onde ficam as notas, escolhida no seletor do Android.</string>
+    <string name="notes_folder_change">Trocar</string>
     <string name="share_app_data">Compartilhar dados do aplicativo</string>
     <string name="delete_app_data">Excluir dados do aplicativo</string>
     <string name="delete_app_data_title">Excluir dados do aplicativo?</string>
@@ -238,9 +241,9 @@
     </plurals>
     <string name="empty_search">Busque no título e no texto das notas</string>
     <!-- Permissão -->
-    <string name="permission_title">Permitir acesso às notas</string>
-    <string name="permission_text">Cada nota é um arquivo .md na pasta Documents/Thoughtsky, para você sincronizar e abrir no Obsidian. Para ler e gravar nessa pasta, o Android pede o acesso a todos os arquivos.</string>
-    <string name="permission_allow">Permitir</string>
+    <string name="permission_title">Escolher a pasta das notas</string>
+    <string name="permission_text">Cada nota é um arquivo .md numa pasta do celular, para você sincronizar e abrir no Obsidian. Toque em Escolher pasta, abra Documents › Thoughtsky (ou crie a pasta) e toque em Usar esta pasta.</string>
+    <string name="permission_allow">Escolher pasta</string>
     <!-- Dados -->
     <string name="coming_soon">Disponível em breve</string>
     <string name="backup_done">Backup concluído</string>

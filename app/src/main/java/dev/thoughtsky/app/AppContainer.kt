@@ -1,26 +1,25 @@
 package dev.thoughtsky.app
 
-import dev.thoughtsky.app.domain.TEMPLATES_FOLDER
 import dev.thoughtsky.app.data.TemplateStore
 import dev.thoughtsky.app.data.FoldStore
 import dev.thoughtsky.app.data.LastNoteStore
 import android.app.Application
 import android.os.SystemClock
-import android.os.Environment
 import dev.thoughtsky.app.data.AttachmentStore
 import dev.thoughtsky.app.data.BackupService
 import dev.thoughtsky.app.data.ImportOptions
 import dev.thoughtsky.app.data.ImportService
-import dev.thoughtsky.app.data.resolveNotesFolder
+import dev.thoughtsky.app.data.SafStorage
+import dev.thoughtsky.app.data.Storage
 import dev.thoughtsky.app.data.NoteFileStore
 import dev.thoughtsky.app.data.NoteRepository
 import dev.thoughtsky.app.data.RestoreService
 import dev.thoughtsky.app.data.SettingsStore
-import dev.thoughtsky.app.data.fileCreationTime
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import dev.thoughtsky.app.platform.AndroidStoragePermission
+import dev.thoughtsky.app.platform.FolderAccess
+import dev.thoughtsky.app.platform.SafFolderAccess
 import dev.thoughtsky.app.platform.Authenticator
 import dev.thoughtsky.app.platform.DataActions
 import dev.thoughtsky.app.platform.DocumentCreator
@@ -36,7 +35,6 @@ import dev.thoughtsky.app.platform.A4PdfWriter
 import dev.thoughtsky.app.platform.PdfWriter
 import dev.thoughtsky.app.platform.LockSession
 import dev.thoughtsky.app.platform.NoAuthenticator
-import dev.thoughtsky.app.platform.StoragePermission
 import dev.thoughtsky.app.platform.AndroidTexts
 import dev.thoughtsky.app.platform.LanguageChanger
 import dev.thoughtsky.app.platform.NoLanguageChanger
@@ -54,8 +52,10 @@ import java.time.ZoneId
 
 /** Manual dependency injection: one instance per app, created by [ThoughtskyApplication]. */
 class AppContainer(
-    root: File,
-    val permission: StoragePermission,
+    /** The notes folder ([SafStorage] in the app). */
+    storage: Storage,
+    /** The folder the user picked; without it the app shows the screen that asks for it. */
+    val folder: FolderAccess,
     /** Where file I/O runs. */
     val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     /** Lifecycle whose ON_STOP locks every note again (the whole app going to the background). */
@@ -66,19 +66,17 @@ class AppContainer(
     settingsFile: File,
     /** Monotonic clock (ms) that counts the time to lock notes again. */
     clock: () -> Long = SystemClock::elapsedRealtime,
-    /** Reads a file's creation time (for "Criada em"). */
-    creationTimeOf: (File) -> Long? = ::fileCreationTime,
     /** The app's texts for messages made outside the screens, in the language in use. */
     val texts: Texts,
 ) {
     /** "Idioma" of Perfil; set by the activity that can apply it. */
     var languageChanger: LanguageChanger = NoLanguageChanger
 
-    private val store = NoteFileStore(root, creationTimeOf)
+    private val store = NoteFileStore(storage)
     val repository = NoteRepository(store, ioDispatcher)
 
     /** The `anexos/` folder inside the notes folder. */
-    val attachments = AttachmentStore(root)
+    val attachments = AttachmentStore(storage)
 
     /** The user's preferences; read once here so the first frame already uses them. */
     val settingsStore = SettingsStore(settingsFile, CoroutineScope(ioDispatcher + SupervisorJob()))
@@ -90,7 +88,7 @@ class AppContainer(
     val folds = FoldStore(File(settingsFile.parentFile, "thoughtsky_folds.json"))
 
     /** The templates, in `Modelos/` inside the notes folder (MOD-01). */
-    val templates = TemplateStore(File(root, TEMPLATES_FOLDER))
+    val templates = TemplateStore(storage)
 
     /** Locked notes (and the app, with "Bloquear o app") unlocked right now; they lock again after the time chosen in Privacidade (read live). */
     val lockSession = LockSession(
@@ -134,7 +132,7 @@ class AppContainer(
         ioDispatcher,
         creator = { documentCreator },
         picker = { documentPicker },
-        backupService = BackupService(root),
+        backupService = BackupService(storage),
         restoreService = RestoreService(repository, store),
         importService = ImportService(repository, store),
         importOptions = { settingsStore.settings.value.let { ImportOptions(it.importUseFileName, it.importAvoidAccidentalTags) } },
@@ -145,7 +143,7 @@ class AppContainer(
     /** Draws the PDF exports (A4 with Android's PdfDocument). */
     var pdfWriter: PdfWriter = A4PdfWriter
 
-    /** Creates the notes folder when missing and re-reads it. Call only with the permission granted. */
+    /** Creates the trash folder when missing and re-reads the notes folder. Call only with a folder picked. */
     suspend fun openFolder() {
         withContext(ioDispatcher) { store.ensureRoot() }
         repository.refresh()
@@ -153,13 +151,16 @@ class AppContainer(
 }
 
 open class ThoughtskyApplication : Application() {
-    val container: AppContainer by lazy {
-        val root = resolveNotesFolder(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS))
-        AppContainer(
-            root,
-            AndroidStoragePermission(this, root),
-            settingsFile = preferencesDataStoreFile("thoughtsky_settings"),
-            texts = AndroidTexts(this),
-        )
-    }
+    /** The folder picked with the system folder picker (AD-011); the activity attaches its picker. */
+    val folderAccess: SafFolderAccess by lazy { SafFolderAccess(this) }
+
+    val container: AppContainer by lazy { createContainer() }
+
+    /** The app's container: over the picked folder; the Robolectric app uses a plain one. */
+    protected open fun createContainer() = AppContainer(
+        SafStorage(contentResolver) { folderAccess.current },
+        folderAccess,
+        settingsFile = preferencesDataStoreFile("thoughtsky_settings"),
+        texts = AndroidTexts(this),
+    )
 }

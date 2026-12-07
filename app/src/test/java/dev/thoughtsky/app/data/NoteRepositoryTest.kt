@@ -31,7 +31,7 @@ class NoteRepositoryTest {
     @Before
     fun setUp() {
         root = File(tmp.root, "Thoughtsky")
-        store = NoteFileStore(root)
+        store = NoteFileStore(FileStorage(root))
         store.ensureRoot()
     }
 
@@ -53,9 +53,9 @@ class NoteRepositoryTest {
     fun firstReadRecordsCreationTimes() = runTest {
         File(root, "A.md").apply { writeText("A") }.setLastModified(2_000_000L)
         File(root, "B.md").apply { writeText("B") }.setLastModified(3_000_000L)
-        val repo = NoteRepository(NoteFileStore(root) { if (it.name == "A.md") 1_000_000L else null }, StandardTestDispatcher(testScheduler))
+        val repo = NoteRepository(NoteFileStore(FileStorage(root) { if (it.name == "A.md") 1_000_000L else null }), StandardTestDispatcher(testScheduler))
         repo.refresh()
-        assertEquals(mapOf("A.md" to 1_000_000L, "B.md" to 3_000_000L), MetaStore(root).read().created)
+        assertEquals(mapOf("A.md" to 1_000_000L, "B.md" to 3_000_000L), MetaStore(FileStorage(root)).read().created)
         assertEquals(mapOf("A.md" to 1_000_000L, "B.md" to 3_000_000L), repo.notes.value.associate { it.fileName to it.createdAt })
     }
 
@@ -63,7 +63,7 @@ class NoteRepositoryTest {
     @Test
     fun storedCreationTimeWinsAndFollowsRename() = runTest {
         File(root, "Velho.md").writeText("Velho")
-        MetaStore(root).write(NoteMeta(created = mapOf("Velho.md" to 42L)))
+        MetaStore(FileStorage(root)).write(NoteMeta(created = mapOf("Velho.md" to 42L)))
         val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
         repo.refresh()
         assertEquals(42L, repo.createdAt("Velho.md"))
@@ -71,7 +71,7 @@ class NoteRepositoryTest {
         val renamed = repo.save("Velho.md", "Novo\ntexto")
         assertEquals("Novo.md", renamed)
         assertEquals(42L, repo.notes.value.single().createdAt)
-        assertEquals(mapOf("Novo.md" to 42L), MetaStore(root).read().created)
+        assertEquals(mapOf("Novo.md" to 42L), MetaStore(FileStorage(root)).read().created)
     }
 
     // NOTA-02 AC 2: grava em <título>.md

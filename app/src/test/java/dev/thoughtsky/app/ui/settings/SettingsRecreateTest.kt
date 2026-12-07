@@ -1,8 +1,8 @@
 package dev.thoughtsky.app.ui.settings
 
+import dev.thoughtsky.app.TestThoughtskyApplication
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.str
-import android.Manifest
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -42,7 +42,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 
 /** L-002: the real app (MainActivity) keeps the chosen settings when the activity is recreated. */
 @RunWith(RobolectricTestRunner::class)
@@ -55,9 +54,9 @@ class SettingsRecreateTest {
 
     private val stored get() = app.container.settingsStore.settings.value
 
-    /** Grants all files access, comes back to the list and opens [section] from the drawer. */
+    /** Picks the notes folder, comes back to the list and opens [section] from the drawer. */
     private fun open(section: SettingsSection) {
-        shadowOf(app).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        ApplicationProvider.getApplicationContext<TestThoughtskyApplication>().folderPicked = true
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
@@ -185,9 +184,9 @@ class SettingsRecreateTest {
         assertEquals(expected, stored)
     }
 
-    /** Grants all files access, comes back to the list and opens the drawer's tag order submenu. */
+    /** Picks the notes folder, comes back to the list and opens the drawer's tag order submenu. */
     private fun openTagOrders() {
-        shadowOf(app).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        ApplicationProvider.getApplicationContext<TestThoughtskyApplication>().folderPicked = true
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
@@ -223,7 +222,7 @@ class SettingsRecreateTest {
         File(root, "Casa.md").apply { writeText("Casa") }.setLastModified(3_000_000L)
         File(root, "banana.md").apply { writeText("banana") }.setLastModified(2_000_000L)
         File(root, "Árvore.md").apply { writeText("Árvore") }.setLastModified(1_000_000L)
-        shadowOf(app).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        ApplicationProvider.getApplicationContext<TestThoughtskyApplication>().folderPicked = true
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()

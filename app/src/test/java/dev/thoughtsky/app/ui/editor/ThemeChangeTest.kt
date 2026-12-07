@@ -1,6 +1,6 @@
 package dev.thoughtsky.app.ui.editor
 
-import android.Manifest
+import dev.thoughtsky.app.TestThoughtskyApplication
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -22,7 +22,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -38,10 +37,9 @@ class ThemeChangeTest {
 
     private val root = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Thoughtsky")
 
-    /** Grants all files access and comes back to the app, which then shows the list. */
+    /** Picks the notes folder and comes back to the app, which then shows the list. */
     private fun grantAndReturn() {
-        shadowOf(ApplicationProvider.getApplicationContext<ThoughtskyApplication>())
-            .grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        ApplicationProvider.getApplicationContext<TestThoughtskyApplication>().folderPicked = true
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()

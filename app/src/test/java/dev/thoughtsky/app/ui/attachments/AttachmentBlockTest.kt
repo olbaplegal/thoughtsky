@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.attachments
 
+import dev.thoughtsky.app.data.FileStorage
+import dev.thoughtsky.app.data.StoredFile
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -76,7 +78,7 @@ class AttachmentBlockTest {
     @Test
     fun tallImageKeepsItsProportionCentered() {
         val file = File.createTempFile("alta", ".jpg").apply { deleteOnExit() }
-        val bitmap = runBlocking { FakeAttachmentImages(sizes = mapOf(file.name to (500 to 2000))).bitmap(file, 64) }
+        val bitmap = runBlocking { FakeAttachmentImages(sizes = mapOf(file.name to (500 to 2000))).bitmap(StoredFile(FileStorage(file.parentFile!!), file.name), 64) }
         show(AttachmentKind.Image(500, 2000), "alta.jpg", bitmap = bitmap)
         val pixels = ViewPixels(view!!, rule.onNodeWithTag("attachment_image:alta.jpg").fetchSemanticsNode().boundsInWindow)
         val middle = pixels.height / 2

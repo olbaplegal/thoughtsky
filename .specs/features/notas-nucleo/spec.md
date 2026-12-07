@@ -91,9 +91,9 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 
 **Acceptance Criteria**:
 
-1. WHILE o app não tem permissão de acesso a todos os arquivos o app SHALL mostrar a tela "Permitir acesso às notas" com a explicação e o botão "Permitir".
-2. WHEN o usuário toca em "Permitir" THEN o app SHALL abrir a tela do sistema de acesso a todos os arquivos deste app.
-3. WHEN o usuário volta ao app com a permissão concedida THEN o app SHALL criar `Documents/Thoughtsky/` se não existir e mostrar a lista.
+1. WHILE nenhuma pasta das notas foi escolhida (ou o acesso a ela foi perdido) o app SHALL mostrar a tela "Escolher a pasta das notas" com a explicação e o botão "Escolher pasta" (AD-011).
+2. WHEN o usuário toca em "Escolher pasta" THEN o app SHALL abrir o seletor de pastas do Android, começando em `Documents/Thoughtsky` quando existe.
+3. WHEN o usuário escolhe uma pasta THEN o app SHALL guardar o acesso a ela, criar a lixeira se não existir e mostrar a lista. "Pasta das notas" em Configurações › Avançado mostra a pasta e troca por outra.
 4. IF a gravação de um arquivo falha THEN o app SHALL manter o texto no editor e mostrar a mensagem "Não foi possível salvar. Tentaremos de novo." e tentar de novo na próxima gravação.
 5. The app SHALL ignorar arquivos da pasta que não terminam em `.md`.
 

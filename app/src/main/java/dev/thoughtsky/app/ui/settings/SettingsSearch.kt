@@ -50,6 +50,7 @@ val SETTING_ENTRIES: List<SettingEntry> = buildList {
     add(SettingEntry(res(R.string.relock), SettingsSection.PRIVACY, options = RelockAfter.entries.map { it.label }))
     listOf(R.string.import_file_name, R.string.import_accidental_tags, R.string.import_notes)
         .forEach { add(SettingEntry(res(it), SettingsSection.IMPORT)) }
+    add(SettingEntry(res(R.string.notes_folder), SettingsSection.ADVANCED))
     add(SettingEntry(res(R.string.delete_app_data), SettingsSection.ADVANCED))
 }
 

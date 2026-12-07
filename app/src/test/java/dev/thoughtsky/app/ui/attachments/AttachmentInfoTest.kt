@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.attachments
 
+import dev.thoughtsky.app.data.FileStorage
+import dev.thoughtsky.app.data.StoredFile
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -29,7 +31,12 @@ class AttachmentInfoTest {
         file.outputStream().use { Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun kind(file: File, image: Boolean) = runBlocking { real.kind(file, image) }
+    private val storage by lazy { FileStorage(tmp.root) }
+
+    /** [file] of the temporary folder as the screens see it. */
+    private fun stored(file: File) = StoredFile(storage, file.name)
+
+    private fun kind(file: File, image: Boolean) = runBlocking { real.kind(stored(file), image) }
 
     @Test
     fun missingFileIsMissing() {
@@ -57,18 +64,18 @@ class AttachmentInfoTest {
     @Test
     fun bitmapIsDecodedToTheTargetWidthAndCached() {
         val file = png("grande.png", 400, 200)
-        val first = runBlocking { real.bitmap(file, 100) }
+        val first = runBlocking { real.bitmap(stored(file), 100) }
         assertNotNull(first)
         assertEquals(100, first!!.width)
         assertEquals(50, first.height)
-        assertTrue(first === runBlocking { real.bitmap(file, 100) })
+        assertTrue(first === runBlocking { real.bitmap(stored(file), 100) })
     }
 
     @Test
     fun bitmapOfASmallerImageKeepsItsSizeAndOfNonImageIsNull() {
-        assertEquals(30, runBlocking { real.bitmap(png("p.png", 30, 20), 500) }!!.width)
+        assertEquals(30, runBlocking { real.bitmap(stored(png("p.png", 30, 20)), 500) }!!.width)
         val fake = File(tmp.root, "falsa.jpg").apply { writeText("nada") }
-        assertNull(runBlocking { real.bitmap(fake, 100) })
+        assertNull(runBlocking { real.bitmap(stored(fake), 100) })
     }
 
     // the fake the UI tests use
@@ -80,13 +87,13 @@ class AttachmentInfoTest {
         val x = File(tmp.root, "x.jpg").apply { writeText("x") }
         val pdf = File(tmp.root, "c.pdf").apply { writeText("x") }
         runBlocking {
-            assertEquals(AttachmentKind.Image(300, 200), fake.kind(a, true))
-            assertEquals(AttachmentKind.Image(1000, 500), fake.kind(b, true))
-            assertEquals(AttachmentKind.File, fake.kind(x, true))
-            assertEquals(AttachmentKind.File, fake.kind(pdf, false))
-            assertEquals(AttachmentKind.Missing, fake.kind(File(tmp.root, "z.png"), true))
-            assertNotNull(fake.bitmap(a, 100))
-            assertNull(fake.bitmap(x, 100))
+            assertEquals(AttachmentKind.Image(300, 200), fake.kind(stored(a), true))
+            assertEquals(AttachmentKind.Image(1000, 500), fake.kind(stored(b), true))
+            assertEquals(AttachmentKind.File, fake.kind(stored(x), true))
+            assertEquals(AttachmentKind.File, fake.kind(stored(pdf), false))
+            assertEquals(AttachmentKind.Missing, fake.kind(stored(File(tmp.root, "z.png")), true))
+            assertNotNull(fake.bitmap(stored(a), 100))
+            assertNull(fake.bitmap(stored(x), 100))
         }
     }
 }

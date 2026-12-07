@@ -21,7 +21,7 @@ class MetaStoreTest {
     @Before
     fun setUp() {
         root = tmp.newFolder("Thoughtsky")
-        store = MetaStore(root)
+        store = MetaStore(FileStorage(root))
     }
 
     // META-01 / Fixar AC 2 + Bloquear AC 2: ida e volta preserva os conjuntos

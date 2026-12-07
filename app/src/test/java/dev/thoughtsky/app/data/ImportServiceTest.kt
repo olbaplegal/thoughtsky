@@ -27,7 +27,7 @@ class ImportServiceTest {
     @Before
     fun setUp() {
         root = File(tmp.root, "Thoughtsky")
-        store = NoteFileStore(root)
+        store = NoteFileStore(FileStorage(root))
         store.ensureRoot()
     }
 

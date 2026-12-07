@@ -6,7 +6,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import java.io.File
 import java.io.IOException
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -48,47 +47,43 @@ fun decodeMeta(text: String): NoteMeta {
  * Blocking I/O for `.thoughtsky.json` in the notes folder [root] (AD-004). A `.thoughtsky.json` of before the rename
  * is renamed to it on the first read or write, unless the new one already exists (then the old one is left alone).
  */
-class MetaStore(private val root: File) {
-
-    private val file = File(root, META_FILE_NAME)
+class MetaStore(private val storage: Storage) {
 
     private fun adoptOld() {
-        val old = File(root, OLD_META_FILE_NAME)
-        if (!file.exists() && old.isFile && !old.renameTo(file)) {
-            Logger.getLogger("MetaStore").log(Level.WARNING, "Could not rename $old to $file")
+        if (storage.isFile(META_FILE_NAME) || !storage.isFile(OLD_META_FILE_NAME)) return
+        try {
+            storage.move(OLD_META_FILE_NAME, META_FILE_NAME)
+        } catch (e: IOException) {
+            Logger.getLogger("MetaStore").log(Level.WARNING, "Could not rename $OLD_META_FILE_NAME to $META_FILE_NAME", e)
         }
     }
 
     /** The stored marks; empty when the file is missing or invalid (never throws for those). */
     fun read(): NoteMeta {
         adoptOld()
-        if (!file.isFile) return NoteMeta()
+        val bytes = try {
+            storage.read(META_FILE_NAME)
+        } catch (e: IOException) {
+            return invalid(e)
+        } ?: return NoteMeta()
         return try {
-            decodeMeta(String(file.readBytes(), Charsets.UTF_8))
+            decodeMeta(String(bytes, Charsets.UTF_8))
         } catch (e: SerializationException) {
             invalid(e)
         } catch (e: IllegalArgumentException) {
             invalid(e)
-        } catch (e: IOException) {
-            invalid(e)
         }
     }
 
-    /** Writes [meta] to a `.tmp` file, then renames it over `.thoughtsky.json` (atomic replace). */
+    /** Writes [meta] over `.thoughtsky.json` (atomic replace where the storage allows it). */
     fun write(meta: NoteMeta) {
         adoptOld()
         val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted(), meta.archived.sorted(), meta.created.toSortedMap()))
-        val tmp = File(root, "$META_FILE_NAME.tmp")
-        try {
-            tmp.writeBytes(text.toByteArray(Charsets.UTF_8))
-            if (!tmp.renameTo(file)) throw IOException("Could not move $tmp to $file")
-        } finally {
-            tmp.delete()
-        }
+        storage.write(META_FILE_NAME, text.toByteArray(Charsets.UTF_8))
     }
 
     private fun invalid(e: Exception): NoteMeta {
-        Logger.getLogger("MetaStore").log(Level.WARNING, "Ignoring invalid $file", e)
+        Logger.getLogger("MetaStore").log(Level.WARNING, "Ignoring invalid $META_FILE_NAME", e)
         return NoteMeta()
     }
 }

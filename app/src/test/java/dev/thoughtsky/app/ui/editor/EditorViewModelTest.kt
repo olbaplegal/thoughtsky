@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.editor
 
+import dev.thoughtsky.app.data.FileStorage
 import dev.thoughtsky.app.data.NoteFileStore
 import dev.thoughtsky.app.data.NoteRepository
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +41,7 @@ class EditorViewModelTest {
         dispatcher = StandardTestDispatcher()
         Dispatchers.setMain(dispatcher)
         root = File(tmp.root, "Thoughtsky")
-        repository = NoteRepository(NoteFileStore(root).apply { ensureRoot() }, dispatcher)
+        repository = NoteRepository(NoteFileStore(FileStorage(root)).apply { ensureRoot() }, dispatcher)
     }
 
     @After

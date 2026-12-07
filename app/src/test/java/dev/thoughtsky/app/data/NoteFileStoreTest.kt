@@ -26,7 +26,7 @@ class NoteFileStoreTest {
     fun setUp() {
         root = File(tmp.root, "Documents/Thoughtsky")
         trash = File(root, ".lixeira")
-        store = NoteFileStore(root)
+        store = NoteFileStore(FileStorage(root))
     }
 
     private fun namesIn(dir: File) = dir.listFiles()!!.map { it.name }.sorted()
@@ -204,7 +204,7 @@ class NoteFileStoreTest {
     // Menu-nota INFO-01: "Criada em" usa a data de criação do arquivo
     @Test
     fun createdAtUsesCreationTime() {
-        val withCreation = NoteFileStore(root) { 1_700_000_000_000L }
+        val withCreation = NoteFileStore(FileStorage(root) { 1_700_000_000_000L })
         withCreation.ensureRoot()
         File(root, "Nota.md").apply { writeText("Nota") }.setLastModified(1_800_000_000_000L)
         assertEquals(1_700_000_000_000L, withCreation.createdAt("Nota.md"))
@@ -213,7 +213,7 @@ class NoteFileStoreTest {
     // Premissa "Datas no painel": sem data de criação, cai para a de modificação
     @Test
     fun createdAtFallsBackToModificationTime() {
-        val withoutCreation = NoteFileStore(root) { null }
+        val withoutCreation = NoteFileStore(FileStorage(root) { null })
         withoutCreation.ensureRoot()
         File(root, "Nota.md").apply { writeText("Nota") }.setLastModified(1_800_000_000_000L)
         assertEquals(1_800_000_000_000L, withoutCreation.createdAt("Nota.md"))
@@ -224,7 +224,7 @@ class NoteFileStoreTest {
     fun createdAtOfMissingFileIsNull() {
         store.ensureRoot()
         assertNull(store.createdAt("Nada.md"))
-        assertNull(NoteFileStore(root) { 1L }.createdAt("Nada.md"))
+        assertNull(NoteFileStore(FileStorage(root) { 1L }).createdAt("Nada.md"))
     }
 
     // O leitor real devolve a criação informada pelo sistema de arquivos (ou null), nunca 0
@@ -243,7 +243,7 @@ class NoteFileStoreTest {
     @Test
     fun listedNotesCarryCreationTimeWithFallback() {
         val created = mapOf("Com.md" to 1_700_000_000_000L)
-        val withSome = NoteFileStore(root) { created[it.name] }
+        val withSome = NoteFileStore(FileStorage(root) { created[it.name] })
         withSome.ensureRoot()
         File(root, "Com.md").apply { writeText("Com") }.setLastModified(1_800_000_000_000L)
         File(root, "Sem.md").apply { writeText("Sem") }.setLastModified(1_900_000_000_000L)

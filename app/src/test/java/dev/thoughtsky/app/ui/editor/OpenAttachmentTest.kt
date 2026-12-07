@@ -52,7 +52,7 @@ class OpenAttachmentTest {
         openNote("Nota\n![](anexos/a.png)\nfim", "a.png")
         rule.onNodeWithTag("attachment_image:a.png").performClick()
         rule.waitForIdle()
-        assertEquals(listOf(File(app.root, "anexos/a.png")), app.fileOpener.opened)
+        assertEquals(listOf("anexos/a.png"), app.fileOpener.opened.map { it.path })
     }
 
     // ANX-03 AC 1: tocar no cartão abre o PDF (o nome com espaço vem decodificado)
@@ -61,7 +61,7 @@ class OpenAttachmentTest {
         openNote("Nota\n[meu contrato.pdf](anexos/meu%20contrato.pdf)", "meu contrato.pdf")
         rule.onNodeWithTag("attachment_card:meu contrato.pdf").performClick()
         rule.waitForIdle()
-        assertEquals(listOf(File(app.root, "anexos/meu contrato.pdf")), app.fileOpener.opened)
+        assertEquals(listOf("anexos/meu contrato.pdf"), app.fileOpener.opened.map { it.path })
     }
 
     // ANX-03 AC 2: nenhum app abre o tipo → "Nenhum app para abrir este arquivo"
@@ -82,7 +82,7 @@ class OpenAttachmentTest {
         rule.waitForIdle()
         rule.onNodeWithText("Abrir").performClick()
         rule.waitForIdle()
-        assertEquals(listOf(File(app.root, "anexos/a.png")), app.fileOpener.opened)
+        assertEquals(listOf("anexos/a.png"), app.fileOpener.opened.map { it.path })
     }
 
     // ANX-03 AC 6: o cartão "Arquivo não encontrado" não abre nada
@@ -91,6 +91,6 @@ class OpenAttachmentTest {
         openNote("Nota\n![](anexos/sumiu.png)")
         rule.onNodeWithTag("attachment_missing:sumiu.png").performClick()
         rule.waitForIdle()
-        assertEquals(emptyList<File>(), app.fileOpener.opened)
+        assertEquals(emptyList<String>(), app.fileOpener.opened.map { it.path })
     }
 }

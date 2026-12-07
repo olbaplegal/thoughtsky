@@ -26,7 +26,7 @@ class AttachmentStoreTest {
     @Before
     fun setUp() {
         root = File(tmp.root, "Thoughtsky")
-        store = AttachmentStore(root)
+        store = AttachmentStore(FileStorage(root))
     }
 
     private val bytes = byteArrayOf(1, 2, 3, 0, -1, 127)
@@ -41,7 +41,7 @@ class AttachmentStoreTest {
         assertEquals("anexos/praia.jpg", copy("praia.jpg"))
         assertTrue(File(root, "anexos").isDirectory)
         assertArrayEquals(bytes, File(root, "anexos/praia.jpg").readBytes())
-        assertArrayEquals(bytes, store.file("anexos/praia.jpg").readBytes())
+        assertArrayEquals(bytes, store.file("anexos/praia.jpg").open()!!.use { it.readBytes() })
     }
 
     @Test

@@ -1,6 +1,6 @@
 package dev.thoughtsky.app.ui.editor
 
-import android.Manifest
+import dev.thoughtsky.app.TestThoughtskyApplication
 import android.app.Activity
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
@@ -26,7 +26,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 /** Edge case: a locked note renamed while open (unlocked) stays unlocked under its new name. */
@@ -46,8 +45,8 @@ class RenameLockedNoteTest {
         root.mkdirs()
         File(root, "Segredo.md").writeText("Segredo\nsenha do cofre")
         File(root, ".thoughtsky.json").writeText("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""")
-        val application = ApplicationProvider.getApplicationContext<ThoughtskyApplication>()
-        shadowOf(application).grantPermissions(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        val application = ApplicationProvider.getApplicationContext<TestThoughtskyApplication>()
+        application.folderPicked = true
         // Every MainActivity, right after onCreate sets the real prompt, sees the fake one instead
         application.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityPostCreated(activity: Activity, savedInstanceState: Bundle?) {

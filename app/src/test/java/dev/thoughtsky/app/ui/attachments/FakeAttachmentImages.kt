@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
-import java.io.File
+import dev.thoughtsky.app.data.StoredFile
 
 /**
  * Test [AttachmentImages]: a missing file is `Missing`, a non-image link is `File`, and an image link
@@ -19,14 +19,14 @@ class FakeAttachmentImages(
     private val undecodable: Set<String> = emptySet(),
 ) : AttachmentImages {
 
-    override suspend fun kind(file: File, image: Boolean): AttachmentKind = when {
-        !file.isFile -> AttachmentKind.Missing
+    override suspend fun kind(file: StoredFile, image: Boolean): AttachmentKind = when {
+        !file.exists() -> AttachmentKind.Missing
         !image || file.name in undecodable -> AttachmentKind.File
         else -> (sizes[file.name] ?: defaultSize).let { (w, h) -> AttachmentKind.Image(w, h) }
     }
 
-    override suspend fun bitmap(file: File, targetWidthPx: Int): ImageBitmap? {
-        if (!file.isFile || file.name in undecodable) return null
+    override suspend fun bitmap(file: StoredFile, targetWidthPx: Int): ImageBitmap? {
+        if (!file.exists() || file.name in undecodable) return null
         val (w, h) = sizes[file.name] ?: defaultSize
         val width = maxOf(targetWidthPx, 1).coerceAtMost(64)
         val height = maxOf(width * h / w, 1)

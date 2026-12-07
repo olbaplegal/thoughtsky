@@ -15,7 +15,7 @@ class TemplateStoreTest {
     val tmp = TemporaryFolder()
 
     private val dir get() = File(tmp.root, "Modelos")
-    private val store by lazy { TemplateStore(dir) }
+    private val store by lazy { TemplateStore(FileStorage(tmp.root)) }
 
     @Test
     fun noFolderMeansNoTemplates() = assertEquals(emptyList<NoteTemplate>(), store.list())

@@ -72,6 +72,9 @@
     <string name="import_accidental_tags">Avoid accidental tags</string>
     <string name="import_notes">Import notes</string>
     <!-- Avançado -->
+    <string name="notes_folder">Notes folder</string>
+    <string name="notes_folder_description">The folder on your phone that holds the notes, chosen in the Android picker.</string>
+    <string name="notes_folder_change">Change</string>
     <string name="share_app_data">Share app data</string>
     <string name="delete_app_data">Delete app data</string>
     <string name="delete_app_data_title">Delete app data?</string>
@@ -237,9 +240,9 @@
     </plurals>
     <string name="empty_search">Search the title and text of the notes</string>
     <!-- Permissão -->
-    <string name="permission_title">Allow access to the notes</string>
-    <string name="permission_text">Each note is an .md file in the Documents/Thoughtsky folder, so you can sync it and open it in Obsidian. To read and write in that folder, Android asks for access to all files.</string>
-    <string name="permission_allow">Allow</string>
+    <string name="permission_title">Choose the notes folder</string>
+    <string name="permission_text">Each note is an .md file in a folder on your phone, so you can sync it and open it in Obsidian. Tap Choose folder, open Documents › Thoughtsky (or create it) and tap Use this folder.</string>
+    <string name="permission_allow">Choose folder</string>
     <!-- Dados -->
     <string name="coming_soon">Coming soon</string>
     <string name="backup_done">Backup done</string>

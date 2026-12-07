@@ -35,7 +35,7 @@ class RestoreServiceTest {
     @Before
     fun setUp() {
         root = File(tmp.root, "Thoughtsky")
-        store = NoteFileStore(root)
+        store = NoteFileStore(FileStorage(root))
         store.ensureRoot()
     }
 
@@ -60,7 +60,7 @@ class RestoreServiceTest {
 
     private fun metaJson(meta: NoteMeta): ByteArray {
         val dir = tmp.newFolder()
-        MetaStore(dir).write(meta)
+        MetaStore(FileStorage(dir)).write(meta)
         return File(dir, ".thoughtsky.json").readBytes()
     }
 
@@ -70,7 +70,7 @@ class RestoreServiceTest {
      */
     private fun snapshot(): Pair<Map<String, Pair<List<Byte>, Long>>, NoteMeta> =
         root.walkTopDown().filter { it.isFile && it.name != META_FILE_NAME }
-            .associate { it.relativeTo(root).path to (it.readBytes().toList() to it.lastModified()) } to MetaStore(root).read().marks()
+            .associate { it.relativeTo(root).path to (it.readBytes().toList() to it.lastModified()) } to MetaStore(FileStorage(root)).read().marks()
 
     private fun files() = root.walkTopDown().filter { it.isFile && it.name != META_FILE_NAME }.map { it.relativeTo(root).path }.sorted().toList()
 
@@ -98,7 +98,7 @@ class RestoreServiceTest {
         put("Plano.md", "Plano\nmudado")
         put("Ideia.md", "Ideia\natual")
         put("Ideia 2.md", "Ideia\noutra")
-        MetaStore(root).write(NoteMeta(locked = setOf("Plano.md")))
+        MetaStore(FileStorage(root)).write(NoteMeta(locked = setOf("Plano.md")))
         val backup = zip(
             "Plano.md" to utf8("Plano\noriginal"),
             "Ideia.md" to utf8("Ideia\ndo backup"),
@@ -115,9 +115,9 @@ class RestoreServiceTest {
         assertArrayEquals(utf8("Ideia\ndo backup"), bytesOf("Ideia 3.md"))
         assertEquals(
             NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf("Plano.md"), archived = setOf("Ideia 3.md")),
-            MetaStore(root).read().marks(),
+            MetaStore(FileStorage(root)).read().marks(),
         )
-        assertEquals(MetaStore(root).read(), repo.meta.value)
+        assertEquals(MetaStore(FileStorage(root)).read(), repo.meta.value)
     }
 
     // BKP-02 edge case (restaurar é idempotente): o mesmo backup restaurado de novo após um conflito não cria " 3"
@@ -138,7 +138,7 @@ class RestoreServiceTest {
 
         assertEquals(afterFirst, snapshot())
         assertEquals(listOf(".lixeira/Velha 2.md", ".lixeira/Velha.md", "Plano 2.md", "Plano.md"), files())
-        assertEquals(NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf(".lixeira/Velha 2.md")), MetaStore(root).read().marks())
+        assertEquals(NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf(".lixeira/Velha 2.md")), MetaStore(FileStorage(root)).read().marks())
     }
 
     // BKP-02 edge case: um conteúdo diferente de todas as cópias ainda entra com o próximo sufixo livre
@@ -193,7 +193,7 @@ class RestoreServiceTest {
         assertEquals(listOf(".lixeira/Sumida.md", ".lixeira/Velha 2.md", ".lixeira/Velha.md"), files())
         assertArrayEquals(utf8("Velha\nantes"), bytesOf(".lixeira/Velha 2.md"))
         assertArrayEquals(utf8("Velha\nagora"), bytesOf(".lixeira/Velha.md"))
-        assertEquals(NoteMeta(locked = setOf(".lixeira/Velha 2.md", ".lixeira/Sumida.md")), MetaStore(root).read().marks())
+        assertEquals(NoteMeta(locked = setOf(".lixeira/Velha 2.md", ".lixeira/Sumida.md")), MetaStore(FileStorage(root)).read().marks())
         assertEquals(listOf("Sumida.md", "Velha 2.md", "Velha.md"), repo.trash.value.map { it.fileName }.sorted())
     }
 
@@ -215,7 +215,7 @@ class RestoreServiceTest {
         val backup = zip("A.md" to utf8("A"), OLD_META_FILE_NAME to metaJson(NoteMeta(locked = setOf("A.md"))))
 
         assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(backup)))
-        assertEquals(setOf("A.md"), MetaStore(root).read().locked)
+        assertEquals(setOf("A.md"), MetaStore(FileStorage(root)).read().locked)
     }
 
     // BKP-02 AC 5: sem nenhum .md nem .thoughtsky.json, ou zip corrompido → INVALID e nada muda
@@ -293,7 +293,7 @@ class RestoreServiceTest {
     fun failingMarksWriteRestoresNoNote() = runTest {
         val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
         put("Antiga.md", "Antiga\nfica")
-        MetaStore(root).write(NoteMeta(pinned = setOf("Antiga.md")))
+        MetaStore(FileStorage(root)).write(NoteMeta(pinned = setOf("Antiga.md")))
         // .thoughtsky.json cannot be written: its temporary file's path is taken by a folder
         File(root, ".thoughtsky.json.tmp").mkdirs()
         val backup = zip(
@@ -308,7 +308,7 @@ class RestoreServiceTest {
         assertFalse(File(root, "Segredo.md").exists())
         assertFalse(File(root, "Livre.md").exists())
         assertEquals(listOf("Antiga.md"), repo.notes.value.map { it.fileName })
-        assertEquals(NoteMeta(pinned = setOf("Antiga.md")), MetaStore(root).read().marks())
+        assertEquals(NoteMeta(pinned = setOf("Antiga.md")), MetaStore(FileStorage(root)).read().marks())
     }
 
     // BKP-02 edge case: a cópia falha no meio → as notas bloqueadas já copiadas ficam bloqueadas, sem marcas soltas
@@ -327,7 +327,7 @@ class RestoreServiceTest {
 
         assertEquals(RestoreResult.FAILED, result)
         assertArrayEquals(utf8("A"), bytesOf("A.md"))
-        assertEquals(NoteMeta(locked = setOf("A.md")), MetaStore(root).read().marks())
+        assertEquals(NoteMeta(locked = setOf("A.md")), MetaStore(FileStorage(root)).read().marks())
         assertEquals(setOf("A.md"), repo.meta.value.locked)
     }
 
@@ -337,7 +337,7 @@ class RestoreServiceTest {
         val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
         put("Plano.md", "Plano\natual")
         put("Igual.md", "Igual")
-        MetaStore(root).write(NoteMeta(pinned = setOf("Plano.md"), archived = setOf("Igual.md")))
+        MetaStore(FileStorage(root)).write(NoteMeta(pinned = setOf("Plano.md"), archived = setOf("Igual.md")))
         val backup = zip(
             "Segredo.md" to utf8("Segredo\nprivado"),
             "Plano.md" to utf8("Plano\nbackup"),
@@ -357,7 +357,7 @@ class RestoreServiceTest {
             locked = setOf("Segredo.md", "Plano 2.md", ".lixeira/Velha.md"),
             archived = setOf("Igual.md"),
         )
-        assertEquals(expected, MetaStore(root).read().marks())
+        assertEquals(expected, MetaStore(FileStorage(root)).read().marks())
         assertEquals(expected, repo.meta.value.marks())
     }
 
@@ -368,13 +368,13 @@ class RestoreServiceTest {
         put("Reunião.md", "# Reunião\n#trabalho")
         File(root, "Bytes.md").writeBytes(invalidUtf8)
         put(".lixeira/Velha.md", "Velha")
-        MetaStore(root).write(NoteMeta(pinned = setOf("Reunião.md"), locked = setOf(".lixeira/Velha.md"), archived = setOf("Bytes.md")))
+        MetaStore(FileStorage(root)).write(NoteMeta(pinned = setOf("Reunião.md"), locked = setOf(".lixeira/Velha.md"), archived = setOf("Bytes.md")))
         val original = files().associateWith { bytesOf(it).toList() }
         val out = ByteArrayOutputStream()
-        BackupService(root).writeBackup(out)
+        BackupService(FileStorage(root)).writeBackup(out)
 
         root = File(tmp.root, "Nova")
-        store = NoteFileStore(root)
+        store = NoteFileStore(FileStorage(root))
         store.ensureRoot()
         val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
         val result = RestoreService(repo, store).restore(ByteArrayInputStream(out.toByteArray()))

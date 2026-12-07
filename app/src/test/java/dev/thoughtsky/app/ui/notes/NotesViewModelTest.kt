@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.FileStorage
 import dev.thoughtsky.app.data.marks
 import dev.thoughtsky.app.data.marksText
 import dev.thoughtsky.app.R
@@ -49,7 +50,7 @@ class NotesViewModelTest {
         dispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(dispatcher)
         root = File(tmp.root, "Thoughtsky")
-        val store = NoteFileStore(root).apply { ensureRoot() }
+        val store = NoteFileStore(FileStorage(root)).apply { ensureRoot() }
         repository = NoteRepository(store, dispatcher)
     }
 
