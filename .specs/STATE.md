@@ -126,6 +126,14 @@
   - Fora da lista: fluidez do editor (adiada; plano acima, começa por um trace do Perfetto)
 - **Bloquear o app** (`bloquear-app`, APP-LOCK-01, item 33 do backlog, 2026-12-07): feito; aguarda o teste do usuário no celular.
 - **Tela de abertura** (2026-12-07): a logo fica até a primeira leitura da pasta (no máximo 2 s), para a lista não aparecer vazia; o zoom da logo foi feito e tirado a pedido do usuário.
+- **Play Store** (pedido do usuário em 2026-12-07; um passo por vez, só quando o usuário pedir):
+  1. ~~Trocar o nome errado `thouthsky` por `thoughtsky` (pacote, classes, docs, repositório).~~ Feito.
+  2. ~~Trocar o acesso a todos os arquivos pelo seletor de pastas (SAF, AD-011).~~ Feito em `0bbcde0`; abrir o app ~1,71 s (era ~1,57 s), leitura das notas em paralelo. **Falta conferir no celular**: criar e editar uma nota (sem `.tmp` sobrando na pasta), renomear (links reescritos), mandar para a lixeira e restaurar, anexar e abrir um anexo, backup e restauração, "Pasta das notas" › Trocar.
+  3. Versão de release assinada: chave de upload (keystore fora do git, senhas em `~/.gradle/gradle.properties`), `signingConfigs` de release, `bundleRelease` (.aab), R8/minify com regras do kotlinx.serialization testadas no celular, `versionCode`/`versionName`.
+  4. Conta de desenvolvedor do Google Play (US$ 25, verificação de identidade). Conta pessoal nova exige **teste fechado com 12 testadores por 14 dias** antes da produção.
+  5. Ficha da loja: ícone 512×512, imagem de destaque 1024×500, capturas de tela, descrição curta e longa (pt e en), **política de privacidade** (URL pública; pode ser uma página no GitHub dizendo que nada sai do celular), formulário de Segurança dos dados, classificação indicativa, público-alvo.
+  6. Conferir o `targetSdk` exigido pela Play no momento do envio.
+- **Celular**: o `adb shell svc power stayon wireless` ficou ligado na medição de 2026-12-07; desligar com `adb shell svc power stayon false`. O app antigo `dev.thouthsky.app` ainda pode estar instalado (o usuário desinstala).
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: main
