@@ -123,7 +123,7 @@ Hoje o toque longo abre um menu para uma nota só, e deslizar a nota para a esqu
 3. WHILE o modo está ativo, tocar numa nota da lixeira SHALL alternar a seleção dela sem abri-la, e o menu do título ("Esvaziar lixeira") SHALL ficar indisponível.
 4. WHEN o usuário toca em "Restaurar" THEN o app SHALL restaurar todas as selecionadas (nome livre com ` 2`, ` 3`… e marcas mantidas), sair do modo e mostrar "Nota restaurada" ou "N notas restauradas".
 5. WHEN o usuário toca em "Apagar para sempre" THEN o app SHALL pedir "Apagar 1 nota para sempre?" ou "Apagar N notas para sempre?" com "Apagar" e "Cancelar".
-6. WHEN o usuário confirma THEN o app SHALL excluir os arquivos selecionados da lixeira (e seus registros em `.thouthsky.json`) e sair do modo; WHEN cancela THEN nada SHALL mudar e o modo SHALL continuar.
+6. WHEN o usuário confirma THEN o app SHALL excluir os arquivos selecionados da lixeira (e seus registros em `.thoughtsky.json`) e sair do modo; WHEN cancela THEN nada SHALL mudar e o modo SHALL continuar.
 7. The ações da Lixeira SHALL não mostrar nem copiar o texto de nenhuma nota.
 
 **Independent Test**: Na Lixeira, segurar uma nota, marcar outra, tocar em Restaurar e ver "2 notas restauradas"; repetir com Apagar para sempre, confirmar e ver a lixeira sem elas.

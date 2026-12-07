@@ -34,7 +34,7 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 | Exportar | Abre o seletor de arquivo do Android ("Salvar como") com o nome sugerido `<título>.md`, `<título>.txt` ou `<título>.pdf`; a nota original não muda; ao terminar mostra "Exportado"; cancelar não mostra nada | Usuário escolhe onde salvar sem permissão extra | n |
 | Conteúdo do .txt | Mesmo texto do "Texto puro" | Coerência | n |
 | Conteúdo do PDF | Página A4, título em negrito e maior, depois o corpo como texto puro, com quebra de linha e de página automáticas | PDF simples e legível | n |
-| Arquivar | Grava `archived` para a nota no `.thouthsky.json` (AD-004); a nota sai de "Notas", das tags, de Sem tag, Tarefas, Hoje, Fixado, Bloqueadas e da busca, e aparece só em "Arquivo" | Igual ao Bear | n |
+| Arquivar | Grava `archived` para a nota no `.thoughtsky.json` (AD-004); a nota sai de "Notas", das tags, de Sem tag, Tarefas, Hoje, Fixado, Bloqueadas e da busca, e aparece só em "Arquivo" | Igual ao Bear | n |
 | Onde fica "Arquivo" | Na gaveta, logo acima de "Lixeira", com ícone de caixa de arquivo | Foto 1 do Bear e design V1 | n |
 | Arquivar pelo editor | Grava, volta para a lista e mostra "Nota arquivada" com "Desfazer" por 4 s | Mesmo padrão da lixeira | n |
 | Arquivar pela lista | O menu de toque longo ganha "Arquivar"/"Desarquivar" | Consistência entre os dois menus | n |
@@ -117,14 +117,14 @@ No editor, os botões ⋮ e (i) só mostram "Em breve" (decisão da v1.1). O usu
 
 **Acceptance Criteria**:
 
-1. WHEN o usuário escolhe "Arquivar" (no ⋮ do editor ou no toque longo da lista) THEN o app SHALL gravar a nota como arquivada em `.thouthsky.json`.
+1. WHEN o usuário escolhe "Arquivar" (no ⋮ do editor ou no toque longo da lista) THEN o app SHALL gravar a nota como arquivada em `.thoughtsky.json`.
 2. WHEN a nota é arquivada pelo editor THEN o app SHALL voltar para a lista e mostrar "Nota arquivada" com "Desfazer" por 4 s; "Desfazer" SHALL desarquivar.
 3. The app SHALL não mostrar notas arquivadas em "Notas", nas tags, em "Sem tag", "Tarefas", "Hoje", "Fixado", "Bloqueadas", nas contagens da gaveta nem na busca.
 4. The gaveta SHALL mostrar "Arquivo", logo acima de "Lixeira", com o ícone de caixa de arquivo.
 5. WHEN o usuário toca em "Arquivo" THEN a lista SHALL mostrar só as notas arquivadas, com o título "Arquivo".
 6. WHEN o usuário escolhe "Desarquivar" THEN o app SHALL remover a marca e a nota SHALL voltar às listas normais.
 7. The app SHALL não alterar o conteúdo do `.md` ao arquivar ou desarquivar.
-8. WHEN uma nota arquivada é renomeada, vai para a lixeira, é restaurada ou é apagada para sempre THEN o registro em `.thouthsky.json` SHALL acompanhar como acontece com fixar.
+8. WHEN uma nota arquivada é renomeada, vai para a lixeira, é restaurada ou é apagada para sempre THEN o registro em `.thoughtsky.json` SHALL acompanhar como acontece com fixar.
 
 **Independent Test**: Arquivar uma nota, vê-la sumir de Notas e da busca, achá-la em Arquivo, desarquivar.
 

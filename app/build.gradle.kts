@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.thouthsky.app"
+    namespace = "dev.thoughtsky.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.thouthsky.app"
+        applicationId = "dev.thoughtsky.app"
         minSdk = 30
         targetSdk = 36
         versionCode = 1

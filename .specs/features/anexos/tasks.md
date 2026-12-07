@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Domínio / editor (Kotlin puro, TextFieldValue) | unit | Todos os ramos; 1:1 com os ACs; cada edge case da spec | `app/src/test/java/dev/thouthsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Dados (pasta, backup, restaurar, repositório) | unit (TemporaryFolder) | Caminhos principais + falhas (IOException, `.tmp` apagado) | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas (Compose) | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas; ícones/blocos com test tag (L-009) | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Domínio / editor (Kotlin puro, TextFieldValue) | unit | Todos os ramos; 1:1 com os ACs; cada edge case da spec | `app/src/test/java/dev/thoughtsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Dados (pasta, backup, restaurar, repositório) | unit (TemporaryFolder) | Caminhos principais + falhas (IOException, `.tmp` apagado) | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas (Compose) | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas; ícones/blocos com test tag (L-009) | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 | Platform (Activity, intents, decodificação real) | none (fake nos testes; UAT no aparelho) | — | — | build gate |
 
 ## Gate Check Commands
@@ -55,7 +55,7 @@ T13 → T14 → T15 → T16 → T17
 ### T1: Barra com 5 botões e sem "Adicionar tags em"
 
 **What**: A barra do editor fica Desfazer, Refazer, Anexar, Formatação, Estilos. "Anexar" abre e fecha o cartão de anexar (vazio por enquanto, só o `PanelCard` com tag), e abrir Formatação ou Estilos fecha esse cartão. Sai `insertTagAt`/`AddTagsAt`/`addTagsAt` e o grupo "Adicionar tags em" das Configurações (um valor salvo é ignorado). O ícone `Paperclip` é novo.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorToolbar.kt` (modify; mais EditorScreen, Icons, Settings, GeneralSettingsScreen e FormatActions, que deixam de usar o que saiu)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorToolbar.kt` (modify; mais EditorScreen, Icons, Settings, GeneralSettingsScreen e FormatActions, que deixam de usar o que saiu)
 **Depends on**: None
 **Reuses**: `ToolButton`, `PanelCard`
 **Requirement**: ANX-07
@@ -75,7 +75,7 @@ T13 → T14 → T15 → T16 → T17
 ### T2: Regras de anexos no domínio
 
 **What**: `domain/Attachments.kt` com `isImageName`, `attachmentMarkdown`, `attachmentLines`, `referencedAttachments`, `firstImagePath`, `uniqueAttachmentName` e `cameraPhotoName`, como no design.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Attachments.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Attachments.kt` (new)
 **Depends on**: T1
 **Reuses**: padrão de `uniqueFileName`
 **Requirement**: ANX-01, ANX-02, ANX-04, ANX-06
@@ -94,7 +94,7 @@ T13 → T14 → T15 → T16 → T17
 ### T3: Inserir e remover a linha do anexo
 
 **What**: `editor/AttachmentActions.kt` com `insertAttachmentLink` e `removeAttachmentLine`.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/AttachmentActions.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/AttachmentActions.kt` (new)
 **Depends on**: T2
 **Reuses**: `lineStartOf`/`lineEndOf`
 **Requirement**: ANX-01, ANX-03
@@ -113,7 +113,7 @@ T13 → T14 → T15 → T16 → T17
 ### T4: Pasta anexos/
 
 **What**: `data/AttachmentStore.kt` com `copyIn`, `file`, `names` e `deleteUnreferenced`.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/AttachmentStore.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/AttachmentStore.kt` (new)
 **Depends on**: T3
 **Reuses**: tmp + rename do `NoteFileStore`
 **Requirement**: ANX-01, ANX-02, ANX-06
@@ -132,7 +132,7 @@ T13 → T14 → T15 → T16 → T17
 ### T5: Seletor, câmera e abrir arquivo (platform)
 
 **What**: `AttachmentPicker` (interface + `ActivityAttachmentPicker` + `NoAttachmentPicker`/fake) e `FileOpener` (interface + real + fake). Paths novos no FileProvider (pasta das notas e `cache/camera/`). Tudo ligado no `AppContainer` e no `MainActivity`.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/AttachmentPicker.kt` (new; o FileOpener, os paths do FileProvider, o AppContainer e o MainActivity entram junto, como ligação)
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/AttachmentPicker.kt` (new; o FileOpener, os paths do FileProvider, o AppContainer e o MainActivity entram junto, como ligação)
 **Depends on**: T4
 **Reuses**: padrão de `DocumentPicker`/`ActivityDocumentCreator`
 **Requirement**: ANX-01, ANX-02, ANX-03, ANX-04
@@ -151,7 +151,7 @@ T13 → T14 → T15 → T16 → T17
 ### T6: Tipo, tamanho e bitmap dos anexos
 
 **What**: `ui/attachments/AttachmentInfo.kt` com `AttachmentKind`, `AttachmentImages` (real com BitmapFactory/ImageDecoder + LruCache) e `FakeAttachmentImages` em test, injetado pelo `AppContainer`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/attachments/AttachmentInfo.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/attachments/AttachmentInfo.kt` (new)
 **Depends on**: T5
 **Reuses**: —
 **Requirement**: ANX-01, ANX-02, ANX-03
@@ -170,7 +170,7 @@ T13 → T14 → T15 → T16 → T17
 ### T7: Cartão de anexar e inserção no editor
 
 **What**: `AttachPanel` com "Imagem", "Câmera" e "Arquivo". A escolha chama o picker, copia pelo `AttachmentStore`, insere com `insertAttachmentLink` como passo de Desfazer e salva. As mensagens "Não foi possível anexar o arquivo" e "Nenhum app de câmera" são mostradas nos casos de erro. A câmera usa `cameraPhotoName`; o "Arquivo" que é imagem vira link de imagem.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/AttachPanel.kt` (new; mais EditorScreen, que faz a ligação)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/AttachPanel.kt` (new; mais EditorScreen, que faz a ligação)
 **Depends on**: None (fase 1 concluída)
 **Reuses**: `PanelCard`, `PanelItem`, `update(action = true)`
 **Requirement**: ANX-01, ANX-02, ANX-04
@@ -189,7 +189,7 @@ T13 → T14 → T15 → T16 → T17
 ### T8: Transformação que reserva a altura
 
 **What**: `AttachmentTransformation`: fora do cursor, o texto fica oculto e o parágrafo recebe a altura do bloco (mapeamento identidade); com o cursor na linha, insere `"\n"+ZWSP` com a altura do bloco e usa o `OffsetMapping` deslocado.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/AttachmentTransformation.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/AttachmentTransformation.kt` (new)
 **Depends on**: T7
 **Reuses**: `hiddenSyntax`, `TitleIndentTransformation`
 **Requirement**: ANX-01
@@ -208,9 +208,9 @@ T13 → T14 → T15 → T16 → T17
 ### T9: Desenho do anexo (imagem, cartão, não encontrado)
 
 **What**: `AttachmentBlock`: imagem na largura com até 400dp, cartão de 56dp com ícone e nome, cartão "Arquivo não encontrado". O toque chama `onOpen`; o toque longo abre o menu "Abrir"/"Remover da nota". Cada variante tem test tag.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/attachments/AttachmentBlock.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/attachments/AttachmentBlock.kt` (new)
 **Depends on**: T8
-**Reuses**: `ThouthskyTheme`
+**Reuses**: `ThoughtskyTheme`
 **Requirement**: ANX-01, ANX-02, ANX-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
@@ -227,7 +227,7 @@ T13 → T14 → T15 → T16 → T17
 ### T10: Imagens e cartões dentro do editor
 
 **What**: No `EditorScreen`, o `produceState` dos tipos alimenta a `AttachmentTransformation`, e o `AttachmentOverlay` põe os `AttachmentBlock` nas linhas. Todo uso de offset no layout (`taskLineAt`, `dividersToDraw`, rolagem do cursor, título vazio) passa pelo `OffsetMapping`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/attachments/AttachmentOverlay.kt` (new; mais EditorScreen, que faz a ligação)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/attachments/AttachmentOverlay.kt` (new; mais EditorScreen, que faz a ligação)
 **Depends on**: T9
 **Reuses**: padrão do `TitleIndicator`
 **Requirement**: ANX-01, ANX-02, ANX-03
@@ -246,7 +246,7 @@ T13 → T14 → T15 → T16 → T17
 ### T11: Abrir anexo pelo toque
 
 **What**: O toque no bloco abre pelo `FileOpener`; sem app aparece "Nenhum app para abrir este arquivo".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T10
 **Reuses**: `notify`
 **Requirement**: ANX-03
@@ -265,7 +265,7 @@ T13 → T14 → T15 → T16 → T17
 ### T12: Remover da nota
 
 **What**: "Remover da nota" chama `removeAttachmentLine` como passo de Desfazer; o arquivo fica em `anexos/`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T11
 **Reuses**: `update(action = true)`
 **Requirement**: ANX-03
@@ -284,7 +284,7 @@ T13 → T14 → T15 → T16 → T17
 ### T13: Prévia sem links de anexo
 
 **What**: `previewOf`/`plainBodyOf` omitem links de imagem e mostram links de arquivo pelo texto entre colchetes.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Preview.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Preview.kt` (modify)
 **Depends on**: None (fase 2 concluída)
 **Reuses**: `attachmentLines`/regex do T2
 **Requirement**: ANX-05
@@ -303,7 +303,7 @@ T13 → T14 → T15 → T16 → T17
 ### T14: Miniatura na lista
 
 **What**: O cartão da nota mostra a primeira imagem (`firstImagePath`, arquivo existente) como miniatura quadrada de 48dp, recortada no centro, à direita; nota bloqueada não mostra.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T13
 **Reuses**: `AttachmentImages`
 **Requirement**: ANX-05
@@ -322,7 +322,7 @@ T13 → T14 → T15 → T16 → T17
 ### T15: Anexos na nota da lixeira
 
 **What**: `TrashNoteScreen` divide o texto em segmentos; as linhas de anexo viram `AttachmentBlock` (tocar abre, sem menu de toque longo).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashNoteScreen.kt` (modify)
 **Depends on**: T14
 **Reuses**: `attachmentLines`, `AttachmentBlock`
 **Requirement**: ANX-01, ANX-02
@@ -341,7 +341,7 @@ T13 → T14 → T15 → T16 → T17
 ### T16: Limpar anexos órfãos
 
 **What**: `deleteForever` e `emptyTrash` apagam de `anexos/` os arquivos citados pelas notas apagadas que nenhuma nota restante (pasta + lixeira) cita; lixeira e restaurar não mexem em anexos.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt` (modify)
 **Depends on**: T15
 **Reuses**: `referencedAttachments`, `AttachmentStore.deleteUnreferenced`
 **Requirement**: ANX-06
@@ -360,7 +360,7 @@ T13 → T14 → T15 → T16 → T17
 ### T17: Anexos no backup e na restauração
 
 **What**: `BackupService` inclui `anexos/<nome>`; `RestoreService` copia os anexos que não existem e mantém os que existem.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/BackupService.kt` (modify; mais RestoreService)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/BackupService.kt` (modify; mais RestoreService)
 **Depends on**: T16
 **Reuses**: `AttachmentStore`
 **Requirement**: ANX-06

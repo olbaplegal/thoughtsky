@@ -7,7 +7,7 @@ Pedido do usuário (2026-12-05, task 7 do levantamento das configurações do Ob
 | Ponto | Decisão |
 | ----- | ------- |
 | Setinha | À esquerda do título, na margem do editor, sempre visível: ▾ aberta, ▸ recolhida. A margem esquerda virou a coluna das setinhas (mesma largura, o texto não se move) |
-| Guardar | Por nota, no aparelho (`thouthsky_folds.json`, fora da pasta das notas), pela linha do título; o `.md` não muda |
+| Guardar | Por nota, no aparelho (`thoughtsky_folds.json`, fora da pasta das notas), pela linha do título; o `.md` não muda |
 | Padrão | "Recolher seções" ligada, em Geral › Editor |
 
 ## User Stories

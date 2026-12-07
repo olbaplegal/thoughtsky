@@ -16,7 +16,7 @@
 | Check | Evidence | Result |
 | ----- | -------- | ------ |
 | Production code unchanged | `git diff b2d11ee HEAD -- app/src/main` → empty. HEAD = `aba4df8` | ✅ |
-| New test matches spec edge case (spec line 184: "WHILE a autenticação está em andamento o app SHALL não rebloquear notas por ir para segundo plano") | `app/src/test/java/dev/thouthsky/app/ui/trash/LockedTrashTest.kt:170-189`. Opens a locked trashed note (`:172-174`, text == secret). With `authenticator.hold = true`, background + return re-prompts once: `:178` `assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)`. While that prompt is open, a second background + return (the PIN screen) happens (`:181`), then `finish(true)` (`:182`). Asserts: `:185` prompts still exactly 2 (no extra prompt, no relock-triggered re-ask); `:186` `assertEquals(Routes.TRASH_NOTE, app.route)` (not kicked out); `:187` `assertTrue(app.container.lockSession.isUnlocked(trashKey))`; `:188` `TRASH_NOTE_TEXT_TAG` `assertTextEquals(secret)` | ✅ Matches the spec outcome and the Fix 1 task exactly |
+| New test matches spec edge case (spec line 184: "WHILE a autenticação está em andamento o app SHALL não rebloquear notas por ir para segundo plano") | `app/src/test/java/dev/thoughtsky/app/ui/trash/LockedTrashTest.kt:170-189`. Opens a locked trashed note (`:172-174`, text == secret). With `authenticator.hold = true`, background + return re-prompts once: `:178` `assertEquals(listOf(UNLOCK_PROMPT_TITLE, UNLOCK_PROMPT_TITLE), app.authenticator.prompts)`. While that prompt is open, a second background + return (the PIN screen) happens (`:181`), then `finish(true)` (`:182`). Asserts: `:185` prompts still exactly 2 (no extra prompt, no relock-triggered re-ask); `:186` `assertEquals(Routes.TRASH_NOTE, app.route)` (not kicked out); `:187` `assertTrue(app.container.lockSession.isUnlocked(trashKey))`; `:188` `TRASH_NOTE_TEXT_TAG` `assertTextEquals(secret)` | ✅ Matches the spec outcome and the Fix 1 task exactly |
 | S11 re-injected (`LockedNoteGate.kt:43`, `lockSession.isAuthenticating ||` removed) | Scratch worktree `…/scratchpad/verify-v11c`: `:app:testDebugUnitTest --rerun` exit 1; failing test: `LockedTrashTest > pinScreenDuringReauthenticationDoesNotAskTwice` (only failure) | ✅ Killed |
 | Sanity: S10 re-injected (`EditorScreen.kt:164`, same guard removed) | exit 1; failing: `AuthInProgressTest > pinScreenDuringReauthenticationInEditorDoesNotAskTwice` | ✅ Killed |
 | Sanity: S6 re-injected (`Authenticator.kt:96` → always `lockAll()`) | exit 1; failing: `AuthInProgressTest > backgroundDuringAuthenticationDoesNotLock` | ✅ Killed |
@@ -35,9 +35,9 @@
 
 | # | Iteration-1 gap | Fix | Evidence | Status |
 | - | --------------- | --- | -------- | ------ |
-| 1 | **SECURITY** (LOCK-02 AC 3/4): a locked note could be read through the trash (preview in the list, full text on tap, no prompt) | `fcc7136`. `TrashScreen` passes `locked = meta.isLocked(TRASH_PREFIX + name)` to `NoteItem` (`app/src/main/java/dev/thouthsky/app/ui/trash/TrashScreen.kt:119`). Tapping goes through `Authenticator` + `LockSession.unlock` (`:69-80`). The `TRASH_NOTE` route is wrapped in the new `LockedNoteGate` (`app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt:109-140`, `app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt`). It refuses a direct route without a session, re-prompts after background, and relocks on leave/restore/delete | `ui/trash/LockedTrashTest.kt:79-81`, `:89-91`, `:100-103`, `:112-114`, `:120-131`, `:139-148`, `:163-165`, `:176-182`, `:195-198`. Mutants S1–S5, S13 killed | ✅ Resolved |
-| 2 | CAT-01 AC7: no evidence for the drawer icons | `2b4d7fb`. Each drawer row's icon is exposed through the semantics key `DrawerIconKey` (`app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:51`, `:189`) | `ui/notes/DrawerCategoriesTest.kt:104-115`: per row, `assertEquals(tag, listOf(icon), icons)` for Untagged/Square/Calendar/Lock/Pin. S9 (Tarefas→Calendar) was killed by `categoriesUseTheIconsOfPhotoFive` | ✅ Resolved. Visual likeness to photo 5 is still UAT |
-| 3 | On-device concern: PIN entry stops the process and relocks, so the editor re-prompts in a loop | `9902126`. `LockSession.guarding()` counts open prompts. A process `ON_STOP` during a prompt is deferred, and applied only if the prompt fails (`app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt:93-118`). `AppContainer.authenticator` is always wrapped (`AppContainer.kt:34-37`). The editor's `ON_START` re-prompt skips while a prompt is open (`EditorScreen.kt:164`), and so does `LockedNoteGate.kt:43` | `platform/AuthInProgressTest.kt:62-69`, `:83`, `:100`, `:107-110`. S6, S7, S10, S14 killed. **S11 (same guard in `LockedNoteGate`) survived** | ⚠️ Resolved in code. Test gap on the trash path (Fix 1 below) |
+| 1 | **SECURITY** (LOCK-02 AC 3/4): a locked note could be read through the trash (preview in the list, full text on tap, no prompt) | `fcc7136`. `TrashScreen` passes `locked = meta.isLocked(TRASH_PREFIX + name)` to `NoteItem` (`app/src/main/java/dev/thoughtsky/app/ui/trash/TrashScreen.kt:119`). Tapping goes through `Authenticator` + `LockSession.unlock` (`:69-80`). The `TRASH_NOTE` route is wrapped in the new `LockedNoteGate` (`app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt:109-140`, `app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt`). It refuses a direct route without a session, re-prompts after background, and relocks on leave/restore/delete | `ui/trash/LockedTrashTest.kt:79-81`, `:89-91`, `:100-103`, `:112-114`, `:120-131`, `:139-148`, `:163-165`, `:176-182`, `:195-198`. Mutants S1–S5, S13 killed | ✅ Resolved |
+| 2 | CAT-01 AC7: no evidence for the drawer icons | `2b4d7fb`. Each drawer row's icon is exposed through the semantics key `DrawerIconKey` (`app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt:51`, `:189`) | `ui/notes/DrawerCategoriesTest.kt:104-115`: per row, `assertEquals(tag, listOf(icon), icons)` for Untagged/Square/Calendar/Lock/Pin. S9 (Tarefas→Calendar) was killed by `categoriesUseTheIconsOfPhotoFive` | ✅ Resolved. Visual likeness to photo 5 is still UAT |
+| 3 | On-device concern: PIN entry stops the process and relocks, so the editor re-prompts in a loop | `9902126`. `LockSession.guarding()` counts open prompts. A process `ON_STOP` during a prompt is deferred, and applied only if the prompt fails (`app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt:93-118`). `AppContainer.authenticator` is always wrapped (`AppContainer.kt:34-37`). The editor's `ON_START` re-prompt skips while a prompt is open (`EditorScreen.kt:164`), and so does `LockedNoteGate.kt:43` | `platform/AuthInProgressTest.kt:62-69`, `:83`, `:100`, `:107-110`. S6, S7, S10, S14 killed. **S11 (same guard in `LockedNoteGate`) survived** | ⚠️ Resolved in code. Test gap on the trash path (Fix 1 below) |
 | 4 | On-device concern: renaming an open, unlocked locked note lost the unlock (stop/start or rotation re-prompted or kicked the user out) | `32d678b`. `EditorViewModel` calls `onRenamed(from, to)` when a save changes the file name (`EditorViewModel.kt:70`), wired to `LockSession.renamed` (`AppNavHost.kt:146`, `Authenticator.kt:82-85`) | `platform/LockSessionTest.kt:28-32`; `ui/editor/RelockEditorTest.kt:135-144`; `ui/editor/RenameLockedNoteTest.kt:80-83` (real `MainActivity` recreate). S8, S12 killed | ✅ Resolved |
 | 5 | Spec-precision: DIVIDER blank line and LINK-with-selection were not in the spec | `b2d11ee`. Both are now in BAR-03 AC 8 (spec line 165) and in the Assumptions table (line 42) | `editor/BlockActionsTest.kt:91-95`, `:101-102`, `:108` | ✅ Resolved |
 
@@ -50,13 +50,13 @@
 | T1–T20 | ✅ Done | Unchanged since iteration 1 |
 | Fix 1 / Fix 2 (iteration 1) | ✅ Done | `fcc7136`, `2b4d7fb` |
 | On-device follow-ups | ✅ Done | `9902126`, `32d678b`. Spec `b2d11ee` |
-| T14 / T18 | ✅ (pre-existing v1 deviations) | `SPEC_DEVIATION` at `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:258`. Focus-gated bar at `EditorScreen.kt:85`. Both carried over from v1 and accepted in iteration 1 |
+| T14 / T18 | ✅ (pre-existing v1 deviations) | `SPEC_DEVIATION` at `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:258`. Focus-gated bar at `EditorScreen.kt:85`. Both carried over from v1 and accepted in iteration 1 |
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Paths are relative to `app/src/test/java/dev/thouthsky/app/` unless they start with `app/`. Line numbers are on `b2d11ee`. Test files unchanged since `37fa4f4` keep their iteration-1 citations. The citations in changed files were re-derived.
+Paths are relative to `app/src/test/java/dev/thoughtsky/app/` unless they start with `app/`. Line numbers are on `b2d11ee`. Test files unchanged since `37fa4f4` keep their iteration-1 citations. The citations in changed files were re-derived.
 
 ### P1: Transições deslizantes (NAV-01)
 
@@ -72,7 +72,7 @@ Paths are relative to `app/src/test/java/dev/thouthsky/app/` unless they start w
 | --------- | -------------------- | ----------------------- | ------ |
 | CAT-01 AC1: order and nesting | exact order | `ui/notes/DrawerCategoriesTest.kt:82-84` - `top(a) < top(b)`; `:94-95` indentation | ✅ PASS |
 | CAT-01 AC2: Notas arrow collapses/expands | 5 hidden then shown | `ui/notes/DrawerCategoriesTest.kt:124`, `:130`; `ui/notes/NotesViewModelTest.kt:311-313` | ✅ PASS |
-| CAT-01 AC7: icons tray/square/calendar/lock/pin | that icon per row | `ui/notes/DrawerCategoriesTest.kt:114` - `assertEquals(tag, listOf(icon), icons)` for `Untagged`, `Square`, `Calendar`, `Lock`, `Pin` (paths at `app/src/main/java/dev/thouthsky/app/ui/theme/Icons.kt:18-28`). S9 killed | ✅ PASS (likeness to photo 5: UAT) |
+| CAT-01 AC7: icons tray/square/calendar/lock/pin | that icon per row | `ui/notes/DrawerCategoriesTest.kt:114` - `assertEquals(tag, listOf(icon), icons)` for `Untagged`, `Square`, `Calendar`, `Lock`, `Pin` (paths at `app/src/main/java/dev/thoughtsky/app/ui/theme/Icons.kt:18-28`). S9 killed | ✅ PASS (likeness to photo 5: UAT) |
 | CAT-02 AC3: Tarefas | only `- [ ] ` notes | `domain/FiltersTest.kt:13-36`; `ui/notes/NotesViewModelTest.kt:213-214`; `ui/notes/DrawerCategoriesTest.kt:142` - `listOf("Compras")` | ✅ PASS |
 | CAT-02 AC4: Hoje | today, phone time zone | `domain/FiltersTest.kt:45-59`; `ui/notes/NotesViewModelTest.kt:229-230`; `ui/notes/DrawerCategoriesTest.kt:146` | ✅ PASS |
 | CAT-03 AC5: Bloqueadas | only locked | `ui/notes/NotesViewModelTest.kt:240-241`; `ui/notes/DrawerCategoriesTest.kt:150` - `listOf("Segredo")` | ✅ PASS |
@@ -149,15 +149,15 @@ Rule checked: a locked note's text must never render without an unlocked session
 
 | Surface | Finding | Evidence |
 | ------- | ------- | -------- |
-| Note list (all selections: Notas, Sem tag, Tarefas, Hoje, Bloqueadas, Fixado, tags) | One `NoteItem` path with `locked = state.meta.isLocked(...)`; preview replaced by `LOCKED_PREVIEW` | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:188-201`, `:362`; `ui/notes/LockFromListTest.kt:110-113` | 
+| Note list (all selections: Notas, Sem tag, Tarefas, Hoje, Bloqueadas, Fixado, tags) | One `NoteItem` path with `locked = state.meta.isLocked(...)`; preview replaced by `LOCKED_PREVIEW` | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:188-201`, `:362`; `ui/notes/LockFromListTest.kt:110-113` | 
 | Trash list | Fixed | `ui/trash/LockedTrashTest.kt:79-81` |
 | Trash note (`trash/{file}`, including a direct route) | Gated by `LockedNoteGate` | `ui/trash/LockedTrashTest.kt:120-131` |
 | Editor (`editor/{file}`, including a direct route) | Guard unchanged; still refused | `ui/editor/RelockEditorTest.kt:149-164` |
 | Restore from the trash | `lockAll()`, then the note goes back to the list locked | `ui/trash/LockedTrashTest.kt:176-182` |
 | Snackbars | Only fixed strings ("Nota movida para a lixeira", no-credential, "Em breve", save failed). No note text | `NotesScreen.kt:111-122`, `TrashScreen.kt:74`, `EditorScreen.kt:127`, `:181` |
 | Drawer counts | Counts only | - |
-| Startup or rename race between `notes` and `meta` (`NoteRepository.reload` sets `_notes` before `_meta`, `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt:151-153`) | Verifier probe (scratch, deleted): `NotesViewModel.state` collected with an unconfined dispatcher during first load and a rename `Segredo.md → Cofre.md`. **0 states** listed a locked note without its lock (`combine` batches the updates) | probe output `PROBE leaks=[]` |
-| Drawer tag tree | Tags written inside a locked note still appear in the drawer with counts (`buildTagTree(notes)` over all notes). The spec does not cover this; the title is shown by design too. Advisory only, not a gap | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesViewModel.kt:74` |
+| Startup or rename race between `notes` and `meta` (`NoteRepository.reload` sets `_notes` before `_meta`, `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt:151-153`) | Verifier probe (scratch, deleted): `NotesViewModel.state` collected with an unconfined dispatcher during first load and a rename `Segredo.md → Cofre.md`. **0 states** listed a locked note without its lock (`combine` batches the updates) | probe output `PROBE leaks=[]` |
+| Drawer tag tree | Tags written inside a locked note still appear in the drawer with counts (`buildTagTree(notes)` over all notes). The spec does not cover this; the title is shown by design too. Advisory only, not a gap | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesViewModel.kt:74` |
 
 No bypass found that renders note body text without a session.
 
@@ -169,22 +169,22 @@ Run in an isolated worktree (`git worktree add …/9d178500-…/scratchpad/verif
 
 | Mutation | File | Description | Killed? |
 | -------- | ---- | ----------- | ------- |
-| S1 | `app/src/main/java/dev/thouthsky/app/ui/trash/TrashScreen.kt:119` | trash row `locked = false` | ✅ Killed |
-| S2 | `app/src/main/java/dev/thouthsky/app/ui/trash/TrashScreen.kt:71` | trash tap opens without auth | ✅ Killed |
-| S3 | `app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:38` | gate renders content before refusing (`hidden = false`) | ✅ Killed |
-| S4 | `app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:37` | gate never refuses a direct route | ✅ Killed |
-| S5 | `app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:50-51` | failed re-auth shows text instead of leaving | ✅ Killed |
-| S6 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt:96` | auth-in-progress guard removed (always `lockAll`) | ✅ Killed |
-| S7 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt:114` | deferred lock not applied after failed auth | ✅ Killed |
-| S8 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt:84` | `LockSession.renamed` no-op | ✅ Killed |
-| S9 | `app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:59` | Tarefas icon swapped to Calendar | ✅ Killed |
-| S10 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:164` | editor `ON_START` ignores prompt-in-progress | ✅ Killed |
-| S11 | `app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:43` | trashed-note gate `ON_START` ignores prompt-in-progress | ❌ Survived in iter 2 → ✅ **Killed in iter 3** by `LockedTrashTest > pinScreenDuringReauthenticationDoesNotAskTwice` |
-| S12 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorViewModel.kt:70` | rename does not call `onRenamed` | ✅ Killed |
-| S13 | `app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt:114` | leaving the trashed note does not relock | ✅ Killed |
-| S14 | `app/src/main/java/dev/thouthsky/app/AppContainer.kt:36` | authenticator not wrapped by `guarding` | ✅ Killed |
-| M08 (iter-1) | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:155` | leaving the editor does not relock | ✅ Killed |
-| M09 (iter-1) | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:135` | auth cancel still opens the note | ✅ Killed |
+| S1 | `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashScreen.kt:119` | trash row `locked = false` | ✅ Killed |
+| S2 | `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashScreen.kt:71` | trash tap opens without auth | ✅ Killed |
+| S3 | `app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt:38` | gate renders content before refusing (`hidden = false`) | ✅ Killed |
+| S4 | `app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt:37` | gate never refuses a direct route | ✅ Killed |
+| S5 | `app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt:50-51` | failed re-auth shows text instead of leaving | ✅ Killed |
+| S6 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt:96` | auth-in-progress guard removed (always `lockAll`) | ✅ Killed |
+| S7 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt:114` | deferred lock not applied after failed auth | ✅ Killed |
+| S8 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt:84` | `LockSession.renamed` no-op | ✅ Killed |
+| S9 | `app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt:59` | Tarefas icon swapped to Calendar | ✅ Killed |
+| S10 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:164` | editor `ON_START` ignores prompt-in-progress | ✅ Killed |
+| S11 | `app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt:43` | trashed-note gate `ON_START` ignores prompt-in-progress | ❌ Survived in iter 2 → ✅ **Killed in iter 3** by `LockedTrashTest > pinScreenDuringReauthenticationDoesNotAskTwice` |
+| S12 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorViewModel.kt:70` | rename does not call `onRenamed` | ✅ Killed |
+| S13 | `app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt:114` | leaving the trashed note does not relock | ✅ Killed |
+| S14 | `app/src/main/java/dev/thoughtsky/app/AppContainer.kt:36` | authenticator not wrapped by `guarding` | ✅ Killed |
+| M08 (iter-1) | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:155` | leaving the editor does not relock | ✅ Killed |
+| M09 (iter-1) | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:135` | auth cancel still opens the note | ✅ Killed |
 
 **S11 is not an equivalent mutant.** A verifier probe (scratch, deleted) copied `AuthInProgressTest.pinScreenDuringReauthenticationInEditorDoesNotAskTwice` onto a trashed locked note. On HEAD it passes (`prompts=[Desbloquear nota, Desbloquear nota]`). With S11 it fails: `expected:<[Desbloquear nota, Desbloquear nota]> but was:<[Desbloquear nota, Desbloquear nota, Desbloquear nota]>`. That is the extra PIN prompt the fix was meant to prevent.
 

@@ -18,7 +18,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "M11 app/src/main/java/dev/thouthsky/app/domain/TagParser.kt:22 (domain)"
+        "M11 app/src/main/java/dev/thoughtsky/app/domain/TagParser.kt:22 (domain)"
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-18T20:43:39Z"
@@ -54,7 +54,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "TEMA-01 AC4 app/src/test/java/dev/thouthsky/app/ui/theme/ThemeTest.kt:43 (ui)"
+        "TEMA-01 AC4 app/src/test/java/dev/thoughtsky/app/ui/theme/ThemeTest.kt:43 (ui)"
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-18T20:43:39Z"
@@ -72,7 +72,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "NOTA-01 AC1 app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:134 (ui)"
+        "NOTA-01 AC1 app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:134 (ui)"
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-18T20:43:39Z"
@@ -113,8 +113,8 @@
       "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96 (ui)",
-        "app/src/main/java/dev/thouthsky/app/ui/search/SearchScreen.kt:68 SPEC_DEVIATION SRCH-08 AC4 (ui)"
+        "SPEC_DEVIATION app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:96 (ui)",
+        "app/src/main/java/dev/thoughtsky/app/ui/search/SearchScreen.kt:68 SPEC_DEVIATION SRCH-08 AC4 (ui)"
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-20T02:45:49Z"
@@ -132,7 +132,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:186 (design)"
+        "SPEC_DEVIATION app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:186 (design)"
       ],
       "created": "2026-11-18T20:43:39Z",
       "last_seen": "2026-11-18T20:43:39Z"
@@ -150,7 +150,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "LOCK-02 AC3/AC4; app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt:90 (ui)"
+        "LOCK-02 AC3/AC4; app/src/main/java/dev/thoughtsky/app/ui/trash/TrashNoteScreen.kt:90 (ui)"
       ],
       "created": "2026-11-19T14:29:41Z",
       "last_seen": "2026-11-19T14:29:41Z"
@@ -169,8 +169,8 @@
       "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "CAT-01 AC7; app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt:53 (ui)",
-        "VIS-03 AC1 pencil glyph; app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:286 (ui)"
+        "CAT-01 AC7; app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt:53 (ui)",
+        "VIS-03 AC1 pencil glyph; app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:286 (ui)"
       ],
       "created": "2026-11-19T14:29:41Z",
       "last_seen": "2026-11-20T18:45:49Z"
@@ -206,7 +206,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "validation.md S11 app/src/main/java/dev/thouthsky/app/ui/LockedNoteGate.kt:43 (ui)"
+        "validation.md S11 app/src/main/java/dev/thoughtsky/app/ui/LockedNoteGate.kt:43 (ui)"
       ],
       "created": "2026-11-19T14:58:49Z",
       "last_seen": "2026-11-19T14:58:49Z"
@@ -368,7 +368,7 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "SPEC_DEVIATION app/src/main/java/dev/thouthsky/app/domain/NewNote.kt:39 (design)"
+        "SPEC_DEVIATION app/src/main/java/dev/thoughtsky/app/domain/NewNote.kt:39 (design)"
       ],
       "created": "2026-11-20T18:45:50Z",
       "last_seen": "2026-11-20T18:45:50Z"

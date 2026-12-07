@@ -28,15 +28,15 @@
 | Task | Status | Notes |
 | ---- | ------ | ----- |
 | T1–T22 | ✅ Done | Marked complete in tasks.md, and each has a commit in range |
-| T16 | ✅ Done (with deviation) | Reveal + trash button instead of `SwipeToDismissBox`. `SPEC_DEVIATION` at `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:186`. Consistent with spec LIX-01 AC1 ("desliza … e toca em lixeira"); accepted |
-| T23 | ✅ Done (with deviation) | Toolbar gated on focus, and focus is cleared when the IME hides. `SPEC_DEVIATION` at `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96`. The bridge is now tested (`EditorScreenTest.kt:231-238`) |
+| T16 | ✅ Done (with deviation) | Reveal + trash button instead of `SwipeToDismissBox`. `SPEC_DEVIATION` at `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:186`. Consistent with spec LIX-01 AC1 ("desliza … e toca em lixeira"); accepted |
+| T23 | ✅ Done (with deviation) | Toolbar gated on focus, and focus is cleared when the IME hides. `SPEC_DEVIATION` at `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:96`. The bridge is now tested (`EditorScreenTest.kt:231-238`) |
 | Fixes 1–5 | ✅ Done | Commits `aaeeca9`, `105b12a`, `fbda31e`, `1bf8cb5`, `1b3d4ab`. Test- and spec-only, plus one KDoc line in `EditorScreen.kt` |
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Paths are relative to `app/src/test/java/dev/thouthsky/app/` unless they start with `app/`. Line numbers were re-derived on `1b3d4ab`.
+Paths are relative to `app/src/test/java/dev/thoughtsky/app/` unless they start with `app/`. Line numbers were re-derived on `1b3d4ab`.
 
 ### P1: Escrever e reabrir notas (NOTA-01..05)
 
@@ -61,7 +61,7 @@ Paths are relative to `app/src/test/java/dev/thouthsky/app/` unless they start w
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
 | PASTA-01 AC1: no permission → texts | "Permitir acesso às notas", "Permitir" | `ui/PermissionScreenTest.kt:64-65` | ✅ PASS |
-| PASTA-01 AC2: system all-files screen | action + `package:dev.thouthsky.app` | `ui/PermissionScreenTest.kt:74-75` | ✅ PASS |
+| PASTA-01 AC2: system all-files screen | action + `package:dev.thoughtsky.app` | `ui/PermissionScreenTest.kt:74-75` | ✅ PASS |
 | PASTA-01 AC3: back with permission → folder + list | folder exists, list shown | `ui/PermissionScreenTest.kt:85-87`; `data/NoteFileStoreTest.kt:37-38` | ✅ PASS |
 | PASTA-02 AC4: write fails → keep text, message, retry | exact message; text kept; next save writes | `ui/editor/EditorScreenTest.kt:169` - `onNodeWithText("Não foi possível salvar. Tentaremos de novo.").assertIsDisplayed()`; `:170` text kept; `:175` written after retry; `ui/editor/EditorViewModelTest.kt:152-161` | ✅ PASS (M16 killed, iteration 1) |
 | PASTA-02 AC5: ignore non-`.md` | only `.md` | `data/NoteFileStoreTest.kt:51-52` | ✅ PASS |
@@ -105,7 +105,7 @@ Paths are relative to `app/src/test/java/dev/thouthsky/app/` unless they start w
 | EDIT-01 AC5: tap box toggles `[ ]`↔`[x]` | file holds `[x]`, then `[ ]` | `ui/editor/EditorScreenTest.kt:290-292,313-315`; `editor/FormatActionsTest.kt:113,120` | ✅ PASS |
 | EDIT-01 AC6: `[x]` → strike + secondary | LineThrough + secondary | `editor/MarkdownHighlighterTest.kt:134-138` | ✅ PASS |
 | EDIT-01 AC7: tags styled | accent + tag background | `editor/MarkdownHighlighterTest.kt:148-152,168-169` | ✅ PASS |
-| EDIT-02 AC8: toolbar with 6 buttons while keyboard open | shown iff IME open | `ui/editor/EditorScreenTest.kt:199-200` shown + 6 buttons when focused; `:210` hidden without focus; `:234` shown with IME insets visible; `:237-238` - `assertIsNotFocused()`, `onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()` after the IME hides | ✅ PASS with accepted SPEC_DEVIATION (focus proxy, `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:96`). The IME → clearFocus bridge (`EditorScreen.kt:140-147`) is now tested, M18 killed. Real-device IME is covered by UAT |
+| EDIT-02 AC8: toolbar with 6 buttons while keyboard open | shown iff IME open | `ui/editor/EditorScreenTest.kt:199-200` shown + 6 buttons when focused; `:210` hidden without focus; `:234` shown with IME insets visible; `:237-238` - `assertIsNotFocused()`, `onNodeWithTag(FORMAT_TOOLBAR_TAG).assertDoesNotExist()` after the IME hides | ✅ PASS with accepted SPEC_DEVIATION (focus proxy, `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:96`). The IME → clearFocus bridge (`EditorScreen.kt:140-147`) is now tested, M18 killed. Real-device IME is covered by UAT |
 | EDIT-02 AC9: Negrito wraps selection | `**…**` | `editor/FormatActionsTest.kt:20,26`; `ui/editor/EditorScreenTest.kt:250,252` | ✅ PASS |
 | EDIT-02 AC10: Negrito no selection → `****`, cursor middle | cursor +2 | `editor/FormatActionsTest.kt:32-33` | ✅ PASS |
 | EDIT-02 AC11: Título cycle | full cycle | `editor/FormatActionsTest.kt:54-60` | ✅ PASS |
@@ -143,15 +143,15 @@ Scratch: `git worktree add …/scratchpad/verify-wt2 HEAD` (`1b3d4ab`) + `local.
 
 | Mutation | File:line | Description | Killed? |
 | -------- | --------- | ----------- | ------- |
-| M11 (re-run) | `app/src/main/java/dev/thouthsky/app/domain/TagParser.kt:22` | Removed inline-code masking `.replace(INLINE_CODE, ::blank)` | ✅ Killed: `tagAfterSpaceInsideInlineCodeIsIgnored`, `rangesSkipTagAfterSpaceInsideInlineCode`, `MarkdownHighlighterTest.tagAfterSpaceInsideInlineCodeHasNoTagStyle` |
-| M17 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:135` | Removed `keyboard?.show()` on new note | ✅ Killed: `newNoteOpensTheKeyboard` |
-| M18 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:145` | Removed `focusManager.clearFocus()` when IME hides | ✅ Killed: `toolbarHidesWhenKeyboardCloses` |
-| M19 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:178` | Editor text `LiterataFamily` → `FontFamily.Default` | ✅ Killed: `noteTextUsesLiterata` |
-| M20 | `app/src/main/java/dev/thouthsky/app/ui/notes/RelativeDate.kt:24` | Off-by-one `days < 7` → `days <= 7` | ✅ Killed: `sevenDaysTurnIntoTheDate` |
-| M21 | `app/src/main/java/dev/thouthsky/app/ui/notes/RelativeDate.kt:21` | Off-by-one `minutes < 60` → `minutes <= 60` | ✅ Killed: `sixtyMinutesTurnIntoHours` |
-| M22 | `app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt:112` | Editor ViewModel via `remember {}` instead of `viewModel {}` (does not survive recreate) | ✅ Killed: `ThemeChangeTest` - expected `[Viagem.md]` but was `[Viagem 2.md, Viagem.md]` |
-| M23 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:106` | Field state `rememberSaveable` → `remember` | ✅ Killed: `ThemeChangeTest` - expected `[Viagem.md]` but was `[e mapaViagem.md]` (cursor lost on recreate) |
-| M24 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt:150` | Editor `containerColor` pinned to `PapelColors.background` (ignores theme switch) | ✅ Killed: `ThemeChangeTest` - expected Noite `#1C1D21` but was `#FBFAF7` |
+| M11 (re-run) | `app/src/main/java/dev/thoughtsky/app/domain/TagParser.kt:22` | Removed inline-code masking `.replace(INLINE_CODE, ::blank)` | ✅ Killed: `tagAfterSpaceInsideInlineCodeIsIgnored`, `rangesSkipTagAfterSpaceInsideInlineCode`, `MarkdownHighlighterTest.tagAfterSpaceInsideInlineCodeHasNoTagStyle` |
+| M17 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:135` | Removed `keyboard?.show()` on new note | ✅ Killed: `newNoteOpensTheKeyboard` |
+| M18 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:145` | Removed `focusManager.clearFocus()` when IME hides | ✅ Killed: `toolbarHidesWhenKeyboardCloses` |
+| M19 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:178` | Editor text `LiterataFamily` → `FontFamily.Default` | ✅ Killed: `noteTextUsesLiterata` |
+| M20 | `app/src/main/java/dev/thoughtsky/app/ui/notes/RelativeDate.kt:24` | Off-by-one `days < 7` → `days <= 7` | ✅ Killed: `sevenDaysTurnIntoTheDate` |
+| M21 | `app/src/main/java/dev/thoughtsky/app/ui/notes/RelativeDate.kt:21` | Off-by-one `minutes < 60` → `minutes <= 60` | ✅ Killed: `sixtyMinutesTurnIntoHours` |
+| M22 | `app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt:112` | Editor ViewModel via `remember {}` instead of `viewModel {}` (does not survive recreate) | ✅ Killed: `ThemeChangeTest` - expected `[Viagem.md]` but was `[Viagem 2.md, Viagem.md]` |
+| M23 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:106` | Field state `rememberSaveable` → `remember` | ✅ Killed: `ThemeChangeTest` - expected `[Viagem.md]` but was `[e mapaViagem.md]` (cursor lost on recreate) |
+| M24 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt:150` | Editor `containerColor` pinned to `PapelColors.background` (ignores theme switch) | ✅ Killed: `ThemeChangeTest` - expected Noite `#1C1D21` but was `#FBFAF7` |
 
 **Sensor depth**: expanded (re-run of the iteration-1 survivor plus 8 new behavior-level mutants on every newly covered behavior). Iteration 1: 15/16 killed (M1–M16, `validation.md` history).
 **Result**: 9/9 killed. PASS ✅
@@ -174,7 +174,7 @@ Scratch: `git worktree add …/scratchpad/verify-wt2 HEAD` (`1b3d4ab`) + `local.
 Deviation notes:
 1. Swipe reveal instead of `SwipeToDismissBox` matches LIX-01 AC1. Accepted.
 2. Toolbar uses focus as the IME proxy. The IME-hide → clearFocus bridge is now tested with simulated insets. Accepted; confirm on a real device in UAT.
-3. Robolectric SDK 35 + `TestThouthskyApplication` is test infrastructure only. Accepted.
+3. Robolectric SDK 35 + `TestThoughtskyApplication` is test infrastructure only. Accepted.
 4. Minor (non-blocking): `toggleBold`/`toggleItalic` only wrap/insert, which is all the spec requires. The names overstate the behavior.
 
 ---

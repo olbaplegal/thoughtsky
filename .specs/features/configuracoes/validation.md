@@ -23,7 +23,7 @@ Every AC and edge case has a `file:line` test whose assertion targets the spec v
 
 ## Spec-Anchored Acceptance Criteria
 
-Test paths are relative to `app/src/test/java/dev/thouthsky/app/`.
+Test paths are relative to `app/src/test/java/dev/thoughtsky/app/`.
 
 ### CFG-01 / CFG-02: Abrir as Configurações
 
@@ -151,33 +151,33 @@ Expanded tier: an isolated worktree at `scratchpad/verify-cfg` (HEAD `378f9ef`).
 
 | Mutation | File | Description | Killed? |
 | --- | --- | --- | --- |
-| M1 | `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` | settingsFrom: out-of-range fontSize kept (`takeIf { true }`) | ✅ Killed |
-| M2 | `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` | settingsFrom: margin step check removed | ✅ Killed |
-| M3 | `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` | canIncrease FONT_SIZE `<` → `<=` (limit 24) | ✅ Killed |
-| M4 | `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` | stepMargin step 4 → 2 | ✅ Killed |
-| M5 | `app/src/main/java/dev/thouthsky/app/data/SettingsStore.kt` | store ignores the saved file on open (persistence) | ✅ Killed |
-| M6 | `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` | toRaw drops the margin key (persistence) | ✅ Killed |
-| M7 | `app/src/main/java/dev/thouthsky/app/ui/theme/Theme.kt` | light/dark theme mapping swapped | ✅ Killed |
-| M8 | `app/src/main/java/dev/thouthsky/app/ui/theme/Theme.kt` | status bar icons always light-appearance | ✅ Killed |
-| M9 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt` | relock boundary `>=` → `>` (60 000 ms) | ✅ Killed |
-| M10 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt` | IMMEDIATELY: left() no longer locks | ✅ Killed |
-| M11 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt` | countdown restarts on every leave (not from the first) | ✅ Killed |
-| M12 | `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt` | note shown again does not stop the countdown | ✅ Killed |
-| M13 | `app/src/main/java/dev/thouthsky/app/ui/OpenWithUnlock.kt` | list/search opener: skip-when-unlocked removed | ✅ Killed |
-| M14 | `app/src/main/java/dev/thouthsky/app/ui/trash/TrashScreen.kt` | trash opener copy: skip-when-unlocked removed | ✅ Killed |
-| M15 | `app/src/main/java/dev/thouthsky/app/editor/MoveDoneTask.kt` | moveDoneTaskToEnd ignores the block end | ✅ Killed |
-| M16 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | move-done-tasks setting ignored (always moves) | ✅ Killed |
-| M17 | `app/src/main/java/dev/thouthsky/app/domain/FileNames.kt` | isBlankNote treats `#tag` as blank | ✅ Killed |
-| M18 | `app/src/main/java/dev/thouthsky/app/domain/FileNames.kt` | isBlankNote: `# ` no longer blank | ✅ Killed |
-| M19 | `app/src/main/java/dev/thouthsky/app/ui/notes/RelativeDate.kt` | ISO date without zero padding | ✅ Killed |
-| M20 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | hide-markdown: no cursor-line exception | ✅ Killed |
-| M21 | `app/src/main/java/dev/thouthsky/app/editor/MarkdownHighlighter.kt` | cursor-line range end off-by-one | ✅ Killed |
-| M22 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | autocomplete toggle off ignored | ✅ Killed |
-| M23 | `app/src/main/java/dev/thouthsky/app/ui/editor/TagSuggestions.kt` | autocomplete includes the term being typed | ✅ Killed |
-| M24 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | title icon style not applied (fixed THIN_BARS) | ✅ Killed |
-| M25 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | new note heading `# ` → `#` | ✅ Killed |
-| M26 | `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` | task tap: x check removed (tap on text toggles) | ✅ Killed |
-| M27 | `app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt` | trash note margin fixed at 24 dp | ✅ Killed |
+| M1 | `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` | settingsFrom: out-of-range fontSize kept (`takeIf { true }`) | ✅ Killed |
+| M2 | `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` | settingsFrom: margin step check removed | ✅ Killed |
+| M3 | `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` | canIncrease FONT_SIZE `<` → `<=` (limit 24) | ✅ Killed |
+| M4 | `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` | stepMargin step 4 → 2 | ✅ Killed |
+| M5 | `app/src/main/java/dev/thoughtsky/app/data/SettingsStore.kt` | store ignores the saved file on open (persistence) | ✅ Killed |
+| M6 | `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` | toRaw drops the margin key (persistence) | ✅ Killed |
+| M7 | `app/src/main/java/dev/thoughtsky/app/ui/theme/Theme.kt` | light/dark theme mapping swapped | ✅ Killed |
+| M8 | `app/src/main/java/dev/thoughtsky/app/ui/theme/Theme.kt` | status bar icons always light-appearance | ✅ Killed |
+| M9 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt` | relock boundary `>=` → `>` (60 000 ms) | ✅ Killed |
+| M10 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt` | IMMEDIATELY: left() no longer locks | ✅ Killed |
+| M11 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt` | countdown restarts on every leave (not from the first) | ✅ Killed |
+| M12 | `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt` | note shown again does not stop the countdown | ✅ Killed |
+| M13 | `app/src/main/java/dev/thoughtsky/app/ui/OpenWithUnlock.kt` | list/search opener: skip-when-unlocked removed | ✅ Killed |
+| M14 | `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashScreen.kt` | trash opener copy: skip-when-unlocked removed | ✅ Killed |
+| M15 | `app/src/main/java/dev/thoughtsky/app/editor/MoveDoneTask.kt` | moveDoneTaskToEnd ignores the block end | ✅ Killed |
+| M16 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | move-done-tasks setting ignored (always moves) | ✅ Killed |
+| M17 | `app/src/main/java/dev/thoughtsky/app/domain/FileNames.kt` | isBlankNote treats `#tag` as blank | ✅ Killed |
+| M18 | `app/src/main/java/dev/thoughtsky/app/domain/FileNames.kt` | isBlankNote: `# ` no longer blank | ✅ Killed |
+| M19 | `app/src/main/java/dev/thoughtsky/app/ui/notes/RelativeDate.kt` | ISO date without zero padding | ✅ Killed |
+| M20 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | hide-markdown: no cursor-line exception | ✅ Killed |
+| M21 | `app/src/main/java/dev/thoughtsky/app/editor/MarkdownHighlighter.kt` | cursor-line range end off-by-one | ✅ Killed |
+| M22 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | autocomplete toggle off ignored | ✅ Killed |
+| M23 | `app/src/main/java/dev/thoughtsky/app/ui/editor/TagSuggestions.kt` | autocomplete includes the term being typed | ✅ Killed |
+| M24 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | title icon style not applied (fixed THIN_BARS) | ✅ Killed |
+| M25 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | new note heading `# ` → `#` | ✅ Killed |
+| M26 | `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` | task tap: x check removed (tap on text toggles) | ✅ Killed |
+| M27 | `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashNoteScreen.kt` | trash note margin fixed at 24 dp | ✅ Killed |
 
 Kills were confirmed as test failures, not compile errors, by re-running M1/M17/M19/M24 (`38 tests completed, 2 failed`, `51/5`, `20/1`, `11/1`).
 

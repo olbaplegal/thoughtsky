@@ -14,8 +14,8 @@ graph TD
     UI[Telas Compose] --> VM[ViewModels]
     VM --> R[NoteRepository]
     R --> FS[NoteFileStore: java.io.File]
-    FS --> D[(Documents/Thouthsky/*.md)]
-    FS --> L[(Documents/Thouthsky/.lixeira/*.md)]
+    FS --> D[(Documents/Thoughtsky/*.md)]
+    FS --> L[(Documents/Thoughtsky/.lixeira/*.md)]
     R --> P[Funções puras: NoteTitle, FileNames, TagParser, Preview]
     VM --> T[TagTree]
     E[EditorScreen] --> H[MarkdownHighlighter: VisualTransformation]
@@ -49,7 +49,7 @@ Projeto novo: não há código para reaproveitar. O projeto antigo Thoughtsky er
 
 | System | Integration Method |
 | ------ | ------------------ |
-| Armazenamento externo | `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOCUMENTS)/Thouthsky` + `MANAGE_EXTERNAL_STORAGE` |
+| Armazenamento externo | `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOCUMENTS)/Thoughtsky` + `MANAGE_EXTERNAL_STORAGE` |
 | Tema do sistema | `isSystemInDarkTheme()` no Compose |
 | Syncthing / Obsidian | Indireto: arquivos `.md` comuns na pasta; nada no código |
 
@@ -60,7 +60,7 @@ Projeto novo: não há código para reaproveitar. O projeto antigo Thoughtsky er
 ### NoteTitle / FileNames (domain)
 
 - **Purpose**: Derivar o título e o nome de arquivo seguro de um texto.
-- **Location**: `app/src/main/java/dev/thouthsky/app/domain/FileNames.kt`
+- **Location**: `app/src/main/java/dev/thoughtsky/app/domain/FileNames.kt`
 - **Interfaces**:
   - `titleOf(text: String): String`: primeira linha não vazia, sem os `#` e espaços do início; "Sem título" se não houver.
   - `baseFileName(title: String): String`: troca `/ \ : * ? " < > |` por `-`, corta em 100 caracteres e remove espaços e pontos do fim.

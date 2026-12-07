@@ -12,8 +12,8 @@
 
 | Gap | Spec-defined outcome | `file:line` + assertion | Result |
 | --- | -------------------- | ----------------------- | ------ |
-| SEL-03 AC3 plural at N=2 (Fix 1, M10) | archiving 2 notes shows "2 notas arquivadas" with "Desfazer" for 4 s | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:216` - `rule.onNodeWithText("2 notas arquivadas").assertIsDisplayed()` at 3.8 s; `:217` "Desfazer" displayed; `:221` - `assertEquals(0, app.count("2 notas arquivadas"))` after 4.8 s; `:222` exact meta JSON | ✅ PASS |
-| Assumption "Toque longo no modo" (`.specs/features/selecao/spec.md:31`, M27) | inside the mode, a long press toggles that note like a tap; it does not restart the selection | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:176` - after long press Livro then Ideia: `assertTrue(isMarked("Livro"))`, `assertTrue(isMarked("Ideia"))`, title `"2 selecionadas"`; long press Ideia again: `assertFalse(isMarked("Ideia"))`, `assertTrue(isMarked("Livro"))`, title `"1 selecionada"` (`:183`–`:187`) | ✅ PASS |
+| SEL-03 AC3 plural at N=2 (Fix 1, M10) | archiving 2 notes shows "2 notas arquivadas" with "Desfazer" for 4 s | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:216` - `rule.onNodeWithText("2 notas arquivadas").assertIsDisplayed()` at 3.8 s; `:217` "Desfazer" displayed; `:221` - `assertEquals(0, app.count("2 notas arquivadas"))` after 4.8 s; `:222` exact meta JSON | ✅ PASS |
+| Assumption "Toque longo no modo" (`.specs/features/selecao/spec.md:31`, M27) | inside the mode, a long press toggles that note like a tap; it does not restart the selection | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:176` - after long press Livro then Ideia: `assertTrue(isMarked("Livro"))`, `assertTrue(isMarked("Ideia"))`, title `"2 selecionadas"`; long press Ideia again: `assertFalse(isMarked("Ideia"))`, `assertTrue(isMarked("Livro"))`, title `"1 selecionada"` (`:183`–`:187`) | ✅ PASS |
 
 Singular boundary still covered (`SelectionMenuTest.kt:178`) and N=3 (`:192`), so the archive message is now pinned at 1, 2 and 3. The new test asserts the exact spec wording of the new assumption row (toggle, not restart) and is claimed by it (no unclaimed test).
 
@@ -27,10 +27,10 @@ Singular boundary still covered (`SelectionMenuTest.kt:178`) and N=3 (`:192`), s
 
 | # | File | Mutation | Tests run | Killed? |
 | - | ---- | -------- | --------- | ------- |
-| M10 | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:115` | `archivedMessage`: `count == 1` → `count <= 2` (singular up to 2) | `SelectionMenuTest` | ✅ Killed (`archiveUndoStaysForFourSeconds`) |
-| M27 | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:400` | list `onLongClick` always `onStartSelection` (restarts selection in mode) | `SelectionModeTest` | ✅ Killed (`longPressInsideTheModeTogglesTheNote`) |
-| M16 | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:257` | `withNoteText` skips auth for locked notes | `SelectionMenuTest` | ✅ Killed (7 locked share/copy/export tests) |
-| M18b | `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt:545` | `NoteItem` row gets a horizontal `draggable` + `offset` (row slides on swipe) | `NoSwipeActionsTest` | ✅ Killed (both tests, `AssertionError` at `NoSwipeActionsTest.kt:59`, compiled fine) |
+| M10 | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:115` | `archivedMessage`: `count == 1` → `count <= 2` (singular up to 2) | `SelectionMenuTest` | ✅ Killed (`archiveUndoStaysForFourSeconds`) |
+| M27 | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:400` | list `onLongClick` always `onStartSelection` (restarts selection in mode) | `SelectionModeTest` | ✅ Killed (`longPressInsideTheModeTogglesTheNote`) |
+| M16 | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:257` | `withNoteText` skips auth for locked notes | `SelectionMenuTest` | ✅ Killed (7 locked share/copy/export tests) |
+| M18b | `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt:545` | `NoteItem` row gets a horizontal `draggable` + `offset` (row slides on swipe) | `NoSwipeActionsTest` | ✅ Killed (both tests, `AssertionError` at `NoSwipeActionsTest.kt:59`, compiled fine) |
 
 **Sensor outcome**: 4/4 killed. Worktree removed with `git worktree remove --force` + `git worktree prune`; real tree `git status --porcelain` identical to the pre-sensor baseline (only this untracked report and the modified `.specs/LESSONS.md` / `.specs/lessons.json`). No `git stash` used.
 
@@ -57,7 +57,7 @@ Singular boundary still covered (`SelectionMenuTest.kt:178`) and N=3 (`:192`), s
 **Diff range**: `d714d76..HEAD` (HEAD = `df0b3f9`; 7 commits; `7495c23` "ícone do app" is unrelated and excluded from coverage but included in the gate)
 **Verifier**: independent sub-agent (author ≠ verifier)
 
-T = `app/src/test/java/dev/thouthsky/app/ui/`, S = `app/src/main/java/dev/thouthsky/app/ui/notes/`.
+T = `app/src/test/java/dev/thoughtsky/app/ui/`, S = `app/src/main/java/dev/thoughtsky/app/ui/notes/`.
 
 ---
 
@@ -75,55 +75,55 @@ T = `app/src/test/java/dev/thouthsky/app/ui/`, S = `app/src/main/java/dev/thouth
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 long press enters with note selected | mode on, that note marked, stays on list | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:96` - `assertTextEquals("1 selecionada")`, `assertTrue(isMarked("Livro"))`, `assertEquals(Routes.NOTES, app.route)`; VM `SelectionViewModelTest.kt:69` - `assertEquals(listOf("Ideia.md"), vm.selected())` | ✅ PASS |
-| AC2 bar layout + order | arrow "Sair da seleção" left; "1 selecionada"/"N selecionadas" center; Fixar, Mover para lixeira, Mais opções in order | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:109` - `assertTextEquals("3 selecionadas")`, bounds `exit.right <= title.left`, `title.right <= pin.left`, `pin.right <= trash.left`, `trash.right <= more.left` | ✅ PASS |
-| AC3 hides lupa, ☰, Nova nota | none of them exist | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:142` - `SEARCH_DESCRIPTION`, `"Abrir tags"`, `"Nova nota"`, `NEW_NOTE_BUTTON_TAG` `.assertDoesNotExist()` | ✅ PASS |
-| AC4 tap toggles without opening | count changes, route stays, no auth, no locked text | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:155` - `"2 selecionadas"`→`"3"`→`"2"`, `assertEquals(Routes.NOTES, app.route)`, `authenticator.prompts == []`, `count("senha do cofre") == 0` | ✅ PASS |
-| AC5 selection color + ✓ | `PapelColors.selected` background, `Selecionada` ✓ | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:101` - `assertEquals(PapelColors.selected, background("Livro"))`, `assertTrue(isMarked("Livro"))`; unselected `PapelColors.background` line 103 | ✅ PASS (✓ "à esquerda" position not asserted - UAT) |
-| AC6 arrow / Android back / last unmark exit | normal bar back, nothing marked | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:176` (arrow, then tap opens editor), `:190` (back; `assertFalse(rule.activity.isFinishing)`), `:203` (last unmark); `assertNotSelecting()` at `:79` checks no ✓ and default background on every row | ✅ PASS |
-| AC7 drawer / list change exits | mode off; new list has nothing selected | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:215` - edge swipe opens drawer, `SELECTION_TITLE_TAG` gone, new list "casa" `assertNotSelecting()`; VM `SelectionViewModelTest.kt:108` | ✅ PASS |
-| AC8 long press in Lixeira enters trash mode | trash mode with note marked | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:101` | ✅ PASS |
-| Edge: selected note vanishes | removed from selection; mode ends when empty; not re-marked when it returns | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionViewModelTest.kt:120` - `selected() == ["Ideia.md"]`, return under same name stays unmarked, `assertFalse(selecting)` | ✅ PASS |
+| AC1 long press enters with note selected | mode on, that note marked, stays on list | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:96` - `assertTextEquals("1 selecionada")`, `assertTrue(isMarked("Livro"))`, `assertEquals(Routes.NOTES, app.route)`; VM `SelectionViewModelTest.kt:69` - `assertEquals(listOf("Ideia.md"), vm.selected())` | ✅ PASS |
+| AC2 bar layout + order | arrow "Sair da seleção" left; "1 selecionada"/"N selecionadas" center; Fixar, Mover para lixeira, Mais opções in order | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:109` - `assertTextEquals("3 selecionadas")`, bounds `exit.right <= title.left`, `title.right <= pin.left`, `pin.right <= trash.left`, `trash.right <= more.left` | ✅ PASS |
+| AC3 hides lupa, ☰, Nova nota | none of them exist | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:142` - `SEARCH_DESCRIPTION`, `"Abrir tags"`, `"Nova nota"`, `NEW_NOTE_BUTTON_TAG` `.assertDoesNotExist()` | ✅ PASS |
+| AC4 tap toggles without opening | count changes, route stays, no auth, no locked text | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:155` - `"2 selecionadas"`→`"3"`→`"2"`, `assertEquals(Routes.NOTES, app.route)`, `authenticator.prompts == []`, `count("senha do cofre") == 0` | ✅ PASS |
+| AC5 selection color + ✓ | `PapelColors.selected` background, `Selecionada` ✓ | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:101` - `assertEquals(PapelColors.selected, background("Livro"))`, `assertTrue(isMarked("Livro"))`; unselected `PapelColors.background` line 103 | ✅ PASS (✓ "à esquerda" position not asserted - UAT) |
+| AC6 arrow / Android back / last unmark exit | normal bar back, nothing marked | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:176` (arrow, then tap opens editor), `:190` (back; `assertFalse(rule.activity.isFinishing)`), `:203` (last unmark); `assertNotSelecting()` at `:79` checks no ✓ and default background on every row | ✅ PASS |
+| AC7 drawer / list change exits | mode off; new list has nothing selected | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:215` - edge swipe opens drawer, `SELECTION_TITLE_TAG` gone, new list "casa" `assertNotSelecting()`; VM `SelectionViewModelTest.kt:108` | ✅ PASS |
+| AC8 long press in Lixeira enters trash mode | trash mode with note marked | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:101` | ✅ PASS |
+| Edge: selected note vanishes | removed from selection; mode ends when empty; not re-marked when it returns | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionViewModelTest.kt:120` - `selected() == ["Ideia.md"]`, return under same name stays unmarked, `assertFalse(selecting)` | ✅ PASS |
 
 ### SEL-02: Ações da barra
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 Fixar pins all + exits (+ mixed edge) | exact `.thouthsky.json`, order, mode off | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionBarActionsTest.kt:82` - `{"version":1,"pinned":["Antiga.md","Livro.md","Solta.md"],"locked":[]}`, `listedTitles()`, `assertModeLeft()`; VM `SelectionViewModelTest.kt:144` | ✅ PASS |
-| AC2 Desafixar when all pinned | label swap; unpin all + exit | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionModeTest.kt:129` (label both ways); `SelectionBarActionsTest.kt:95` - `{"version":1,"pinned":["Ideia.md"],"locked":[]}` | ✅ PASS |
-| AC3 trash all, singular/plural, Desfazer 4 s | "Nota movida para a lixeira" / "N notas movidas para a lixeira" | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionBarActionsTest.kt:106` (singular), `:119` ("3 notas movidas para a lixeira", files moved), `:152` (Desfazer at 3.8 s, gone after 4.8 s) | ✅ PASS |
-| AC4 Desfazer restores all | same names, marks, order | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionBarActionsTest.kt:135` - files back, `trashDir` empty, meta JSON unchanged; VM `SelectionViewModelTest.kt:188` | ✅ PASS |
+| AC1 Fixar pins all + exits (+ mixed edge) | exact `.thoughtsky.json`, order, mode off | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionBarActionsTest.kt:82` - `{"version":1,"pinned":["Antiga.md","Livro.md","Solta.md"],"locked":[]}`, `listedTitles()`, `assertModeLeft()`; VM `SelectionViewModelTest.kt:144` | ✅ PASS |
+| AC2 Desafixar when all pinned | label swap; unpin all + exit | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionModeTest.kt:129` (label both ways); `SelectionBarActionsTest.kt:95` - `{"version":1,"pinned":["Ideia.md"],"locked":[]}` | ✅ PASS |
+| AC3 trash all, singular/plural, Desfazer 4 s | "Nota movida para a lixeira" / "N notas movidas para a lixeira" | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionBarActionsTest.kt:106` (singular), `:119` ("3 notas movidas para a lixeira", files moved), `:152` (Desfazer at 3.8 s, gone after 4.8 s) | ✅ PASS |
+| AC4 Desfazer restores all | same names, marks, order | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionBarActionsTest.kt:135` - files back, `trashDir` empty, meta JSON unchanged; VM `SelectionViewModelTest.kt:188` | ✅ PASS |
 
 ### SEL-03: Menu ⋮ do modo
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 items + divider | Arquivar, Bloquear, divider, Compartilhar, Copiar como, Exportar | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:127` - exact `menuLabels()` list, 1 divider between items[1] and items[2] | ✅ PASS |
-| AC2 content actions disabled with >1 | disabled, clicks do nothing | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:160` - `assertIsNotEnabled()` ×3, no submenu, `assertNull(startedActivity())` | ✅ PASS |
-| AC3 archive all, "Nota arquivada"/"N notas arquivadas", Desfazer 4 s | exact strings | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:178` (singular), `:192` ("3 notas arquivadas" + undo restores JSON), `:210` (4 s window) | ⚠️ PASS with weak plural boundary - "2 notas arquivadas" never asserted (mutant M10 survived) |
-| AC4 Desarquivar when all archived | label swap; unarchive all | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:143` (labels), `:226` - `{"version":1,…,"archived":["Terceira.md"]}` | ✅ PASS |
-| AC5 Bloquear all / no credential | locks without auth; no-credential message and nothing locked | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:240` - exact JSON, `prompts == []`; `:253` - exact message, `assertFalse(metaFile.exists())` | ✅ PASS |
-| AC6 Desbloquear: one auth; cancel changes nothing | 1 prompt; cancel keeps meta | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:265` - `prompts == [UNLOCK_PROMPT_TITLE]`, JSON; `:277` - meta unchanged, no locked text, mode kept | ✅ PASS |
-| AC7 single note share/copy/export as editor; locked asks auth | exact text/intents; cancel → nothing | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:292`–`:447` (12 tests, 1:1 with the former VIS-05 tests) | ✅ PASS |
-| Edge: mixed lock → "Bloquear" locks missing | label "Bloquear"; all locked after | `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt:152`, `:240` | ✅ PASS |
+| AC1 items + divider | Arquivar, Bloquear, divider, Compartilhar, Copiar como, Exportar | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:127` - exact `menuLabels()` list, 1 divider between items[1] and items[2] | ✅ PASS |
+| AC2 content actions disabled with >1 | disabled, clicks do nothing | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:160` - `assertIsNotEnabled()` ×3, no submenu, `assertNull(startedActivity())` | ✅ PASS |
+| AC3 archive all, "Nota arquivada"/"N notas arquivadas", Desfazer 4 s | exact strings | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:178` (singular), `:192` ("3 notas arquivadas" + undo restores JSON), `:210` (4 s window) | ⚠️ PASS with weak plural boundary - "2 notas arquivadas" never asserted (mutant M10 survived) |
+| AC4 Desarquivar when all archived | label swap; unarchive all | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:143` (labels), `:226` - `{"version":1,…,"archived":["Terceira.md"]}` | ✅ PASS |
+| AC5 Bloquear all / no credential | locks without auth; no-credential message and nothing locked | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:240` - exact JSON, `prompts == []`; `:253` - exact message, `assertFalse(metaFile.exists())` | ✅ PASS |
+| AC6 Desbloquear: one auth; cancel changes nothing | 1 prompt; cancel keeps meta | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:265` - `prompts == [UNLOCK_PROMPT_TITLE]`, JSON; `:277` - meta unchanged, no locked text, mode kept | ✅ PASS |
+| AC7 single note share/copy/export as editor; locked asks auth | exact text/intents; cancel → nothing | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:292`–`:447` (12 tests, 1:1 with the former VIS-05 tests) | ✅ PASS |
+| Edge: mixed lock → "Bloquear" locks missing | label "Bloquear"; all locked after | `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt:152`, `:240` | ✅ PASS |
 
 ### SEL-04: Sem ações por deslizar
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 swipe either way does nothing (list + trash) | no revealed buttons, row does not move, files/meta untouched | `app/src/test/java/dev/thouthsky/app/ui/notes/NoSwipeActionsTest.kt:53` (`revealedActions == 0`, `bounds.left` unchanged), `:64`, `:84` | ✅ PASS |
+| AC1 swipe either way does nothing (list + trash) | no revealed buttons, row does not move, files/meta untouched | `app/src/test/java/dev/thoughtsky/app/ui/notes/NoSwipeActionsTest.kt:53` (`revealedActions == 0`, `bounds.left` unchanged), `:64`, `:84` | ✅ PASS |
 
 ### SEL-05: Seleção na Lixeira
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 long press enters | note marked, selection color | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:101` | ✅ PASS |
-| AC2 bar: arrow, count, Restaurar then Apagar para sempre; no ⋮/lupa/☰ | bounds order; absent nodes | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:113` | ✅ PASS |
-| AC3 tap toggles, title menu unavailable | no open, no auth, no "Esvaziar lixeira" | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:134` | ✅ PASS |
-| AC4 restore all (` 2`, marks), messages | "Nota restaurada"/"N notas restauradas" | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:170` ("2 notas restauradas", `Velha 2.md`, meta JSON), `:191` (singular) | ✅ PASS |
-| AC5 confirmation singular/plural | "Apagar 1 nota para sempre?"/"Apagar N notas para sempre?", Apagar/Cancelar | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:202`, `:218` | ✅ PASS |
-| AC6 confirm deletes files + records; cancel keeps mode | trash dir + JSON exact; mode kept on cancel | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:214`, `:234` | ✅ PASS |
-| AC7 no text shown/copied | no prompts, secret never in tree, clipboard null | `app/src/test/java/dev/thouthsky/app/ui/trash/TrashSelectionTest.kt:184`, `:227` | ✅ PASS |
+| AC1 long press enters | note marked, selection color | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:101` | ✅ PASS |
+| AC2 bar: arrow, count, Restaurar then Apagar para sempre; no ⋮/lupa/☰ | bounds order; absent nodes | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:113` | ✅ PASS |
+| AC3 tap toggles, title menu unavailable | no open, no auth, no "Esvaziar lixeira" | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:134` | ✅ PASS |
+| AC4 restore all (` 2`, marks), messages | "Nota restaurada"/"N notas restauradas" | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:170` ("2 notas restauradas", `Velha 2.md`, meta JSON), `:191` (singular) | ✅ PASS |
+| AC5 confirmation singular/plural | "Apagar 1 nota para sempre?"/"Apagar N notas para sempre?", Apagar/Cancelar | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:202`, `:218` | ✅ PASS |
+| AC6 confirm deletes files + records; cancel keeps mode | trash dir + JSON exact; mode kept on cancel | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:214`, `:234` | ✅ PASS |
+| AC7 no text shown/copied | no prompts, secret never in tree, clipboard null | `app/src/test/java/dev/thoughtsky/app/ui/trash/TrashSelectionTest.kt:184`, `:227` | ✅ PASS |
 
 **Status**: 31/31 criteria + 3 edge cases have evidence; 1 weak assertion (SEL-03 AC3 plural at N=2) exposed by a surviving mutant.
 
@@ -242,7 +242,7 @@ Scratch worktree at `HEAD`, 9 selection-related test classes per mutant. Real tr
 ### Fix 1: Assert the plural archive message at N=2
 
 - **Root cause**: archive plural is asserted only at N=1 and N=3; an off-by-one in `archivedMessage` (singular up to 2) passes.
-- **Fix task**: in `app/src/test/java/dev/thouthsky/app/ui/notes/SelectionMenuTest.kt` `archiveUndoStaysForFourSeconds` (2 notes), assert `rule.onNodeWithText("2 notas arquivadas").assertIsDisplayed()` before advancing the clock (and optionally `assertEquals(0, app.count("Nota arquivada"))`).
+- **Fix task**: in `app/src/test/java/dev/thoughtsky/app/ui/notes/SelectionMenuTest.kt` `archiveUndoStaysForFourSeconds` (2 notes), assert `rule.onNodeWithText("2 notas arquivadas").assertIsDisplayed()` before advancing the clock (and optionally `assertEquals(0, app.count("Nota arquivada"))`).
 - **Priority**: Minor.
 
 ### Optional (not blocking)

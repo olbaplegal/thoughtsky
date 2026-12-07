@@ -2,12 +2,12 @@
 
 ## Problem Statement
 
-O usuário quer um app Android de notas em markdown com a calma e a tipografia do Bear, mas cujas notas sejam arquivos `.md` comuns numa pasta do celular, para poder sincronizá-las (Syncthing) e abri-las no Obsidian. Este é o primeiro corte do Thouthsky: escrever, organizar por `#tags` e descartar notas, com o visual do design aprovado (https://claude.ai/artifact/RXGCyq9u1icz6P7WcBfVCe).
+O usuário quer um app Android de notas em markdown com a calma e a tipografia do Bear, mas cujas notas sejam arquivos `.md` comuns numa pasta do celular, para poder sincronizá-las (Syncthing) e abri-las no Obsidian. Este é o primeiro corte do Thoughtsky: escrever, organizar por `#tags` e descartar notas, com o visual do design aprovado (https://claude.ai/artifact/RXGCyq9u1icz6P7WcBfVCe).
 
 ## Goals
 
 - [ ] Criar, editar e reabrir uma nota em menos de 3 toques a partir da lista.
-- [ ] Cada nota existe como um arquivo `.md` legível em `Documents/Thouthsky/`, sem metadados extras.
+- [ ] Cada nota existe como um arquivo `.md` legível em `Documents/Thoughtsky/`, sem metadados extras.
 - [ ] Navegar por tags (inclusive aninhadas) pela gaveta lateral.
 - [ ] O app segue o tema do sistema (Papel no claro, Noite no escuro).
 
@@ -32,7 +32,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Tecnologia | Kotlin + Jetpack Compose, minSdk 30 (Android 11) | Escolha do usuário; minSdk 30 é onde existe o fluxo de "acesso a todos os arquivos" | y |
-| Armazenamento | Um arquivo `.md` por nota em `/storage/emulated/0/Documents/Thouthsky/` | Escolha do usuário (pasta fixa) | y |
+| Armazenamento | Um arquivo `.md` por nota em `/storage/emulated/0/Documents/Thoughtsky/` | Escolha do usuário (pasta fixa) | y |
 | Permissão | `MANAGE_EXTERNAL_STORAGE`, pedida na primeira abertura | Necessária para pasta fixa fora do app no Android 11+ | y |
 | Nome do arquivo | Título da nota + `.md` | Escolha do usuário | y |
 | Tags | `#tags` escritas no texto; todos os arquivos na raiz da pasta | Escolha do usuário (como no Bear) | y |
@@ -41,7 +41,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | Nomes repetidos | Acrescenta ` 2`, ` 3`… ao nome do arquivo | Evita sobrescrever outra nota | n |
 | Salvamento | Automático 1 s após parar de digitar e ao sair do editor | Sem botão salvar, como no Bear | n |
 | Nota vazia | Ao sair do editor, nota sem texto não é gravada (ou é apagada se já existia como arquivo novo desta sessão) | Evita lixo de "Sem título" | n |
-| Lixeira | Subpasta `Documents/Thouthsky/.lixeira/`; sem expiração automática | Pasta com ponto fica oculta no Obsidian | n |
+| Lixeira | Subpasta `Documents/Thoughtsky/.lixeira/`; sem expiração automática | Pasta com ponto fica oculta no Obsidian | n |
 | Sintaxe de tag | `#` seguido de letra/dígito/`_`/`-`, com `/` para aninhar; precedido de início de linha ou espaço; ignorada em blocos/trechos de código; `# ` (com espaço) é título | Padrão Bear/Obsidian | n |
 | Comparação de tags | Sem diferenciar maiúsculas; exibe a grafia da primeira ocorrência | Evita `#Ideias` e `#ideias` duplicadas | n |
 | Ordem da lista | Data de modificação do arquivo, mais recente primeiro | Padrão do Bear | n |
@@ -49,7 +49,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 | Data relativa na lista | Pela diferença até agora: menos de 1 min → "Agora"; de 1 a 59 min → "N min atrás"; 60 min ou mais no mesmo dia → "N h atrás" (horas inteiras); dia anterior → "Ontem"; de 2 a 6 dias → "N dias atrás"; 7 dias ou mais → dia e mês abreviado ("15 nov"), com o ano se for outro ano ("15 dez 2025"). Os minutos valem antes do dia: 23:50 visto às 00:10 é "20 min atrás" | Curto como no Bear; dias contados pelo calendário local | n |
 | Mudanças externas (Syncthing) | A lista relê a pasta ao voltar para o app; ao gravar, a última escrita vence | Simples e previsível; conflitos raros em uso pessoal | n |
 | Arquivos que não são `.md` | Ignorados (não aparecem nem são alterados) | A pasta pode ter outros arquivos | n |
-| Nome do app e pacote | "Thouthsky", `dev.thouthsky.app` | Nome dado pelo usuário | n |
+| Nome do app e pacote | "Thoughtsky", `dev.thoughtsky.app` | Nome dado pelo usuário (até 2026-12-07 o pacote era `dev.thouthsky.app`) | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -66,7 +66,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 **Acceptance Criteria**:
 
 1. WHEN o usuário toca no botão de nova nota THEN o app SHALL abrir o editor vazio com o cursor no texto e o teclado aberto.
-2. WHEN o usuário para de digitar por 1 s THEN o app SHALL gravar o texto em `Documents/Thouthsky/<título>.md`.
+2. WHEN o usuário para de digitar por 1 s THEN o app SHALL gravar o texto em `Documents/Thoughtsky/<título>.md`.
 3. WHEN o usuário sai do editor THEN o app SHALL gravar o texto imediatamente.
 4. WHEN a primeira linha da nota muda THEN o app SHALL renomear o arquivo para o novo título na próxima gravação.
 5. IF já existe outro arquivo com o mesmo nome THEN o app SHALL gravar como `<título> 2.md` (ou o próximo número livre).
@@ -93,7 +93,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 
 1. WHILE o app não tem permissão de acesso a todos os arquivos o app SHALL mostrar a tela "Permitir acesso às notas" com a explicação e o botão "Permitir".
 2. WHEN o usuário toca em "Permitir" THEN o app SHALL abrir a tela do sistema de acesso a todos os arquivos deste app.
-3. WHEN o usuário volta ao app com a permissão concedida THEN o app SHALL criar `Documents/Thouthsky/` se não existir e mostrar a lista.
+3. WHEN o usuário volta ao app com a permissão concedida THEN o app SHALL criar `Documents/Thoughtsky/` se não existir e mostrar a lista.
 4. IF a gravação de um arquivo falha THEN o app SHALL manter o texto no editor e mostrar a mensagem "Não foi possível salvar. Tentaremos de novo." e tentar de novo na próxima gravação.
 5. The app SHALL ignorar arquivos da pasta que não terminam em `.md`.
 
@@ -130,7 +130,7 @@ O usuário quer um app Android de notas em markdown com a calma e a tipografia d
 
 **Acceptance Criteria**:
 
-1. WHEN o usuário desliza uma nota da lista para a esquerda e toca em lixeira THEN o app SHALL mover o arquivo para `Documents/Thouthsky/.lixeira/`.
+1. WHEN o usuário desliza uma nota da lista para a esquerda e toca em lixeira THEN o app SHALL mover o arquivo para `Documents/Thoughtsky/.lixeira/`.
 2. WHEN uma nota vai para a lixeira THEN o app SHALL mostrar a mensagem "Nota movida para a lixeira" com a ação "Desfazer" por 4 s.
 3. WHEN o usuário toca em "Desfazer" THEN o app SHALL devolver o arquivo para a pasta principal com o mesmo nome.
 4. WHEN o usuário abre "Lixeira" na gaveta THEN o app SHALL listar as notas de `.lixeira/`.

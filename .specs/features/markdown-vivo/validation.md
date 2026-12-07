@@ -17,9 +17,9 @@
 
 | # | Iteration-1 gap | Fix | Evidence | Status |
 | - | --------------- | --- | -------- | ------ |
-| 1 | M13 survived: dropping `&& focused` at `EditorScreen.kt:171` was not caught (LIVE-01 AC1, success criterion "fora de foco, nenhum símbolo") | `cfbfe82` adds the UI test `symbolsHideWhenTheEditorLosesFocus` | `app/src/test/java/dev/thouthsky/app/ui/editor/EditorSettingsTest.kt:252` `width(open) > 1f && width(close) > 1f` (shown while focused, cursor inside). `:255` `assertIsNotFocused()` after the IME closes. `:257` `width(it) < 0.5f` for `open, open+1, close, close+1`. M13 is now killed by this test on the full suite, and so are N4/N5 (the focus-loss wiring) | ✅ Closed |
-| 2 | Spec-precision gap: do stored `hideMarkdown` values migrate on upgrade? | spec.md Assumptions row "Aparelhos que já salvaram a opção": keep the stored value, and the new default applies only when nothing is stored (confirmed y). `77268cd` adds the tests | `app/src/test/java/dev/thouthsky/app/data/SettingsStoreTest.kt:100` `assertFalse(store.settings.value.hideMarkdown)` with `false` stored by an earlier version. `:102` same after `update { fontSize = 20 }` (the rewrite-all-keys path). `:109` `assertTrue(...hideMarkdown)` with nothing stored. Code: `Settings.kt:110` reads the stored value, falling back to the default. `SettingsStore.kt:44-51` writes it back. N1, N2 and M12 are killed | ✅ Closed |
-| 3 | Minor: `<u>` opened with a space after it, unlike the other openings | `5be1aa9`: `UNDERLINE_OPEN = <u>(?=\S)` | `app/src/test/java/dev/thouthsky/app/editor/OpenMarkupTest.kt:116`: `"a <u>"` and `"a <u> b"` are added to `notOpenings`, which asserts no weight, style, decoration, font family or background at any index. N3 (revert to `(?=[^\n])`) is killed | ✅ Closed |
+| 1 | M13 survived: dropping `&& focused` at `EditorScreen.kt:171` was not caught (LIVE-01 AC1, success criterion "fora de foco, nenhum símbolo") | `cfbfe82` adds the UI test `symbolsHideWhenTheEditorLosesFocus` | `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorSettingsTest.kt:252` `width(open) > 1f && width(close) > 1f` (shown while focused, cursor inside). `:255` `assertIsNotFocused()` after the IME closes. `:257` `width(it) < 0.5f` for `open, open+1, close, close+1`. M13 is now killed by this test on the full suite, and so are N4/N5 (the focus-loss wiring) | ✅ Closed |
+| 2 | Spec-precision gap: do stored `hideMarkdown` values migrate on upgrade? | spec.md Assumptions row "Aparelhos que já salvaram a opção": keep the stored value, and the new default applies only when nothing is stored (confirmed y). `77268cd` adds the tests | `app/src/test/java/dev/thoughtsky/app/data/SettingsStoreTest.kt:100` `assertFalse(store.settings.value.hideMarkdown)` with `false` stored by an earlier version. `:102` same after `update { fontSize = 20 }` (the rewrite-all-keys path). `:109` `assertTrue(...hideMarkdown)` with nothing stored. Code: `Settings.kt:110` reads the stored value, falling back to the default. `SettingsStore.kt:44-51` writes it back. N1, N2 and M12 are killed | ✅ Closed |
+| 3 | Minor: `<u>` opened with a space after it, unlike the other openings | `5be1aa9`: `UNDERLINE_OPEN = <u>(?=\S)` | `app/src/test/java/dev/thoughtsky/app/editor/OpenMarkupTest.kt:116`: `"a <u>"` and `"a <u> b"` are added to `notOpenings`, which asserts no weight, style, decoration, font family or background at any index. N3 (revert to `(?=[^\n])`) is killed | ✅ Closed |
 
 ### Spot-check: the rest still holds
 
@@ -27,7 +27,7 @@
 
 ### Spec-Anchored Acceptance Criteria (current)
 
-Test paths are relative to `app/src/test/java/dev/thouthsky/app/`.
+Test paths are relative to `app/src/test/java/dev/thoughtsky/app/`.
 
 | Criterion | `file:line` + assertion | Result |
 | --------- | ----------------------- | ------ |

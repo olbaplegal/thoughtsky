@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thouthsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data / platform | unit (pasta temporária; Robolectric para intents e clipboard) | Caminhos de I/O e erro | `app/src/test/java/dev/thouthsky/app/{data,platform}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas | ui (Robolectric) | Caminho feliz + cancelamento/erro de cada AC visível | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thoughtsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data / platform | unit (pasta temporária; Robolectric para intents e clipboard) | Caminhos de I/O e erro | `app/src/test/java/dev/thoughtsky/app/{data,platform}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas | ui (Robolectric) | Caminho feliz + cancelamento/erro de cada AC visível | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -46,13 +46,13 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T1: Marca de arquivada
 
 **What**: `archived` em `NoteMeta` (operações, JSON compatível com arquivo antigo) e `NoteRepository.setArchived` com propagação.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/NoteMeta.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/NoteMeta.kt` (modify)
 **Depends on**: None
 **Reuses**: padrão de `pinned`
 **Requirement**: ARQ-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes: arquivar grava `"archived"` no `.thouthsky.json`; JSON antigo sem a chave lê vazio; renomear, lixeira, restaurar (com colisão), apagar para sempre e esvaziar levam/removem a marca; `.md` intacto
+- [x] Testes: arquivar grava `"archived"` no `.thoughtsky.json`; JSON antigo sem a chave lê vazio; renomear, lixeira, restaurar (com colisão), apagar para sempre e esvaziar levam/removem a marca; `.md` intacto
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
@@ -65,7 +65,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T2: Esconder arquivadas e seleção Arquivo
 
 **What**: `isVisible`, `ListSelection.Archived`; arquivadas fora das outras seleções, das contagens/árvore de tags e da busca (inclusive sugestões de tag).
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Filters.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Filters.kt` (modify)
 **Depends on**: T1
 **Reuses**: `buildTagTree`, `search`
 **Requirement**: ARQ-02
@@ -84,7 +84,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T3: Texto puro e estatísticas
 
 **What**: `plainTextOf` e `noteStats`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/NoteStats.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/NoteStats.kt`
 **Depends on**: T2
 **Reuses**: `plainBodyOf`, `titleOf`
 **Requirement**: SHARE-01, INFO-01
@@ -103,7 +103,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T4: Exportação pura
 
 **What**: `ExportFormat`, `exportFileName`, `paginate`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Export.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Export.kt`
 **Depends on**: T3
 **Reuses**: `baseFileName`
 **Requirement**: EXP-01
@@ -122,7 +122,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T5: Datas do painel
 
 **What**: `NoteFileStore.createdAt` (com fallback) e `infoDate`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/DateFormat.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/DateFormat.kt`
 **Depends on**: T4
 **Reuses**: `NoteFileStore`
 **Requirement**: INFO-01
@@ -141,7 +141,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T6: Arquivo na gaveta e na lista
 
 **What**: Item "Arquivo" acima de "Lixeira"; título "Arquivo"; toque longo com "Arquivar"/"Desarquivar".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt` (modify)
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `NoteActionsMenu`, `NotesViewModel`
 **Requirement**: ARQ-01, ARQ-02
@@ -160,7 +160,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T7: Menu ⋮ do editor
 
 **What**: `EditorMenu` com itens/ordem/separadores/cor e as ações Fixar, Bloquear/Desbloquear e Mover para lixeira (volta à lista com Desfazer); ⋮ sem "Em breve".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorMenu.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorMenu.kt`
 **Depends on**: T6
 **Reuses**: `authenticateToUnlock`, repositório, snackbar da lista
 **Requirement**: MENU-01
@@ -179,7 +179,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T8: Compartilhar e Copiar como
 
 **What**: `NoteSharer` e os itens Compartilhar e Copiar como ▸ Markdown/Texto puro.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/NoteSharer.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/NoteSharer.kt`
 **Depends on**: T7
 **Reuses**: `plainTextOf`
 **Requirement**: SHARE-01
@@ -198,7 +198,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T9: Exportar
 
 **What**: `DocumentCreator` (real com CreateDocument; fake nos testes), `PdfWriter`, `NoteExporter` e o submenu Exportar.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/NoteExporter.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/NoteExporter.kt`
 **Depends on**: T8
 **Reuses**: `ExportFormat`, `exportFileName`, `paginate`, `plainTextOf`
 **Requirement**: EXP-01
@@ -218,7 +218,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T10: Arquivar pelo editor
 
 **What**: "Arquivar"/"Desarquivar" no ⋮; arquivar volta à lista com "Nota arquivada" + Desfazer (4 s).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T9
 **Reuses**: snackbar com desfazer da lista
 **Requirement**: ARQ-01
@@ -238,7 +238,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T11: Painel (i)
 
 **What**: `NoteInfoSheet` com as 8 linhas, atualização ao vivo e "—" sem arquivo; (i) sem "Em breve".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/NoteInfoSheet.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/NoteInfoSheet.kt`
 **Depends on**: T10
 **Reuses**: `noteStats`, `infoDate`, `createdAt`, `tagsOf`
 **Requirement**: INFO-01

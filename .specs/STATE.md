@@ -3,7 +3,7 @@
 ## Decisions
 
 ### AD-001
-- **Decision**: As notas são arquivos `.md` puros em `Documents/Thouthsky/`, a única fonte de verdade, lidos inteiros para a memória (sem banco nem cache).
+- **Decision**: As notas são arquivos `.md` puros em `Documents/Thoughtsky/`, a única fonte de verdade, lidos inteiros para a memória (sem banco nem cache).
 - **Reason**: O usuário quer sincronizar por Syncthing e abrir no Obsidian; sem cache, nada fica dessincronizado.
 - **Trade-off**: Não há metadados (fixar, arquivar etc. vão ter que viver no texto ou num arquivo à parte); a leitura fica lenta com milhares de notas.
 - **Scope**: Todas as funcionalidades que leem ou gravam notas.
@@ -27,7 +27,7 @@
 - **Status**: active
 
 ### AD-004
-- **Decision**: Metadados das notas (fixada, bloqueada) ficam em `Documents/Thouthsky/.thouthsky.json`, chaveados pelo nome do arquivo (`.lixeira/<nome>` para notas na lixeira); os `.md` nunca recebem metadados.
+- **Decision**: Metadados das notas (fixada, bloqueada) ficam em `Documents/Thoughtsky/.thoughtsky.json`, chaveados pelo nome do arquivo (`.lixeira/<nome>` para notas na lixeira); os `.md` nunca recebem metadados.
 - **Reason**: Decisão do usuário; mantém os `.md` limpos para o Obsidian e o Syncthing sincroniza o JSON junto.
 - **Trade-off**: Renomear um `.md` fora do app (ex.: no Obsidian) perde a marca dessa nota; o bloqueio não criptografa o conteúdo.
 - **Scope**: Toda funcionalidade que guarda estado por nota (fixar, bloquear e futuras como arquivar).
@@ -43,11 +43,19 @@
 - **Status**: active
 
 ### AD-006
-- **Decision**: O nome do app é Thoughtsky (rótulo, telas, backups `Thoughtsky-backup-*.zip`) e a pasta das notas é Documents/Thoughtsky. Na abertura, uma Documents/Thouthsky antiga é renomeada para Thoughtsky só quando a nova não existe ou só tem as marcas do Syncthing (`.stfolder`, `.stversions`, `.stignore`, que ficam); se as duas têm arquivos, o app continua em Thouthsky sem misturar nada (o usuário limpa a Thoughtsky antiga do Flutter antes). O pacote `dev.thouthsky.app` e o `.thouthsky.json` não mudam.
+- **Decision**: O nome do app é Thoughtsky (rótulo, telas, backups `Thoughtsky-backup-*.zip`) e a pasta das notas é Documents/Thoughtsky. Na abertura, uma Documents/Thouthsky antiga é renomeada para Thoughtsky só quando a nova não existe ou só tem as marcas do Syncthing (`.stfolder`, `.stversions`, `.stignore`, que ficam); se as duas têm arquivos, o app continua em Thouthsky sem misturar nada (o usuário limpa a Thoughtsky antiga do Flutter antes). O pacote e o arquivo de marcas mudaram depois, na AD-009.
 - **Reason**: Ajuste de uso do usuário (2026-11-22): "o correto é thoughtsky". A Documents/Thoughtsky do celular é a pasta antiga do app Flutter, sincronizada pelo Syncthing.
 - **Trade-off**: Enquanto a Thoughtsky antiga tiver arquivos, as notas seguem em Thouthsky.
 - **Scope**: `data/NotesFolder.kt`, `AppContainer`.
 - **Date**: 2026-11-22
+- **Status**: active
+
+### AD-009
+- **Decision**: O nome errado sai de todo lugar: pacote e applicationId `dev.thoughtsky.app` (era `dev.thouthsky.app`), classes `Thoughtsky*`, arquivos do aparelho `thoughtsky_*`, `thoughtsky-configuracoes.json` e o arquivo de marcas `.thoughtsky.json`. Um `.thouthsky.json` antigo é renomeado na primeira leitura ou gravação (se o novo já existe, vale o novo e o antigo fica); a restauração aceita backups com o nome antigo. Ficam com o nome antigo só o que aponta para fora: a pasta `Documents/Thouthsky` (ainda migrada, AD-006), o repositório no GitHub e a pasta local do projeto.
+- **Reason**: Pedido do usuário (2026-12-07), antes de publicar na Play Store, onde o applicationId não pode mudar depois.
+- **Trade-off**: Para o Android é outro app: as configurações, a última nota e as seções recolhidas do app antigo não passam sozinhas (no celular do usuário foram copiadas pelo adb); o app antigo é desinstalado à mão.
+- **Scope**: Projeto inteiro.
+- **Date**: 2026-12-07
 - **Status**: active
 
 ### AD-007

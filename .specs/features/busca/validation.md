@@ -18,20 +18,20 @@
 | T1–T5 (domain) | ✅ Done | Commits `6cd8cfc`, `dccb1fc`, `666b56f`, `e0bb242`, `38d07af` |
 | T6 (ViewModel) | ✅ Done | `9045a0b` |
 | T7–T11 (screens) | ✅ Done | `0f7fa97`, `85569fb`, `6f528f8`, `0215662`, `ef9544e` |
-| T11 | ✅ Done (with deviation) | The "# @" bar is gated on field focus, not on IME visibility. `SPEC_DEVIATION` at `app/src/main/java/dev/thouthsky/app/ui/search/SearchScreen.kt:68`. Accepted. It is the same trade-off as the editor (L-006), and the real IME needs a device check |
+| T11 | ✅ Done (with deviation) | The "# @" bar is gated on field focus, not on IME visibility. `SPEC_DEVIATION` at `app/src/main/java/dev/thoughtsky/app/ui/search/SearchScreen.kt:68`. Accepted. It is the same trade-off as the editor (L-006), and the real IME needs a device check |
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Source paths start with `app/src/main/...`. Line numbers were taken from `ef9544e`.
+Test paths are relative to `app/src/test/java/dev/thoughtsky/app/`. Source paths start with `app/src/main/...`. Line numbers were taken from `ef9544e`.
 
 ### P1: Abrir e fechar (SRCH-01)
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
 | AC1 round magnifier "Buscar" at the right of the title | Circular button, description "Buscar", to the right of the title | `ui/search/SearchScreenTest.kt:63` `onNodeWithContentDescription("Buscar").assertIsDisplayed()`; `:64` `magnifier.left >= title.right`; `:65` vertically overlaps the title; `:66` `assertEquals(magnifier.width, magnifier.height, 0.5f)` | ✅ PASS |
-| AC2 tapping opens search, sliding, field focused, keyboard open | Route SEARCH, field focused, `show()` requested | `SearchScreenTest.kt:76` `assertEquals(Routes.SEARCH, app.route)`; `:77` `assertIsFocused()`; `:79` `assertEquals(1, keyboard.shows)`. The slide comes from the NavHost-level `AppTransitions` (`app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt:73-76`), which `ui/AppTransitionsTest.kt:83` covers generically | ✅ PASS (no search-route-specific slide assertion, see G3) |
+| AC2 tapping opens search, sliding, field focused, keyboard open | Route SEARCH, field focused, `show()` requested | `SearchScreenTest.kt:76` `assertEquals(Routes.SEARCH, app.route)`; `:77` `assertIsFocused()`; `:79` `assertEquals(1, keyboard.shows)`. The slide comes from the NavHost-level `AppTransitions` (`app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt:73-76`), which `ui/AppTransitionsTest.kt:83` covers generically | ✅ PASS (no search-route-specific slide assertion, see G3) |
 | AC3 Cancelar / back return to the list | Route NOTES | `SearchScreenTest.kt:89` (Cancelar) and `:98` (back) `assertEquals(Routes.NOTES, app.route)` | ✅ PASS |
 | AC4 reopening starts empty | Field "" | `SearchScreenTest.kt:111` and `:117` `field().assertTextEquals("")` after Cancelar and after back | ✅ PASS |
 
@@ -90,7 +90,7 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Source paths 
 - [x] Regex characters are literal: `domain/SearchTest.kt:161-162` (`indexOf`, no regex in `Search.kt`)
 - [x] Unknown `#tag` → "Nenhuma nota encontrada": `domain/SearchTest.kt:107`, `ui/search/SearchToolbarTest.kt:159`
 - [x] Note edited, pinned, locked or trashed while search is open → results reflect it: `ui/search/SearchViewModelTest.kt:127-128`, `:141`, `:154`, `:170`; return from editor `SearchResultsTest.kt:148-150`
-- [x] Text > 1 MB stays responsive (off the main thread): `SearchViewModelTest.kt:216-218` shows the result is computed only on the injected dispatcher. Production uses `Dispatchers.Default` (`app/src/main/java/dev/thouthsky/app/AppContainer.kt:27`) with `mapLatest`. This is a proxy: real responsiveness needs a device check
+- [x] Text > 1 MB stays responsive (off the main thread): `SearchViewModelTest.kt:216-218` shows the result is computed only on the injected dispatcher. Production uses `Dispatchers.Default` (`app/src/main/java/dev/thoughtsky/app/AppContainer.kt:27`) with `mapLatest`. This is a proxy: real responsiveness needs a device check
 
 ---
 
@@ -100,13 +100,13 @@ I traced every path where a locked note's body could be rendered or matched:
 
 | Path | Finding |
 | ---- | ------- |
-| Word matching | `app/src/main/java/dev/thouthsky/app/domain/Search.kt:100` sets `body = null` for a locked note, so only the folded title is checked. ✅ |
+| Word matching | `app/src/main/java/dev/thoughtsky/app/domain/Search.kt:100` sets `body = null` for a locked note, so only the folded title is checked. ✅ |
 | Snippet / snippet ranges | `Search.kt:46` returns before `plainBodyOf` for a locked note (empty snippet, no ranges). ✅ |
-| UI row | `app/src/main/java/dev/thouthsky/app/ui/search/SearchResults.kt:118-120` shows `LOCKED_PREVIEW` from `hit.locked`. It is a second, independent guard (M21 killed). The accessibility text is the lock description + title + "Nota bloqueada" + date (`LockedSearchTest.kt:93-94`). ✅ |
+| UI row | `app/src/main/java/dev/thoughtsky/app/ui/search/SearchResults.kt:118-120` shows `LOCKED_PREVIEW` from `hit.locked`. It is a second, independent guard (M21 killed). The accessibility text is the lock description + title + "Nota bloqueada" + date (`LockedSearchTest.kt:93-94`). ✅ |
 | Title highlights | Computed on the title only. The title is searchable by spec. ✅ |
 | Count | Counts title-matched hits only. ✅ |
 | "Só títulos" filter | The locked branch runs before the TITLES branch (`Search.kt:46-47`). Tested at `SearchFiltersTest.kt:126-127`. ✅ |
-| Open from results | Uses the shared `openWithUnlock` (`app/src/main/java/dev/thouthsky/app/ui/OpenWithUnlock.kt:23-38`) and ignores `LockSession`, so every open asks for auth. The editor's own gate (`EditorScreen.kt:109`) is a second guard. Both copies are tested (L-011): search `LockedSearchTest.kt:118-137`, list `ui/notes/LockFromListTest` (in the sensor's test set, M18 killed). ✅ |
+| Open from results | Uses the shared `openWithUnlock` (`app/src/main/java/dev/thoughtsky/app/ui/OpenWithUnlock.kt:23-38`) and ignores `LockSession`, so every open asks for auth. The editor's own gate (`EditorScreen.kt:109`) is a second guard. Both copies are tested (L-011): search `LockedSearchTest.kt:118-137`, list `ui/notes/LockFromListTest` (in the sensor's test set, M18 killed). ✅ |
 | `#tag`, `@tarefas`, "Tarefas" chip | ⚠️ These filter locked notes by data derived from the **body** (tags and `- [ ] ` lines). They expose one bit each (has tag X / has an open task), never the text. This is identical to the drawer's Tag and Tarefas categories (`NotesViewModel.kt:163-164`). See G1 |
 | `#` suggestions | ⚠️ The tag list is `buildTagTree(all notes)` (`SearchViewModel.kt:61`), so tag names written in locked bodies are suggested. The drawer already shows the same tree (`NotesViewModel.kt:74`). See G1 |
 | Trash | Not searched (out of scope). `TrashScreen.kt:69-80` keeps its own unlock copy, which predates this diff and is not touched by it |
@@ -117,7 +117,7 @@ No path renders or matches the free text of a locked note.
 
 ## Discrimination Sensor
 
-Expanded tier. Each mutant ran alone in a scratch worktree (`git worktree add …/scratchpad/verify-busca HEAD`). The tests run were `dev.thouthsky.app.domain.*`, `dev.thouthsky.app.ui.search.*` and `ui.notes.LockFromListTest` with `--rerun`. Unmutated baseline: exit 0. The non-trivial mutants were confirmed to compile, so every kill is a test failure, not a compile error.
+Expanded tier. Each mutant ran alone in a scratch worktree (`git worktree add …/scratchpad/verify-busca HEAD`). The tests run were `dev.thoughtsky.app.domain.*`, `dev.thoughtsky.app.ui.search.*` and `ui.notes.LockFromListTest` with `--rerun`. Unmutated baseline: exit 0. The non-trivial mutants were confirmed to compile, so every kill is a test failure, not a compile error.
 
 | # | File:line (main) | Mutation | Killed? |
 | - | ---------------- | -------- | ------- |
@@ -185,7 +185,7 @@ Expanded tier. Each mutant ran alone in a scratch worktree (`git worktree add �
 
 ### G1 (⚠️ needs a decision from the user): locked notes vs body-derived filters
 
-- **Where**: `app/src/main/java/dev/thouthsky/app/domain/Search.kt:96-98` (TASKS chip, `#tag`, `@tarefas`) and `ui/search/SearchViewModel.kt:61` (tag suggestions)
+- **Where**: `app/src/main/java/dev/thoughtsky/app/domain/Search.kt:96-98` (TASKS chip, `#tag`, `@tarefas`) and `ui/search/SearchViewModel.kt:61` (tag suggestions)
 - **Conflict**: SRCH-05 AC1 says a locked note is searched "só pelo título, nunca pelo texto". SRCH-07 AC2 says `@` behaves "como a categoria da gaveta", and SRCH-06 AC4 says "Tarefas" lists notes with an open task. The implementation follows the drawer. A locked note can appear for `#segredo` / `@tarefas` / "Tarefas", and its tag names appear in `#` suggestions. The text itself is never shown (`LockedSearchTest.kt:103-107`).
 - **Recommendation**: Have the user confirm one of two options. Either record it in spec Assumptions ("restrições de tag/tarefa seguem a gaveta e valem para notas bloqueadas"), or exclude locked notes from tag/task restrictions in the search **and** the drawer together (L-008: one rule on every screen).
 

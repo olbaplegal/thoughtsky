@@ -27,7 +27,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Itens desta rodada | Topo da gaveta com ⋮ (backup, restaurar, importar, ordem das etiquetas, expandir/recolher), seleção preenchida, ordenar notas, botão redondo, Lixeira como categoria, menu do toque longo completo, texto da lixeira vazia, Geral: criar novas notas com (lista completa), manter etiquetas na exportação, adicionar tags em | Escolha do usuário (2026-11-20) | y |
-| Topo da gaveta | Some o logo e o nome "Thouthsky"; fica um botão circular ⋮ ("Mais opções da gaveta") à esquerda, com: "Fazer backup de todas as notas", "Restaurar backup", "Importar notas", separador, "Ordem da lista de etiquetas" ▸, "Expandir todas as tags" e "Recolher todas as tags" (sem "Trocar tema") | desing-bear2 fotos 7–8; escolha do usuário; nuvem fora | y |
+| Topo da gaveta | Some o logo e o nome "Thoughtsky"; fica um botão circular ⋮ ("Mais opções da gaveta") à esquerda, com: "Fazer backup de todas as notas", "Restaurar backup", "Importar notas", separador, "Ordem da lista de etiquetas" ▸, "Expandir todas as tags" e "Recolher todas as tags" (sem "Trocar tema") | desing-bear2 fotos 7–8; escolha do usuário; nuvem fora | y |
 | Ordem da lista de etiquetas | "Título" (padrão, A–Z sem acento/maiúscula), "Número de notas" (mais notas primeiro, empate por título) e "Mais usada primeiro" (tag cuja nota mais recente foi modificada por último vem primeiro); vale para as tags de cada nível; guardada no aparelho | desing-bear2 foto 8 | n |
 | Backup, restaurar e importar no ⋮ | Os itens abrem os fluxos definidos na funcionalidade `dados` | Separar o escopo | y |
 | Criar novas notas com (lista completa) | (Título 1–4 removidos em 2026-11-22: o título é texto puro) Data (`20/11/2026`), Data (ISO 8601) (`2026-11-20`), Data e hora (`20/11/2026 15:21`), Data e hora (ISO 8601) (`2026-11-20 15:21`) e Vazio (padrão); nas opções de data a primeira linha é a data e o cursor vai para a linha seguinte; quem tinha "Texto" passa a "Vazio" e quem tinha "Título 1" continua em "Título 1"; o editor passa a desenhar `####` como título 4 | desing-bear2 foto 2; escolha do usuário | n |
@@ -61,7 +61,7 @@ Comparando o app com as fotos do Bear (`~/dmp/desing-bear`, fotos 1–5, 19 e 20
 
 **Acceptance Criteria**:
 
-1. The gaveta SHALL mostrar no topo, à esquerda, um botão circular ⋮ com a descrição "Mais opções da gaveta", e SHALL não mostrar o logo nem o nome "Thouthsky".
+1. The gaveta SHALL mostrar no topo, à esquerda, um botão circular ⋮ com a descrição "Mais opções da gaveta", e SHALL não mostrar o logo nem o nome "Thoughtsky".
 2. WHEN o usuário toca no ⋮ THEN o app SHALL mostrar, nesta ordem, "Fazer backup de todas as notas", "Restaurar backup", "Importar notas", um separador, "Ordem da lista de etiquetas", "Expandir todas as tags" e "Recolher todas as tags".
 3. WHEN o usuário escolhe "Expandir todas as tags" THEN a gaveta SHALL mostrar todas as subtags; WHEN escolhe "Recolher todas as tags" THEN SHALL esconder todas as subtags.
 4. The item selecionado na gaveta SHALL ter fundo na cor `selected` do tema e texto e ícone na cor `onSelected`.

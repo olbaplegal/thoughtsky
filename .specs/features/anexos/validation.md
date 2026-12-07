@@ -16,7 +16,7 @@ T1..T17 are all marked Complete in `tasks.md` (spot-checked T1-T12: Status "Comp
 
 ## Spec-Anchored Acceptance Criteria
 
-Paths are under `app/src/test/java/dev/thouthsky/app/`.
+Paths are under `app/src/test/java/dev/thoughtsky/app/`.
 
 ### ANX-01 (P1: inserir e ver imagem da galeria)
 

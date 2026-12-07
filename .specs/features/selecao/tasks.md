@@ -11,8 +11,8 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| ViewModel / repositório | unit | Todas as transições de seleção e operações em lote, com desfazer | `app/src/test/java/dev/thouthsky/app/{ui,data}/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas de cada AC | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| ViewModel / repositório | unit | Todas as transições de seleção e operações em lote, com desfazer | `app/src/test/java/dev/thoughtsky/app/{ui,data}/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas de cada AC | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -39,7 +39,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T1: Estado de seleção e operações em lote
 
 **What**: Seleção no `NotesViewModel` (entrar, alternar, sair, sair ao esvaziar/trocar de lista/nota sumir) e operações em lote (fixar/desafixar, lixeira + desfazer de todas, arquivar + desfazer, bloquear, desbloquear, restaurar, apagar para sempre).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesViewModel.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesViewModel.kt` (modify)
 **Depends on**: None
 **Reuses**: `NoteRepository` (exclusive), `NoteMeta`
 **Requirement**: SEL-01, SEL-02, SEL-03, SEL-05
@@ -58,7 +58,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T2: Remover o deslizar
 
 **What**: Tirar o revelar-ao-deslizar da lista e da lixeira.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T1
 **Reuses**: -
 **Requirement**: SEL-04
@@ -77,7 +77,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T3: Modo de seleção na lista
 
 **What**: Toque longo entra; barra do topo com seta, "N selecionadas", Fixar/Lixeira/⋮; esconde lupa, ☰ e Nova nota; toque alterna; linha selecionada com fundo e ✓; voltar do Android e gaveta saem.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/SelectionBar.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/SelectionBar.kt`
 **Depends on**: T2
 **Reuses**: `NotesViewModel`
 **Requirement**: SEL-01
@@ -96,7 +96,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T4: Fixar e Lixeira na barra
 
 **What**: Botões da barra com mensagens e Desfazer.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/SelectionBar.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/SelectionBar.kt` (modify)
 **Depends on**: T3
 **Reuses**: snackbar com Desfazer
 **Requirement**: SEL-02
@@ -115,7 +115,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T5: ⋮ do modo de seleção
 
 **What**: Arquivar/Desarquivar, Bloquear/Desbloquear (autenticação única), Compartilhar/Copiar como/Exportar só com 1 (autenticação se bloqueada); remove o antigo menu do toque longo.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/SelectionMenu.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/SelectionMenu.kt`
 **Depends on**: T4
 **Reuses**: `NoteOutput`, `authenticateToUnlock`
 **Requirement**: SEL-03
@@ -134,7 +134,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 ### T6: Seleção na Lixeira
 
 **What**: Modo na Lixeira com Restaurar e Apagar para sempre (confirmação), sem ⋮/lupa/☰, menu do título indisponível.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/TrashSelectionBar.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/TrashSelectionBar.kt`
 **Depends on**: T5
 **Reuses**: T1, diálogo de confirmação
 **Requirement**: SEL-05

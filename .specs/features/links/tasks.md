@@ -11,11 +11,11 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Domínio / editor (Kotlin puro, TextFieldValue) | unit | Todos os ramos; 1:1 com os ACs; cada edge case da spec | `app/src/test/java/dev/thouthsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Dados (pasta, repositório) | unit (TemporaryFolder) | Caminhos principais + falhas (IOException, nota somente leitura) | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| ViewModel do editor | unit | Estados e adoção de texto de fora, com repositório real em pasta temporária | `app/src/test/java/dev/thouthsky/app/ui/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas (Compose) | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas; elementos com test tag | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Navegação | ui (Robolectric) | Rota, argumentos codificados, pilha de volta | `app/src/test/java/dev/thouthsky/app/ui/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Domínio / editor (Kotlin puro, TextFieldValue) | unit | Todos os ramos; 1:1 com os ACs; cada edge case da spec | `app/src/test/java/dev/thoughtsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Dados (pasta, repositório) | unit (TemporaryFolder) | Caminhos principais + falhas (IOException, nota somente leitura) | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| ViewModel do editor | unit | Estados e adoção de texto de fora, com repositório real em pasta temporária | `app/src/test/java/dev/thoughtsky/app/ui/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas (Compose) | ui (Robolectric) | Caminho feliz + cancelamento + mensagens exatas; elementos com test tag | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Navegação | ui (Robolectric) | Rota, argumentos codificados, pilha de volta | `app/src/test/java/dev/thoughtsky/app/ui/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -62,7 +62,7 @@ T20 → T21 → T22
 ### T1: Achar os links do texto
 
 **What**: `domain/Links.kt` com `NoteLink` e `noteLinks(text)`: `[[alvo]]` e `[[alvo|texto]]`, com `shownStart/shownEnd`; ignora código inline e cercado (`maskCode` passa a `internal`), `![[…]]` e `\[[…]]`; formas inválidas (`[[]]`, `[[ ]]`, `[[a|]]`, `[[a|b|c]]`, `[[a` sem fechar na linha) não são link.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (new)
 **Depends on**: None
 **Reuses**: `maskCode` de `TagParser.kt`
 **Requirement**: LINK-01
@@ -82,7 +82,7 @@ T20 → T21 → T22
 ### T2: Resolver o alvo e achar o link sob um offset
 
 **What**: `resolveLink(target, notes)` e `linkAt(text, offset)` em `Links.kt`. O alvo é comparado por `baseFileName(alvo)` com o nome do arquivo sem `.md`, sem diferenciar maiúsculas; `linkAt` devolve o link cujo texto exibido contém o offset.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (modify)
 **Depends on**: T1
 **Reuses**: `baseFileName`
 **Requirement**: LINK-01
@@ -101,7 +101,7 @@ T20 → T21 → T22
 ### T3: Reescrever links para o nome novo
 
 **What**: `retargetLinks(text, oldBase, newBase): Retargeted` em `Links.kt`: troca o alvo dos links cujo `baseFileName(alvo)` iguala `oldBase` sem caixa; mantém o alias; sem alias o link vira `[[newBase]]`; links que não resolvem para o nome antigo ficam intactos.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (modify)
 **Depends on**: T2
 **Reuses**: `noteLinks`
 **Requirement**: LINK-03
@@ -120,7 +120,7 @@ T20 → T21 → T22
 ### T4: Sugestões e conclusão do link
 
 **What**: `linkSuggestions(text, cursor, notes, self)` e `completeLink(text, suggestions, name)` em `Links.kt`: com `[[` aberto na linha do cursor (sem `]]` depois), até 5 notas contendo o digitado (sem caixa e sem acento, via `fold`), as que começam pelo digitado primeiro, cada grupo da mais recente à mais antiga; sem digitado, as 5 mais recentes; sem a própria nota; vazio vira null; fora de código. `completeLink` troca o trecho aberto por `[[Nome]]` e põe o cursor depois de `]]`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (modify)
 **Depends on**: T3
 **Reuses**: `fold`, `SuggestionEdit`
 **Requirement**: LINK-02
@@ -139,7 +139,7 @@ T20 → T21 → T22
 ### T5: Citada por
 
 **What**: `backlinksOf(note, notes)` em `Links.kt`: notas (sem a própria) com algum link que resolve para `note`, da mais recente à mais antiga, cada uma uma só vez.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (modify)
 **Depends on**: T4
 **Reuses**: `resolveLink`
 **Requirement**: LINK-04
@@ -158,7 +158,7 @@ T20 → T21 → T22
 ### T6: Prévia sem colchetes e com faixas dos links
 
 **What**: `plainBodyOf` troca `[[Título]]` por `Título` e `[[Título|texto]]` por `texto`; `previewParts(text)` devolve o texto da prévia (200 caracteres) e as faixas dos links, para pintar. Links são trocados antes dos marcadores `*`/`_`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Preview.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Preview.kt` (modify)
 **Depends on**: T5
 **Reuses**: `plainBodyOf`
 **Requirement**: LINK-05
@@ -177,7 +177,7 @@ T20 → T21 → T22
 ### T7: Gravar mantendo a data de modificação
 
 **What**: `NoteFileStore.writeKeepingTime(path, text, modifiedAt)`: grava como `writeBytes` (`x.md` ou `.lixeira/x.md`) e restaura `lastModified`.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteFileStore.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteFileStore.kt` (modify)
 **Depends on**: None
 **Reuses**: `writeBytes`
 **Requirement**: LINK-03
@@ -195,8 +195,8 @@ T20 → T21 → T22
 
 ### T8: Renomear atualiza os links das outras notas
 
-**What**: `NoteRepository.save`: depois de renomear `Velho.md` para `Novo.md`, percorre as notas da pasta e da lixeira (bloqueadas e arquivadas também) com `retargetLinks` e grava só as que mudaram, com `writeKeepingTime`. `IOException` por nota é engolida e a próxima segue. A pasta `anexos/` e as marcas do `.thouthsky.json` não mudam.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt` (modify)
+**What**: `NoteRepository.save`: depois de renomear `Velho.md` para `Novo.md`, percorre as notas da pasta e da lixeira (bloqueadas e arquivadas também) com `retargetLinks` e grava só as que mudaram, com `writeKeepingTime`. `IOException` por nota é engolida e a próxima segue. A pasta `anexos/` e as marcas do `.thoughtsky.json` não mudam.
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt` (modify)
 **Depends on**: T7
 **Reuses**: `retargetLinks`, `writeKeepingTime`
 **Requirement**: LINK-03
@@ -215,7 +215,7 @@ T20 → T21 → T22
 ### T9: Renomear atualiza os links da própria nota
 
 **What**: `NoteRepository.save`: o texto da nota renomeada passa por `retargetLinks(velho, novo)` antes de ser gravado em `Novo.md`; o texto que o repositório guarda é o reescrito.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt` (modify)
 **Depends on**: T8
 **Reuses**: `retargetLinks`
 **Requirement**: LINK-03
@@ -233,7 +233,7 @@ T20 → T21 → T22
 ### T10: Cursor depois de uma troca externa
 
 **What**: `mapCursor(old, new, cursor)` em `Links.kt`: prefixo e sufixo comuns; cursor antes da troca fica, depois dela anda pela diferença de tamanho, dentro dela vai para o fim do trecho novo.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Links.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Links.kt` (modify)
 **Depends on**: None
 **Reuses**: —
 **Requirement**: LINK-03
@@ -252,7 +252,7 @@ T20 → T21 → T22
 ### T11: Editor adota o texto que mudou no arquivo
 
 **What**: `EditorViewModel` observa `repository.notes`: quando o arquivo da nota tem texto diferente do salvo e não há digitação pendente (`state.text == savedText`), adota esse texto e publica `EditorUiState.external` (texto e contador). Depois de um `save()` com renomeação, adota também o texto reescrito da própria nota.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorViewModel.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorViewModel.kt` (modify)
 **Depends on**: T10
 **Reuses**: `savedText`, `saveMutex`
 **Requirement**: LINK-03
@@ -270,8 +270,8 @@ T20 → T21 → T22
 
 ### T12: Cor do link em cada tema
 
-**What**: `ThouthskyColors` e `EditorColors` ganham `link` (roxo no estilo do Obsidian, um por tema) com contraste mínimo de 4,5:1 sobre o fundo do tema.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/theme/Theme.kt` (modify)
+**What**: `ThoughtskyColors` e `EditorColors` ganham `link` (roxo no estilo do Obsidian, um por tema) com contraste mínimo de 4,5:1 sobre o fundo do tema.
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/theme/Theme.kt` (modify)
 **Depends on**: T11
 **Reuses**: `accent`
 **Requirement**: LINK-01, LINK-05
@@ -290,7 +290,7 @@ T20 → T21 → T22
 ### T13: Link roxo, tracejado quando quebrado, marcas sob o cursor
 
 **What**: `highlight` pinta o texto exibido do link com `link`; link que não acha nota ganha sublinhado tracejado (ou pontilhado, decisão da implementação); `[[`, `alvo|` e `]]` ficam escondidos com `hiddenSyntax` fora do cursor e visíveis (cor `syntax`) com o cursor dentro ou encostado; comprimento do texto não muda.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/MarkdownHighlighter.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/MarkdownHighlighter.kt` (modify)
 **Depends on**: T12
 **Reuses**: `visible`, `hiddenSyntax`, `syntax`
 **Requirement**: LINK-01
@@ -309,7 +309,7 @@ T20 → T21 → T22
 ### T14: Barra de sugestões comum e sugestões de link
 
 **What**: `ui/editor/LinkSuggestions.kt` com `editorLinkSuggestions(value, notes, fileName)` e `LinkSuggestionsBar`; a barra de chips sai de `TagSuggestions.kt` para um composable comum que as duas usam, sem mudar as tags.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/LinkSuggestions.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/LinkSuggestions.kt` (new)
 **Depends on**: T13
 **Reuses**: `TagSuggestionsBar`, `linkSuggestions`
 **Requirement**: LINK-02
@@ -328,7 +328,7 @@ T20 → T21 → T22
 ### T15: Sugestões de link no editor
 
 **What**: `EditorScreen` mostra `LinkSuggestionsBar` junto das sugestões de tag (independente de `autocompleteTags`); tocar insere `[[Nome]]` como uma ação desfazível e põe o cursor depois de `]]`; digitar `]]` ou apagar o `[[` fecha a barra; também aplica `external` do ViewModel (com `mapCursor`, histórico de desfazer zerado) e passa a `linkExists` ao realce.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T14
 **Reuses**: `applySuggestion` (padrão), `highlight`
 **Requirement**: LINK-02, LINK-03
@@ -347,7 +347,7 @@ T20 → T21 → T22
 ### T16: Achar o link sob o toque
 
 **What**: `ui/editor/LinkActions.kt` com `linkUnderTap(position, text, layout, mapping, slop)`, nos moldes de `taskLineAt`: converte o ponto tocado em offset do texto e devolve o `NoteLink` do texto exibido.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/LinkActions.kt` (new)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/LinkActions.kt` (new)
 **Depends on**: T15
 **Reuses**: `taskLineAt`
 **Requirement**: LINK-01
@@ -366,7 +366,7 @@ T20 → T21 → T22
 ### T17: Nota nova com o título do link
 
 **What**: `EditorViewModel(initialText)` e o texto inicial do `EditorScreen`: com título vindo de um link quebrado a nota nasce com esse título, cursor no fim, sem "Criar novas notas com" e sem ser tratada como nota nova intocada.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorViewModel.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorViewModel.kt` (modify)
 **Depends on**: T16
 **Reuses**: caminho de nota nova
 **Requirement**: LINK-01
@@ -385,7 +385,7 @@ T20 → T21 → T22
 ### T18: Tocar no link abre a nota
 
 **What**: `EditorScreen` ganha `onOpenLink(fileName: String?, title: String)`; um `pointerInput` (como o das tarefas, passagem `Initial`, consome o toque) acha o link; link resolvido: `flush()` e `onOpenLink(nota, alvo)`; link quebrado: `flush()` e `onOpenLink(null, alvo)`; link para a própria nota não faz nada. O texto inicial usa o título quando `initialText` vem preenchido.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T17
 **Reuses**: `pointerInput` das tarefas
 **Requirement**: LINK-01
@@ -404,7 +404,7 @@ T20 → T21 → T22
 ### T19: Navegação dos links
 
 **What**: `Routes.editor(file, title)` com argumento `title` anulável; `AppNavHost` liga `onOpenLink` a `navController.navigate(...)` empilhado (Voltar volta à nota de origem) e passa `initialText` ao `EditorViewModel`; nota bloqueada passa pelo desbloqueio de sempre.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt` (modify)
 **Depends on**: T18
 **Reuses**: `Routes.editor`
 **Requirement**: LINK-01
@@ -422,7 +422,7 @@ T20 → T21 → T22
 ### T20: Citada por na folha de informações
 
 **What**: `NoteInfoSheet` ganha `citedBy: List<Note>` e `onOpenNote`; a linha "Citada por" lista os títulos, tocar chama `onOpenNote(fileName)`; sem citações a linha não existe.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/NoteInfoSheet.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/NoteInfoSheet.kt` (modify)
 **Depends on**: None
 **Reuses**: `InfoRow`
 **Requirement**: LINK-04
@@ -441,7 +441,7 @@ T20 → T21 → T22
 ### T21: Ligar Citada por ao editor
 
 **What**: `EditorScreen` calcula `backlinksOf` (com o texto atual do editor) e passa `citedBy` à folha; tocar num título salva e abre essa nota empilhada, como o link.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T20
 **Reuses**: `backlinksOf`, `onOpenLink`
 **Requirement**: LINK-04
@@ -460,7 +460,7 @@ T20 → T21 → T22
 ### T22: Prévia colorida na lista
 
 **What**: `Note.previewLinks` (lazy, de `previewParts`) e `NotesScreen` desenha a prévia como `AnnotatedString` com `SpanStyle(color = link)` nas faixas; nota bloqueada continua com "Nota bloqueada".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T21
 **Reuses**: `preview`
 **Requirement**: LINK-05

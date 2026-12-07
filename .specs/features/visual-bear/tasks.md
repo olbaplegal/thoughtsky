@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain / editor puro | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thouthsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data | unit | Leitura com data de criação e fallback | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas | ui (Robolectric) | Caminho feliz + cancelamento + persistência de cada AC visível | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain / editor puro | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thoughtsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data | unit | Leitura com data de criação e fallback | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas | ui (Robolectric) | Caminho feliz + cancelamento + persistência de cada AC visível | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -52,7 +52,7 @@ T8 → T9 → T10
 ### T1: Preferências novas
 
 **What**: `NoteSort`, `TagOrder`, `NewNoteStart` completo (compatível com TEXT/HEADING1), `keepTagsOnExport`, `AddTagsAt` em `Settings`/`settingsFrom`/`toRaw`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Settings.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt` (modify)
 **Depends on**: None
 **Reuses**: padrão de `settingsFrom`
 **Requirement**: SORT-01, VIS-06, GER-07, GER-08, GER-09
@@ -72,7 +72,7 @@ T8 → T9 → T10
 ### T2: Ordenar notas e etiquetas
 
 **What**: `Note.createdAt` (store com fallback), `sortNotes`, `orderTags`, aplicados pelo `NotesViewModel`/gaveta conforme as preferências.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Sorting.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Sorting.kt`
 **Depends on**: T1
 **Reuses**: `sortForList`, `fold`, `buildTagTree`
 **Requirement**: SORT-01, VIS-06
@@ -92,7 +92,7 @@ T8 → T9 → T10
 ### T3: Nota nova, tags na exportação, posição da tag, título 4
 
 **What**: `newNoteText`, `isUntouchedNewNote`, `stripTags`, `insertTagAt`, estilo de `####`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/NewNote.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/NewNote.kt`
 **Depends on**: T2
 **Reuses**: `tagRanges`, `infoDate`, `MarkdownHighlighter`
 **Requirement**: GER-07, GER-08, GER-09
@@ -112,13 +112,13 @@ T8 → T9 → T10
 ### T4: Gaveta — topo ⋮, ordem das etiquetas, seleção preenchida
 
 **What**: Topo com ⋮ (7 itens na ordem; backup/restaurar/importar chamam `DataActions`, padrão "Disponível em breve"), submenu de ordem das etiquetas, expandir/recolher todas, seleção `selected`/`onSelected`, sem logo/nome.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt` (modify)
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `DropdownMenu`, `CircleIconButton`
 **Requirement**: VIS-01, VIS-02, VIS-06
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes de UI: sem "Thouthsky" na gaveta; ⋮ com os itens na ordem; backup/restaurar/importar chamam o `DataActions` (fake); ordem de etiquetas muda a gaveta e persiste; expandir/recolher todas; item selecionado com fundo `selected` (pixel ou semântica) inclusive Lixeira (a Lixeira só vira seleção no T7; o fundo dela é testado lá)
+- [x] Testes de UI: sem "Thoughtsky" na gaveta; ⋮ com os itens na ordem; backup/restaurar/importar chamam o `DataActions` (fake); ordem de etiquetas muda a gaveta e persiste; expandir/recolher todas; item selecionado com fundo `selected` (pixel ou semântica) inclusive Lixeira (a Lixeira só vira seleção no T7; o fundo dela é testado lá)
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Status**: ✅ Complete
@@ -132,7 +132,7 @@ T8 → T9 → T10
 ### T5: Ordenar por (⇕ e título ⌄)
 
 **What**: ⇕ na linha "Notas" e seta ⌄ no título abrindo "Ordenar por" com a atual marcada; aplica a todas as listas.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/SortMenu.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/SortMenu.kt`
 **Depends on**: T4
 **Reuses**: T2
 **Requirement**: SORT-01
@@ -152,7 +152,7 @@ T8 → T9 → T10
 ### T6: Botão de nova nota redondo
 
 **What**: FAB circular de 56 dp.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T5
 **Reuses**: -
 **Requirement**: VIS-03
@@ -172,7 +172,7 @@ T8 → T9 → T10
 ### T7: Lixeira como categoria
 
 **What**: `ListSelection.Trash` na lista (☰, título "Lixeira ⌄" com ícone, lupa), "Esvaziar lixeira" no menu do título, texto "Oba! A lixeira está vazia!", rota `trash` removida; abrir nota da lixeira mantém `TrashNoteScreen` + proteção.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T6
 **Reuses**: `TrashNoteScreen`, `LockedNoteGate`, `NightSky`
 **Requirement**: VIS-04
@@ -192,7 +192,7 @@ T8 → T9 → T10
 ### T8: Menu completo no toque longo
 
 **What**: 7 itens na ordem do editor; Compartilhar/Copiar como/Exportar com autenticação para bloqueadas.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NoteActionsMenu.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NoteActionsMenu.kt` (modify)
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `NoteSharer`, `NoteExporter`, `authenticateToUnlock`
 **Requirement**: VIS-05
@@ -212,7 +212,7 @@ T8 → T9 → T10
 ### T9: Geral — novas opções
 
 **What**: "Criar novas notas com" (9 opções), "Manter etiquetas na exportação", "Adicionar tags em".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/GeneralSettingsScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/GeneralSettingsScreen.kt` (modify)
 **Depends on**: T8
 **Reuses**: `SettingsStore`
 **Requirement**: GER-07, GER-08, GER-09
@@ -232,7 +232,7 @@ T8 → T9 → T10
 ### T10: Editor e exportação usam as opções
 
 **What**: nota nova com `newNoteText` (descartar se intocada), botão # com `insertTagAt`, exportar/copiar com `stripTags` quando desligado.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T9
 **Reuses**: T3, `NoteExporter`
 **Requirement**: GER-07, GER-08, GER-09

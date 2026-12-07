@@ -28,7 +28,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Fixar e bloquear nesta rodada | Implementar os dois | Decisão do usuário | y |
-| Onde guardar fixada/bloqueada | Arquivo oculto `Documents/Thouthsky/.thouthsky.json`, chaveado pelo nome do arquivo | Decisão do usuário; mantém os `.md` limpos e o Syncthing leva junto | y |
+| Onde guardar fixada/bloqueada | Arquivo oculto `Documents/Thoughtsky/.thoughtsky.json`, chaveado pelo nome do arquivo | Decisão do usuário; mantém os `.md` limpos e o Syncthing leva junto | y |
 | Botões de formatação | O ícone de documento abre o painel de blocos e o BIU abre o painel de estilos | Decisão do usuário | y |
 | (i) e ⋮ no topo do editor | Só visual; o toque mostra "Em breve" | Decisão do usuário (só o visual) | n |
 | Onde fixar, bloquear e mandar para a lixeira | Deslizar a nota para a esquerda revela Fixar e Lixeira (como no design B); o toque longo abre um menu com Fixar/Desafixar, Bloquear/Desbloquear e Mover para lixeira | O ⋮ do editor ficou só visual, então as ações vão para a lista | n |
@@ -44,8 +44,8 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | Painel de estilos (BIU) | Negrito `**`, Itálico `_`, Sublinhado `<u></u>`, Riscado `~~`, Código `` ` ``, Marca-texto `==` | O sublinhado e o marca-texto usam a sintaxe que o Obsidian exibe | n |
 | Desfazer/refazer | Histórico da edição da nota aberta, até 100 passos; zera ao fechar a nota | O padrão de editores | n |
 | Transição | Abrir uma tela desliza da direita (300 ms) e voltar desliza para a direita; a gaveta não muda | "Deslizamento ou pop, nada de fade" | n |
-| `.thouthsky.json` corrompido ou ausente | Tratado como vazio (nada fixado nem bloqueado) e reescrito na próxima mudança | Não pode impedir o app de abrir | n |
-| Nota renomeada ou na lixeira | O registro em `.thouthsky.json` acompanha o novo nome; ao apagar para sempre, o registro sai | Fixar/bloquear não pode se perder ao mudar o título | n |
+| `.thoughtsky.json` corrompido ou ausente | Tratado como vazio (nada fixado nem bloqueado) e reescrito na próxima mudança | Não pode impedir o app de abrir | n |
+| Nota renomeada ou na lixeira | O registro em `.thoughtsky.json` acompanha o novo nome; ao apagar para sempre, o registro sai | Fixar/bloquear não pode se perder ao mudar o título | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -98,13 +98,13 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 **Acceptance Criteria**:
 
 1. WHEN o usuário desliza uma nota para a esquerda THEN o app SHALL revelar os botões "Fixar" e "Lixeira".
-2. WHEN o usuário toca em "Fixar" THEN o app SHALL gravar a nota como fixada em `.thouthsky.json`.
+2. WHEN o usuário toca em "Fixar" THEN o app SHALL gravar a nota como fixada em `.thoughtsky.json`.
 3. WHEN uma nota está fixada THEN a lista SHALL mostrá-la acima das não fixadas, com o ícone de alfinete ao lado da data.
-4. WHEN o usuário toca em "Desafixar" numa nota fixada THEN o app SHALL removê-la de `.thouthsky.json` e devolvê-la à ordem por data.
-5. WHEN uma nota fixada é renomeada pela mudança de título THEN o app SHALL manter a nota fixada com o novo nome em `.thouthsky.json`.
-6. IF `.thouthsky.json` não existe ou não é JSON válido THEN o app SHALL tratar nenhuma nota como fixada e não mostrar erro.
+4. WHEN o usuário toca em "Desafixar" numa nota fixada THEN o app SHALL removê-la de `.thoughtsky.json` e devolvê-la à ordem por data.
+5. WHEN uma nota fixada é renomeada pela mudança de título THEN o app SHALL manter a nota fixada com o novo nome em `.thoughtsky.json`.
+6. IF `.thoughtsky.json` não existe ou não é JSON válido THEN o app SHALL tratar nenhuma nota como fixada e não mostrar erro.
 
-**Independent Test**: Fixar uma nota antiga, vê-la no topo, mudar o título, conferir que continua fixada; abrir `.thouthsky.json` e ver o nome.
+**Independent Test**: Fixar uma nota antiga, vê-la no topo, mudar o título, conferir que continua fixada; abrir `.thoughtsky.json` e ver o nome.
 
 ---
 
@@ -117,12 +117,12 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 **Acceptance Criteria**:
 
 1. WHEN o usuário segura o dedo numa nota THEN o app SHALL abrir um menu com "Fixar" ou "Desafixar", "Bloquear" ou "Desbloquear" e "Mover para lixeira".
-2. WHEN o usuário escolhe "Bloquear" THEN o app SHALL gravar a nota como bloqueada em `.thouthsky.json`.
+2. WHEN o usuário escolhe "Bloquear" THEN o app SHALL gravar a nota como bloqueada em `.thoughtsky.json`.
 3. WHILE a nota está bloqueada a lista SHALL mostrar o título com um cadeado e, no lugar da prévia, "Nota bloqueada".
 4. WHEN o usuário toca numa nota bloqueada THEN o app SHALL pedir a biometria ou o PIN do Android antes de mostrar o texto.
 5. IF a autenticação falha ou é cancelada THEN o app SHALL voltar para a lista sem mostrar o texto.
 6. WHEN o usuário sai da nota ou o app vai para segundo plano THEN o app SHALL exigir a autenticação de novo para reabrir a nota.
-7. WHEN o usuário escolhe "Desbloquear" THEN o app SHALL pedir a autenticação e, se ela der certo, remover o bloqueio em `.thouthsky.json`.
+7. WHEN o usuário escolhe "Desbloquear" THEN o app SHALL pedir a autenticação e, se ela der certo, remover o bloqueio em `.thoughtsky.json`.
 8. IF o celular não tem biometria nem PIN configurados THEN o app SHALL mostrar "Configure um bloqueio de tela no Android para bloquear notas." e não bloquear.
 9. The app SHALL não alterar o conteúdo do `.md` ao bloquear ou desbloquear.
 
@@ -180,9 +180,9 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 - WHEN o histórico passa de 100 passos THEN o editor SHALL descartar o passo mais antigo.
 - WHEN a nota é fechada e reaberta THEN o editor SHALL começar com o histórico de desfazer vazio.
 - IF uma nota fixada vai para a lixeira e é restaurada THEN o app SHALL mantê-la fixada.
-- WHEN uma nota é apagada para sempre THEN o app SHALL remover o registro dela de `.thouthsky.json`.
-- IF o `.thouthsky.json` lista uma nota que não existe mais THEN o app SHALL ignorar esse registro.
-- WHEN uma nota é apagada por ficar sem texto ao sair do editor THEN o app SHALL remover o registro dela de `.thouthsky.json`.
+- WHEN uma nota é apagada para sempre THEN o app SHALL remover o registro dela de `.thoughtsky.json`.
+- IF o `.thoughtsky.json` lista uma nota que não existe mais THEN o app SHALL ignorar esse registro.
+- WHEN uma nota é apagada por ficar sem texto ao sair do editor THEN o app SHALL remover o registro dela de `.thoughtsky.json`.
 - WHILE uma nota bloqueada está na lixeira a lista da lixeira SHALL mostrar o cadeado e "Nota bloqueada" no lugar da prévia, e abri-la SHALL exigir a mesma autenticação.
 - WHILE a autenticação está em andamento o app SHALL não rebloquear notas por ir para segundo plano.
 - WHEN o título de uma nota bloqueada e desbloqueada muda THEN o app SHALL manter a nota desbloqueada sob o novo nome até a pessoa sair dela.
@@ -197,7 +197,7 @@ A v1 funciona, mas fugiu das referências do Bear que o usuário enviou (captura
 | CAT-01 | P1: Categorias — gaveta, ordem, ícones, recolher (AC 1, 2, 7) | Design | Verified |
 | CAT-02 | P1: Categorias — filtros Tarefas e Hoje (AC 3, 4) | Design | Verified |
 | CAT-03 | P1: Categorias — filtros Bloqueadas e Fixado (AC 5, 6) | Design | Verified |
-| META-01 | P1: Fixar — `.thouthsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Verified |
+| META-01 | P1: Fixar — `.thoughtsky.json`, renomear, lixeira, apagar, arquivo inválido (Fixar AC 2, 5, 6 + edge cases) | Design | Verified |
 | PIN-01 | P1: Fixar — deslizar, topo da lista, alfinete, desafixar (AC 1, 3, 4) | Design | Verified |
 | LOCK-01 | P1: Bloquear — menu de toque longo e gravação (AC 1, 2, 9) | Design | Verified |
 | LOCK-02 | P1: Bloquear — autenticação, rebloqueio, sem credencial (AC 3–8) | Design | Verified |

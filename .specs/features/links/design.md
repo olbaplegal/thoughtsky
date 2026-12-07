@@ -27,7 +27,7 @@ graph TD
 | | Abordagem | Veredito |
 | - | --------- | -------- |
 | **A** | Link por nome de arquivo (`[[nome]]`), regex no domínio, reescrita no `save` do repositório | **Escolhida.** Simples, sem estado novo, o `.md` fica puro e igual ao Obsidian |
-| B | Índice de links em cache (`.thouthsky.json` ou memória persistida) | Rejeitada: viola AD-001 (sem cache) e pode dessincronizar com o Syncthing |
+| B | Índice de links em cache (`.thoughtsky.json` ou memória persistida) | Rejeitada: viola AD-001 (sem cache) e pode dessincronizar com o Syncthing |
 | C | Reescrever os links pelo `EditorViewModel` (`onRenamed`) | Rejeitada: só vale para renomeação pelo editor e fora do `Mutex`, então abre corrida com outros salvamentos |
 
 ---
@@ -57,7 +57,7 @@ graph TD
 | `NoteRepository.save` | Depois de `store.rename`, chama `retargetAll(oldBase, newBase)` sob o `Mutex` |
 | `AppNavHost` / `Routes.EDITOR` | Argumento novo `title` (nota nova vinda de link quebrado); abrir link = `navController.navigate(Routes.editor(...))` empilhado |
 | `EditorViewModel` | Passa a adotar texto de fora (ver Componentes) |
-| `Theme` | Cor `link` em `ThouthskyColors` e em `EditorColors` |
+| `Theme` | Cor `link` em `ThoughtskyColors` e em `EditorColors` |
 
 ---
 

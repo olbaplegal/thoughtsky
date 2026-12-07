@@ -9,7 +9,7 @@
 
 **Result**: PASS. Every AC and edge case has `file:line` evidence, and each asserted value matches the outcome the spec defines. The gate is green: 907 tests, 0 failed, 0 skipped (839 before the feature, so 68 are new). Lint passed and the APK built. The sensor killed 26 of 26 behaviour mutants, and a control run with no mutation passed. Two spec-precision notes and one minor data-safety observation are logged below. None of them blocks the feature.
 
-Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Main paths are relative to `app/src/main/java/dev/thouthsky/app/`.
+Test paths are relative to `app/src/test/java/dev/thoughtsky/app/`. Main paths are relative to `app/src/main/java/dev/thoughtsky/app/`.
 
 ---
 
@@ -34,12 +34,12 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Main paths ar
 
 | Criterion | Spec-defined outcome | Evidence | Result |
 | --------- | -------------------- | -------- | ------ |
-| AC1 "Salvar como" with the name | `Thouthsky-backup-AAAA-MM-DD.zip` | `ui/notes/BackupFlowTest.kt:78`: `creator.requests == [("Thouthsky-backup-2026-03-04.zip", "application/zip")]` (fixed clock, `:41`, `:52`) | ✅ PASS |
-| AC2 zip contents + "Backup concluído" | every `.md`, `.lixeira/*.md` and `.thouthsky.json`, same paths and bytes | `data/BackupServiceTest.kt:75-85`: exact key list (non-notes `foto.png`, `.tmp`, `sub/` and `.lixeira/anexo.txt` excluded), exact bytes including invalid UTF-8; `ui/notes/BackupFlowTest.kt:82-91`: real zip entries map plus "Backup concluído" displayed | ✅ PASS |
+| AC1 "Salvar como" with the name | `Thoughtsky-backup-AAAA-MM-DD.zip` | `ui/notes/BackupFlowTest.kt:78`: `creator.requests == [("Thoughtsky-backup-2026-03-04.zip", "application/zip")]` (fixed clock, `:41`, `:52`) | ✅ PASS |
+| AC2 zip contents + "Backup concluído" | every `.md`, `.lixeira/*.md` and `.thoughtsky.json`, same paths and bytes | `data/BackupServiceTest.kt:75-85`: exact key list (non-notes `foto.png`, `.tmp`, `sub/` and `.lixeira/anexo.txt` excluded), exact bytes including invalid UTF-8; `ui/notes/BackupFlowTest.kt:82-91`: real zip entries map plus "Backup concluído" displayed | ✅ PASS |
 | AC3 cancel | nothing written, no message | `ui/notes/BackupFlowTest.kt:103-106`: `downloads.list()` empty, `count("Backup concluído") == 0`, `count("Não foi possível fazer o backup.") == 0` | ✅ PASS |
 | AC4 write failure | "Não foi possível fazer o backup." | `ui/notes/BackupFlowTest.kt:117`, `:129` (write failure and provider refusal); `data/BackupServiceTest.kt:131` (`assertThrows(IOException)`) | ✅ PASS |
 | AC5 folder untouched | no file changed | `data/BackupServiceTest.kt:120`: `before == snapshot()` (bytes and mtime); `ui/notes/BackupFlowTest.kt:92` | ✅ PASS |
-| Edge: empty trash | only notes and `.thouthsky.json` | `data/BackupServiceTest.kt:96-97`: keys == `[.thouthsky.json, A.md]`, no `.lixeira` entry | ✅ PASS |
+| Edge: empty trash | only notes and `.thoughtsky.json` | `data/BackupServiceTest.kt:96-97`: keys == `[.thoughtsky.json, A.md]`, no `.lixeira` entry | ✅ PASS |
 
 ### BKP-02: Restaurar backup
 
@@ -49,7 +49,7 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Main paths ar
 | AC2 confirmation | "Restaurar o backup? As notas atuais são mantidas." with "Restaurar"/"Cancelar", nothing changed yet | `ui/notes/RestoreFlowTest.kt:89-92` | ✅ PASS |
 | AC3 merge without deleting; same → skipped; different → ` 2`, ` 3` | exact bytes and names | `data/RestoreServiceTest.kt:83-86` (deleted note returns; identical note keeps its mtime); `:107-112` (`Plano 2.md`, `Ideia 3.md`, originals unchanged); `:155-157` (next free suffix); `ui/notes/RestoreFlowTest.kt:104-112` | ✅ PASS |
 | AC4 marks under the final names, list reloaded, "Backup restaurado" | pinned/locked/archived follow the final name | `data/RestoreServiceTest.kt:113-117` (`pinned={Plano 2.md}`, `archived={Ideia 3.md}`, existing `locked={Plano.md}` kept); `:193-194` (trash marks `.lixeira/Velha 2.md`); `:88` (repo reloaded); `ui/notes/RestoreFlowTest.kt:113-116` | ✅ PASS |
-| AC5 invalid → message, nothing changes | "Este arquivo não é um backup do Thouthsky." | `data/RestoreServiceTest.kt:226-227` (no notes, empty zip, not a zip, truncated zip, corrupted bytes → `INVALID`, snapshot unchanged); `ui/notes/RestoreFlowTest.kt:129-131` | ✅ PASS |
+| AC5 invalid → message, nothing changes | "Este arquivo não é um backup do Thoughtsky." | `data/RestoreServiceTest.kt:226-227` (no notes, empty zip, not a zip, truncated zip, corrupted bytes → `INVALID`, snapshot unchanged); `ui/notes/RestoreFlowTest.kt:129-131` | ✅ PASS |
 | AC6 failure midway → message, existing kept | "Não foi possível restaurar o backup." | `data/RestoreServiceTest.kt:268-275` (`FAILED`, existing bytes and mtime unchanged, nothing deleted); `ui/notes/RestoreFlowTest.kt:144-146`; picker refusal `:157-159` | ✅ PASS |
 | Edge: zip slip | `../`, absolute, nested and backslash paths ignored | `data/RestoreServiceTest.kt:239-241` (7 malicious names, nothing outside the folder); `:251-253` (only bad paths → INVALID) | ✅ PASS |
 | Edge: idempotent restore | second restore adds nothing | `data/RestoreServiceTest.kt:136-138` (snapshot equal after second run); `:173` (` 10` copy counts) | ✅ PASS |
@@ -75,9 +75,9 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Main paths ar
 | Criterion | Spec-defined outcome | Evidence | Result |
 | --------- | -------------------- | -------- | ------ |
 | AC1 settings list order | Geral, Tipografia, Temas, Privacidade, Importação, Avançado | `ui/settings/ImportSettingsScreenTest.kt:78-82` (tops sorted, 6 rows) | ✅ PASS |
-| AC2 share `thouthsky-configuracoes.json` with every option | ACTION_SEND, file name, every key | `ui/settings/AdvancedSettingsScreenTest.kt:105-124`: chooser + send, `lastPathSegment == "thouthsky-configuracoes.json"`, the 18 keys exactly, `settingsFrom(values) == changed` | ✅ PASS |
+| AC2 share `thoughtsky-configuracoes.json` with every option | ACTION_SEND, file name, every key | `ui/settings/AdvancedSettingsScreenTest.kt:105-124`: chooser + send, `lastPathSegment == "thoughtsky-configuracoes.json"`, the 18 keys exactly, `settingsFrom(values) == changed` | ✅ PASS |
 | AC3 Excluir + confirm → defaults | `Settings()`, Papel and Literata | `ui/settings/AdvancedSettingsScreenTest.kt:137-145`; cancel keeps settings `:159-160`; `domain/SettingsTest.kt:83` | ✅ PASS (dialog text not in the spec, see note 1) |
-| AC4 notes, trash and `.thouthsky.json` untouched | bytes equal | `ui/settings/AdvancedSettingsScreenTest.kt:146-147` | ✅ PASS |
+| AC4 notes, trash and `.thoughtsky.json` untouched | bytes equal | `ui/settings/AdvancedSettingsScreenTest.kt:146-147` | ✅ PASS |
 
 **Status**: ✅ All ACs covered. ⚠️ 2 spec-precision gaps flagged.
 
@@ -97,8 +97,8 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`. Main paths ar
 - **Marks on final names, current marks kept**: `:102-112`. M8, M9 and M12 were killed.
 - **Partial failure**: `FAILED`, and existing files keep their bytes and mtime. M10 was killed.
 - **Backup is read-only on the folder**: `data/BackupService.kt` only lists and reads files. Mtime and bytes are asserted unchanged.
-- **Excluir dados**: only `onUpdate { it.reset() }` (`ui/AppNavHost.kt:157`). M22 (also deleting `.thouthsky.json`) was killed.
-- **Locked notes**: import creates only new, unlocked notes from outside files. Restore writes marks under the repository lock before the lists are re-read (`data/NoteRepository.kt` `exclusive`), so no intermediate state reaches the UI. The zip itself carries raw `.md` text by design (AD-001/AD-004), so this is not a gap. **Minor observation (non-blocking, no AC)**: if writing `.thouthsky.json` fails after the notes were copied (the `FAILED` path), or the backup's own `.thouthsky.json` is invalid, notes that were locked in the backup appear unlocked after the reload. This needs a backup made outside the app or an I/O failure on the last write. Writing the meta before the notes, or locking restored names on failure, would close it.
+- **Excluir dados**: only `onUpdate { it.reset() }` (`ui/AppNavHost.kt:157`). M22 (also deleting `.thoughtsky.json`) was killed.
+- **Locked notes**: import creates only new, unlocked notes from outside files. Restore writes marks under the repository lock before the lists are re-read (`data/NoteRepository.kt` `exclusive`), so no intermediate state reaches the UI. The zip itself carries raw `.md` text by design (AD-001/AD-004), so this is not a gap. **Minor observation (non-blocking, no AC)**: if writing `.thoughtsky.json` fails after the notes were copied (the `FAILED` path), or the backup's own `.thoughtsky.json` is invalid, notes that were locked in the backup appear unlocked after the reload. This needs a backup made outside the app or an I/O failure on the last write. Writing the meta before the notes, or locking restored names on failure, would close it.
 
 ---
 
@@ -109,7 +109,7 @@ Sensor depth: P0-expanded (data integrity). Runs in an isolated worktree (`git w
 | Mutation | File:line | Description | Killed? (by) |
 | -------- | --------- | ----------- | ------------ |
 | 1 | `data/BackupService.kt:35` | trash entries dropped | ✅ `BackupServiceTest.zipHasNotesTrashAndMetaWithExactBytes` |
-| 2 | `data/BackupService.kt:35` | `.thouthsky.json` dropped | ✅ `BackupServiceTest.emptyTrashHasNoTrashEntries` |
+| 2 | `data/BackupService.kt:35` | `.thoughtsky.json` dropped | ✅ `BackupServiceTest.emptyTrashHasNoTrashEntries` |
 | 3 | `data/RestoreService.kt:125` | overwrite instead of ` 2` | ✅ `RestoreServiceTest.differentContentEntersWithSuffixAndMarksFollowFinalName` |
 | 4 | `data/RestoreService.kt:121` | idempotence off (copies not checked) | ✅ `RestoreServiceTest.restoringTheSameBackupTwiceAddsNothing` |
 | 5 | `data/RestoreService.kt:76` | zip with no `.md`/json accepted | ✅ `RestoreServiceTest.invalidBackupsChangeNothing` |
@@ -129,7 +129,7 @@ Sensor depth: P0-expanded (data integrity). Runs in an isolated worktree (`git w
 | 19 | `platform/RealDataActions.kt:36` | singular "1 nota importada" lost | ✅ `ImportMessageTest.oneNoteIsSingular` |
 | 20 | `platform/RealDataActions.kt:24` | `application/octet-stream` dropped from restore mimes | ✅ `RestoreFlowTest.choosingAFileAsksForConfirmation` |
 | 21 | `platform/RealDataActions.kt:87` | restore confirmation skipped | ✅ `RestoreFlowTest.choosingAFileAsksForConfirmation` |
-| 22 | `ui/AppNavHost.kt:157` | Excluir also deletes `.thouthsky.json` | ✅ `AdvancedSettingsScreenTest.deleteAsksThenResetsTheSettingsAndKeepsTheNotes` |
+| 22 | `ui/AppNavHost.kt:157` | Excluir also deletes `.thoughtsky.json` | ✅ `AdvancedSettingsScreenTest.deleteAsksThenResetsTheSettingsAndKeepsTheNotes` |
 | 23 | `domain/Settings.kt:168` | settings JSON missing `importAvoidAccidentalTags` | ✅ `AdvancedSettingsScreenTest.shareSendsTheSettingsFileWithEveryOption` |
 | 24 | `ui/settings/AdvancedSettingsScreen.kt:41` | Excluir confirmation skipped | ✅ `AdvancedSettingsScreenTest.cancellingTheConfirmationKeepsTheSettings` |
 | 25 | `platform/RealDataActions.kt:41` | backup name without `.zip` | ✅ `BackupFlowTest.backupSavesTheZipOfTheFolderAndSaysDone` |
@@ -163,7 +163,7 @@ Sensor depth: P0-expanded (data integrity). Runs in an isolated worktree (`git w
 
 ## Edge Cases
 
-- [x] Backup with empty trash → only notes + `.thouthsky.json`
+- [x] Backup with empty trash → only notes + `.thoughtsky.json`
 - [x] Zip paths outside the folder ignored (`../`, `/abs`, `.lixeira/../`, `..\`, nested)
 - [x] Invalid UTF-8 imported with `�`
 - [x] Same file imported twice → ` 2`
@@ -187,8 +187,8 @@ Sensor depth: P0-expanded (data integrity). Runs in an isolated worktree (`git w
 | - | ----- | --- |
 | 1 | Import picker shows `.md` files from Files/Drive/Syncthing folders | `.md` is often labelled `application/octet-stream` (note 2) |
 | 2 | Restore picker shows the backup zip from Downloads/Drive | mime labels vary per provider |
-| 3 | Real "Salvar como" writes a zip that opens on a PC with notes, `.lixeira/` and `.thouthsky.json` | BKP-01 Independent Test |
-| 4 | Share sheet receives `thouthsky-configuracoes.json` (FileProvider grant works in the target app) | ADV-01 AC2 on a real device |
+| 3 | Real "Salvar como" writes a zip that opens on a PC with notes, `.lixeira/` and `.thoughtsky.json` | BKP-01 Independent Test |
+| 4 | Share sheet receives `thoughtsky-configuracoes.json` (FileProvider grant works in the target app) | ADV-01 AC2 on a real device |
 | 5 | Rotate while the restore/import picker is open | result after recreate is ignored |
 
 ---

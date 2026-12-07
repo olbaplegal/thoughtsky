@@ -8,7 +8,7 @@ Pedido do usuário (2026-12-05, task 1 do levantamento das configurações do Ob
 | ----- | ------- |
 | Quando vale | Só ao abrir o app do zero; voltar do segundo plano (ou girar a tela, trocar o idioma) mantém a tela onde estava |
 | Nota bloqueada | Pede o desbloqueio, como ao tocar nela na lista; recusado, fica na lista |
-| Última nota | Guardada no aparelho (`thouthsky_last_note`, fora da pasta das notas), não é uma configuração: não entra em "Compartilhar dados do aplicativo" |
+| Última nota | Guardada no aparelho (`thoughtsky_last_note`, fora da pasta das notas), não é uma configuração: não entra em "Compartilhar dados do aplicativo" |
 
 ## User Stories
 

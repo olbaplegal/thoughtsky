@@ -21,7 +21,7 @@ Escrever, salvar como `.md`, listar, organizar por `#tags` (gaveta) e mandar par
 ### Armazenamento
 
 - Cada nota é um arquivo `.md` (escolha do usuário, em vez de banco local).
-- Pasta fixa `Documents/Thouthsky/` (escolha do usuário), o que exige `MANAGE_EXTERNAL_STORAGE`.
+- Pasta fixa `Documents/Thoughtsky/` (escolha do usuário), o que exige `MANAGE_EXTERNAL_STORAGE`.
 
 ### Arquivo e tags
 

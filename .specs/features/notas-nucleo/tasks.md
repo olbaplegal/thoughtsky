@@ -11,11 +11,11 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain (Kotlin puro) | unit | Todos os ramos; 1:1 com os ACs do spec; todos os edge cases listados | `app/src/test/java/dev/thouthsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| editor (funções puras) | unit | Todos os ramos; 1:1 com EDIT-01..03 | `app/src/test/java/dev/thouthsky/app/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data (FileStore, Repository) | unit (pasta temporária real) | Todos os caminhos de I/O do design + caminhos de erro (falha de gravação, colisão, arquivo sumido, UTF-8 inválido) | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| ViewModels | unit (coroutines-test) | Todas as transições de estado; debounce, salvar ao sair, falha | `app/src/test/java/dev/thouthsky/app/ui/**/*ViewModelTest.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas Compose | ui (Robolectric + compose-ui-test) | Caminho feliz + estado vazio + erro de cada AC visível da tela | `app/src/test/java/dev/thouthsky/app/ui/**/*ScreenTest.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain (Kotlin puro) | unit | Todos os ramos; 1:1 com os ACs do spec; todos os edge cases listados | `app/src/test/java/dev/thoughtsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| editor (funções puras) | unit | Todos os ramos; 1:1 com EDIT-01..03 | `app/src/test/java/dev/thoughtsky/app/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data (FileStore, Repository) | unit (pasta temporária real) | Todos os caminhos de I/O do design + caminhos de erro (falha de gravação, colisão, arquivo sumido, UTF-8 inválido) | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| ViewModels | unit (coroutines-test) | Todas as transições de estado; debounce, salvar ao sair, falha | `app/src/test/java/dev/thoughtsky/app/ui/**/*ViewModelTest.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas Compose | ui (Robolectric + compose-ui-test) | Caminho feliz + estado vazio + erro de cada AC visível da tela | `app/src/test/java/dev/thoughtsky/app/ui/**/*ScreenTest.kt` | `./gradlew :app:testDebugUnitTest` |
 | Configuração / scaffold | none | build gate | - | build gate only |
 
 ## Gate Check Commands
@@ -62,7 +62,7 @@ T19 → T20 → T21 → T22 → T23
 
 ### T1: Criar o projeto Android (scaffold)
 
-**What**: Projeto Gradle Kotlin DSL com módulo `app` (Compose, Material 3, navigation-compose, lifecycle-viewmodel-compose, coroutines, JUnit, Robolectric, compose-ui-test), `applicationId dev.thouthsky.app`, minSdk 30, target/compileSdk 36, `MainActivity` vazia, permissão `MANAGE_EXTERNAL_STORAGE` no manifesto, `.gitignore`, `git init`, e um teste de fumaça Robolectric que sobe a `MainActivity`.
+**What**: Projeto Gradle Kotlin DSL com módulo `app` (Compose, Material 3, navigation-compose, lifecycle-viewmodel-compose, coroutines, JUnit, Robolectric, compose-ui-test), `applicationId dev.thoughtsky.app`, minSdk 30, target/compileSdk 36, `MainActivity` vazia, permissão `MANAGE_EXTERNAL_STORAGE` no manifesto, `.gitignore`, `git init`, e um teste de fumaça Robolectric que sobe a `MainActivity`.
 **Where**: `app/build.gradle.kts`
 **Depends on**: None
 **Reuses**: Cache do Gradle local (`~/.gradle`), Android SDK em `~/Android/Sdk`
@@ -90,7 +90,7 @@ T19 → T20 → T21 → T22 → T23
 ### T2: FileNames (título e nome de arquivo)
 
 **What**: `titleOf`, `baseFileName`, `uniqueFileName` conforme o design.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/FileNames.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/FileNames.kt`
 **Depends on**: T1
 **Reuses**: -
 **Requirement**: NOTA-03
@@ -116,7 +116,7 @@ T19 → T20 → T21 → T22 → T23
 ### T3: TagParser
 
 **What**: `tagsOf` e `tagRanges` conforme o design.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/TagParser.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/TagParser.kt`
 **Depends on**: T2
 **Reuses**: -
 **Requirement**: TAG-01
@@ -142,7 +142,7 @@ T19 → T20 → T21 → T22 → T23
 ### T4: Preview
 
 **What**: `previewOf` conforme o design.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Preview.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Preview.kt`
 **Depends on**: T3
 **Reuses**: `FileNames.titleOf`
 **Requirement**: NOTA-05
@@ -168,7 +168,7 @@ T19 → T20 → T21 → T22 → T23
 ### T5: Modelo Note
 
 **What**: `data class Note` com `title`, `tags`, `preview` derivados (lazy).
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Note.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Note.kt`
 **Depends on**: T4
 **Reuses**: `titleOf`, `tagsOf`, `previewOf`
 **Requirement**: NOTA-05, TAG-01
@@ -194,7 +194,7 @@ T19 → T20 → T21 → T22 → T23
 ### T6: TagTree
 
 **What**: `TagNode`, `buildTagTree`, `matchesTag`, `ListSelection`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/TagTree.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/TagTree.kt`
 **Depends on**: T5
 **Reuses**: `Note.tags`
 **Requirement**: TAG-02, TAG-03
@@ -220,7 +220,7 @@ T19 → T20 → T21 → T22 → T23
 ### T7: NoteFileStore
 
 **What**: I/O de notas e lixeira sobre um `File` raiz, gravação atômica via `.tmp`.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteFileStore.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteFileStore.kt`
 **Depends on**: None (a fase anterior inteira já está concluída)
 **Reuses**: `uniqueFileName`, `Note`
 **Requirement**: PASTA-01, PASTA-02, LIX-01, LIX-02, NOTA-02
@@ -246,7 +246,7 @@ T19 → T20 → T21 → T22 → T23
 ### T8: NoteRepository — leitura e gravação
 
 **What**: `notes`/`trash` StateFlows, `refresh`, `save` (renomeia, nota vazia apaga, Mutex, pula escrita idêntica), ordenação por data.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt`
 **Depends on**: T7
 **Reuses**: `NoteFileStore`, `titleOf`, `baseFileName`
 **Requirement**: NOTA-02, NOTA-03, NOTA-04, NOTA-05
@@ -272,7 +272,7 @@ T19 → T20 → T21 → T22 → T23
 ### T9: NoteRepository — lixeira
 
 **What**: `trash`, `undoTrash`, `restore`, `deleteForever`, `emptyTrash` atualizando os StateFlows.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt` (modify)
 **Depends on**: T8
 **Reuses**: `NoteFileStore`
 **Requirement**: LIX-01, LIX-02
@@ -298,7 +298,7 @@ T19 → T20 → T21 → T22 → T23
 ### T10: NotesViewModel
 
 **What**: Seleção (`All`/`Untagged`/`Tag`), lista filtrada, árvore, tags expandidas, lixeira com desfazer, refresh.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesViewModel.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesViewModel.kt`
 **Depends on**: T9
 **Reuses**: `NoteRepository`, `buildTagTree`, `matchesTag`
 **Requirement**: TAG-02, TAG-03, LIX-01, NOTA-05
@@ -324,7 +324,7 @@ T19 → T20 → T21 → T22 → T23
 ### T11: EditorViewModel
 
 **What**: Estado do texto, nome atual, debounce de 1 s, `saveNow()`, nota vazia descartada, `saveFailed` com nova tentativa.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorViewModel.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorViewModel.kt`
 **Depends on**: T10
 **Reuses**: `NoteRepository.save`
 **Requirement**: NOTA-01, NOTA-02, NOTA-04, PASTA-02
@@ -349,8 +349,8 @@ T19 → T20 → T21 → T22 → T23
 
 ### T12: Tema Papel/Noite e fontes
 
-**What**: `ThouthskyTheme` com as cores do design para claro/escuro do sistema, Inter e Literata em `res/font`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/theme/Theme.kt`
+**What**: `ThoughtskyTheme` com as cores do design para claro/escuro do sistema, Inter e Literata em `res/font`.
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/theme/Theme.kt`
 **Depends on**: None (a fase anterior inteira já está concluída)
 **Reuses**: Cores do design
 **Requirement**: TEMA-01
@@ -376,7 +376,7 @@ T19 → T20 → T21 → T22 → T23
 ### T13: Permissão e navegação
 
 **What**: `StoragePermission`, `PermissionScreen`, `AppContainer`, `NavHost` com as rotas, checagem em `onResume` que cria a pasta e faz `refresh`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/AppNavHost.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/AppNavHost.kt`
 **Depends on**: T12
 **Reuses**: `NoteRepository`, `NoteFileStore.ensureRoot`
 **Requirement**: PASTA-01, NOTA-05 (AC 12)
@@ -402,7 +402,7 @@ T19 → T20 → T21 → T22 → T23
 ### T14: NotesScreen — lista
 
 **What**: Barra do topo, itens (título, prévia 2 linhas, data relativa), FAB, estado vazio "Nenhuma nota ainda", abrir nota.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt`
 **Depends on**: T13
 **Reuses**: `NotesViewModel`
 **Requirement**: NOTA-01, NOTA-05
@@ -428,7 +428,7 @@ T19 → T20 → T21 → T22 → T23
 ### T15: TagDrawer
 
 **What**: Gaveta com "Notas", "Sem tag", árvore expansível com contagens e "Lixeira".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt`
 **Depends on**: T14
 **Reuses**: `NotesViewModel`, `TagNode`
 **Requirement**: TAG-02, TAG-03
@@ -454,7 +454,7 @@ T19 → T20 → T21 → T22 → T23
 ### T16: Deslizar para a lixeira com desfazer
 
 **What**: `SwipeToDismissBox` com ação lixeira e snackbar "Nota movida para a lixeira" / "Desfazer" (4 s).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T15
 **Reuses**: `NotesViewModel.trash/undo`
 **Requirement**: LIX-01
@@ -480,7 +480,7 @@ T19 → T20 → T21 → T22 → T23
 ### T17: TrashScreen
 
 **What**: Lista da lixeira, "Esvaziar lixeira" com confirmação, estado vazio com ilustração do céu.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/trash/TrashScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashScreen.kt`
 **Depends on**: T16
 **Reuses**: `NotesViewModel`, vetor da ilustração
 **Requirement**: LIX-02
@@ -506,7 +506,7 @@ T19 → T20 → T21 → T22 → T23
 ### T18: TrashNoteScreen
 
 **What**: Nota da lixeira só leitura com "Restaurar" e "Apagar para sempre" (confirmação).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/trash/TrashNoteScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/trash/TrashNoteScreen.kt`
 **Depends on**: T17
 **Reuses**: `NotesViewModel`
 **Requirement**: LIX-02
@@ -532,7 +532,7 @@ T19 → T20 → T21 → T22 → T23
 ### T19: EditorScreen básico
 
 **What**: Editor em Literata com `BasicTextField`, foco e teclado ao criar, salvar ao sair (`onStop`/voltar), snackbar de falha.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt`
 **Depends on**: None (a fase anterior inteira já está concluída)
 **Reuses**: `EditorViewModel`
 **Requirement**: NOTA-01, NOTA-02, PASTA-02
@@ -558,7 +558,7 @@ T19 → T20 → T21 → T22 → T23
 ### T20: MarkdownHighlighter
 
 **What**: `highlight()` e `MarkdownVisualTransformation` (títulos, negrito, itálico, tarefas com glifo, tags), mapeamento identidade.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/MarkdownHighlighter.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/MarkdownHighlighter.kt`
 **Depends on**: T19
 **Reuses**: `tagRanges`
 **Requirement**: EDIT-01
@@ -584,7 +584,7 @@ T19 → T20 → T21 → T22 → T23
 ### T21: FormatActions
 
 **What**: `toggleBold`, `toggleItalic`, `cycleHeading`, `insertBullet`, `insertTask`, `insertTag`, `toggleTask`.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/FormatActions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/FormatActions.kt`
 **Depends on**: T20
 **Reuses**: -
 **Requirement**: EDIT-02, EDIT-01 (AC 5)
@@ -610,7 +610,7 @@ T19 → T20 → T21 → T22 → T23
 ### T22: ListContinuation
 
 **What**: `continueList(old, new)` para listas e tarefas.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/ListContinuation.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/ListContinuation.kt`
 **Depends on**: T21
 **Reuses**: -
 **Requirement**: EDIT-03
@@ -636,7 +636,7 @@ T19 → T20 → T21 → T22 → T23
 ### T23: Barra de formatação e caixas de tarefa no editor
 
 **What**: Ligar realce, barra acima do teclado (Título, Negrito, Itálico, Lista, Tarefa, Tag), continuação de lista e toque na caixa de tarefa no `EditorScreen`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T22
 **Reuses**: `MarkdownVisualTransformation`, `FormatActions`, `continueList`
 **Requirement**: EDIT-01, EDIT-02, EDIT-03

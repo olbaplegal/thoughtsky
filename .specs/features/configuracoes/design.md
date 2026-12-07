@@ -13,7 +13,7 @@ As opções viram um `Settings` imutável em Kotlin puro, com padrões e limites
 graph TD
     DS[(DataStore no aparelho)] --> SS[SettingsStore]
     SS -->|StateFlow Settings| C[AppContainer]
-    C --> ROOT[MainActivity: ThouthskyTheme + LocalSettings]
+    C --> ROOT[MainActivity: ThoughtskyTheme + LocalSettings]
     ROOT --> SCR[Telas de Configurações]
     SCR --> SS
     ROOT --> ED[Editor: ícone, tipografia, ocultar markdown, autocompletar, mover tarefas, nova nota]
@@ -28,7 +28,7 @@ graph TD
 | Component | Location | How to Use |
 | --------- | -------- | ---------- |
 | `TitleIconStyle`, `TitleIcon` | `ui/editor/TitleIcons.kt` | Seletor do ícone e editor |
-| `ThouthskyColors`, `PapelColors`, `NoiteColors`, `ThouthskyTheme` | `ui/theme/Theme.kt` | Acrescentar Ardósia e Alto contraste; o tema recebe o par (claro, escuro) |
+| `ThoughtskyColors`, `PapelColors`, `NoiteColors`, `ThoughtskyTheme` | `ui/theme/Theme.kt` | Acrescentar Ardósia e Alto contraste; o tema recebe o par (claro, escuro) |
 | `highlight` / `MarkdownVisualTransformation` | `editor/MarkdownHighlighter.kt` | Novo parâmetro para ocultar símbolos fora da linha do cursor |
 | `toggleTask`, `lineStartOf` | `editor/FormatActions.kt` | Base para mover a tarefa concluída |
 | `suggestionsAt`, `Suggestions.complete` | `domain/SearchSuggestions.kt` | Autocompletar tags no editor (só `#`) |
@@ -68,7 +68,7 @@ data class Settings(
 ### SettingsStore (data)
 
 - **Location**: `data/SettingsStore.kt`
-- **Interface**: `settings: StateFlow<Settings>` e `suspend fun update(transform: (Settings) -> Settings)`. Usa o DataStore Preferences no arquivo `thouthsky_settings`. Nos testes, a pasta do DataStore é injetável (TemporaryFolder).
+- **Interface**: `settings: StateFlow<Settings>` e `suspend fun update(transform: (Settings) -> Settings)`. Usa o DataStore Preferences no arquivo `thoughtsky_settings`. Nos testes, a pasta do DataStore é injetável (TemporaryFolder).
 - **Dependency**: `androidx.datastore:datastore-preferences` (versão estável compatível com compileSdk 36).
 
 ### Temas (ui/theme)
@@ -76,7 +76,7 @@ data class Settings(
 - `enum class ThemeId(label) { PAPEL("Papel"), NOITE("Noite"), ARDOSIA("Ardósia"), ALTO_CONTRASTE("Alto contraste") }`, com `ThemeId.colors()`.
 - **ArdosiaColors**: fundo `#1E2A2A`, gaveta `#182222`, superfície `#2A3838`, texto `#E3ECEA`, secundário `#9DB3AF`, sintaxe `#58706B`, destaque `#9ED8CF`, sobre o destaque `#10201E`, selecionado `#2F5752`, sobre o selecionado `#E3ECEA`, divisória `#2F3E3D`, perigo `#F2857B`, ação fixar `#2B4A46`.
 - **AltoContrasteColors**: fundo `#FFFFFF`, gaveta `#F2F2F2`, superfície `#EDEDED`, texto `#000000`, secundário `#3D3D3D`, sintaxe `#8A8A8A`, destaque `#1C3FBF`, sobre o destaque `#FFFFFF`, selecionado `#1C3FBF`, sobre o selecionado `#FFFFFF`, divisória `#BDBDBD`, perigo `#B3261E`, ação fixar `#1C3FBF`.
-- `ThouthskyTheme(light: ThemeId, dark: ThemeId)` escolhe pelo `isSystemInDarkTheme()`. O `MainActivity` lê as opções do store.
+- `ThoughtskyTheme(light: ThemeId, dark: ThemeId)` escolhe pelo `isSystemInDarkTheme()`. O `MainActivity` lê as opções do store.
 
 ### LocalSettings (ui)
 

@@ -12,21 +12,21 @@ Backup, restaurar e importar são serviços de dados testáveis na JVM. Eles ope
 ```mermaid
 graph TD
     MENU[⋮ da gaveta / Configurações] --> DA[RealDataActions]
-    DA --> BK[BackupService: zip de *.md, .lixeira/*.md, .thouthsky.json]
+    DA --> BK[BackupService: zip de *.md, .lixeira/*.md, .thoughtsky.json]
     DA --> RS[RestoreService: lê zip, junta sem apagar, ' 2' em conflito, marcas]
     DA --> IM[ImportService: .md/.txt → notas, opções de título e \\#]
     BK --> DC[DocumentCreator (Salvar como)]
     RS --> DP[DocumentPicker (abrir .zip)]
     IM --> DP
-    ADV[Tela Avançado] --> SH[NoteSharer: thouthsky-configuracoes.json]
+    ADV[Tela Avançado] --> SH[NoteSharer: thoughtsky-configuracoes.json]
     ADV --> SS[SettingsStore.reset]
 ```
 
 ## Components
 
-- **`data/BackupService.kt`**: `writeBackup(out: OutputStream)`. Grava com `ZipOutputStream` em UTF-8 as entradas `<nome>.md`, `.lixeira/<nome>.md` e `.thouthsky.json`, se existirem, e não altera nada na pasta.
+- **`data/BackupService.kt`**: `writeBackup(out: OutputStream)`. Grava com `ZipOutputStream` em UTF-8 as entradas `<nome>.md`, `.lixeira/<nome>.md` e `.thoughtsky.json`, se existirem, e não altera nada na pasta.
 - **`data/RestoreService.kt`**: `restore(input: InputStream): RestoreResult`.
-  - **Validação**: o zip é válido se tiver pelo menos um `.md` ou o `.thouthsky.json`. Entradas com `..`, caminho absoluto ou fora de `''`/`.lixeira/` são ignoradas.
+  - **Validação**: o zip é válido se tiver pelo menos um `.md` ou o `.thoughtsky.json`. Entradas com `..`, caminho absoluto ou fora de `''`/`.lixeira/` são ignoradas.
   - **Cópia**: as notas vão pela `NoteFileStore`. Um arquivo de mesmo nome e conteúdo igual é ignorado. Com conteúdo diferente, entra com `uniqueFileName` (` 2`, ` 3`…).
   - **Marcas**: as do backup são aplicadas aos nomes finais (pinned, locked, archived, inclusive as da `.lixeira/`) e juntadas às atuais.
   - **Falha no meio**: o que já foi copiado fica (nada é apagado); o retorno é FAILED.
@@ -40,7 +40,7 @@ graph TD
 - **`domain/Settings.kt`**: `importUseFileName = false`, `importAvoidAccidentalTags = false` e `reset()`, que volta aos padrões.
 - **`platform/DocumentPicker.kt`**: `suspend fun open(mimes: List<String>): InputStream?` e `suspend fun openMany(mimes): List<Pair<String, InputStream>>`. A implementação real usa `ActivityResultContracts.OpenDocument` e `OpenMultipleDocuments`, registrados no `MainActivity`; o nome vem de `OpenableColumns.DISPLAY_NAME`. Há um fake para os testes.
 - **`platform/RealDataActions.kt`**:
-  - **backup**: abre o `DocumentCreator` com `Thouthsky-backup-AAAA-MM-DD.zip` e `application/zip`.
+  - **backup**: abre o `DocumentCreator` com `Thoughtsky-backup-AAAA-MM-DD.zip` e `application/zip`.
   - **restore**: abre o `DocumentPicker` só para `.zip` e mostra um diálogo de confirmação; esse diálogo é exibido pela UI por um estado observável.
   - **import**: chama `openMany` com `text/markdown`, `text/plain` e `text/*`.
   - **Mensagens**: as do spec, enviadas pelo `show`.

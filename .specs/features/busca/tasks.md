@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain | unit | Todos os ramos; 1:1 com os ACs; todos os edge cases | `app/src/test/java/dev/thouthsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| ViewModel | unit | Todas as transições de estado | `app/src/test/java/dev/thouthsky/app/ui/search/*ViewModelTest.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas | ui (Robolectric) | Caminho feliz + vazio + erro/cancelamento de cada AC visível | `app/src/test/java/dev/thouthsky/app/ui/search/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain | unit | Todos os ramos; 1:1 com os ACs; todos os edge cases | `app/src/test/java/dev/thoughtsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| ViewModel | unit | Todas as transições de estado | `app/src/test/java/dev/thoughtsky/app/ui/search/*ViewModelTest.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas | ui (Robolectric) | Caminho feliz + vazio + erro/cancelamento de cada AC visível | `app/src/test/java/dev/thoughtsky/app/ui/search/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -46,7 +46,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T1: fold
 
 **What**: `fold(text)` sem acentos e em minúsculas, mesmo tamanho do original.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Fold.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Fold.kt`
 **Depends on**: None
 **Reuses**: -
 **Requirement**: SRCH-02
@@ -65,7 +65,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T2: parseQuery
 
 **What**: `SearchQuery`, `SearchScope` e `parseQuery` (design).
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/SearchQuery.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/SearchQuery.kt`
 **Depends on**: T1
 **Reuses**: `fold`
 **Requirement**: SRCH-02, SRCH-07
@@ -84,7 +84,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T3: search — casamento e ordem
 
 **What**: `SearchFilter`, `SearchHit` e `search()` (casamento, bloqueadas só pelo título, tags, escopos, filtros, ordem); `snippet`/`ranges` podem ficar vazios até o T4.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Search.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Search.kt`
 **Depends on**: T2
 **Reuses**: `sortForList`, `hasOpenTask`, `isToday`, `matchesTag`
 **Requirement**: SRCH-02, SRCH-05, SRCH-06, SRCH-07
@@ -103,7 +103,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T4: search — trecho e destaques
 
 **What**: `snippet`, `snippetRanges` e `titleRanges` conforme o design.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Search.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Search.kt` (modify)
 **Depends on**: T3
 **Reuses**: `previewOf`
 **Requirement**: SRCH-03
@@ -122,7 +122,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T5: suggestionsAt
 
 **What**: Sugestões de `#` e `@` sob o cursor e a substituição ao aplicar.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/SearchSuggestions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/SearchSuggestions.kt`
 **Depends on**: T4
 **Reuses**: -
 **Requirement**: SRCH-08
@@ -141,7 +141,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T6: SearchViewModel
 
 **What**: Estado (query, filter, hits, tags) com cálculo em dispatcher injetável.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/search/SearchViewModel.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/search/SearchViewModel.kt`
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `NoteRepository`, `search`, `parseQuery`, `buildTagTree`
 **Requirement**: SRCH-02, SRCH-06
@@ -160,7 +160,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T7: Lupa, rota e campo da busca
 
 **What**: Lupa "Buscar" na lista, `Routes.SEARCH`, `SearchScreen` com campo focado + teclado, "Cancelar", texto de vazio, reabrir vazio.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/search/SearchScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/search/SearchScreen.kt`
 **Depends on**: T6
 **Reuses**: `CircleIconButton`, `AppTransitions`, teclado falso
 **Requirement**: SRCH-01, SRCH-04
@@ -179,7 +179,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T8: Resultados
 
 **What**: Contagem "1 nota"/"N notas", itens com título e trecho destacados, "Nenhuma nota encontrada", tocar abre o editor.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/search/SearchResults.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/search/SearchResults.kt`
 **Depends on**: T7
 **Reuses**: visual de `NoteItem`
 **Requirement**: SRCH-02, SRCH-03, SRCH-04
@@ -198,7 +198,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T9: Resultados bloqueados
 
 **What**: Extrair `openWithUnlock` compartilhado (lista + busca); resultado bloqueado com cadeado e "Nota bloqueada"; abrir pede autenticação; cancelar fica na busca.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/OpenWithUnlock.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/OpenWithUnlock.kt`
 **Depends on**: T8
 **Reuses**: fluxo de `NotesScreen.kt:125-140`, `Authenticator`, `LockSession`
 **Requirement**: SRCH-05
@@ -217,7 +217,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T10: Chips de filtro
 
 **What**: Chips "Tudo", "Só títulos", "Tarefas" com um ativo por vez.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/search/SearchFilters.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/search/SearchFilters.kt`
 **Depends on**: T9
 **Reuses**: `SearchViewModel`
 **Requirement**: SRCH-06
@@ -236,7 +236,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 ### T11: Barra # @ e sugestões
 
 **What**: Barra acima do teclado com "#" e "@" e as sugestões que completam o termo.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/search/SearchToolbar.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/search/SearchToolbar.kt`
 **Depends on**: T10
 **Reuses**: `suggestionsAt`
 **Requirement**: SRCH-07, SRCH-08

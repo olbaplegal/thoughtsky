@@ -9,7 +9,7 @@
 
 A arquitetura continua a mesma da v1 (AD-001, AD-003): os `.md` são a fonte das notas, a lógica fica em Kotlin puro e as telas em Compose. O que muda:
 
-1. **Metadados**: o arquivo `.thouthsky.json` (AD-004) guarda as notas fixadas e bloqueadas. O `NoteRepository` lê esse arquivo junto com as notas e o mantém em dia ao renomear, mandar para a lixeira, restaurar e apagar.
+1. **Metadados**: o arquivo `.thoughtsky.json` (AD-004) guarda as notas fixadas e bloqueadas. O `NoteRepository` lê esse arquivo junto com as notas e o mantém em dia ao renomear, mandar para a lixeira, restaurar e apagar.
 2. **Categorias**: `ListSelection` ganha `Tasks`, `Today`, `Locked` e `Pinned`; os filtros são funções puras.
 3. **Bloqueio**: um `Authenticator` (BiometricPrompt) fica atrás de uma interface, e uma `LockSession` em memória diz quais notas estão desbloqueadas agora.
 4. **Editor**: histórico de desfazer/refazer, ações de bloco e de estilo e o indicador de linha viram funções puras; a tela ganha o topo novo, o indicador, a barra nova e dois painéis.
@@ -22,7 +22,7 @@ graph TD
     NVM --> R[NoteRepository]
     EVM --> R
     R --> FS[NoteFileStore: *.md]
-    R --> MS[MetaStore: .thouthsky.json]
+    R --> MS[MetaStore: .thoughtsky.json]
     NVM --> F[Filters: hasOpenTask, isToday, pinned first]
     ES --> H[EditHistory]
     ES --> BA[BlockActions / StyleActions]
@@ -48,7 +48,7 @@ graph TD
 | `MarkdownHighlighter` | `editor/MarkdownHighlighter.kt` | Acrescentar riscado, sublinhado, código e marca-texto |
 | `EditorScreen` (foco, salvar ao sair, toque em tarefa) | `ui/editor/EditorScreen.kt` | Trocar a barra e o topo; manter salvamento e tarefas |
 | `TagDrawer`, `NotesScreen` (revelar ao deslizar) | `ui/notes/` | Acrescentar as categorias, o botão Fixar, o toque longo e as linhas bloqueadas |
-| `ThouthskyIcons` | `ui/theme/Icons.kt` | Acrescentar os ícones novos (bandeja, quadrado, calendário, cadeado, alfinete, desfazer, refazer, teclado, documento) |
+| `ThoughtskyIcons` | `ui/theme/Icons.kt` | Acrescentar os ícones novos (bandeja, quadrado, calendário, cadeado, alfinete, desfazer, refazer, teclado, documento) |
 | `TestApp` + fakes de permissão e teclado | `app/src/test/...` | Acrescentar um `FakeAuthenticator` |
 
 ### Integration Points
@@ -56,7 +56,7 @@ graph TD
 | System | Integration Method |
 | ------ | ------------------ |
 | `androidx.biometric` (BiometricPrompt) | `Authenticator` com `BIOMETRIC_STRONG or DEVICE_CREDENTIAL`; o `MainActivity` passa a herdar de `FragmentActivity` (exigência do BiometricPrompt) |
-| `kotlinx-serialization-json` | Ler e gravar o `.thouthsky.json` em Kotlin puro (o `org.json` do Android não roda nos testes da JVM) |
+| `kotlinx-serialization-json` | Ler e gravar o `.thoughtsky.json` em Kotlin puro (o `org.json` do Android não roda nos testes da JVM) |
 | Navigation Compose | `enterTransition`, `exitTransition`, `popEnterTransition` e `popExitTransition` no `NavHost` |
 
 ---
@@ -75,7 +75,7 @@ graph TD
 
 ### MetaStore (data)
 
-- **Purpose**: Ler e gravar o `.thouthsky.json`.
+- **Purpose**: Ler e gravar o `.thoughtsky.json`.
 - **Location**: `data/MetaStore.kt`
 - **Interfaces**: `read(): NoteMeta` (se o arquivo não existe ou é inválido, devolve `NoteMeta()`) e `write(meta: NoteMeta)` (atômico via `.tmp`).
 - **Format**: `{"version":1,"pinned":["Nota.md"],"locked":[".lixeira/Velha.md"]}`.
@@ -136,8 +136,8 @@ graph TD
 
 | Error Scenario | Handling | User Impact |
 | -------------- | -------- | ----------- |
-| `.thouthsky.json` inválido | `MetaStore.read` devolve vazio e registra no log | Nada fixado nem bloqueado; o arquivo é reescrito na próxima mudança |
-| Falha ao gravar o `.thouthsky.json` | `IOException` propagada ao ViewModel | Snackbar "Não foi possível salvar. Tentaremos de novo." (a mensagem que já existe) |
+| `.thoughtsky.json` inválido | `MetaStore.read` devolve vazio e registra no log | Nada fixado nem bloqueado; o arquivo é reescrito na próxima mudança |
+| Falha ao gravar o `.thoughtsky.json` | `IOException` propagada ao ViewModel | Snackbar "Não foi possível salvar. Tentaremos de novo." (a mensagem que já existe) |
 | Sem biometria nem PIN | `canAuthenticate()` falso | Snackbar "Configure um bloqueio de tela no Android para bloquear notas." |
 | Autenticação cancelada ou falha | `authenticate` devolve falso | Continua na lista, sem abrir a nota |
 
@@ -147,7 +147,7 @@ graph TD
 
 | Concern | Location (file:line) | Impact | Mitigation |
 | ------- | -------------------- | ------ | ---------- |
-| O bloqueio não criptografa | `.thouthsky.json` / `*.md` | Quem tem acesso à pasta ou ao Obsidian lê a nota | Registrado no spec e na conversa com o usuário; a criptografia fica como decisão futura |
+| O bloqueio não criptografa | `.thoughtsky.json` / `*.md` | Quem tem acesso à pasta ou ao Obsidian lê a nota | Registrado no spec e na conversa com o usuário; a criptografia fica como decisão futura |
 | O BiometricPrompt exige `FragmentActivity` | `MainActivity.kt:10` | Trocar a classe base pode afetar o edge-to-edge e o setContent | `FragmentActivity` herda de `ComponentActivity`; conferir com o teste de fumaça e o `ThemeChangeTest` |
 | Não dá para testar o BiometricPrompt no Robolectric | `platform/Authenticator.kt` (novo) | A parte real não tem teste automático | A lógica fica atrás da interface e é testada com o fake; a implementação real é fina e o usuário confere no celular |
 | O indicador "≡N" depende do layout do texto | `ui/editor/EditorScreen.kt` | Posição errada com quebra de linha visual | Usar a linha visual onde está o cursor (`getLineForOffset`) e testar com uma linha longa que quebra |

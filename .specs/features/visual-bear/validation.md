@@ -9,7 +9,7 @@
 
 **Result**: PASS. Every AC and edge case has `file:line` evidence whose asserted values match the spec. The gate is green: 839 tests, 0 failed, 0 skipped, lint OK, APK built. The sensor killed 43 of 43 mutants. Three items stay for the device check: the pencil glyph on the FAB, the circular shape of the drawer ⋮ and the real biometric prompt. Two spec-precision notes are logged below. Neither blocks the feature.
 
-Test paths are relative to `app/src/test/java/dev/thouthsky/app/`.
+Test paths are relative to `app/src/test/java/dev/thoughtsky/app/`.
 
 ---
 
@@ -36,7 +36,7 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`.
 
 | Criterion | Spec-defined outcome | Evidence | Result |
 | --------- | -------------------- | -------- | ------ |
-| AC1 ⋮ at top-left, "Mais opções da gaveta", no logo/name | ⋮ on the left, circular; no "Thouthsky" | `ui/notes/DrawerMenuTest.kt:91-96`: `more.left - drawer.left < width/4`, `width == height`, `app.count("Thouthsky") == 0`, the ⋮ above "Notas" | ✅ PASS (the round shape is checked as square bounds only, so the visual goes to UAT) |
+| AC1 ⋮ at top-left, "Mais opções da gaveta", no logo/name | ⋮ on the left, circular; no "Thoughtsky" | `ui/notes/DrawerMenuTest.kt:91-96`: `more.left - drawer.left < width/4`, `width == height`, `app.count("Thoughtsky") == 0`, the ⋮ above "Notas" | ✅ PASS (the round shape is checked as square bounds only, so the visual goes to UAT) |
 | AC2 menu order + divider | backup, restaurar, importar, divider, ordem, expandir, recolher; no "Trocar tema" | `DrawerMenuTest.kt:104-114`: exact label list, divider between "Importar notas" and "Ordem…", `count("Trocar tema") == 0` | ✅ PASS |
 | AC3 expand/collapse all | every subtag shown / hidden | `DrawerMenuTest.kt:193-199`: `beta/sub` and `beta/sub/fundo` (level 3) displayed after expanding; `count("sub") == 0` and `count("fundo") == 0` after collapsing | ✅ PASS |
 | AC4 selected row `selected`/`onSelected` | fill + content colors | `DrawerMenuTest.kt:215-219`: semantics `palette.selected to palette.onSelected` plus the pixel equals `selected`; an unselected row is `drawer`/`text` | ✅ PASS |
@@ -65,7 +65,7 @@ Test paths are relative to `app/src/test/java/dev/thouthsky/app/`.
 
 | Criterion | Spec-defined outcome | Evidence | Result |
 | --------- | -------------------- | -------- | ------ |
-| AC1 56 dp circle, accent, pencil | 56×56, accent inside, corner outside the circle | `ui/notes/NewNoteButtonTest.kt:42-55`: width/height 56 dp, accent pixel, corner pixel = background | ✅ PASS (the pencil glyph is not asserted. The code uses `ThouthskyIcons.Pen` at `NotesScreen.kt:286`, so it goes to UAT, L-009) |
+| AC1 56 dp circle, accent, pencil | 56×56, accent inside, corner outside the circle | `ui/notes/NewNoteButtonTest.kt:42-55`: width/height 56 dp, accent pixel, corner pixel = background | ✅ PASS (the pencil glyph is not asserted. The code uses `ThoughtskyIcons.Pen` at `NotesScreen.kt:286`, so it goes to UAT, L-009) |
 
 ### VIS-04: Lixeira como categoria
 

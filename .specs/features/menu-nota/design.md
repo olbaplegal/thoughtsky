@@ -7,7 +7,7 @@
 
 ## Architecture Overview
 
-O arquivamento é mais uma marca em `NoteMeta`, guardada em `.thouthsky.json` (AD-004) e propagada pelo repositório como fixar e bloquear. Um único lugar decide o que é "visível" (fora do arquivo), e a gaveta, a lista, as contagens e a busca passam a usar esse lugar. Texto puro, estatísticas, nomes de exportação e a paginação do PDF são funções puras. As partes do Android (compartilhar, área de transferência, "Salvar como" e o desenho do PDF) ficam atrás de interfaces finas no `AppContainer`, para os testes usarem versões falsas.
+O arquivamento é mais uma marca em `NoteMeta`, guardada em `.thoughtsky.json` (AD-004) e propagada pelo repositório como fixar e bloquear. Um único lugar decide o que é "visível" (fora do arquivo), e a gaveta, a lista, as contagens e a busca passam a usar esse lugar. Texto puro, estatísticas, nomes de exportação e a paginação do PDF são funções puras. As partes do Android (compartilhar, área de transferência, "Salvar como" e o desenho do PDF) ficam atrás de interfaces finas no `AppContainer`, para os testes usarem versões falsas.
 
 ```mermaid
 graph TD
@@ -19,7 +19,7 @@ graph TD
     EX --> PT[plainTextOf]
     EX --> PG[paginate: linhas por página A4]
     INFO --> ST[noteStats + datas]
-    R[NoteRepository] --> M[(.thouthsky.json: pinned, locked, archived)]
+    R[NoteRepository] --> M[(.thoughtsky.json: pinned, locked, archived)]
     L[Lista/Gaveta/Busca] --> V[isVisible: fora do arquivo]
 ```
 

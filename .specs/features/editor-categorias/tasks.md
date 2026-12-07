@@ -7,15 +7,15 @@
 
 ## Test Coverage Matrix
 
-> Inferred from the existing suite (`app/src/test/java/dev/thouthsky/app/**`, 197 tests: JUnit for domain/editor/data/ViewModels, Robolectric + compose-ui-test for screens). Guidelines found: none - strong defaults applied.
+> Inferred from the existing suite (`app/src/test/java/dev/thoughtsky/app/**`, 197 tests: JUnit for domain/editor/data/ViewModels, Robolectric + compose-ui-test for screens). Guidelines found: none - strong defaults applied.
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain (Kotlin puro) | unit | Todos os ramos; 1:1 com os ACs; todos os edge cases | `app/src/test/java/dev/thouthsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| editor (funções puras) | unit | Todos os ramos; 1:1 com BAR-01..04 e EDTOP-01 | `app/src/test/java/dev/thouthsky/app/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data | unit (pasta temporária real) | Todos os caminhos de I/O + arquivo inválido/ausente + propagação de nomes | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| ViewModels / LockSession | unit | Todas as transições de estado | `app/src/test/java/dev/thouthsky/app/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas Compose | ui (Robolectric) | Caminho feliz + erro/cancelamento + estado vazio de cada AC visível | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain (Kotlin puro) | unit | Todos os ramos; 1:1 com os ACs; todos os edge cases | `app/src/test/java/dev/thoughtsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| editor (funções puras) | unit | Todos os ramos; 1:1 com BAR-01..04 e EDTOP-01 | `app/src/test/java/dev/thoughtsky/app/editor/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data | unit (pasta temporária real) | Todos os caminhos de I/O + arquivo inválido/ausente + propagação de nomes | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| ViewModels / LockSession | unit | Todas as transições de estado | `app/src/test/java/dev/thoughtsky/app/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas Compose | ui (Robolectric) | Caminho feliz + erro/cancelamento + estado vazio de cada AC visível | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -60,7 +60,7 @@ T17 → T18 → T19 → T20
 ### T1: NoteMeta
 
 **What**: `NoteMeta` com `withPinned`, `withLocked`, `renamed`, `removed`, `isPinned`, `isLocked` (design).
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/NoteMeta.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/NoteMeta.kt`
 **Depends on**: None
 **Reuses**: -
 **Requirement**: META-01
@@ -79,8 +79,8 @@ T17 → T18 → T19 → T20
 
 ### T2: MetaStore
 
-**What**: Leitura/gravação atômica de `.thouthsky.json` com kotlinx-serialization (adicionar plugin e dependência em versões compatíveis com Kotlin 2.4.20).
-**Where**: `app/src/main/java/dev/thouthsky/app/data/MetaStore.kt`
+**What**: Leitura/gravação atômica de `.thoughtsky.json` com kotlinx-serialization (adicionar plugin e dependência em versões compatíveis com Kotlin 2.4.20).
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/MetaStore.kt`
 **Depends on**: T1
 **Reuses**: padrão `.tmp` + rename de `NoteFileStore`
 **Requirement**: META-01
@@ -91,7 +91,7 @@ T17 → T18 → T19 → T20
 
 **Tests**: unit
 **Gate**: quick
-**Commit**: `feat(data): arquivo .thouthsky.json de metadados`
+**Commit**: `feat(data): arquivo .thoughtsky.json de metadados`
 
 **Status**: ✅ Complete
 
@@ -100,7 +100,7 @@ T17 → T18 → T19 → T20
 ### T3: NoteRepository com metadados
 
 **What**: `meta` StateFlow, `setPinned`, `setLocked`; propagar em `save` (renomear), `trash`, `undoTrash`, `restore`, `deleteForever`, `emptyTrash`, `refresh`.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/NoteRepository.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/NoteRepository.kt` (modify)
 **Depends on**: T2
 **Reuses**: `MetaStore`, `NoteMeta`
 **Requirement**: META-01, PIN-01, LOCK-01
@@ -120,7 +120,7 @@ T17 → T18 → T19 → T20
 ### T4: Filtros e novas seleções
 
 **What**: `hasOpenTask`, `isToday`, `sortForList` e os casos `Tasks`, `Today`, `Locked`, `Pinned` em `ListSelection`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Filters.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Filters.kt`
 **Depends on**: T3
 **Reuses**: `ListSelection` (`domain/TagTree.kt`)
 **Requirement**: CAT-02, CAT-03, PIN-01
@@ -140,7 +140,7 @@ T17 → T18 → T19 → T20
 ### T5: NotesViewModel com categorias e ações
 
 **What**: Filtrar por `Tasks/Today/Locked/Pinned` com títulos "Tarefas", "Hoje", "Bloqueadas", "Fixado"; ordenar fixadas primeiro; `togglePin`, `toggleLock`; estado `notesExpanded` (seta de "Notas").
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesViewModel.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesViewModel.kt` (modify)
 **Depends on**: T4
 **Reuses**: `NoteRepository`, `Filters`
 **Requirement**: CAT-01, CAT-02, CAT-03, PIN-01, LOCK-01
@@ -160,7 +160,7 @@ T17 → T18 → T19 → T20
 ### T6: EditHistory
 
 **What**: Histórico com agrupamento por palavra, limite 100, `canUndo/canRedo`.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/EditHistory.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/EditHistory.kt`
 **Depends on**: None
 **Reuses**: -
 **Requirement**: BAR-01
@@ -180,7 +180,7 @@ T17 → T18 → T19 → T20
 ### T7: BlockActions
 
 **What**: `applyBlock` para H1, H2, H3, BULLET, NUMBERED, TASK, QUOTE, CODE, DIVIDER, LINK.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/BlockActions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/BlockActions.kt`
 **Depends on**: T6
 **Reuses**: estilo de `FormatActions`
 **Requirement**: BAR-03
@@ -200,7 +200,7 @@ T17 → T18 → T19 → T20
 ### T8: StyleActions
 
 **What**: `applyStyle` para BOLD `**`, ITALIC `_`, UNDERLINE `<u></u>`, STRIKE `~~`, CODE `` ` ``, HIGHLIGHT `==`; `toggleBold/toggleItalic` delegam.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/StyleActions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/StyleActions.kt`
 **Depends on**: T7
 **Reuses**: `FormatActions`
 **Requirement**: BAR-04
@@ -220,7 +220,7 @@ T17 → T18 → T19 → T20
 ### T9: lineIndicator
 
 **What**: `lineIndicator(text, cursor)` → "≡1"/"≡2"/"≡3"/"≡".
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/LineIndicator.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/LineIndicator.kt`
 **Depends on**: T8
 **Reuses**: -
 **Requirement**: EDTOP-01
@@ -240,7 +240,7 @@ T17 → T18 → T19 → T20
 ### T10: Realce dos novos estilos
 
 **What**: `MarkdownHighlighter` realça `~~riscado~~`, `<u>sublinhado</u>`, `` `código` ``, `==marca-texto==` com símbolos na cor de sintaxe.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/MarkdownHighlighter.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/MarkdownHighlighter.kt` (modify)
 **Depends on**: T9
 **Reuses**: `highlight()`
 **Requirement**: BAR-04
@@ -260,7 +260,7 @@ T17 → T18 → T19 → T20
 ### T11: Transições deslizantes
 
 **What**: `AppTransitions` (slide, sem fade) aplicado ao `NavHost`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/AppTransitions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/AppTransitions.kt`
 **Depends on**: None
 **Reuses**: `AppNavHost`
 **Requirement**: NAV-01
@@ -280,9 +280,9 @@ T17 → T18 → T19 → T20
 ### T12: Gaveta com as 7 categorias
 
 **What**: `TagDrawer` com "Notas" (seta) → Sem tag, Tarefas, Hoje, Bloqueadas, Fixado; Lixeira; tags; ícones da foto 5.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/TagDrawer.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/TagDrawer.kt` (modify)
 **Depends on**: T11
-**Reuses**: `NotesViewModel`, `ThouthskyIcons`
+**Reuses**: `NotesViewModel`, `ThoughtskyIcons`
 **Requirement**: CAT-01, CAT-02, CAT-03
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
@@ -300,7 +300,7 @@ T17 → T18 → T19 → T20
 ### T13: Authenticator e LockSession
 
 **What**: Interface `Authenticator`, `BiometricAuthenticator` (androidx.biometric), `LockSession` com `lockAll` no ON_STOP do processo; `MainActivity` vira `FragmentActivity`; `AppContainer` expõe os dois; `FakeAuthenticator` nos testes.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt`
 **Depends on**: T12
 **Reuses**: `AppContainer`
 **Requirement**: LOCK-02
@@ -320,13 +320,13 @@ T17 → T18 → T19 → T20
 ### T14: Fixar pela lista
 
 **What**: Deslizar revela [Fixar | Lixeira]; Fixar/Desafixar; alfinete ao lado da data; fixadas no topo.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T13
 **Reuses**: revelar-ao-deslizar existente
 **Requirement**: PIN-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes de UI: deslizar mostra os dois botões; Fixar move a nota ao topo com alfinete e grava em `.thouthsky.json`; Desafixar devolve à ordem por data
+- [x] Testes de UI: deslizar mostra os dois botões; Fixar move a nota ao topo com alfinete e grava em `.thoughtsky.json`; Desafixar devolve à ordem por data
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
@@ -340,7 +340,7 @@ T17 → T18 → T19 → T20
 ### T15: Toque longo e notas bloqueadas na lista
 
 **What**: Menu de toque longo (Fixar/Desafixar, Bloquear/Desbloquear, Mover para lixeira); linha bloqueada com cadeado e "Nota bloqueada"; abrir bloqueada pede autenticação; mensagem sem credencial.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NoteActionsMenu.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NoteActionsMenu.kt`
 **Depends on**: T14
 **Reuses**: `Authenticator`, `LockSession`, `NotesViewModel`
 **Requirement**: LOCK-01, LOCK-02
@@ -360,7 +360,7 @@ T17 → T18 → T19 → T20
 ### T16: Rebloqueio no editor
 
 **What**: Editor recusa nota bloqueada fora da `LockSession` e volta à lista; sair da nota chama `lockAll`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: T15
 **Reuses**: `LockSession`
 **Requirement**: LOCK-02
@@ -380,7 +380,7 @@ T17 → T18 → T19 → T20
 ### T17: Topo do editor e indicador de linha
 
 **What**: Voltar à esquerda, pílula (i) ⋮ à direita ("Em breve"), indicador "≡N" na linha do cursor que abre o painel de blocos (o painel em si vem no T19; aqui o toque só sinaliza a abertura via estado).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorTopBar.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorTopBar.kt`
 **Depends on**: None (fases anteriores concluídas)
 **Reuses**: `lineIndicator`, `TextLayoutResult`
 **Requirement**: EDTOP-01
@@ -400,7 +400,7 @@ T17 → T18 → T19 → T20
 ### T18: Barra nova do editor
 
 **What**: Barra em pílula: Desfazer, Refazer, #, Esconder teclado, Documento, BIU; desfazer/refazer ligados ao `EditHistory` com estados desabilitados.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorToolbar.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorToolbar.kt`
 **Depends on**: T17
 **Reuses**: `EditHistory`, teclado falso dos testes
 **Requirement**: BAR-01, BAR-02
@@ -420,7 +420,7 @@ T17 → T18 → T19 → T20
 ### T19: Painel de blocos
 
 **What**: Painel acima da barra (teclado aberto) com os 10 blocos; aberto pelo botão Documento e pelo indicador.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/BlockPanel.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/BlockPanel.kt`
 **Depends on**: T18
 **Reuses**: `applyBlock`
 **Requirement**: BAR-03, EDTOP-01
@@ -440,7 +440,7 @@ T17 → T18 → T19 → T20
 ### T20: Painel de estilos
 
 **What**: Painel BIU com os 6 estilos aplicando `applyStyle`.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/StylePanel.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/StylePanel.kt`
 **Depends on**: T19
 **Reuses**: `applyStyle`
 **Requirement**: BAR-04

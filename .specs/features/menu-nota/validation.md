@@ -7,7 +7,7 @@
 **Diff range**: `c96502e..HEAD` (HEAD = `22ee144`, 11 commits, 56 files, +2729/−99)
 **Verifier**: independent sub-agent (author ≠ verifier)
 
-T = `app/src/test/java/dev/thouthsky/app/`, S = `app/src/main/java/dev/thouthsky/app/`.
+T = `app/src/test/java/dev/thoughtsky/app/`, S = `app/src/main/java/dev/thoughtsky/app/`.
 
 ---
 
@@ -25,63 +25,63 @@ T = `app/src/test/java/dev/thouthsky/app/`, S = `app/src/main/java/dev/thouthsky
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 items/order | Compartilhar, Copiar como, Exportar, Fixar no topo/Desafixar, Arquivar/Desarquivar, Bloquear/Desbloquear, Mover para lixeira | `app/src/test/java/dev/thouthsky/app/ui/editor/EditorMenuTest.kt:88` - `assertEquals(listOf("Compartilhar", …, "Mover para lixeira"), menuLabels())`; opposite labels `EditorMenuTest.kt:100` | ✅ PASS |
-| AC2 danger color + 2 separators | separators before "Fixar no topo" and before "Mover para lixeira"; trash in danger color | `app/src/test/java/dev/thouthsky/app/ui/editor/EditorMenuTest.kt:111` - `assertEquals(2, dividers.size)`, bounds ordering, `assertEquals(PapelColors.danger, itemNode("Mover para lixeira").config[MenuLabelColorKey])` | ✅ PASS |
-| AC3 pin/unpin as in list | `.thouthsky.json` pinned + pinned first with pin icon | `app/src/test/java/dev/thouthsky/app/ui/editor/EditorMenuTest.kt:129` - exact JSON `{"version":1,"pinned":["Ideia.md"],"locked":[]}`, `listedTitles() == ["Ideia","Livro"]`, `PINNED_DESCRIPTION` | ✅ PASS |
-| AC4 lock/unlock same rules | unlock asks "Desbloquear nota"; cancel keeps locked; no credential → "Configure um bloqueio de tela no Android para bloquear notas." | `EditorMenuTest.kt:149`, `app/src/test/java/dev/thouthsky/app/ui/editor/EditorMenuTest.kt:160` - `assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)`; `:170` cancel; `:182`, `:192` exact message | ✅ PASS |
-| AC5 trash → list + undo | file in `.lixeira`, back to Notes, "Nota movida para a lixeira" + "Desfazer" restores | `app/src/test/java/dev/thouthsky/app/ui/editor/EditorMenuTest.kt:205` - `assertEquals(Routes.NOTES, app.route)`, trash file text, snackbar text, undo restores | ✅ PASS |
-| AC6 no "Em breve" on ⋮ | 0 "Em breve" | `EditorMenuTest.kt:88` - `assertEquals(0, app.count("Em breve"))`; `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:163` | ✅ PASS |
+| AC1 items/order | Compartilhar, Copiar como, Exportar, Fixar no topo/Desafixar, Arquivar/Desarquivar, Bloquear/Desbloquear, Mover para lixeira | `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorMenuTest.kt:88` - `assertEquals(listOf("Compartilhar", …, "Mover para lixeira"), menuLabels())`; opposite labels `EditorMenuTest.kt:100` | ✅ PASS |
+| AC2 danger color + 2 separators | separators before "Fixar no topo" and before "Mover para lixeira"; trash in danger color | `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorMenuTest.kt:111` - `assertEquals(2, dividers.size)`, bounds ordering, `assertEquals(PapelColors.danger, itemNode("Mover para lixeira").config[MenuLabelColorKey])` | ✅ PASS |
+| AC3 pin/unpin as in list | `.thoughtsky.json` pinned + pinned first with pin icon | `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorMenuTest.kt:129` - exact JSON `{"version":1,"pinned":["Ideia.md"],"locked":[]}`, `listedTitles() == ["Ideia","Livro"]`, `PINNED_DESCRIPTION` | ✅ PASS |
+| AC4 lock/unlock same rules | unlock asks "Desbloquear nota"; cancel keeps locked; no credential → "Configure um bloqueio de tela no Android para bloquear notas." | `EditorMenuTest.kt:149`, `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorMenuTest.kt:160` - `assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)`; `:170` cancel; `:182`, `:192` exact message | ✅ PASS |
+| AC5 trash → list + undo | file in `.lixeira`, back to Notes, "Nota movida para a lixeira" + "Desfazer" restores | `app/src/test/java/dev/thoughtsky/app/ui/editor/EditorMenuTest.kt:205` - `assertEquals(Routes.NOTES, app.route)`, trash file text, snackbar text, undo restores | ✅ PASS |
+| AC6 no "Em breve" on ⋮ | 0 "Em breve" | `EditorMenuTest.kt:88` - `assertEquals(0, app.count("Em breve"))`; `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:163` | ✅ PASS |
 
 ### SHARE-01: Compartilhar e copiar
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 share | ACTION_SEND in chooser, EXTRA_TEXT = markdown, EXTRA_SUBJECT = title | `app/src/test/java/dev/thouthsky/app/ui/editor/ShareCopyTest.kt:79` - `assertEquals(noteText, send.getStringExtra(Intent.EXTRA_TEXT))`, `assertEquals("Título", …EXTRA_SUBJECT)` | ✅ PASS |
-| AC2 submenu | "Markdown", "Texto puro" | `app/src/test/java/dev/thouthsky/app/ui/editor/ShareCopyTest.kt:115` - `assertEquals(listOf("‹ Voltar", "Markdown", "Texto puro"), menuLabels())` | ✅ PASS |
-| AC3 markdown copy | exact file text + "Copiado" | `app/src/test/java/dev/thouthsky/app/ui/editor/ShareCopyTest.kt:130` - `assertEquals(noteText, clipboardText())` + "Copiado" displayed | ✅ PASS |
-| AC4 plain copy | no markdown, "☐ "/"☑ ", "Copiado" | `app/src/test/java/dev/thouthsky/app/ui/editor/ShareCopyTest.kt:141` - `assertEquals("Título\nnegrito e itálico #casa\n☐ pão\n☑ leite", clipboardText())`; domain `app/src/test/java/dev/thouthsky/app/domain/PlainTextTest.kt:16` | ✅ PASS (⚠️ note 1) |
+| AC1 share | ACTION_SEND in chooser, EXTRA_TEXT = markdown, EXTRA_SUBJECT = title | `app/src/test/java/dev/thoughtsky/app/ui/editor/ShareCopyTest.kt:79` - `assertEquals(noteText, send.getStringExtra(Intent.EXTRA_TEXT))`, `assertEquals("Título", …EXTRA_SUBJECT)` | ✅ PASS |
+| AC2 submenu | "Markdown", "Texto puro" | `app/src/test/java/dev/thoughtsky/app/ui/editor/ShareCopyTest.kt:115` - `assertEquals(listOf("‹ Voltar", "Markdown", "Texto puro"), menuLabels())` | ✅ PASS |
+| AC3 markdown copy | exact file text + "Copiado" | `app/src/test/java/dev/thoughtsky/app/ui/editor/ShareCopyTest.kt:130` - `assertEquals(noteText, clipboardText())` + "Copiado" displayed | ✅ PASS |
+| AC4 plain copy | no markdown, "☐ "/"☑ ", "Copiado" | `app/src/test/java/dev/thoughtsky/app/ui/editor/ShareCopyTest.kt:141` - `assertEquals("Título\nnegrito e itálico #casa\n☐ pão\n☑ leite", clipboardText())`; domain `app/src/test/java/dev/thoughtsky/app/domain/PlainTextTest.kt:16` | ✅ PASS (⚠️ note 1) |
 
 ### EXP-01: Exportar
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 formats | "Markdown (.md)", "Texto (.txt)", "PDF" | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:88` - `assertEquals(listOf("‹ Voltar", "Markdown (.md)", "Texto (.txt)", "PDF"), menuLabels())` | ✅ PASS |
-| AC2 suggested name | `<título>.md/.txt/.pdf` | `ExportNoteTest.kt:99/110/122` - `creator.requests == [("Título.md","text/markdown")]` etc.; `app/src/test/java/dev/thouthsky/app/domain/ExportTest.kt:11` | ✅ PASS (real picker: device) |
-| AC3 content + "Exportado" | md = markdown, txt = plain, PDF A4 bold title + plain body | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:103` - `assertArrayEquals(noteText.toByteArray(), …)`; `:114` plain; `:126` `pdf.calls == [("Título", "negrito e itálico\n☐ pão\n☑ leite")]`; A4 layout `app/src/test/java/dev/thouthsky/app/platform/A4PdfLayoutTest.kt` | ✅ PASS (PdfDocument drawing: device) |
-| AC4 cancel | nothing written, no message | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:134` - `downloads.list()` empty, `count("Exportado") == 0`, `count("Não foi possível exportar.") == 0` | ✅ PASS |
-| AC5 failure | "Não foi possível exportar." | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:147` - message displayed, `count("Exportado") == 0` | ✅ PASS |
-| AC6 original untouched | `.md` bytes same, no meta file, no new files | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:80` - `assertOriginalIntact()` used in every export test | ✅ PASS |
-| Edge: forbidden chars | `.md` rule (`-`) | `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:158` - `"Plano- 2026-27.pdf"`; `ExportTest.kt` `"a-b-c-d-e-f-g-h-i.pdf"` | ✅ PASS |
-| Edge: long text PDF | continues on new pages, no text lost | `app/src/test/java/dev/thouthsky/app/platform/A4PdfLayoutTest.kt` - `assertEquals(lines, layout.pages.flatten())`; `app/src/test/java/dev/thouthsky/app/platform/PdfPagesTest.kt` `[70, 73, 57]` | ✅ PASS (layout only) |
+| AC1 formats | "Markdown (.md)", "Texto (.txt)", "PDF" | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:88` - `assertEquals(listOf("‹ Voltar", "Markdown (.md)", "Texto (.txt)", "PDF"), menuLabels())` | ✅ PASS |
+| AC2 suggested name | `<título>.md/.txt/.pdf` | `ExportNoteTest.kt:99/110/122` - `creator.requests == [("Título.md","text/markdown")]` etc.; `app/src/test/java/dev/thoughtsky/app/domain/ExportTest.kt:11` | ✅ PASS (real picker: device) |
+| AC3 content + "Exportado" | md = markdown, txt = plain, PDF A4 bold title + plain body | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:103` - `assertArrayEquals(noteText.toByteArray(), …)`; `:114` plain; `:126` `pdf.calls == [("Título", "negrito e itálico\n☐ pão\n☑ leite")]`; A4 layout `app/src/test/java/dev/thoughtsky/app/platform/A4PdfLayoutTest.kt` | ✅ PASS (PdfDocument drawing: device) |
+| AC4 cancel | nothing written, no message | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:134` - `downloads.list()` empty, `count("Exportado") == 0`, `count("Não foi possível exportar.") == 0` | ✅ PASS |
+| AC5 failure | "Não foi possível exportar." | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:147` - message displayed, `count("Exportado") == 0` | ✅ PASS |
+| AC6 original untouched | `.md` bytes same, no meta file, no new files | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:80` - `assertOriginalIntact()` used in every export test | ✅ PASS |
+| Edge: forbidden chars | `.md` rule (`-`) | `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:158` - `"Plano- 2026-27.pdf"`; `ExportTest.kt` `"a-b-c-d-e-f-g-h-i.pdf"` | ✅ PASS |
+| Edge: long text PDF | continues on new pages, no text lost | `app/src/test/java/dev/thoughtsky/app/platform/A4PdfLayoutTest.kt` - `assertEquals(lines, layout.pages.flatten())`; `app/src/test/java/dev/thoughtsky/app/platform/PdfPagesTest.kt` `[70, 73, 57]` | ✅ PASS (layout only) |
 
 ### ARQ-01 / ARQ-02: Arquivar
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 mark in `.thouthsky.json` (editor + list) | `archived: [...]` | `app/src/test/java/dev/thouthsky/app/ui/editor/ArchiveFromEditorTest.kt:86` and `app/src/test/java/dev/thouthsky/app/ui/notes/ArchiveFromListTest.kt:114` - exact JSON `{"version":1,"pinned":[],"locked":[],"archived":["…"]}` | ✅ PASS |
-| AC2 editor → list, "Nota arquivada"+"Desfazer" 4 s, undo unarchives | | `ArchiveFromEditorTest.kt:76` (route NOTES, snackbar, undo → JSON without archived, note back); `app/src/test/java/dev/thouthsky/app/ui/editor/ArchiveFromEditorTest.kt:99` - visible at 3.8 s, gone after 4.8 s | ✅ PASS |
-| AC3 hidden in Notas, tags, Sem tag, Tarefas, Hoje, Fixado, Bloqueadas, drawer counts, search | | `app/src/test/java/dev/thouthsky/app/domain/FiltersTest.kt:113`–`:158` (one test per selection, each with a control that the note would show without the mark); counts `app/src/test/java/dev/thouthsky/app/ui/notes/NotesViewModelTest.kt:318`, UI `ArchiveFromListTest.kt:118` `hasText("1")`; search `app/src/test/java/dev/thouthsky/app/domain/SearchTest.kt:183`; search suggestions `app/src/test/java/dev/thouthsky/app/ui/search/SearchViewModelTest.kt:223` | ✅ PASS |
-| AC4 "Arquivo" right above "Lixeira", archive-box icon | | `app/src/test/java/dev/thouthsky/app/ui/notes/ArchiveFromListTest.kt:86` - bounds, 2 dp gap, `drawerIcons == [ThouthskyIcons.Archive]` | ✅ PASS |
-| AC5 "Arquivo" lists only archived, title "Arquivo" | | `ArchiveFromListTest.kt:124` `assertTextEquals("Arquivo")`; `app/src/test/java/dev/thouthsky/app/domain/FiltersTest.kt:158`; `NotesViewModelTest.kt:333` | ✅ PASS |
-| AC6 Desarquivar (list + editor; editor stays open) | | `app/src/test/java/dev/thouthsky/app/ui/notes/ArchiveFromListTest.kt:130`; `ArchiveFromEditorTest.kt:122` - `Routes.EDITOR`, JSON without archived, menu item 4 = "Arquivar" | ✅ PASS |
-| AC7 `.md` unchanged | bytes + mtime | `app/src/test/java/dev/thouthsky/app/data/NoteRepositoryTest.kt:505` - `bytesBefore.contentEquals(md.readBytes())`, `md.lastModified() == 1_000_000L`; `ArchiveFromListTest.kt:115` `assertArrayEquals(oldBytes, …)` | ✅ PASS |
-| AC8 follows rename/trash/restore/delete | | `app/src/test/java/dev/thouthsky/app/data/NoteRepositoryTest.kt:527` rename, `:538` trash+restore with collision, `:555` undo trash, `:572` delete forever + empty trash, `:593` blank save; `NoteMetaTest.kt:90`, `:101` | ✅ PASS |
-| Edge: archived + pinned stays out of Fixado | | `app/src/test/java/dev/thouthsky/app/domain/FiltersTest.kt:144` | ✅ PASS |
-| Edge: editor autocomplete skips tags only in archived notes | | `app/src/test/java/dev/thouthsky/app/ui/editor/ArchivedTagSuggestionsTest.kt:42` (domain, with control) and `:57` (real editor: `suggested("#tralha") == 0`) | ✅ PASS |
+| AC1 mark in `.thoughtsky.json` (editor + list) | `archived: [...]` | `app/src/test/java/dev/thoughtsky/app/ui/editor/ArchiveFromEditorTest.kt:86` and `app/src/test/java/dev/thoughtsky/app/ui/notes/ArchiveFromListTest.kt:114` - exact JSON `{"version":1,"pinned":[],"locked":[],"archived":["…"]}` | ✅ PASS |
+| AC2 editor → list, "Nota arquivada"+"Desfazer" 4 s, undo unarchives | | `ArchiveFromEditorTest.kt:76` (route NOTES, snackbar, undo → JSON without archived, note back); `app/src/test/java/dev/thoughtsky/app/ui/editor/ArchiveFromEditorTest.kt:99` - visible at 3.8 s, gone after 4.8 s | ✅ PASS |
+| AC3 hidden in Notas, tags, Sem tag, Tarefas, Hoje, Fixado, Bloqueadas, drawer counts, search | | `app/src/test/java/dev/thoughtsky/app/domain/FiltersTest.kt:113`–`:158` (one test per selection, each with a control that the note would show without the mark); counts `app/src/test/java/dev/thoughtsky/app/ui/notes/NotesViewModelTest.kt:318`, UI `ArchiveFromListTest.kt:118` `hasText("1")`; search `app/src/test/java/dev/thoughtsky/app/domain/SearchTest.kt:183`; search suggestions `app/src/test/java/dev/thoughtsky/app/ui/search/SearchViewModelTest.kt:223` | ✅ PASS |
+| AC4 "Arquivo" right above "Lixeira", archive-box icon | | `app/src/test/java/dev/thoughtsky/app/ui/notes/ArchiveFromListTest.kt:86` - bounds, 2 dp gap, `drawerIcons == [ThoughtskyIcons.Archive]` | ✅ PASS |
+| AC5 "Arquivo" lists only archived, title "Arquivo" | | `ArchiveFromListTest.kt:124` `assertTextEquals("Arquivo")`; `app/src/test/java/dev/thoughtsky/app/domain/FiltersTest.kt:158`; `NotesViewModelTest.kt:333` | ✅ PASS |
+| AC6 Desarquivar (list + editor; editor stays open) | | `app/src/test/java/dev/thoughtsky/app/ui/notes/ArchiveFromListTest.kt:130`; `ArchiveFromEditorTest.kt:122` - `Routes.EDITOR`, JSON without archived, menu item 4 = "Arquivar" | ✅ PASS |
+| AC7 `.md` unchanged | bytes + mtime | `app/src/test/java/dev/thoughtsky/app/data/NoteRepositoryTest.kt:505` - `bytesBefore.contentEquals(md.readBytes())`, `md.lastModified() == 1_000_000L`; `ArchiveFromListTest.kt:115` `assertArrayEquals(oldBytes, …)` | ✅ PASS |
+| AC8 follows rename/trash/restore/delete | | `app/src/test/java/dev/thoughtsky/app/data/NoteRepositoryTest.kt:527` rename, `:538` trash+restore with collision, `:555` undo trash, `:572` delete forever + empty trash, `:593` blank save; `NoteMetaTest.kt:90`, `:101` | ✅ PASS |
+| Edge: archived + pinned stays out of Fixado | | `app/src/test/java/dev/thoughtsky/app/domain/FiltersTest.kt:144` | ✅ PASS |
+| Edge: editor autocomplete skips tags only in archived notes | | `app/src/test/java/dev/thoughtsky/app/ui/editor/ArchivedTagSuggestionsTest.kt:42` (domain, with control) and `:57` (real editor: `suggested("#tralha") == 0`) | ✅ PASS |
 
 ### INFO-01: Painel (i)
 
 | Criterion | Spec-defined outcome | `file:line` + assertion | Result |
 | --------- | -------------------- | ----------------------- | ------ |
-| AC1 rows in order | Palavras … Tags | `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:77` - full `rows()` list equality | ✅ PASS |
-| AC2 counts per assumptions | Independent test: 4 words | `NoteInfoSheetTest.kt:77` (4 / 20 / 2); `app/src/test/java/dev/thouthsky/app/domain/NoteStatsTest.kt:10`, `:17`, `:27` | ✅ PASS (⚠️ note 1) |
-| AC3 reading time ceil(words/200), "0 min" | | `app/src/test/java/dev/thouthsky/app/domain/NoteStatsTest.kt:37` - 1→1, 200→1, 201→2, 0→0; UI "1 min"/"0 min" | ✅ PASS |
-| AC4 date `19/11/2026 14:05`, fallback to modified | | `NoteInfoSheetTest.kt:86` `"19/11/2026 14:05"`; `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:112` fallback; `app/src/test/java/dev/thouthsky/app/domain/DateFormatTest.kt:16`, `:23`, `:30` | ✅ PASS |
-| AC5 file name + tags / "Nenhuma" | | `NoteInfoSheetTest.kt:88-89`, `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:97`, `:104` | ✅ PASS |
-| AC6 live update | | `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:146` - 4→6 words, 29 chars, 3 paragraphs, tags updated | ✅ PASS |
+| AC1 rows in order | Palavras … Tags | `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:77` - full `rows()` list equality | ✅ PASS |
+| AC2 counts per assumptions | Independent test: 4 words | `NoteInfoSheetTest.kt:77` (4 / 20 / 2); `app/src/test/java/dev/thoughtsky/app/domain/NoteStatsTest.kt:10`, `:17`, `:27` | ✅ PASS (⚠️ note 1) |
+| AC3 reading time ceil(words/200), "0 min" | | `app/src/test/java/dev/thoughtsky/app/domain/NoteStatsTest.kt:37` - 1→1, 200→1, 201→2, 0→0; UI "1 min"/"0 min" | ✅ PASS |
+| AC4 date `19/11/2026 14:05`, fallback to modified | | `NoteInfoSheetTest.kt:86` `"19/11/2026 14:05"`; `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:112` fallback; `app/src/test/java/dev/thoughtsky/app/domain/DateFormatTest.kt:16`, `:23`, `:30` | ✅ PASS |
+| AC5 file name + tags / "Nenhuma" | | `NoteInfoSheetTest.kt:88-89`, `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:97`, `:104` | ✅ PASS |
+| AC6 live update | | `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:146` - 4→6 words, 29 chars, 3 paragraphs, tags updated | ✅ PASS |
 | AC7 no "Em breve" | | `NoteInfoSheetTest.kt:163`; `EditorTopBarTest` (replaced tests) | ✅ PASS |
-| Edge: new note "—" | Criada/Modificada/Arquivo "—" | `app/src/test/java/dev/thouthsky/app/ui/editor/NoteInfoSheetTest.kt:124` | ✅ PASS |
-| Edge: share/copy/export of new note uses editor text | | `ShareCopyTest.kt:93`, `:152`; `app/src/test/java/dev/thouthsky/app/ui/editor/ExportNoteTest.kt:167` | ✅ PASS |
+| Edge: new note "—" | Criada/Modificada/Arquivo "—" | `app/src/test/java/dev/thoughtsky/app/ui/editor/NoteInfoSheetTest.kt:124` | ✅ PASS |
+| Edge: share/copy/export of new note uses editor text | | `ShareCopyTest.kt:93`, `:152`; `app/src/test/java/dev/thoughtsky/app/ui/editor/ExportNoteTest.kt:167` | ✅ PASS |
 
 **Status**: ✅ All ACs covered. ⚠️ Note 1 (interpretation, not a gap): the spec does not say whether `#tag` text is a "markdown symbol". The implementation keeps tags in Texto puro/.txt/PDF (`PlainTextTest.kt:53`) and leaves them out of words, characters and paragraphs (`NoteStatsTest.kt:10`). The Independent Test ("4 palavras") requires leaving them out of the counts, so this choice is consistent with the spec. A line that holds only a tag counts as no paragraph.
 
@@ -89,7 +89,7 @@ T = `app/src/test/java/dev/thouthsky/app/`, S = `app/src/main/java/dev/thouthsky
 
 ## Archived-note surface probe
 
-The rule lives in one place (`S/domain/Filters.kt` `isVisible`/`inSelection`). It is used by the list (`notesIn`), the drawer counts (`buildTagTree(visibleNotes)`), search (`visibleNotes` before matching), search `#` suggestions and the editor autocomplete (`isVisible`). I checked every consumer of `repository.notes`: `NotesViewModel`, `SearchViewModel`, `EditorViewModel.notes` (used only for autocomplete and `modifiedAt`). None is left unfiltered. Mutants M1–M6 and M25 (one per surface) were all killed. Archiving touches only `.thouthsky.json` (`NoteRepository.setArchived` → `updateMeta`). The `.md` bytes and mtime are asserted unchanged.
+The rule lives in one place (`S/domain/Filters.kt` `isVisible`/`inSelection`). It is used by the list (`notesIn`), the drawer counts (`buildTagTree(visibleNotes)`), search (`visibleNotes` before matching), search `#` suggestions and the editor autocomplete (`isVisible`). I checked every consumer of `repository.notes`: `NotesViewModel`, `SearchViewModel`, `EditorViewModel.notes` (used only for autocomplete and `modifiedAt`). None is left unfiltered. Mutants M1–M6 and M25 (one per surface) were all killed. Archiving touches only `.thoughtsky.json` (`NoteRepository.setArchived` → `updateMeta`). The `.md` bytes and mtime are asserted unchanged.
 
 ## Lock safety
 
@@ -152,7 +152,7 @@ Scratch worktree at `HEAD` (`scratchpad/verify-menu`), removed and pruned afterw
 | Every new test maps to an AC, edge case or Done-when | ✅ |
 | Guidelines | none - strong defaults applied |
 
-Minor robustness notes (not ACs): `NoteExporter` catches only `IOException`. A `SecurityException` from `openOutputStream`, or `ActivityNotFoundException` when there is no document provider, would not become "Não foi possível exportar.". `.thouthsky.json` omits `archived` when it is empty (`MetaStoreTest.kt:91` old file reads fine; M24 killed), so old files stay compatible.
+Minor robustness notes (not ACs): `NoteExporter` catches only `IOException`. A `SecurityException` from `openOutputStream`, or `ActivityNotFoundException` when there is no document provider, would not become "Não foi possível exportar.". `.thoughtsky.json` omits `archived` when it is empty (`MetaStoreTest.kt:91` old file reads fine; M24 killed), so old files stay compatible.
 
 ---
 

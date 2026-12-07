@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain | unit | Todos os ramos; edge cases | `app/src/test/java/dev/thouthsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data (serviços) | unit (pasta temporária, zips reais) | Caminho feliz, conflito, inválido, falha, zip slip | `app/src/test/java/dev/thouthsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas / platform | ui (Robolectric) | Fluxos com fakes: confirmar, cancelar, mensagens | `app/src/test/java/dev/thouthsky/app/{ui,platform}/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain | unit | Todos os ramos; edge cases | `app/src/test/java/dev/thoughtsky/app/domain/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data (serviços) | unit (pasta temporária, zips reais) | Caminho feliz, conflito, inválido, falha, zip slip | `app/src/test/java/dev/thoughtsky/app/data/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas / platform | ui (Robolectric) | Fluxos com fakes: confirmar, cancelar, mensagens | `app/src/test/java/dev/thoughtsky/app/{ui,platform}/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -46,7 +46,7 @@ T5 → T6 → T7 → T8
 ### T1: `\#` não é tag + opções de importação
 
 **What**: TagParser ignora `\#`; `Settings` ganha `importUseFileName`, `importAvoidAccidentalTags` (padrão false) e `reset()`.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/TagParser.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/TagParser.kt` (modify)
 **Depends on**: None
 **Reuses**: `settingsFrom`
 **Requirement**: IMP-01, ADV-01
@@ -64,14 +64,14 @@ T5 → T6 → T7 → T8
 
 ### T2: BackupService
 
-**What**: `writeBackup(out)` com zip das notas, lixeira e `.thouthsky.json`.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/BackupService.kt`
+**What**: `writeBackup(out)` com zip das notas, lixeira e `.thoughtsky.json`.
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/BackupService.kt`
 **Depends on**: T1
 **Reuses**: `NoteFileStore`
 **Requirement**: BKP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes: entradas e bytes exatos; lixeira vazia (sem `.lixeira/`); sem `.thouthsky.json` quando não existe; pasta intacta (bytes e mtime); falha de escrita propaga IOException
+- [x] Testes: entradas e bytes exatos; lixeira vazia (sem `.lixeira/`); sem `.thoughtsky.json` quando não existe; pasta intacta (bytes e mtime); falha de escrita propaga IOException
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: unit
@@ -84,7 +84,7 @@ T5 → T6 → T7 → T8
 ### T3: RestoreService
 
 **What**: `restore(input)` juntando sem apagar, conflitos com ` 2`, marcas aplicadas aos nomes finais, inválido, falha, zip slip.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/RestoreService.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/RestoreService.kt`
 **Depends on**: T2
 **Reuses**: `uniqueFileName`, `MetaStore`, `NoteRepository` (lock + refresh)
 **Requirement**: BKP-02
@@ -103,7 +103,7 @@ T5 → T6 → T7 → T8
 ### T4: ImportService
 
 **What**: importar arquivos com as opções; resultado ok/falhas.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/ImportService.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/ImportService.kt`
 **Depends on**: T3
 **Reuses**: `tagRanges`, `titleOf`, `uniqueFileName`
 **Requirement**: IMP-01
@@ -122,13 +122,13 @@ T5 → T6 → T7 → T8
 ### T5: DocumentPicker e RealDataActions — backup
 
 **What**: `DocumentPicker` (real + fake), `RealDataActions` no AppContainer; fluxo de backup com mensagens.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/RealDataActions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/RealDataActions.kt`
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `DocumentCreator`, `BackupService`
 **Requirement**: BKP-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes de UI: ⋮ › "Fazer backup de todas as notas" pede `Thouthsky-backup-AAAA-MM-DD.zip` (relógio fixo) e `application/zip`; grava o zip; "Backup concluído"; cancelar sem mensagem; falha "Não foi possível fazer o backup."
+- [x] Testes de UI: ⋮ › "Fazer backup de todas as notas" pede `Thoughtsky-backup-AAAA-MM-DD.zip` (relógio fixo) e `application/zip`; grava o zip; "Backup concluído"; cancelar sem mensagem; falha "Não foi possível fazer o backup."
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
@@ -141,13 +141,13 @@ T5 → T6 → T7 → T8
 ### T6: Restaurar pelo menu
 
 **What**: fluxo de restaurar com seletor, confirmação e mensagens.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/RestoreDialog.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/RestoreDialog.kt`
 **Depends on**: T5
 **Reuses**: `RestoreService`, `DocumentPicker`
 **Requirement**: BKP-02
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes de UI: seletor só `.zip`; diálogo "Restaurar o backup? As notas atuais são mantidas." com Restaurar/Cancelar; restaurar recarrega a lista e mostra "Backup restaurado"; inválido mostra "Este arquivo não é um backup do Thouthsky."; falha "Não foi possível restaurar o backup."; cancelar no seletor/diálogo não muda nada
+- [x] Testes de UI: seletor só `.zip`; diálogo "Restaurar o backup? As notas atuais são mantidas." com Restaurar/Cancelar; restaurar recarrega a lista e mostra "Backup restaurado"; inválido mostra "Este arquivo não é um backup do Thoughtsky."; falha "Não foi possível restaurar o backup."; cancelar no seletor/diálogo não muda nada
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest`
 
 **Tests**: ui
@@ -160,7 +160,7 @@ T5 → T6 → T7 → T8
 ### T7: Importar (menu e Configurações › Importação)
 
 **What**: fluxo de importar e tela Importação (2 chaves + atalho); lista de Configurações com Importação e Avançado.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/ImportSettingsScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/ImportSettingsScreen.kt`
 **Depends on**: T6
 **Reuses**: `ImportService`, `DocumentPicker`
 **Requirement**: IMP-01, ADV-01
@@ -179,13 +179,13 @@ T5 → T6 → T7 → T8
 ### T8: Tela Avançado
 
 **What**: "Compartilhar dados do aplicativo" (JSON via FileProvider) e "Excluir dados do aplicativo" (confirmação, reset).
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/AdvancedSettingsScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/AdvancedSettingsScreen.kt`
 **Depends on**: T7
 **Reuses**: `NoteSharer`, `SettingsStore`
 **Requirement**: ADV-01
 **Tools**: MCP: NONE · Skill: NONE
 **Done when**:
-- [x] Testes de UI: intent de compartilhamento com o arquivo `thouthsky-configuracoes.json` contendo todas as opções; excluir pede confirmação, volta Papel/Literata/padrões; notas, lixeira e `.thouthsky.json` intactos (bytes)
+- [x] Testes de UI: intent de compartilhamento com o arquivo `thoughtsky-configuracoes.json` contendo todas as opções; excluir pede confirmação, volta Papel/Literata/padrões; notas, lixeira e `.thoughtsky.json` intactos (bytes)
 - [x] Gate check passes: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 
 **Tests**: ui

@@ -167,7 +167,7 @@ A altura em sp é `alturaPx / (density × fontScale)`. A altura do bloco de imag
 
 ### EditorToolbar (modify)
 
-- `TOOLBAR_BUTTONS = listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos")`. Saem os parâmetros `onTag` e `onHideKeyboard` e entra `onAttach`. O ícone `ThouthskyIcons.Paperclip` é novo.
+- `TOOLBAR_BUTTONS = listOf("Desfazer", "Refazer", "Anexar", "Formatação", "Estilos")`. Saem os parâmetros `onTag` e `onHideKeyboard` e entra `onAttach`. O ícone `ThoughtskyIcons.Paperclip` é novo.
 
 ### EditorScreen (modify)
 
@@ -184,7 +184,7 @@ sealed interface AttachmentKind { Image(width, height); File; Missing }
 sealed interface PickResult { Cancelled; NoApp; Picked(displayName: String?, open, cleanup) }
 ```
 
-Na pasta: `anexos/<nome>`. O `.thouthsky.json` não muda.
+Na pasta: `anexos/<nome>`. O `.thoughtsky.json` não muda.
 
 ---
 

@@ -11,9 +11,9 @@
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| domain / editor puro | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thouthsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| data (SettingsStore) / LockSession | unit | Persistência real (pasta temporária), valores inválidos, prazos com relógio injetável | `app/src/test/java/dev/thouthsky/app/{data,platform}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
-| Telas | ui (Robolectric) | Caminho feliz + limites + efeito visível no app de cada AC | `app/src/test/java/dev/thouthsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| domain / editor puro | unit | Todos os ramos; 1:1 com os ACs; edge cases | `app/src/test/java/dev/thoughtsky/app/{domain,editor}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| data (SettingsStore) / LockSession | unit | Persistência real (pasta temporária), valores inválidos, prazos com relógio injetável | `app/src/test/java/dev/thoughtsky/app/{data,platform}/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
+| Telas | ui (Robolectric) | Caminho feliz + limites + efeito visível no app de cada AC | `app/src/test/java/dev/thoughtsky/app/ui/**/*Test.kt` | `./gradlew :app:testDebugUnitTest` |
 
 ## Gate Check Commands
 
@@ -52,7 +52,7 @@ T13 → T14 → T15 → T16
 ### T1: Settings
 
 **What**: `Settings`, enums, padrões, limites, `settingsFrom`/`toRaw` e os passos com trava.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/Settings.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/Settings.kt`
 **Depends on**: None
 **Reuses**: -
 **Requirement**: CFG-02, TIP-01
@@ -71,7 +71,7 @@ T13 → T14 → T15 → T16
 ### T2: SettingsStore + LocalSettings
 
 **What**: DataStore Preferences, `AppContainer.settingsStore`, `LocalSettings` fornecido na raiz.
-**Where**: `app/src/main/java/dev/thouthsky/app/data/SettingsStore.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/data/SettingsStore.kt`
 **Depends on**: T1
 **Reuses**: `AppContainer`, `MainActivity`
 **Requirement**: CFG-02
@@ -89,8 +89,8 @@ T13 → T14 → T15 → T16
 
 ### T3: Temas Ardósia e Alto contraste
 
-**What**: `ThemeId`, as duas paletas novas e `ThouthskyTheme(light, dark)` lendo as opções.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/theme/Theme.kt` (modify)
+**What**: `ThemeId`, as duas paletas novas e `ThoughtskyTheme(light, dark)` lendo as opções.
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/theme/Theme.kt` (modify)
 **Depends on**: T2
 **Reuses**: `PapelColors`, `NoiteColors`
 **Requirement**: TEMA-02
@@ -109,7 +109,7 @@ T13 → T14 → T15 → T16
 ### T4: LockSession com tempo para rebloquear
 
 **What**: Relógio e `relockAfter` injetáveis; `left()` substitui o rebloqueio imediato conforme a opção.
-**Where**: `app/src/main/java/dev/thouthsky/app/platform/Authenticator.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/platform/Authenticator.kt` (modify)
 **Depends on**: T3
 **Reuses**: `LockSession`
 **Requirement**: PRIV-01
@@ -128,7 +128,7 @@ T13 → T14 → T15 → T16
 ### T5: Mover tarefa concluída para o fim
 
 **What**: `moveDoneTaskToEnd(text, line)`.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/MoveDoneTask.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/MoveDoneTask.kt`
 **Depends on**: T4
 **Reuses**: `lineStartOf`
 **Requirement**: GER-06
@@ -147,7 +147,7 @@ T13 → T14 → T15 → T16
 ### T6: Nota vazia com "# " e data ISO
 
 **What**: `isBlankNote` usado no `NoteRepository.save`; `listDate(…, iso)` em ISO.
-**Where**: `app/src/main/java/dev/thouthsky/app/domain/FileNames.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/domain/FileNames.kt` (modify)
 **Depends on**: T5
 **Reuses**: `relativeDate`
 **Requirement**: GER-02, GER-05
@@ -166,7 +166,7 @@ T13 → T14 → T15 → T16
 ### T7: Ocultar markdown no realce
 
 **What**: `highlight(…, hideSyntaxOutside)` escondendo símbolos fora da linha do cursor.
-**Where**: `app/src/main/java/dev/thouthsky/app/editor/MarkdownHighlighter.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/editor/MarkdownHighlighter.kt` (modify)
 **Depends on**: T6
 **Reuses**: técnica do marcador de tarefa
 **Requirement**: GER-03
@@ -185,7 +185,7 @@ T13 → T14 → T15 → T16
 ### T8: Abrir Configurações e navegar
 
 **What**: Botão "Configurações" no rodapé da gaveta, `SettingsScreen` com os 4 itens, rotas das subtelas, "Voltar" e "Fechar".
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/SettingsScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/SettingsScreen.kt`
 **Depends on**: None (fase anterior concluída)
 **Reuses**: `CircleIconButton`, `AppTransitions`
 **Requirement**: CFG-01
@@ -204,7 +204,7 @@ T13 → T14 → T15 → T16
 ### T9: Tela Geral
 
 **What**: Ícone de título (8 desenhos), Criar novas notas com, as 4 chaves.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/GeneralSettingsScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/GeneralSettingsScreen.kt`
 **Depends on**: T8
 **Reuses**: `TitleIcon`, `SettingsStore`
 **Requirement**: GER-01, GER-02, GER-03, GER-04, GER-05, GER-06
@@ -223,7 +223,7 @@ T13 → T14 → T15 → T16
 ### T10: Tela Tipografia
 
 **What**: Fontes (nome na própria fonte), tamanho/altura/margens com − +, prévia, Restaurar padrões.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/TypographyScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/TypographyScreen.kt`
 **Depends on**: T9
 **Reuses**: `Settings` passos
 **Requirement**: TIP-01
@@ -242,7 +242,7 @@ T13 → T14 → T15 → T16
 ### T11: Tela Temas
 
 **What**: 4 cartões com prévia e ☀/☾; marcação dos temas em uso.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/ThemesScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/ThemesScreen.kt`
 **Depends on**: T10
 **Reuses**: `ThemeId.colors()`
 **Requirement**: TEMA-02
@@ -261,7 +261,7 @@ T13 → T14 → T15 → T16
 ### T12: Tela Privacidade
 
 **What**: "Bloquear notas depois de" com as 4 opções.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/settings/PrivacyScreen.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/settings/PrivacyScreen.kt`
 **Depends on**: T11
 **Reuses**: `SettingsStore`
 **Requirement**: PRIV-01
@@ -280,7 +280,7 @@ T13 → T14 → T15 → T16
 ### T13: Editor — ícone, nova nota, tipografia e ocultar markdown
 
 **What**: O editor (e a nota da lixeira) lê `LocalSettings`: estilo do ícone, `# ` em nota nova, fonte/tamanho/altura/margem, ocultar símbolos fora da linha do cursor.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/EditorScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/EditorScreen.kt` (modify)
 **Depends on**: None (fase anterior concluída)
 **Reuses**: T6, T7, `TitleIndicator`
 **Requirement**: GER-01, GER-02, GER-03, TIP-01
@@ -299,7 +299,7 @@ T13 → T14 → T15 → T16
 ### T14: Editor — autocompletar tags e mover tarefas
 
 **What**: Sugestões de tag na barra do editor quando ligado; mover tarefa ao marcar quando ligado.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/editor/TagSuggestions.kt`
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/editor/TagSuggestions.kt`
 **Depends on**: T13
 **Reuses**: `suggestionsAt`, `moveDoneTaskToEnd`
 **Requirement**: GER-04, GER-06
@@ -318,7 +318,7 @@ T13 → T14 → T15 → T16
 ### T15: Lista com datas ISO
 
 **What**: A lista (e a lixeira e a busca, onde mostram data) usa `listDate` com a opção.
-**Where**: `app/src/main/java/dev/thouthsky/app/ui/notes/NotesScreen.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/ui/notes/NotesScreen.kt` (modify)
 **Depends on**: T14
 **Reuses**: `listDate`
 **Requirement**: GER-05
@@ -337,7 +337,7 @@ T13 → T14 → T15 → T16
 ### T16: Privacidade nas telas protegidas
 
 **What**: A `LockSession` recebe a opção do store; testes do prazo no editor, na lixeira e na busca.
-**Where**: `app/src/main/java/dev/thouthsky/app/AppContainer.kt` (modify)
+**Where**: `app/src/main/java/dev/thoughtsky/app/AppContainer.kt` (modify)
 **Depends on**: T15
 **Reuses**: T4
 **Requirement**: PRIV-01
