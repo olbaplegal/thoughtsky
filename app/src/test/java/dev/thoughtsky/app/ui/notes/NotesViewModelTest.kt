@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.marks
+import dev.thoughtsky.app.data.marksText
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.ui.Txt
 import dev.thoughtsky.app.data.NoteFileStore
@@ -277,14 +279,14 @@ class NotesViewModelTest {
         val vm = loadedViewModel()
         vm.togglePin("Solta.md")
         advanceUntilIdle()
-        assertEquals(NoteMeta(pinned = setOf("Solta.md")), vm.state.value.meta)
-        assertEquals("""{"version":1,"pinned":["Solta.md"],"locked":[]}""", metaFile.readText())
+        assertEquals(NoteMeta(pinned = setOf("Solta.md")), vm.state.value.meta.marks())
+        assertEquals("""{"version":1,"pinned":["Solta.md"],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Solta.md", "App.md", "Ideia.md", "Livro.md"), vm.names())
 
         vm.togglePin("Solta.md")
         advanceUntilIdle()
-        assertEquals(NoteMeta(), vm.state.value.meta)
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals(NoteMeta(), vm.state.value.meta.marks())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("App.md", "Ideia.md", "Livro.md", "Solta.md"), vm.names())
     }
 
@@ -296,15 +298,15 @@ class NotesViewModelTest {
         val before = md.readText()
         vm.toggleLock("Livro.md")
         advanceUntilIdle()
-        assertEquals(NoteMeta(locked = setOf("Livro.md")), vm.state.value.meta)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Livro.md"]}""", metaFile.readText())
+        assertEquals(NoteMeta(locked = setOf("Livro.md")), vm.state.value.meta.marks())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Livro.md"]}""", metaFile.marksText())
         assertEquals(before, md.readText())
         assertEquals(2_000_000L, md.lastModified())
 
         vm.toggleLock("Livro.md")
         advanceUntilIdle()
-        assertEquals(NoteMeta(), vm.state.value.meta)
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals(NoteMeta(), vm.state.value.meta.marks())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(before, md.readText())
     }
 

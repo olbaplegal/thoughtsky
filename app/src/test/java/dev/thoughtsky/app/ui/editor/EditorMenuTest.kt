@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.editor
 
+import dev.thoughtsky.app.data.hasNoMarks
+import dev.thoughtsky.app.data.marksText
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -128,12 +130,12 @@ class EditorMenuTest {
     fun pinFromEditorPinsTheNoteInTheList() {
         openNote()
         choose("Fixar no topo")
-        assertEquals("""{"version":1,"pinned":["Ideia.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Ideia.md"],"locked":[]}""", metaFile.marksText())
         openMenu()
         rule.onNodeWithText("Desafixar").assertIsDisplayed()
         rule.onNodeWithText("Desafixar").performClick()
         rule.waitForIdle()
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         choose("Fixar no topo")
 
         rule.onNodeWithContentDescription("Voltar").performClick()
@@ -148,7 +150,7 @@ class EditorMenuTest {
     fun lockFromEditorLocksTheNote() {
         openNote()
         choose("Bloquear")
-        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.marksText())
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         openMenu()
         rule.onNodeWithText("Desbloquear").assertIsDisplayed()
@@ -161,7 +163,7 @@ class EditorMenuTest {
         app.authenticator.prompts.clear()
         choose("Desbloquear")
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
     }
 
     // MENU-01 AC 4: autenticação cancelada mantém a nota bloqueada
@@ -172,7 +174,7 @@ class EditorMenuTest {
         app.authenticator.succeeds = false
         choose("Desbloquear")
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.marksText())
         assertEquals(Routes.EDITOR, app.route)
     }
 
@@ -183,7 +185,7 @@ class EditorMenuTest {
         app.authenticator.available = false
         choose("Bloquear")
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
-        assertFalse(metaFile.exists())
+        assertTrue(metaFile.hasNoMarks())
     }
 
     // MENU-01 AC 4: sem credencial, "Desbloquear" mostra a mesma mensagem e mantém a nota bloqueada
@@ -195,7 +197,7 @@ class EditorMenuTest {
         choose("Desbloquear")
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
         assertEquals(emptyList<String>(), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md"]}""", metaFile.marksText())
     }
 
     // MENU-01 AC 5: "Mover para lixeira" grava o texto, manda a nota para a lixeira, volta para a lista e mostra

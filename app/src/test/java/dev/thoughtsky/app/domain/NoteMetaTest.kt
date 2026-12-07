@@ -43,6 +43,14 @@ class NoteMetaTest {
         )
     }
 
+    // AD-010: a data de criação segue a nota ao renomear e sai junto ao apagar
+    @Test
+    fun creationTimeFollowsRenameAndRemove() {
+        val meta = NoteMeta(created = mapOf("Velho.md" to 5L, "Outra.md" to 7L))
+        assertEquals(NoteMeta(created = mapOf("Novo.md" to 5L, "Outra.md" to 7L)), meta.renamed("Velho.md", "Novo.md"))
+        assertEquals(NoteMeta(created = mapOf("Outra.md" to 7L)), meta.removed("Velho.md"))
+    }
+
     @Test
     fun renamedWithoutMarksChangesNothing() {
         val meta = NoteMeta(pinned = setOf("Outra.md"))

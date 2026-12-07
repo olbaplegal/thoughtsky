@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.hasNoMarks
+import dev.thoughtsky.app.data.marksText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.longClick
 import dev.thoughtsky.app.ui.TestApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -74,7 +77,7 @@ class PinFromListTest {
         longPress("Antiga")
         tapBar("Fixar")
 
-        assertEquals("""{"version":1,"pinned":["Antiga.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Antiga.md"],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Antiga", "Ideia", "Livro"), listedTitles())
         assertEquals(1, pinsIn("Antiga"))
         assertEquals(0, pinsIn("Ideia"))
@@ -91,7 +94,7 @@ class PinFromListTest {
         rule.onNodeWithContentDescription("Fixar").assertDoesNotExist()
         tapBar("Desafixar")
 
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Ideia", "Livro", "Antiga"), listedTitles())
         assertEquals(0, pinsIn("Antiga"))
     }
@@ -106,7 +109,7 @@ class PinFromListTest {
             tapBar("Fixar")
 
             rule.onNodeWithText("Não foi possível salvar. Tentaremos de novo.").assertIsDisplayed()
-            assertFalse(metaFile.exists())
+            assertTrue(metaFile.hasNoMarks())
             assertEquals(listOf("Ideia", "Livro", "Antiga"), listedTitles())
         } finally {
             app.root.setWritable(true)

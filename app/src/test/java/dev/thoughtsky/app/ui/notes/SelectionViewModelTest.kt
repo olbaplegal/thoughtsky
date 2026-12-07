@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.marksText
 import dev.thoughtsky.app.data.NoteFileStore
 import dev.thoughtsky.app.data.NoteRepository
 import dev.thoughtsky.app.domain.ListSelection
@@ -149,7 +150,7 @@ class SelectionViewModelTest {
         vm.pinSelected()
         advanceUntilIdle()
         assertEquals(setOf("Livro.md", "Solta.md"), vm.state.value.meta.pinned)
-        assertEquals("""{"version":1,"pinned":["Livro.md","Solta.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Livro.md","Solta.md"],"locked":[]}""", metaFile.marksText())
         assertFalse(vm.state.value.selecting)
     }
 
@@ -163,7 +164,7 @@ class SelectionViewModelTest {
         vm.pinSelected()
         advanceUntilIdle()
         assertEquals(setOf("App.md"), vm.state.value.meta.pinned)
-        assertEquals("""{"version":1,"pinned":["App.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["App.md"],"locked":[]}""", metaFile.marksText())
         assertFalse(vm.state.value.selecting)
     }
 
@@ -197,7 +198,7 @@ class SelectionViewModelTest {
         assertEquals("Livro\n#leituras", File(root, "Livro.md").readText())
         assertEquals(emptyList<String>(), trashDir.list()!!.toList())
         assertEquals(listOf("Livro.md", "App.md", "Ideia.md", "Solta.md"), vm.names())
-        assertEquals("""{"version":1,"pinned":["Livro.md"],"locked":["Ideia.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Livro.md"],"locked":["Ideia.md"]}""", metaFile.marksText())
     }
 
     // SEL-03 AC 3: arquivar todas, sair do modo; desfazer desarquiva todas
@@ -214,12 +215,12 @@ class SelectionViewModelTest {
         assertEquals(listOf("App.md"), vm.names())
         assertEquals(
             """{"version":1,"pinned":[],"locked":[],"archived":["Ideia.md","Livro.md","Solta.md"]}""",
-            metaFile.readText(),
+            metaFile.marksText(),
         )
         vm.undoArchive()
         advanceUntilIdle()
         assertEquals(listOf("App.md", "Ideia.md", "Livro.md", "Solta.md"), vm.names())
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
     }
 
     // SEL-03 AC 4: todas arquivadas → "Desarquivar" desarquiva todas
@@ -234,7 +235,7 @@ class SelectionViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.selecting)
         assertEquals(listOf("App.md"), vm.names())
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["App.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["App.md"]}""", metaFile.marksText())
     }
 
     // SEL-03 AC 5 + edge case misto: "Bloquear" bloqueia as que faltam e sai do modo
@@ -249,7 +250,7 @@ class SelectionViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.selecting)
         assertEquals(setOf("Livro.md", "Solta.md", "Ideia.md"), vm.state.value.meta.locked)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md","Livro.md","Solta.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Ideia.md","Livro.md","Solta.md"]}""", metaFile.marksText())
     }
 
     // SEL-03 AC 6: todas bloqueadas → "Desbloquear" desbloqueia todas
@@ -263,7 +264,7 @@ class SelectionViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.selecting)
         assertEquals(setOf("App.md"), vm.state.value.meta.locked)
-        assertEquals("""{"version":1,"pinned":[],"locked":["App.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["App.md"]}""", metaFile.marksText())
     }
 
     /** Ideia and Livro in the trash, Ideia pinned and locked there; a new "Ideia.md" takes the name. */
@@ -294,7 +295,7 @@ class SelectionViewModelTest {
         assertEquals("Ideia\noutra", File(root, "Ideia.md").readText())
         assertEquals("Livro\n#leituras", File(root, "Livro.md").readText())
         assertEquals(emptyList<String>(), trashDir.list()!!.toList())
-        assertEquals("""{"version":1,"pinned":["Ideia 2.md"],"locked":["Ideia 2.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Ideia 2.md"],"locked":["Ideia 2.md"]}""", metaFile.marksText())
     }
 
     // SEL-05 AC 6: apagar para sempre remove os arquivos e os registros; as outras ficam
@@ -310,7 +311,7 @@ class SelectionViewModelTest {
         assertFalse(vm.state.value.selecting)
         assertEquals(listOf("Solta.md"), vm.names())
         assertEquals(listOf("Solta.md"), trashDir.list()!!.toList())
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals("Ideia\noutra", File(root, "Ideia.md").readText())
     }
 }

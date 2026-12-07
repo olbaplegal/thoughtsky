@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.marksText
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -84,7 +85,7 @@ class SelectionBarActionsTest {
         assertEquals(listOf("Solta", "Ideia", "Livro", "Antiga"), listedTitles())
         select("Antiga", "Livro", "Solta")
         tapBar("Fixar")
-        assertEquals("""{"version":1,"pinned":["Antiga.md","Livro.md","Solta.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Antiga.md","Livro.md","Solta.md"],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Livro", "Solta", "Antiga", "Ideia"), listedTitles())
         assertModeLeft()
         assertEquals("Antiga\nvelha", File(app.root, "Antiga.md").readText())
@@ -96,7 +97,7 @@ class SelectionBarActionsTest {
         launch("""{"version":1,"pinned":["Antiga.md","Livro.md","Ideia.md"],"locked":[]}""")
         select("Antiga", "Livro")
         tapBar("Desafixar")
-        assertEquals("""{"version":1,"pinned":["Ideia.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Ideia.md"],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Ideia", "Livro", "Solta", "Antiga"), listedTitles())
         assertModeLeft()
     }
@@ -142,7 +143,7 @@ class SelectionBarActionsTest {
         assertEquals("Livro\nler", File(app.root, "Livro.md").readText())
         assertEquals("Antiga\nvelha", File(app.root, "Antiga.md").readText())
         assertEquals(emptyList<String>(), app.trashDir.list()!!.toList())
-        assertEquals("""{"version":1,"pinned":["Livro.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Livro.md"],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Livro", "Ideia", "Solta", "Antiga"), listedTitles())
         assertEquals(0, app.count("2 notas movidas para a lixeira"))
     }

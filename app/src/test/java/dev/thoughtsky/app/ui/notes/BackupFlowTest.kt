@@ -77,7 +77,7 @@ class BackupFlowTest {
 
         assertEquals(listOf(backupName to "application/zip"), creator.requests)
         val entries = ZipFile(File(downloads, backupName)).use { zip ->
-            zip.entries().toList().associate { it.name to zip.getInputStream(it).readBytes().decodeToString() }
+            zip.entries().toList().associate { it.name to zip.getInputStream(it).readBytes().decodeToString().replace(Regex(""","created":\{[^}]*\}"""), "") }
         }
         assertEquals(
             mapOf(

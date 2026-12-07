@@ -56,7 +56,8 @@ class NoteRepository(
     suspend fun refresh() = locked { reload() }
 
     /** When the note was created ([NoteFileStore.createdAt]); null when the file does not exist. */
-    suspend fun createdAt(fileName: String): Long? = withContext(ioDispatcher) { store.createdAt(fileName) }
+    suspend fun createdAt(fileName: String): Long? =
+        _notes.value.find { it.fileName == fileName }?.createdAt ?: withContext(ioDispatcher) { store.createdAt(fileName) }
 
     /**
      * Writes [text] to the file named after its title, renaming [currentFileName] when the title
@@ -207,6 +208,22 @@ class NoteRepository(
     private suspend fun <T> locked(block: () -> T): T =
         mutex.withLock { withContext(ioDispatcher) { block() } }
 
+    /**
+     * Records in the marks the creation time of every note seen for the first time (AD-010): the one the storage
+     * reports, or its modification time. Best effort: when the marks cannot be written, the times are still used.
+     */
+    private fun recordCreation(stored: NoteMeta, notes: Map<String, Note>): NoteMeta {
+        val missing = notes.filterKeys { it !in stored.created }.mapValues { (_, note) -> note.createdAt }
+        if (missing.isEmpty()) return stored
+        val next = stored.copy(created = stored.created + missing)
+        try {
+            metaStore.write(next)
+        } catch (e: IOException) {
+            // Next reload tries again.
+        }
+        return next
+    }
+
     /** Applies [change] to the stored marks and writes them only when something changed. */
     private fun updateMeta(change: (NoteMeta) -> NoteMeta) {
         val current = metaStore.read()
@@ -215,12 +232,13 @@ class NoteRepository(
     }
 
     private fun reload() {
-        val notes = store.listNotes().sortedByDescending { it.modifiedAt }
-        val trash = store.listTrash().sortedByDescending { it.modifiedAt }
-        val existing = notes.map { it.fileName }.toSet() + trash.map { TRASH_PREFIX + it.fileName }
-        val stored = metaStore.read()
-        _notes.value = notes
-        _trash.value = trash
+        val listed = store.listNotes()
+        val listedTrash = store.listTrash()
+        val existing = listed.map { it.fileName }.toSet() + listedTrash.map { TRASH_PREFIX + it.fileName }
+        val stored = recordCreation(metaStore.read(), listed.associateBy { it.fileName } + listedTrash.associateBy { TRASH_PREFIX + it.fileName })
+        _notes.value = listed.map { it.copy(createdAt = stored.created[it.fileName] ?: it.createdAt) }.sortedByDescending { it.modifiedAt }
+        _trash.value = listedTrash.map { it.copy(createdAt = stored.created[TRASH_PREFIX + it.fileName] ?: it.createdAt) }
+            .sortedByDescending { it.modifiedAt }
         _meta.value = stored.filterNames { it in existing }
         _loaded.value = true
     }

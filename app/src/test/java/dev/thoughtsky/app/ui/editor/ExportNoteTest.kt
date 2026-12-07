@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.editor
 
+import dev.thoughtsky.app.data.hasNoMarks
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -79,8 +80,8 @@ class ExportNoteTest {
 
     private fun assertOriginalIntact() {
         assertEquals(noteText, noteFile.readText())
-        assertFalse(File(app.root, ".thoughtsky.json").exists())
-        assertEquals(setOf("Título.md", ".lixeira"), app.root.list()!!.toSet())
+        assertTrue(File(app.root, ".thoughtsky.json").hasNoMarks())
+        assertEquals(setOf("Título.md", ".lixeira"), app.root.list()!!.toSet() - ".thoughtsky.json")
     }
 
     // EXP-01 AC 1: "Exportar" mostra "Markdown (.md)", "Texto (.txt)" e "PDF"

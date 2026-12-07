@@ -58,6 +58,14 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-010
+- **Decision**: A data de criação de cada nota fica no `.thoughtsky.json`, em `"created"` (nome → epoch ms, chaves da lixeira como `.lixeira/<nome>`), gravada na primeira leitura em que o app vê a nota: a que o armazenamento informa ou, sem ela, a de modificação. Daí em diante vale a guardada; ela segue a nota ao renomear, ir para a lixeira e voltar.
+- **Reason**: O seletor de pastas (SAF), exigido para a Play Store, não informa a data de criação; decisão do usuário (2026-12-07). As notas que já existiam receberam a data verdadeira numa versão que ainda tinha o acesso a todos os arquivos.
+- **Trade-off**: O `.thoughtsky.json` passa a ser regravado quando aparecem notas novas (também as que chegam pelo Syncthing); uma nota criada fora do app fica com a data de modificação de quando o app a viu.
+- **Scope**: `NoteMeta`, `MetaStore`, `NoteRepository.reload`.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ### AD-007
 - **Decision**: Anexos ficam em `anexos/` dentro da pasta das notas, com o nome original (` 2`, ` 3`… se repetido). A nota cita com markdown padrão relativo à pasta das notas: imagem `![](anexos/<nome>)`, outro arquivo `[<nome>](anexos/<nome>)`, espaços como `%20`. `![[…]]` e URLs não são anexos.
 - **Reason**: Spec anexos (2026-11-23): o `.md` continua legível em qualquer leitor, e o Obsidian mostra as imagens.

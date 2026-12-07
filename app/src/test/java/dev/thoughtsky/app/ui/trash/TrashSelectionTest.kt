@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.trash
 
+import dev.thoughtsky.app.data.marksText
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -173,7 +174,7 @@ class TrashSelectionTest {
         assertEquals("Velha\nnova de novo", File(app.root, "Velha.md").readText())
         assertEquals(secret, File(app.root, "Segredo.md").readText())
         assertEquals(listOf("Antiga.md"), trashed())
-        assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":["Segredo.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":["Segredo.md"]}""", metaFile.marksText())
         rule.onNodeWithText("2 notas restauradas").assertIsDisplayed()
         assertFalse(selecting())
         app.assertOnTrashList()
@@ -217,7 +218,7 @@ class TrashSelectionTest {
         rule.onNodeWithText("Apagar").performClick()
         rule.waitForIdle()
         assertEquals(listOf("Velha.md"), trashed())
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals("Velha\nnova de novo", File(app.root, "Velha.md").readText())
         assertFalse(selecting())
         assertEquals(listOf("Velha"), listedTitles())
@@ -237,7 +238,7 @@ class TrashSelectionTest {
         rule.waitForIdle()
         rule.onNode(isDialog()).assertDoesNotExist()
         assertEquals(listOf("Antiga.md", "Segredo.md", "Velha.md"), trashed())
-        assertEquals("""{"version":1,"pinned":[".lixeira/Segredo.md"],"locked":[".lixeira/Segredo.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[".lixeira/Segredo.md"],"locked":[".lixeira/Segredo.md"]}""", metaFile.marksText())
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")
         assertTrue(isMarked("Segredo"))
         assertTrue(isMarked("Antiga"))

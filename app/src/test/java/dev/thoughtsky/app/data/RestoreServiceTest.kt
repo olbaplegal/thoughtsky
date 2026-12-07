@@ -64,12 +64,15 @@ class RestoreServiceTest {
         return File(dir, ".thoughtsky.json").readBytes()
     }
 
-    /** Every file under [root]: relative path → bytes and modification time. */
-    private fun snapshot(): Map<String, Pair<List<Byte>, Long>> =
-        root.walkTopDown().filter { it.isFile }
-            .associate { it.relativeTo(root).path to (it.readBytes().toList() to it.lastModified()) }
+    /**
+     * Every file under [root] but the marks file: relative path → bytes and modification time, and the marks apart
+     * (a reload records the creation times in `.thoughtsky.json`, AD-010).
+     */
+    private fun snapshot(): Pair<Map<String, Pair<List<Byte>, Long>>, NoteMeta> =
+        root.walkTopDown().filter { it.isFile && it.name != META_FILE_NAME }
+            .associate { it.relativeTo(root).path to (it.readBytes().toList() to it.lastModified()) } to MetaStore(root).read().marks()
 
-    private fun files() = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).path }.sorted().toList()
+    private fun files() = root.walkTopDown().filter { it.isFile && it.name != META_FILE_NAME }.map { it.relativeTo(root).path }.sorted().toList()
 
     // BKP-02 AC 3 + Independent Test: a nota apagada para sempre volta; a igual fica como está (ignorada)
     @Test
@@ -81,7 +84,7 @@ class RestoreServiceTest {
         val result = RestoreService(repo, store).restore(ByteArrayInputStream(backup))
 
         assertEquals(RestoreResult.RESTORED, result)
-        assertEquals(listOf(".lixeira", "Apagada.md", "Igual.md"), root.list()!!.sorted())
+        assertEquals(listOf(".lixeira", "Apagada.md", "Igual.md"), root.list()!!.sorted() - META_FILE_NAME)
         assertArrayEquals(utf8("Apagada\nvolta"), bytesOf("Apagada.md"))
         assertEquals(1_000_000L, File(root, "Igual.md").lastModified())
         // BKP-02 AC 4: a lista é recarregada
@@ -112,7 +115,7 @@ class RestoreServiceTest {
         assertArrayEquals(utf8("Ideia\ndo backup"), bytesOf("Ideia 3.md"))
         assertEquals(
             NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf("Plano.md"), archived = setOf("Ideia 3.md")),
-            MetaStore(root).read(),
+            MetaStore(root).read().marks(),
         )
         assertEquals(MetaStore(root).read(), repo.meta.value)
     }
@@ -134,8 +137,8 @@ class RestoreServiceTest {
         assertEquals(RestoreResult.RESTORED, RestoreService(repo, store).restore(ByteArrayInputStream(backup)))
 
         assertEquals(afterFirst, snapshot())
-        assertEquals(listOf(".lixeira/Velha 2.md", ".lixeira/Velha.md", ".thoughtsky.json", "Plano 2.md", "Plano.md"), files())
-        assertEquals(NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf(".lixeira/Velha 2.md")), MetaStore(root).read())
+        assertEquals(listOf(".lixeira/Velha 2.md", ".lixeira/Velha.md", "Plano 2.md", "Plano.md"), files())
+        assertEquals(NoteMeta(pinned = setOf("Plano 2.md"), locked = setOf(".lixeira/Velha 2.md")), MetaStore(root).read().marks())
     }
 
     // BKP-02 edge case: um conteúdo diferente de todas as cópias ainda entra com o próximo sufixo livre
@@ -187,10 +190,10 @@ class RestoreServiceTest {
         val result = RestoreService(repo, store).restore(ByteArrayInputStream(backup))
 
         assertEquals(RestoreResult.RESTORED, result)
-        assertEquals(listOf(".lixeira/Sumida.md", ".lixeira/Velha 2.md", ".lixeira/Velha.md", ".thoughtsky.json"), files())
+        assertEquals(listOf(".lixeira/Sumida.md", ".lixeira/Velha 2.md", ".lixeira/Velha.md"), files())
         assertArrayEquals(utf8("Velha\nantes"), bytesOf(".lixeira/Velha 2.md"))
         assertArrayEquals(utf8("Velha\nagora"), bytesOf(".lixeira/Velha.md"))
-        assertEquals(NoteMeta(locked = setOf(".lixeira/Velha 2.md", ".lixeira/Sumida.md")), MetaStore(root).read())
+        assertEquals(NoteMeta(locked = setOf(".lixeira/Velha 2.md", ".lixeira/Sumida.md")), MetaStore(root).read().marks())
         assertEquals(listOf("Sumida.md", "Velha 2.md", "Velha.md"), repo.trash.value.map { it.fileName }.sorted())
     }
 
@@ -305,7 +308,7 @@ class RestoreServiceTest {
         assertFalse(File(root, "Segredo.md").exists())
         assertFalse(File(root, "Livre.md").exists())
         assertEquals(listOf("Antiga.md"), repo.notes.value.map { it.fileName })
-        assertEquals(NoteMeta(pinned = setOf("Antiga.md")), MetaStore(root).read())
+        assertEquals(NoteMeta(pinned = setOf("Antiga.md")), MetaStore(root).read().marks())
     }
 
     // BKP-02 edge case: a cópia falha no meio → as notas bloqueadas já copiadas ficam bloqueadas, sem marcas soltas
@@ -324,7 +327,7 @@ class RestoreServiceTest {
 
         assertEquals(RestoreResult.FAILED, result)
         assertArrayEquals(utf8("A"), bytesOf("A.md"))
-        assertEquals(NoteMeta(locked = setOf("A.md")), MetaStore(root).read())
+        assertEquals(NoteMeta(locked = setOf("A.md")), MetaStore(root).read().marks())
         assertEquals(setOf("A.md"), repo.meta.value.locked)
     }
 
@@ -354,8 +357,8 @@ class RestoreServiceTest {
             locked = setOf("Segredo.md", "Plano 2.md", ".lixeira/Velha.md"),
             archived = setOf("Igual.md"),
         )
-        assertEquals(expected, MetaStore(root).read())
-        assertEquals(expected, repo.meta.value)
+        assertEquals(expected, MetaStore(root).read().marks())
+        assertEquals(expected, repo.meta.value.marks())
     }
 
     // BKP-01 + BKP-02: backup → pasta nova → restaurar reproduz a pasta (bytes, inclusive o .thoughtsky.json)

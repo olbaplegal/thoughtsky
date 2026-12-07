@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.data
 
+import dev.thoughtsky.app.data.marks
+import dev.thoughtsky.app.data.marksText
 import dev.thoughtsky.app.domain.NoteMeta
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -33,7 +35,7 @@ class NoteRepositoryTest {
         store.ensureRoot()
     }
 
-    private fun mdNames() = root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
+    private fun mdNames() = root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.map { it.name }.sorted()
 
     private fun fileText(name: String) = File(root, name).readText()
 
@@ -44,6 +46,32 @@ class NoteRepositoryTest {
         assertEquals(false, repo.loaded.value)
         repo.refresh()
         assertTrue(repo.loaded.value)
+    }
+
+    // AD-010: a primeira leitura guarda a data de criação que o armazenamento informa (ou a de modificação)
+    @Test
+    fun firstReadRecordsCreationTimes() = runTest {
+        File(root, "A.md").apply { writeText("A") }.setLastModified(2_000_000L)
+        File(root, "B.md").apply { writeText("B") }.setLastModified(3_000_000L)
+        val repo = NoteRepository(NoteFileStore(root) { if (it.name == "A.md") 1_000_000L else null }, StandardTestDispatcher(testScheduler))
+        repo.refresh()
+        assertEquals(mapOf("A.md" to 1_000_000L, "B.md" to 3_000_000L), MetaStore(root).read().created)
+        assertEquals(mapOf("A.md" to 1_000_000L, "B.md" to 3_000_000L), repo.notes.value.associate { it.fileName to it.createdAt })
+    }
+
+    // AD-010: a data guardada vale mais que a do arquivo e segue a nota renomeada
+    @Test
+    fun storedCreationTimeWinsAndFollowsRename() = runTest {
+        File(root, "Velho.md").writeText("Velho")
+        MetaStore(root).write(NoteMeta(created = mapOf("Velho.md" to 42L)))
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        repo.refresh()
+        assertEquals(42L, repo.createdAt("Velho.md"))
+
+        val renamed = repo.save("Velho.md", "Novo\ntexto")
+        assertEquals("Novo.md", renamed)
+        assertEquals(42L, repo.notes.value.single().createdAt)
+        assertEquals(mapOf("Novo.md" to 42L), MetaStore(root).read().created)
     }
 
     // NOTA-02 AC 2: grava em <título>.md
@@ -274,7 +302,7 @@ class NoteRepositoryTest {
 
     private val metaFile get() = File(root, ".thoughtsky.json")
 
-    private fun metaJson() = metaFile.readText()
+    private fun metaJson() = metaFile.marksText()
 
     // Fixar AC 2 + META-01: fixar grava em .thoughtsky.json e aparece em meta
     @Test
@@ -283,7 +311,7 @@ class NoteRepositoryTest {
         repo.save(null, "Nota\ntexto")
         repo.setPinned("Nota.md", true)
         assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value.marks())
     }
 
     // Fixar AC 4: desafixar remove de .thoughtsky.json
@@ -294,7 +322,7 @@ class NoteRepositoryTest {
         repo.setPinned("Nota.md", true)
         repo.setPinned("Nota.md", false)
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(NoteMeta(), repo.meta.value.marks())
     }
 
     // Bloquear AC 2, 7, 9: bloquear e desbloquear gravam no JSON e não mudam o .md
@@ -308,7 +336,7 @@ class NoteRepositoryTest {
 
         repo.setLocked("Segredo.md", true)
         assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaJson())
-        assertEquals(NoteMeta(locked = setOf("Segredo.md")), repo.meta.value)
+        assertEquals(NoteMeta(locked = setOf("Segredo.md")), repo.meta.value.marks())
         assertTrue(bytesBefore.contentEquals(md.readBytes()))
         assertEquals(1_000_000L, md.lastModified())
 
@@ -327,7 +355,7 @@ class NoteRepositoryTest {
         repo.setLocked(first, true)
         assertEquals("Plano.md", repo.save(first, "Plano\ntexto"))
         assertEquals("""{"version":1,"pinned":["Plano.md"],"locked":["Plano.md"]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("Plano.md"), locked = setOf("Plano.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Plano.md"), locked = setOf("Plano.md")), repo.meta.value.marks())
     }
 
     // Edge case: fixada vai para a lixeira e é restaurada → continua fixada (com colisão " 2")
@@ -339,12 +367,12 @@ class NoteRepositoryTest {
 
         assertEquals("Nota.md", repo.trash("Nota.md"))
         assertEquals("""{"version":1,"pinned":[".lixeira/Nota.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf(".lixeira/Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf(".lixeira/Nota.md")), repo.meta.value.marks())
 
         repo.save(null, "Nota\noutra")
         assertEquals("Nota 2.md", repo.restore("Nota.md"))
         assertEquals("""{"version":1,"pinned":["Nota 2.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("Nota 2.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Nota 2.md")), repo.meta.value.marks())
         assertEquals("Nota\nfixada", fileText("Nota 2.md"))
     }
 
@@ -362,7 +390,7 @@ class NoteRepositoryTest {
 
         assertEquals("Nota.md", repo.undoTrash(trashed, "Nota.md"))
         assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Nota.md")), repo.meta.value.marks())
     }
 
     // Edge case: apagar para sempre remove o registro
@@ -377,7 +405,7 @@ class NoteRepositoryTest {
         repo.trash("A.md")
         repo.deleteForever("A.md")
         assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value.marks())
     }
 
     // Edge case: nota apagada por ficar sem texto ao sair do editor → registro sai do .thoughtsky.json
@@ -392,12 +420,12 @@ class NoteRepositoryTest {
 
         assertNull(repo.save("A.md", "  \n"))
         assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value.marks())
 
         // a later note with the same name starts neither pinned nor locked
         assertEquals("A.md", repo.save(null, "A\nnova"))
         assertEquals("""{"version":1,"pinned":["B.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("B.md")), repo.meta.value.marks())
     }
 
     // Edge case: esvaziar a lixeira remove os registros das notas da lixeira
@@ -414,7 +442,7 @@ class NoteRepositoryTest {
         repo.trash("B.md")
         repo.emptyTrash()
         assertEquals("""{"version":1,"pinned":["Viva.md"],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(pinned = setOf("Viva.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Viva.md")), repo.meta.value.marks())
     }
 
     // Edge case: registro de nota que não existe é ignorado (mas mantido no arquivo, conforme o design)
@@ -424,14 +452,14 @@ class NoteRepositoryTest {
         File(root, "Real.md").writeText("Real")
         metaFile.writeText("""{"version":1,"pinned":["Fantasma.md","Real.md"],"locked":[".lixeira/Sumiu.md"]}""")
         repo.refresh()
-        assertEquals(NoteMeta(pinned = setOf("Real.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Real.md")), repo.meta.value.marks())
 
         repo.setLocked("Real.md", true)
         assertEquals(
             """{"version":1,"pinned":["Fantasma.md","Real.md"],"locked":[".lixeira/Sumiu.md","Real.md"]}""",
             metaJson(),
         )
-        assertEquals(NoteMeta(pinned = setOf("Real.md"), locked = setOf("Real.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Real.md"), locked = setOf("Real.md")), repo.meta.value.marks())
     }
 
     // Fixar AC 6 + assumption: JSON inválido → nada fixado, sem erro; reescrito na próxima mudança
@@ -441,7 +469,7 @@ class NoteRepositoryTest {
         File(root, "Nota.md").writeText("Nota")
         metaFile.writeText("{quebrado")
         repo.refresh()
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(NoteMeta(), repo.meta.value.marks())
         assertEquals(listOf("Nota.md"), repo.notes.value.map { it.fileName })
 
         repo.setPinned("Nota.md", true)
@@ -454,10 +482,10 @@ class NoteRepositoryTest {
         val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
         File(root, "Nota.md").writeText("Nota")
         repo.refresh()
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(NoteMeta(), repo.meta.value.marks())
         metaFile.writeText("""{"version":1,"pinned":["Nota.md"],"locked":["Nota.md"]}""")
         repo.refresh()
-        assertEquals(NoteMeta(pinned = setOf("Nota.md"), locked = setOf("Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(pinned = setOf("Nota.md"), locked = setOf("Nota.md")), repo.meta.value.marks())
     }
 
     // Design (Error Handling): falha ao gravar o .thoughtsky.json propaga IOException
@@ -474,8 +502,8 @@ class NoteRepositoryTest {
         } finally {
             root.setWritable(true)
         }
-        assertEquals(false, metaFile.exists())
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertTrue(metaFile.hasNoMarks())
+        assertEquals(NoteMeta(), repo.meta.value.marks())
     }
 
     // GER-02 AC 5: sair de uma nota nova que só tem "# " não deixa arquivo
@@ -520,13 +548,13 @@ class NoteRepositoryTest {
 
         repo.setArchived("Velha.md", true)
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Velha.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf("Velha.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Velha.md")), repo.meta.value.marks())
         assertTrue(bytesBefore.contentEquals(md.readBytes()))
         assertEquals(1_000_000L, md.lastModified())
 
         repo.setArchived("Velha.md", false)
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(NoteMeta(), repo.meta.value.marks())
         assertTrue(bytesBefore.contentEquals(md.readBytes()))
         assertEquals(1_000_000L, md.lastModified())
     }
@@ -539,7 +567,7 @@ class NoteRepositoryTest {
         repo.setArchived(first, true)
         assertEquals("Plano.md", repo.save(first, "Plano\ntexto"))
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Plano.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf("Plano.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Plano.md")), repo.meta.value.marks())
     }
 
     // ARQ-01 AC 8: lixeira e restaurar (com colisão " 2") levam a marca de arquivada
@@ -551,12 +579,12 @@ class NoteRepositoryTest {
 
         assertEquals("Nota.md", repo.trash("Nota.md"))
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":[".lixeira/Nota.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf(".lixeira/Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf(".lixeira/Nota.md")), repo.meta.value.marks())
 
         repo.save(null, "Nota\noutra")
         assertEquals("Nota 2.md", repo.restore("Nota.md"))
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Nota 2.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf("Nota 2.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Nota 2.md")), repo.meta.value.marks())
     }
 
     // ARQ-01 AC 8: desfazer a lixeira (com colisão na lixeira) volta arquivada ao nome original
@@ -573,7 +601,7 @@ class NoteRepositoryTest {
 
         assertEquals("Nota.md", repo.undoTrash(trashed, "Nota.md"))
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Nota.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf("Nota.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Nota.md")), repo.meta.value.marks())
     }
 
     // ARQ-01 AC 8: apagar para sempre e esvaziar a lixeira removem a marca de arquivada
@@ -594,7 +622,7 @@ class NoteRepositoryTest {
         repo.trash("B.md")
         repo.emptyTrash()
         assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Viva.md"]}""", metaJson())
-        assertEquals(NoteMeta(archived = setOf("Viva.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Viva.md")), repo.meta.value.marks())
     }
 
     // ARQ-01 AC 8: nota arquivada apagada por ficar sem texto perde o registro
@@ -605,7 +633,7 @@ class NoteRepositoryTest {
         repo.setArchived("A.md", true)
         assertNull(repo.save("A.md", "  \n"))
         assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaJson())
-        assertEquals(NoteMeta(), repo.meta.value)
+        assertEquals(NoteMeta(), repo.meta.value.marks())
     }
 
     // AD-004: registro de arquivada de nota que não existe fica fora de meta
@@ -615,7 +643,7 @@ class NoteRepositoryTest {
         File(root, "Real.md").writeText("Real")
         metaFile.writeText("""{"version":1,"pinned":[],"locked":[],"archived":["Fantasma.md","Real.md"]}""")
         repo.refresh()
-        assertEquals(NoteMeta(archived = setOf("Real.md")), repo.meta.value)
+        assertEquals(NoteMeta(archived = setOf("Real.md")), repo.meta.value.marks())
     }
 
     // ANX-06: anexos órfãos

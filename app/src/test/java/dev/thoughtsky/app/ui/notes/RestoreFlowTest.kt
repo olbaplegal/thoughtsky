@@ -73,7 +73,7 @@ class RestoreFlowTest {
         rule.waitForIdle()
     }
 
-    private fun files() = app.root.walkTopDown().filter { it.isFile }.associate { it.relativeTo(app.root).path to it.readText() }
+    private fun files() = app.root.walkTopDown().filter { it.isFile && it.name != ".thoughtsky.json" }.associate { it.relativeTo(app.root).path to it.readText() }
 
     private fun inList(title: String) = rule.onAllNodes(hasText(title) and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().size
 

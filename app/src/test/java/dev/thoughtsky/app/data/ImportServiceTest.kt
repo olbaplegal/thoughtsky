@@ -38,7 +38,7 @@ class ImportServiceTest {
 
     private fun textOf(name: String) = String(File(root, name).readBytes(), Charsets.UTF_8)
 
-    private fun notes() = root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
+    private fun notes() = root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.map { it.name }.sorted()
 
     // IMP-01 AC 2: .md e .txt viram uma nota cada, com o texto do arquivo e o nome pela regra do título
     @Test

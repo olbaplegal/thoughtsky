@@ -39,6 +39,15 @@ class MetaStoreTest {
         assertEquals("""{"version":1,"pinned":["Nota.md"],"locked":[".lixeira/Velha.md"]}""", file.readText())
     }
 
+    // AD-010: as datas de criação entram como "created" (só quando há alguma) e voltam iguais
+    @Test
+    fun creationTimesRoundTrip() {
+        val meta = NoteMeta(pinned = setOf("A.md"), created = mapOf("B.md" to 2L, "A.md" to 1L))
+        store.write(meta)
+        assertEquals("""{"version":1,"pinned":["A.md"],"locked":[],"created":{"A.md":1,"B.md":2}}""", file.readText())
+        assertEquals(meta, store.read())
+    }
+
     @Test
     fun readsFileInDocumentedFormat() {
         file.writeText("""{"version":1,"pinned":["A.md","B.md"],"locked":["C.md"]}""")

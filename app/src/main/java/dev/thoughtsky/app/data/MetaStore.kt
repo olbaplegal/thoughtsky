@@ -26,6 +26,8 @@ private data class MetaFile(
     val locked: List<String> = emptyList(),
     /** Left out of the file while empty, so files without archived notes keep the old format. */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val archived: List<String> = emptyList(),
+    /** When each note was created (epoch millis, AD-010); left out while empty, like [archived]. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val created: Map<String, Long> = emptyMap(),
 )
 
 private val json = Json {
@@ -39,7 +41,7 @@ private val json = Json {
  */
 fun decodeMeta(text: String): NoteMeta {
     val stored = json.decodeFromString<MetaFile>(text)
-    return NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet(), archived = stored.archived.toSet())
+    return NoteMeta(pinned = stored.pinned.toSet(), locked = stored.locked.toSet(), archived = stored.archived.toSet(), created = stored.created)
 }
 
 /**
@@ -75,7 +77,7 @@ class MetaStore(private val root: File) {
     /** Writes [meta] to a `.tmp` file, then renames it over `.thoughtsky.json` (atomic replace). */
     fun write(meta: NoteMeta) {
         adoptOld()
-        val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted(), meta.archived.sorted()))
+        val text = json.encodeToString(MetaFile.serializer(), MetaFile(VERSION, meta.pinned.sorted(), meta.locked.sorted(), meta.archived.sorted(), meta.created.toSortedMap()))
         val tmp = File(root, "$META_FILE_NAME.tmp")
         try {
             tmp.writeBytes(text.toByteArray(Charsets.UTF_8))

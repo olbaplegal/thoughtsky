@@ -49,7 +49,7 @@ class EditorViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun mdNames() = root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
+    private fun mdNames() = root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.map { it.name }.sorted()
 
     /** Moves virtual time forward by [millis] and runs what became due. */
     private fun TestScope.wait(millis: Long) {

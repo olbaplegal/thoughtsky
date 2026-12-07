@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.editor
 
+import dev.thoughtsky.app.data.marksText
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -83,13 +84,13 @@ class ArchiveFromEditorTest {
         assertEquals(Routes.NOTES, app.route)
         assertEquals("Ideia nova\nguardar", File(app.root, "Ideia nova.md").readText())
         assertFalse(File(app.root, "Ideia.md").exists())
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Ideia nova.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Ideia nova.md"]}""", metaFile.marksText())
         assertEquals(listOf("Livro"), listedTitles())
         rule.onNodeWithText("Nota arquivada").assertIsDisplayed()
 
         rule.onNodeWithText("Desfazer").performClick()
         rule.waitForIdle()
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(listOf("Ideia nova", "Livro"), listedTitles())
         assertEquals("Ideia nova\nguardar", File(app.root, "Ideia nova.md").readText())
     }
@@ -113,7 +114,7 @@ class ArchiveFromEditorTest {
         rule.waitForIdle()
         assertEquals(0, app.count("Desfazer"))
         assertEquals(0, app.count("Nota arquivada"))
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Ideia.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Ideia.md"]}""", metaFile.marksText())
         assertEquals(listOf("Livro"), listedTitles())
     }
 
@@ -129,7 +130,7 @@ class ArchiveFromEditorTest {
         choose("Desarquivar")
 
         assertEquals(Routes.EDITOR, app.route)
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         rule.onNodeWithContentDescription("Mais opções").performClick()
         rule.waitForIdle()
         assertEquals("Arquivar", menuLabels()[5])

@@ -1,5 +1,9 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.marks
+import dev.thoughtsky.app.data.decodeMeta
+import dev.thoughtsky.app.data.hasNoMarks
+import dev.thoughtsky.app.data.marksText
 import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.ComponentActivity
@@ -222,7 +226,7 @@ class SelectionMenuTest {
         launch()
         openMenu("Outra")
         tap("Arquivar")
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Outra.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Outra.md"]}""", metaFile.marksText())
         rule.onNodeWithText("Nota arquivada").assertIsDisplayed()
         rule.onNodeWithText("Desfazer").assertIsDisplayed()
         assertFalse(selecting())
@@ -238,12 +242,12 @@ class SelectionMenuTest {
         tap("Arquivar")
         assertEquals(
             """{"version":1,"pinned":[],"locked":[],"archived":["Outra.md","Terceira.md","Título.md"]}""",
-            metaFile.readText(),
+            metaFile.marksText(),
         )
         rule.onNodeWithText("3 notas arquivadas").assertIsDisplayed()
         assertFalse(selecting())
         tap("Desfazer")
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         listOf("Título", "Outra", "Terceira").forEach { row(it).assertIsDisplayed() }
         assertEquals(0, app.count("3 notas arquivadas"))
     }
@@ -262,7 +266,7 @@ class SelectionMenuTest {
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         assertEquals(0, app.count("2 notas arquivadas"))
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Outra.md","Título.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Outra.md","Título.md"]}""", metaFile.marksText())
     }
 
     // SEL-03 AC 4: em "Arquivo", "Desarquivar" desarquiva todas e sai do modo
@@ -272,7 +276,7 @@ class SelectionMenuTest {
         openArchive()
         openMenu("Título", "Outra")
         tap("Desarquivar")
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Terceira.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Terceira.md"]}""", metaFile.marksText())
         assertFalse(selecting())
         rule.onNodeWithTag(TOP_TITLE_TAG).assertTextEquals("Arquivo")
         assertEquals(0, rule.onAllNodes(hasText("Outra") and hasAnyAncestor(hasTestTag(NOTE_LIST_TAG))).fetchSemanticsNodes().size)
@@ -285,7 +289,7 @@ class SelectionMenuTest {
         launch("""{"version":1,"pinned":[],"locked":["Outra.md"]}""")
         openMenu("Título", "Outra", "Terceira")
         tap("Bloquear")
-        assertEquals("""{"version":1,"pinned":[],"locked":["Outra.md","Terceira.md","Título.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Outra.md","Terceira.md","Título.md"]}""", metaFile.marksText())
         assertEquals(emptyList<String>(), app.authenticator.prompts)
         assertFalse(selecting())
         assertEquals(3, app.count("Nota bloqueada"))
@@ -300,7 +304,7 @@ class SelectionMenuTest {
         openMenu("Título", "Outra")
         tap("Bloquear")
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
-        assertFalse(metaFile.exists())
+        assertTrue(metaFile.hasNoMarks())
         assertEquals(0, app.count("Nota bloqueada"))
     }
 
@@ -311,7 +315,7 @@ class SelectionMenuTest {
         openMenu("Título", "Outra")
         tap("Desbloquear")
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Terceira.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Terceira.md"]}""", metaFile.marksText())
         assertFalse(selecting())
         assertEquals(1, app.count("Nota bloqueada"))
     }
@@ -325,7 +329,7 @@ class SelectionMenuTest {
         openMenu("Título", "Outra")
         tap("Desbloquear")
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals(meta, metaFile.readText())
+        assertEquals(decodeMeta(meta), decodeMeta(metaFile.readText()).marks())
         assertEquals(2, app.count("Nota bloqueada"))
         assertEquals(0, rule.onAllNodes(hasText("negrito", substring = true)).fetchSemanticsNodes().size)
         rule.onNodeWithTag(SELECTION_TITLE_TAG).assertTextEquals("2")

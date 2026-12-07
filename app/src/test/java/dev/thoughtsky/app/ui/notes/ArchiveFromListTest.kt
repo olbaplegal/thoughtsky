@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.marksText
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -114,7 +115,7 @@ class ArchiveFromListTest {
 
         longPress("Velha", "Arquivar")
 
-        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Velha.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[],"archived":["Velha.md"]}""", metaFile.marksText())
         assertArrayEquals(oldBytes, File(app.root, "Velha.md").readBytes())
         assertEquals(listOf("Ideia"), listedTitles())
         openDrawer()
@@ -144,7 +145,7 @@ class ArchiveFromListTest {
         rule.onNodeWithText("Desarquivar").performClick()
         rule.waitForIdle()
 
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(emptyList<String>(), listedTitles())
         selectInDrawer(DRAWER_ALL_TAG)
         assertEquals(listOf("Ideia", "Velha"), listedTitles())

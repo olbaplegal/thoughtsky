@@ -70,7 +70,7 @@ class EditorScreenTest {
         rule.waitForIdle()
     }
 
-    private fun mdFiles() = app.root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
+    private fun mdFiles() = app.root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.map { it.name }.sorted()
 
     // NOTA-01 AC 1: nova nota abre vazia com o cursor no texto
     @Test

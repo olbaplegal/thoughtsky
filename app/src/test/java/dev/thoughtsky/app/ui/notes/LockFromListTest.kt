@@ -1,5 +1,7 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.hasNoMarks
+import dev.thoughtsky.app.data.marksText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,6 +22,7 @@ import dev.thoughtsky.app.ui.editor.EDITOR_FIELD_TAG
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -105,7 +108,7 @@ class LockFromListTest {
         longPress("Segredo")
         choose("Bloquear")
 
-        assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.marksText())
         assertEquals("Segredo", rowTexts("Segredo")[0])
         assertEquals("Nota bloqueada", rowTexts("Segredo")[1])
         assertEquals(0, previewsShown())
@@ -124,7 +127,7 @@ class LockFromListTest {
         choose("Bloquear")
 
         rule.onNodeWithText("Configure um bloqueio de tela no Android para bloquear notas.").assertIsDisplayed()
-        assertFalse(metaFile.exists())
+        assertTrue(metaFile.hasNoMarks())
         assertEquals(0, app.count("Nota bloqueada"))
     }
 
@@ -164,7 +167,7 @@ class LockFromListTest {
         choose("Desbloquear")
 
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":["Segredo.md"]}""", metaFile.marksText())
         assertEquals("Nota bloqueada", rowTexts("Segredo")[1])
     }
 
@@ -176,7 +179,7 @@ class LockFromListTest {
         choose("Desbloquear")
 
         assertEquals(listOf("Desbloquear nota"), app.authenticator.prompts)
-        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":[],"locked":[]}""", metaFile.marksText())
         assertEquals(1, previewsShown())
         assertEquals(0, app.count("Nota bloqueada"))
         assertEquals(emptyList<String>(), rowDescriptions("Segredo"))
@@ -191,7 +194,7 @@ class LockFromListTest {
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Fixar").performClick()
         rule.waitForIdle()
-        assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":[]}""", metaFile.readText())
+        assertEquals("""{"version":1,"pinned":["Segredo.md"],"locked":[]}""", metaFile.marksText())
 
         row("Ideia").performTouchInput { longClick() }
         rule.waitForIdle()
@@ -211,7 +214,7 @@ class LockFromListTest {
             longPress("Segredo")
             choose("Bloquear")
             rule.onNodeWithText("Não foi possível salvar. Tentaremos de novo.").assertIsDisplayed()
-            assertFalse(metaFile.exists())
+            assertTrue(metaFile.hasNoMarks())
             assertEquals(0, app.count("Nota bloqueada"))
         } finally {
             app.root.setWritable(true)

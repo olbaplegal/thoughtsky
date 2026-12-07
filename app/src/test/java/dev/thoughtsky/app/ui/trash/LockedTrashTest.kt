@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.trash
 
+import dev.thoughtsky.app.data.marksText
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -198,7 +199,7 @@ class LockedTrashTest {
         assertEquals(Routes.NOTES, app.route)
         assertEquals(secret, File(app.root, "Segredo.md").readText())
         assertTrue(app.container.repository.meta.value.isLocked("Segredo.md"))
-        assertTrue(metaFile.readText().contains("\"Segredo.md\""))
+        assertTrue(metaFile.marksText().contains("\"Segredo.md\""))
         assertFalse(app.container.lockSession.isUnlocked("Segredo.md"))
         // The list stays on "Lixeira" (VIS-04); the restored note shows, locked, under "Notas".
         app.assertOnTrashList()
@@ -222,7 +223,7 @@ class LockedTrashTest {
 
         assertFalse(File(app.trashDir, "Segredo.md").exists())
         assertFalse(app.container.repository.meta.value.isLocked(trashKey))
-        assertFalse(metaFile.readText().contains("Segredo"))
+        assertFalse(metaFile.marksText().contains("Segredo"))
         app.assertOnTrashList()
     }
 }

@@ -1,5 +1,6 @@
 package dev.thoughtsky.app.ui.notes
 
+import dev.thoughtsky.app.data.hasNoMarks
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -19,6 +20,7 @@ import dev.thoughtsky.app.ui.TestApp
 import dev.thoughtsky.app.ui.trash.TRASH_LIST_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -75,7 +77,7 @@ class NoSwipeActionsTest {
         assertEquals("Ideia\nguardar", File(app.root, "Ideia.md").readText())
         assertEquals("Livro\nler", File(app.root, "Livro.md").readText())
         assertEquals(emptyList<String>(), app.trashDir.list()!!.toList())
-        assertFalse(metaFile.exists())
+        assertTrue(metaFile.hasNoMarks())
         assertEquals(Routes.NOTES, app.route)
     }
 
@@ -94,6 +96,6 @@ class NoSwipeActionsTest {
         assertEquals("Velha\njogada fora", File(app.trashDir, "Velha.md").readText())
         assertEquals("Antiga\nmais ainda", File(app.trashDir, "Antiga.md").readText())
         assertEquals(emptyList<String>(), app.root.list()!!.filter { it.endsWith(".md") })
-        assertFalse(metaFile.exists())
+        assertTrue(metaFile.hasNoMarks())
     }
 }

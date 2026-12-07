@@ -55,7 +55,7 @@ class ThemeChangeTest {
         return Color(bitmap.getPixel(2, bitmap.height / 2))
     }
 
-    private fun mdFiles() = root.listFiles()!!.filter { it.isFile }.map { it.name }.sorted()
+    private fun mdFiles() = root.listFiles()!!.filter { it.isFile && it.name.endsWith(".md") }.map { it.name }.sorted()
 
     // TEMA-01 AC 3 + TEMA-02 edge case: o modo do Android muda com a nota aberta → continua Papel,
     // texto em edição intacto
