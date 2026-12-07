@@ -9,7 +9,7 @@ Pedido do usuário (2026-12-05): uma tela "Perfil", inspirada no "Sobre" do Obsi
 | Nome | "Perfil" (item e título da tela) |
 | Tradução | O app inteiro de uma vez; o conteúdo das notas e os nomes de arquivos que o app gera (`Thoughtsky-backup-….zip`, `Sem título.md`, `Foto ….jpg`) não são traduzidos |
 | Idioma | O idioma por app do Android (13+: também em Configurações do Android › Apps › Thoughtsky › Idioma); até o 12, guardado pelo app e aplicado ao recriar a tela. Sem escolha, segue o do celular: inglês em inglês, português em qualquer outro |
-| Obter ajuda | `https://github.com/olbaplegal/thouthsky/issues/new`, mesmo com o repositório privado (só abre para quem tem acesso) |
+| Obter ajuda | `https://github.com/olbaplegal/thoughtsky/issues/new`, mesmo com o repositório privado (só abre para quem tem acesso) |
 
 ## User Stories
 

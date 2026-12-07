@@ -51,7 +51,7 @@
 - **Status**: active
 
 ### AD-009
-- **Decision**: O nome errado sai de todo lugar: pacote e applicationId `dev.thoughtsky.app` (era `dev.thouthsky.app`), classes `Thoughtsky*`, arquivos do aparelho `thoughtsky_*`, `thoughtsky-configuracoes.json` e o arquivo de marcas `.thoughtsky.json`. Um `.thouthsky.json` antigo é renomeado na primeira leitura ou gravação (se o novo já existe, vale o novo e o antigo fica); a restauração aceita backups com o nome antigo. Ficam com o nome antigo só o que aponta para fora: a pasta `Documents/Thouthsky` (ainda migrada, AD-006), o repositório no GitHub e a pasta local do projeto.
+- **Decision**: O nome errado sai de todo lugar: pacote e applicationId `dev.thoughtsky.app` (era `dev.thouthsky.app`), classes `Thoughtsky*`, arquivos do aparelho `thoughtsky_*`, `thoughtsky-configuracoes.json` e o arquivo de marcas `.thoughtsky.json`. Um `.thouthsky.json` antigo é renomeado na primeira leitura ou gravação (se o novo já existe, vale o novo e o antigo fica); a restauração aceita backups com o nome antigo. Ficam com o nome antigo só a pasta `Documents/Thouthsky` (ainda migrada, AD-006) e a pasta local do projeto (`~/cod/thouthsky`); o repositório no GitHub virou `olbaplegal/thoughtsky` (o GitHub redireciona o endereço antigo).
 - **Reason**: Pedido do usuário (2026-12-07), antes de publicar na Play Store, onde o applicationId não pode mudar depois.
 - **Trade-off**: Para o Android é outro app: as configurações, a última nota e as seções recolhidas do app antigo não passam sozinhas (no celular do usuário foram copiadas pelo adb); o app antigo é desinstalado à mão.
 - **Scope**: Projeto inteiro.

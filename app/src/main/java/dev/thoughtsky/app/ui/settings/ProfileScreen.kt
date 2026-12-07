@@ -45,7 +45,7 @@ import dev.thoughtsky.app.ui.text
 import dev.thoughtsky.app.ui.theme.ThoughtskyTheme
 
 /** Where "Obter ajuda" goes (PERF-03): a new issue of the app's repository. */
-const val HELP_URL = "https://github.com/olbaplegal/thouthsky/issues/new"
+const val HELP_URL = "https://github.com/olbaplegal/thoughtsky/issues/new"
 
 const val PROFILE_VERSION_TAG = "settings:profile:version"
 const val PROFILE_HELP_TAG = "settings:profile:help"
