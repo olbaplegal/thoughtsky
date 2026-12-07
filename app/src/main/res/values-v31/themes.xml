@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Opening screen: the logo grows a little while the notes load. -->
-    <style name="Theme.Thouthsky" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_zoom</item>
-        <item name="android:windowSplashScreenAnimationDuration">900</item>
-    </style>
-</resources>
