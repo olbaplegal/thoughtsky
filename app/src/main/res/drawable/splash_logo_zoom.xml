@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opening screen logo: a small zoom in (90% to 100% of its usual size, ease-in-out, 900 ms), one inset per frame.
+     The launcher icon (already shaped, transparent around) so the shrink is not hidden by the splash's mask;
+     it ends at 55.4% of the icon box, the size the opening screen had before. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="true">
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="25.070%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="25.056%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="25.015%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.951%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.865%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.759%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.637%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.501%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.352%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.194%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="24.028%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.858%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.685%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.512%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.342%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.176%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="23.018%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.869%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.733%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.611%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.505%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.419%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.355%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.314%" />
+    </item>
+    <item android:duration="37">
+        <inset android:drawable="@mipmap/ic_launcher" android:inset="22.300%" />
+    </item>
+</animation-list>
