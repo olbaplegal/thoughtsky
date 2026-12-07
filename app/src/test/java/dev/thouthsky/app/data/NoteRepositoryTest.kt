@@ -37,6 +37,15 @@ class NoteRepositoryTest {
 
     private fun fileText(name: String) = File(root, name).readText()
 
+    // Abertura: a tela de abertura espera a primeira leitura da pasta
+    @Test
+    fun loadedTurnsTrueAfterFirstRead() = runTest {
+        val repo = NoteRepository(store, StandardTestDispatcher(testScheduler))
+        assertEquals(false, repo.loaded.value)
+        repo.refresh()
+        assertTrue(repo.loaded.value)
+    }
+
     // NOTA-02 AC 2: grava em <título>.md
     @Test
     fun newNoteCreatesFileNamedAfterTitle() = runTest {

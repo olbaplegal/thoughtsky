@@ -49,6 +49,10 @@ class NoteRepository(
      */
     val meta: StateFlow<NoteMeta> = _meta.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+    /** True once the folder has been read for the first time: until then [notes] is empty only because nothing was read yet. */
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     suspend fun refresh() = locked { reload() }
 
     /** When the note was created ([NoteFileStore.createdAt]); null when the file does not exist. */
@@ -218,5 +222,6 @@ class NoteRepository(
         _notes.value = notes
         _trash.value = trash
         _meta.value = stored.filterNames { it in existing }
+        _loaded.value = true
     }
 }
