@@ -44,8 +44,9 @@ private fun isHiddenLine(start: Int, hidden: List<IntRange>) = hidden.any { star
 /**
  * The baseline of each body line of [text] that gets a number, as (index of the line from 0, baseline
  * in [layout]). Folded lines ([hidden]) get none. A closed table of [blocks] ([tables], TAB-02) is one
- * tall line of the layout with the grid drawn over it: each of its lines goes on the baseline of its
- * row of the grid, and the delimiter line (`| --- |`), which has no row, gets no number.
+ * tall line of the layout with the grid drawn over it: as in Obsidian, only its first line gets a
+ * number, on the baseline of the header; its other lines get none (the next number after the table
+ * skips them).
  */
 fun numberedBaselines(
     text: String,
@@ -64,16 +65,9 @@ fun numberedBaselines(
             val line = layout.getLineForOffset(mapping.originalToTransformed(start).coerceIn(0, shown))
             return@mapIndexedNotNull index to layout.getLineBaseline(line)
         }
-        val rowBaselines = tables.getValue(block.start).rowBaselines
-        // 0: the header; 1: the delimiter, not drawn; then one row per line.
-        val lineInTable = text.substring(block.start, start).count { it == '\n' }
-        val row = when (lineInTable) {
-            0 -> 0
-            1 -> return@mapIndexedNotNull null
-            else -> lineInTable - 1
-        }
+        if (start != block.start) return@mapIndexedNotNull null
         val top = layout.getLineTop(layout.getLineForOffset(blocks.blockOffset(block).coerceIn(0, shown)))
-        rowBaselines.getOrNull(row)?.let { index to top + it }
+        index to top + tables.getValue(block.start).headerBaseline
     }
 }
 

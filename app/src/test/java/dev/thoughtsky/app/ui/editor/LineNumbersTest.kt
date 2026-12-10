@@ -110,15 +110,20 @@ class LineNumbersTest {
         assertEquals(3, baselines().size)
     }
 
-    // LIN-01 + TAB-02: numa tabela desenhada como grade, cada linha da tabela tem o número na altura da sua linha
-    // da grade (sem números sobrepostos) e a linha delimitadora, que não aparece, fica sem número
+    // LIN-01 AC 6: como no Obsidian, uma tabela desenhada como grade tem um número só, o da primeira linha, na altura
+    // do cabeçalho; as outras linhas dela ficam sem número e a contagem continua depois da tabela
     @Test
-    fun tableLinesGetTheNumberOfTheirRow() {
-        open("Nota\nantes\n| a | b |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |\ndepois")
+    fun tableGetsOnlyTheNumberOfItsFirstLine() {
+        val text = "Nota\nantes\n| a | b |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |\ndepois"
+        open(text)
         assertEquals(1, rule.onAllNodesWithTag(TABLE_BLOCK_TAG).fetchSemanticsNodes().size)
+        val layout = fieldLayout()
         val numbers = baselines()
-        assertEquals("antes, cabeçalho, 2 linhas, depois", 5, numbers.size)
-        numbers.zipWithNext().forEach { (above, below) -> assertTrue("$numbers must grow", below - above > 10f) }
+        assertEquals("antes, a tabela, depois", 3, numbers.size)
+        val tableTop = layout.getLineTop(layout.getLineForOffset(text.indexOf("| a")))
+        val tableBottom = layout.getLineBottom(layout.getLineForOffset(text.indexOf("| a")))
+        assertTrue("$numbers: the table's number is in its first row", numbers[1] > tableTop && numbers[1] < (tableTop + tableBottom) / 2)
+        assertEquals(layout.getLineBaseline(layout.getLineForOffset(text.indexOf("depois"))), numbers[2], 0.5f)
     }
 
     // LIN-01 AC 4: só o título, nenhum número
