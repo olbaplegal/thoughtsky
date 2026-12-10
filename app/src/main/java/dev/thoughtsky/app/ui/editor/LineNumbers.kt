@@ -22,6 +22,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import dev.thoughtsky.app.editor.AttachmentLayout
 
 const val LINE_NUMBERS_TAG = "line_numbers"
 
@@ -37,19 +38,44 @@ fun lineStarts(text: String): List<Int> = buildList {
     text.forEachIndexed { i, c -> if (c == '\n') add(i + 1) }
 }
 
-/**
- * The baseline, in [layout], of each line of the body of [text] (every line but the first, the
- * title, LIN-01 AC 4); [mapping] goes from the text to the drawn text.
- */
-fun lineBaselines(text: String, layout: TextLayoutResult, mapping: OffsetMapping): List<Float> {
-    val shown = layout.layoutInput.text.length
-    return lineStarts(text).drop(1).map { start ->
-        layout.getLineBaseline(layout.getLineForOffset(mapping.originalToTransformed(start).coerceIn(0, shown)))
-    }
-}
-
 /** Whether the body line ([index] from 0) starting at [start] is folded away: its line break is in [hidden] (DOBRA-01). */
 private fun isHiddenLine(start: Int, hidden: List<IntRange>) = hidden.any { start - 1 in it }
+
+/**
+ * The baseline of each body line of [text] that gets a number, as (index of the line from 0, baseline
+ * in [layout]). Folded lines ([hidden]) get none. A closed table of [blocks] ([tables], TAB-02) is one
+ * tall line of the layout with the grid drawn over it: each of its lines goes on the baseline of its
+ * row of the grid, and the delimiter line (`| --- |`), which has no row, gets no number.
+ */
+fun numberedBaselines(
+    text: String,
+    layout: TextLayoutResult,
+    mapping: OffsetMapping,
+    hidden: List<IntRange> = emptyList(),
+    blocks: AttachmentLayout? = null,
+    tables: Map<Int, TableGeometry> = emptyMap(),
+): List<Pair<Int, Float>> {
+    val shown = layout.layoutInput.text.length
+    val tableBlocks = blocks?.lines.orEmpty().filter { !it.open && it.start in tables }
+    return lineStarts(text).drop(1).mapIndexedNotNull { index, start ->
+        if (isHiddenLine(start, hidden)) return@mapIndexedNotNull null
+        val block = tableBlocks.firstOrNull { start >= it.start && start <= it.end }
+        if (block == null || blocks == null) {
+            val line = layout.getLineForOffset(mapping.originalToTransformed(start).coerceIn(0, shown))
+            return@mapIndexedNotNull index to layout.getLineBaseline(line)
+        }
+        val rowBaselines = tables.getValue(block.start).rowBaselines
+        // 0: the header; 1: the delimiter, not drawn; then one row per line.
+        val lineInTable = text.substring(block.start, start).count { it == '\n' }
+        val row = when (lineInTable) {
+            0 -> 0
+            1 -> return@mapIndexedNotNull null
+            else -> lineInTable - 1
+        }
+        val top = layout.getLineTop(layout.getLineForOffset(blocks.blockOffset(block).coerceIn(0, shown)))
+        rowBaselines.getOrNull(row)?.let { index to top + it }
+    }
+}
 
 /** Baselines (in px, from the top of the column) of the numbers drawn, in order: 1, 2, 3… (the body's lines). */
 val LineNumberBaselines = SemanticsPropertyKey<List<Float>>("LineNumberBaselines")
@@ -69,15 +95,17 @@ fun LineNumbers(
     color: Color,
     /** Text folded away (DOBRA-01): its lines get no number; the others keep theirs. */
     hidden: List<IntRange> = emptyList(),
+    /** The attachment blocks of [layout], with the closed tables ([tables], by their start) drawn over it (TAB-02). */
+    blocks: AttachmentLayout? = null,
+    tables: Map<Int, TableGeometry> = emptyMap(),
 ) {
     val measurer = rememberTextMeasurer()
     val style = TextStyle(fontSize = fontSize, fontFamily = FontFamily.Monospace, color = color)
     val count = lineStarts(text).size - 1
     val digitsWidth = remember(count, fontSize) { measurer.measure("0".repeat(maxOf(count, 1).toString().length), style).size.width }
     val numbers = remember(count, fontSize, color) { (1..count).map { measurer.measure(it.toString(), style) } }
-    val shownLines = lineStarts(text).drop(1).map { !isHiddenLine(it, hidden) }
-    val baselines = if (layout == null) emptyList() else lineBaselines(text, layout, mapping).filterIndexed { i, _ -> shownLines[i] }
-    val numberOf = shownLines.indices.filter { shownLines[it] }
+    val numbered = if (layout == null) emptyList() else numberedBaselines(text, layout, mapping, hidden, blocks, tables)
+    val baselines = numbered.map { it.second }
     val density = LocalDensity.current
     val width = with(density) { digitsWidth.toDp() } + LINE_NUMBER_PADDING
     val height = with(density) { (layout?.size?.height ?: 0).toDp() }
@@ -88,8 +116,8 @@ fun LineNumbers(
             .semantics { lineNumberBaselines = baselines }
             .testTag(LINE_NUMBERS_TAG),
     ) {
-        baselines.forEachIndexed { i, baseline ->
-            val number = numbers[numberOf[i]]
+        numbered.forEach { (index, baseline) ->
+            val number = numbers.getOrNull(index) ?: return@forEach
             drawText(number, topLeft = Offset(digitsWidth - number.size.width.toFloat(), baseline - number.firstBaseline))
         }
     }

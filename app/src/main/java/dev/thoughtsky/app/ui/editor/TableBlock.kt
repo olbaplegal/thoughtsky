@@ -78,6 +78,15 @@ class TableGeometry(
 
     /** Height reserved in the text: the grid and its margins. */
     val blockHeight = height + 2 * metrics.margin
+
+    /** Baseline of the text of each row (the header first), in px from the top of the block (its margin included). */
+    val rowBaselines: List<Float>
+        get() {
+            var top = metrics.margin
+            return rowHeights.mapIndexed { row, h ->
+                (top + metrics.cellPaddingY + (cells[row].firstOrNull()?.firstBaseline ?: 0f)).also { top += h }
+            }
+        }
 }
 
 /** Lays out [table] within [maxWidth] px: [style] for the cells, [headerStyle] for the header. */

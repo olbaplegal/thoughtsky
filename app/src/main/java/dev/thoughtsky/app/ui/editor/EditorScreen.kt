@@ -802,6 +802,8 @@ fun EditorScreen(
                     layout = layout,
                     mapping = layoutAttachments.mapping,
                     hidden = foldedRanges(layoutText, activeFolds),
+                    blocks = layoutAttachments,
+                    tables = tableGeometries.mapValues { it.value.second },
                     fontSize = (settings.fontSize * LINE_NUMBER_SCALE).sp,
                     color = colors.syntax,
                 )

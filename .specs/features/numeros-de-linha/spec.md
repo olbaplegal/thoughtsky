@@ -19,5 +19,6 @@ Pedido do usuário (2026-12-04): uma opção para mostrar o número das linhas, 
 3. WHILE a chave está ligada o editor SHALL mostrar à esquerda do texto, sem cobri-lo, uma coluna com os números das linhas em 0,7 × o tamanho do texto, na cor de sintaxe.
 4. WHILE a chave está ligada o editor SHALL mostrar um número por linha do corpo (a primeira linha depois do título é a 1; 2, 3…, inclusive linhas vazias), na linha de base da primeira linha desenhada dela; o título SHALL ficar sem número; uma linha que quebra na tela SHALL ter um número só.
 5. WHEN o texto muda THEN os números SHALL acompanhar as linhas novas e as removidas.
+6. WHILE uma tabela é desenhada como grade (TAB-02) o editor SHALL pôr o número de cada linha da tabela na linha de base da sua linha da grade, sem números sobrepostos; a linha delimitadora (`| --- |`), que não aparece na grade, SHALL ficar sem número, e as outras mantêm o seu (correção de 2026-12-10: antes todos os números da tabela caíam no mesmo lugar).
 
 **Independent Test**: ligar a chave, abrir uma nota com uma linha longa e linhas vazias; o título fica sem número, cada linha do corpo tem o seu (a primeira é 1), a longa só um.
