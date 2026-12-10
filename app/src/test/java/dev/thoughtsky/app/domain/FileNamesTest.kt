@@ -164,6 +164,14 @@ class FileNamesTest {
         assertEquals(TitleProblem.TOO_LONG, titleProblem("a".repeat(101)))
     }
 
+    // TITULO-03 AC 1: o nome de arquivo de outra nota, sem diferenciar maiúsculas; o caractere trocado por - conta
+    @Test
+    fun nameOfAnotherNoteIsADuplicate() {
+        assertEquals(TitleProblem.DUPLICATE, titleProblem("ideia\ncorpo", listOf("Ideia.md")))
+        assertEquals(TitleProblem.DUPLICATE, titleProblem("# Plano\ncorpo", listOf("Livro.md", "plano.md")))
+        assertNull(titleProblem("Ideia nova\ncorpo", listOf("Ideia.md")))
+    }
+
     // shownTitleProblem
 
     // TITULO-01 AC 3, AC 5: "Ao sair" mostra a falta de título só depois da saída barrada; "Enquanto escrevo" já mostra

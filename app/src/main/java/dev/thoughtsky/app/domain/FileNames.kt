@@ -21,7 +21,7 @@ fun isBlankNote(text: String): Boolean {
 }
 
 /** What keeps a note's title from naming its file (TITULO-01, TITULO-02). */
-enum class TitleProblem { MISSING, FORBIDDEN_CHARS, DOT, TOO_LONG }
+enum class TitleProblem { MISSING, FORBIDDEN_CHARS, DOT, TOO_LONG, DUPLICATE }
 
 /** The characters a title cannot have (TITULO-02): Android and Windows refuse them, `[ ]` break `[[links]]`. */
 const val TITLE_FORBIDDEN_CHARS = "\\/:*?\"<>|[]"
@@ -29,9 +29,10 @@ const val TITLE_FORBIDDEN_CHARS = "\\/:*?\"<>|[]"
 /**
  * What is wrong with the title of [text], or null when it is fine. The title is the first line of
  * the text (not the first non-blank one), without the leading `#` and spaces. A blank note
- * ([isBlankNote]) is not kept, so it has no problem.
+ * ([isBlankNote]) is not kept, so it has no problem. [others] are the file names of the other notes
+ * of the folder: a title whose file name is one of them (ignoring case) is [TitleProblem.DUPLICATE].
  */
-fun titleProblem(text: String): TitleProblem? {
+fun titleProblem(text: String, others: Collection<String> = emptyList()): TitleProblem? {
     if (isBlankNote(text)) return null
     val title = text.substringBefore('\n').trimStart('#', ' ', '\t').trimEnd()
     return when {
@@ -39,6 +40,7 @@ fun titleProblem(text: String): TitleProblem? {
         title.any { it in TITLE_FORBIDDEN_CHARS } -> TitleProblem.FORBIDDEN_CHARS
         title.startsWith('.') || title.endsWith('.') -> TitleProblem.DOT
         title.length > MAX_NAME_LENGTH -> TitleProblem.TOO_LONG
+        others.any { it.equals("${baseFileName(title)}.md", ignoreCase = true) } -> TitleProblem.DUPLICATE
         else -> null
     }
 }

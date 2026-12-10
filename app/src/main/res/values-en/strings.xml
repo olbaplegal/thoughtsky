@@ -38,10 +38,11 @@
     <string name="title_check_on_leave">When leaving the note</string>
     <string name="title_check_while_typing">While writing</string>
     <string name="title_placeholder">Title</string>
-    <string name="title_missing">The note needs a title on its first line</string>
+    <string name="title_missing">Title missing</string>
     <string name="title_forbidden_chars">The title cannot contain any of these characters: \\ / : * ? \" &lt; &gt; | [ ]</string>
     <string name="title_dot">The title cannot start or end with a period</string>
     <string name="title_too_long">The title can have at most 100 characters</string>
+    <string name="title_duplicate">There is already a file with the same name</string>
     <string name="group_tags">Tags</string>
     <string name="keep_tags">Keep tags when exporting</string>
     <string name="title_icon">Title icon</string>

@@ -262,7 +262,7 @@ fun EditorScreen(
     var titleWarned by rememberSaveable { mutableStateOf(false) }
     val edited = openedWithoutFile || value.text != openedText
     val keptText = if (newNote && isUntouchedNewNote(value.text, newNoteStart)) "" else value.text
-    val titleTrouble = if (edited) titleProblem(keptText) else null
+    val titleTrouble = if (edited) titleProblem(keptText, notes.map { it.fileName } - setOfNotNull(state.fileName)) else null
     val shownTitleTrouble = shownTitleProblem(titleTrouble, edited, settings.titleCheck, titleWarned)
     var focused by remember { mutableStateOf(false) }
     // "Recolher seções" (DOBRA-01): the heading lines folded in this note, kept on the device.

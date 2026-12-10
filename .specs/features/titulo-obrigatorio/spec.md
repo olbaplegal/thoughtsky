@@ -16,11 +16,13 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 | Gravação automática | Continua: enquanto não há título, o arquivo usa o nome de sempre (`titleOf`); ir para o fundo grava sem barrar | Não perder texto se o app for fechado |
 | Saídas barradas | Voltar (do sistema e ←) e "Arquivar". Não barram: "Mover para a lixeira", abrir um link (a nota fica por baixo) e a saída forçada de nota bloqueada | A lixeira é descartar; o link volta para a nota |
 | Datas de "Criar novas notas com" | Passam a `10-12-2026`, `10-12-2026 14h30`, `2026-12-10` e `2026-12-10 14h30` | A data é o título e tinha `/` ou `:`; decisão do usuário |
+| Nome repetido | O título não pode dar o nome de arquivo de outra nota da pasta (sem diferenciar maiúsculas): "Já existe um arquivo com o mesmo nome". Enquanto isso, a gravação automática usa `Nome 2.md` | Pedido do usuário (2026-12-10); antes o app ganhava ` 2` sem avisar |
+| Mensagem da falta de título | "Falta o título" ("Title missing") | Pedido do usuário (2026-12-10), mais simples |
 | Como descartar | Apagar todo o texto (nota vazia não é guardada) ou mandar para a lixeira | Sem botão de descartar no aviso |
 
 ## Requisito TITULO-01: título obrigatório
 
-1. WHEN o usuário sai de uma nota editada sem título THEN o editor SHALL continuar na nota, mostrar o aviso "A nota precisa de um título na primeira linha" e pôr o cursor no fim da linha 1, com o teclado.
+1. WHEN o usuário sai de uma nota editada sem título THEN o editor SHALL continuar na nota, mostrar o aviso "Falta o título" e pôr o cursor no fim da linha 1, com o teclado.
 2. The app SHALL considerar sem título a nota não vazia cuja linha 1, sem `#` e espaços, é vazia.
 3. WHILE a opção é "Ao sair da nota" o aviso de falta de título SHALL aparecer só depois de uma saída barrada, e SHALL sumir quando o título for escrito.
 4. The Geral › Editor SHALL ter "Avisar sobre título" com "Ao sair da nota" (padrão) e "Enquanto escrevo".
@@ -35,8 +37,13 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 4. The app SHALL continuar trocando os caracteres proibidos por `-` no nome do arquivo de notas importadas ou criadas fora do app.
 5. The datas de "Criar novas notas com" SHALL ser escritas sem `/` nem `:`.
 
+## Requisito TITULO-03: nome repetido
+
+1. WHEN o título de uma nota editada dá o nome de arquivo de outra nota da pasta (sem diferenciar maiúsculas) THEN o aviso "Já existe um arquivo com o mesmo nome" SHALL aparecer na hora.
+2. WHEN o usuário tenta sair (Voltar, ←, Arquivar) com o nome repetido THEN o editor SHALL continuar na nota com o cursor no título, e a outra nota SHALL ficar como estava.
+
 ## Testes
 
 - `domain/FileNamesTest`: `titleProblem` (cada regra uma vez) e `shownTitleProblem` (quando aparece). `SettingsTest`: padrão e ida e volta da opção. `NewNoteTest`: formatos das datas.
-- Tela (só a fiação): `TitleRequiredTest` (Voltar barrado e liberado, "Enquanto escrevo", caractere proibido barra "Arquivar", nota não mexida sai) e `GeneralSettingsScreenTest` (a opção grava).
+- Tela (só a fiação): `TitleRequiredTest` (Voltar barrado e liberado, "Enquanto escrevo", caractere proibido barra "Arquivar", nota não mexida sai, nome repetido) e `GeneralSettingsScreenTest` (a opção grava).
 - No celular (UAT): posição e cores da caixa nos 4 temas; a dica "Título" alinhada com o título; o teclado abre ao barrar a saída.

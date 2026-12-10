@@ -48,7 +48,7 @@ class TitleRequiredTest {
 
     private val app by lazy { TestApp(rule, File(tmp.root, "Thoughtsky")) }
     private val field get() = rule.onNodeWithTag(EDITOR_FIELD_TAG)
-    private val missing = "A nota precisa de um título na primeira linha"
+    private val missing = "Falta o título"
 
     private fun open(title: String, text: String, check: TitleCheck = TitleCheck.ON_LEAVE) {
         if (check != TitleCheck.ON_LEAVE) {
@@ -127,5 +127,18 @@ class TitleRequiredTest {
         back()
         assertEquals(Routes.NOTES, app.route)
         assertEquals(0, warningCount())
+    }
+
+    // TITULO-03 AC 1, 2: o título de outra nota mostra o aviso e Voltar fica na nota; quem já existe não é renomeado
+    @Test
+    fun titleOfAnotherNoteWarnsAndStays() {
+        app.note("Livro.md", "Livro\nler")
+        open("Ideia", "Ideia\nguardar")
+        field.performTextReplacement("Livro\nguardar")
+        rule.waitForIdle()
+        rule.onNodeWithText("Já existe um arquivo com o mesmo nome").assertIsDisplayed()
+        back()
+        assertEquals(Routes.EDITOR, app.route)
+        assertEquals("Livro\nler", File(app.root, "Livro.md").readText())
     }
 }

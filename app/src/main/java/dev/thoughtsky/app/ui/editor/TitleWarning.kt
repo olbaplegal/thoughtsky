@@ -35,6 +35,7 @@ fun TitleProblem.message(): Int = when (this) {
     TitleProblem.FORBIDDEN_CHARS -> R.string.title_forbidden_chars
     TitleProblem.DOT -> R.string.title_dot
     TitleProblem.TOO_LONG -> R.string.title_too_long
+    TitleProblem.DUPLICATE -> R.string.title_duplicate
 }
 
 /**
