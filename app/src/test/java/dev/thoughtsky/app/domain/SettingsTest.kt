@@ -35,7 +35,7 @@ class SettingsTest {
         importUseFileName = true,
         importAvoidAccidentalTags = true,
         openAtStart = OpenAtStart.LAST_NOTE,
-        titleCheck = TitleCheck.WHILE_TYPING,
+        missingTitle = MissingTitle.FIRST_LINE,
     )
 
     // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)
@@ -69,8 +69,8 @@ class SettingsTest {
         assertFalse(defaults.importAvoidAccidentalTags)
         // INI-01: "Ao abrir o app" começa em "Mostrar a lista"
         assertEquals(OpenAtStart.LIST, defaults.openAtStart)
-        // TITULO-01 AC 4: "Avisar sobre título" começa em "Ao sair da nota"
-        assertEquals(TitleCheck.ON_LEAVE, defaults.titleCheck)
+        // TITULO-01 AC 4: "Nota sem título" começa em "Avisar"
+        assertEquals(MissingTitle.WARN, defaults.missingTitle)
     }
 
     // IMP-01 AC 7: cada chave de importação volta igual depois de guardada
@@ -138,11 +138,11 @@ class SettingsTest {
         }
     }
 
-    // TITULO-01 AC 4: cada opção de "Avisar sobre título" volta igual; um valor desconhecido vira "Ao sair da nota"
+    // TITULO-01 AC 4: cada opção de "Nota sem título" volta igual; um valor desconhecido vira "Avisar"
     @Test
-    fun titleCheckRoundTripsAndUnknownIsOnLeave() {
-        TitleCheck.entries.forEach { assertEquals(it, settingsFrom(Settings(titleCheck = it).toRaw()).titleCheck) }
-        assertEquals(changed.copy(titleCheck = TitleCheck.ON_LEAVE), settingsFrom(storedWith(SettingsKeys.TITLE_CHECK, "X")))
+    fun missingTitleRoundTripsAndUnknownIsWarn() {
+        MissingTitle.entries.forEach { assertEquals(it, settingsFrom(Settings(missingTitle = it).toRaw()).missingTitle) }
+        assertEquals(changed.copy(missingTitle = MissingTitle.WARN), settingsFrom(storedWith(SettingsKeys.MISSING_TITLE, "X")))
     }
 
     // INI-01: cada opção de "Ao abrir o app" volta igual; um valor desconhecido vira "Mostrar a lista"

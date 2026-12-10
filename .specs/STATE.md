@@ -93,7 +93,7 @@
 ## Handoff
 
 - **Feature**: nenhuma em andamento. Entraram na `main` e foram validadas no celular: `links` (PR #1), `selecao` com a contagem à esquerda (PR #2), `titulo-destacado` (PR #3), `numeros-de-linha` (PR #4), `tabelas` (PR #5), `selecao-de-texto` (PR #6) `rolar-esconde-teclado` (PR #8, aprovada pelo usuário no celular em 2026-12-05) e `varias-notas-saida` (PR #9, compartilhar, copiar e exportar várias notas; testada pelo usuário no celular em 2026-12-05); ajuste do `titulo-destacado` (PR #11: altura de linha do título 1,0 e título alinhado ao ícone pelo meio das minúsculas, aprovado pelo usuário no celular em 2026-12-05).
-- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1362 testes, lint com 0 erros, `assembleDebug` ok (2026-12-10, `titulo-obrigatorio`).
+- **Phase / Task**: todas as features do plano concluídas e validadas. Último build gate: 1363 testes, lint com 0 erros, `assembleDebug` ok (2026-12-10, `titulo-obrigatorio`).
 - **Validado no celular pelo usuário (2026-12-05)**: busca nas configurações (CFG-03), Perfil e app em português e inglês (PERF-01..04), Ao abrir o app (INI-01), pares automáticos (PAR-01), recolher seções (DOBRA-01), modelos (MOD-01..04) e as escolhas em botão que abre a lista (Idioma, Ao abrir o app, Criar novas notas com, Fonte do texto, Bloquear notas depois de).
 - **titulo-obrigatorio (2026-12-10)**: título obrigatório e validado (TITULO-01, TITULO-02), na `main`; falta o usuário conferir no celular os itens de UAT da spec.
 - **Next step**: aguardando o próximo pedido do usuário. Todas as tasks do levantamento do Obsidian estão feitas ou tiradas; o próximo pedido sai do backlog abaixo ou é novo.

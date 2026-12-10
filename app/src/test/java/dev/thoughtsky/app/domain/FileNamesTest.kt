@@ -172,26 +172,34 @@ class FileNamesTest {
         assertNull(titleProblem("Ideia nova\ncorpo", listOf("Ideia.md")))
     }
 
+    // firstLineAsTitle
+
+    // TITULO-01 AC 5: as linhas vazias (ou só com # e espaços) antes do texto saem; a primeira linha de texto vira o título
+    @Test
+    fun firstLineOfTextBecomesTheTitle() {
+        assertEquals("guardar\nmais", firstLineAsTitle("\n  \n# \nguardar\nmais"))
+        assertEquals("Ideia\ncorpo", firstLineAsTitle("Ideia\ncorpo"))
+    }
+
     // shownTitleProblem
 
-    // TITULO-01 AC 3, AC 5: "Ao sair" mostra a falta de título só depois da saída barrada; "Enquanto escrevo" já mostra
+    // TITULO-01 AC 3: a falta de título só aparece depois da saída barrada
     @Test
-    fun missingTitleShowsAfterABlockedExitOrWhileTyping() {
+    fun missingTitleShowsAfterABlockedExit() {
         val missing = TitleProblem.MISSING
-        assertNull(shownTitleProblem(missing, edited = true, TitleCheck.ON_LEAVE, warned = false))
-        assertEquals(missing, shownTitleProblem(missing, edited = true, TitleCheck.ON_LEAVE, warned = true))
-        assertEquals(missing, shownTitleProblem(missing, edited = true, TitleCheck.WHILE_TYPING, warned = false))
+        assertNull(shownTitleProblem(missing, edited = true, warned = false))
+        assertEquals(missing, shownTitleProblem(missing, edited = true, warned = true))
     }
 
     // TITULO-02 AC 1: o caractere proibido aparece na hora, em qualquer opção
     @Test
     fun forbiddenCharsShowAtOnce() {
-        assertEquals(TitleProblem.FORBIDDEN_CHARS, shownTitleProblem(TitleProblem.FORBIDDEN_CHARS, edited = true, TitleCheck.ON_LEAVE, warned = false))
+        assertEquals(TitleProblem.FORBIDDEN_CHARS, shownTitleProblem(TitleProblem.FORBIDDEN_CHARS, edited = true, warned = false))
     }
 
     // TITULO-01 AC 6: uma nota aberta e não mexida não mostra nada
     @Test
     fun uneditedNoteShowsNothing() {
-        assertNull(shownTitleProblem(TitleProblem.FORBIDDEN_CHARS, edited = false, TitleCheck.WHILE_TYPING, warned = true))
+        assertNull(shownTitleProblem(TitleProblem.FORBIDDEN_CHARS, edited = false, warned = true))
     }
 }

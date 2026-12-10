@@ -1,7 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
 import dev.thoughtsky.app.domain.OpenAtStart
-import dev.thoughtsky.app.domain.TitleCheck
+import dev.thoughtsky.app.domain.MissingTitle
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.domain.Adjustment
 import dev.thoughtsky.app.domain.NewNoteStart
@@ -39,7 +39,7 @@ val SETTING_ENTRIES: List<SettingEntry> = buildList {
     listOf(R.string.hide_markdown, R.string.autocomplete_tags, R.string.auto_pairs, R.string.fold_headings, R.string.move_done_tasks, R.string.line_numbers)
         .forEach { add(SettingEntry(res(it), general, editor)) }
     add(SettingEntry(res(R.string.new_note_start), general, editor, options = NewNoteStart.entries.map { it.label }))
-    add(SettingEntry(res(R.string.title_check), general, editor, options = TitleCheck.entries.map { it.label }))
+    add(SettingEntry(res(R.string.missing_title), general, editor, options = MissingTitle.entries.map { it.label }))
     add(SettingEntry(res(R.string.keep_tags), general, res(R.string.group_tags)))
     add(SettingEntry(res(R.string.title_icon), general, options = TitleIconStyle.entries.map { it.label }))
     add(SettingEntry(res(R.string.iso_dates), general, res(R.string.group_list)))

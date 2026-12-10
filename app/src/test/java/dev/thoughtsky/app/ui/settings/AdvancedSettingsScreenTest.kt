@@ -119,7 +119,7 @@ class AdvancedSettingsScreenTest {
             setOf(
                 "titleIcon", "newNoteStart", "hideMarkdown", "autocompleteTags", "autoPairs", "foldHeadings", "isoDates", "moveDoneTasks", "lineNumbers",
                 "font", "fontSize", "lineHeight", "margin", "theme", "relockAfter", "lockApp", "noteSort", "tagOrder",
-                "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags", "openAtStart", "titleCheck",
+                "keepTagsOnExport", "importUseFileName", "importAvoidAccidentalTags", "openAtStart", "missingTitle",
             ),
             values.keys,
         )

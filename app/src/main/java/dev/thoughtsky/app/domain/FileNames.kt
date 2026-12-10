@@ -47,13 +47,22 @@ fun titleProblem(text: String, others: Collection<String> = emptyList()): TitleP
 
 /**
  * The title warning the editor shows under the title, or null (TITULO-01 AC 3, TITULO-02 AC 1):
- * only for a note [edited] in this opening; a missing title only with [check] "Enquanto escrevo" or
- * after a blocked exit ([warned]).
+ * only for a note [edited] in this opening; a missing title only after a blocked exit ([warned]).
  */
-fun shownTitleProblem(problem: TitleProblem?, edited: Boolean, check: TitleCheck, warned: Boolean): TitleProblem? = when {
+fun shownTitleProblem(problem: TitleProblem?, edited: Boolean, warned: Boolean): TitleProblem? = when {
     problem == null || !edited -> null
-    problem == TitleProblem.MISSING && check == TitleCheck.ON_LEAVE && !warned -> null
+    problem == TitleProblem.MISSING && !warned -> null
     else -> problem
+}
+
+/**
+ * [text] with its first line of text made the title (TITULO-01 AC 5, "Usar a primeira linha do
+ * texto"): the lines before it with nothing but `#` and spaces are dropped.
+ */
+fun firstLineAsTitle(text: String): String {
+    val lines = text.split('\n')
+    val first = lines.indexOfFirst { it.trimStart('#', ' ', '\t').isNotBlank() }
+    return if (first <= 0) text else lines.drop(first).joinToString("\n")
 }
 
 /** File-system-safe name (without extension) for a [title]; [UNTITLED] if nothing is left. */

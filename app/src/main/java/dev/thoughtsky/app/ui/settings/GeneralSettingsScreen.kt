@@ -1,7 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
 import dev.thoughtsky.app.domain.OpenAtStart
-import dev.thoughtsky.app.domain.TitleCheck
+import dev.thoughtsky.app.domain.MissingTitle
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.ui.text
 import androidx.compose.ui.res.stringResource
@@ -52,10 +52,10 @@ const val OPEN_AT_START_TAG = "settings:open_at_start"
 /** Test tag of [option] in the list that "Ao abrir o app" opens. */
 fun openAtStartOptionTag(option: OpenAtStart) = "settings:open_at_start:${option.name}"
 
-const val TITLE_CHECK_TAG = "settings:title_check"
+const val MISSING_TITLE_TAG = "settings:missing_title"
 
-/** Test tag of [option] in the list that "Avisar sobre título" opens. */
-fun titleCheckOptionTag(option: TitleCheck) = "settings:title_check:${option.name}"
+/** Test tag of [option] in the list that "Nota sem título" opens. */
+fun missingTitleOptionTag(option: MissingTitle) = "settings:missing_title:${option.name}"
 
 @Composable
 fun GeneralSettingsScreen(
@@ -105,16 +105,16 @@ fun GeneralSettingsScreen(
                 )
             }
             GroupDivider()
-            val checkTitle = stringResource(R.string.title_check)
+            val checkTitle = stringResource(R.string.missing_title)
             Column(Modifier.findable(checkTitle).padding(bottom = 16.dp)) {
-                Heading(checkTitle, stringResource(R.string.title_check_description))
+                Heading(checkTitle, stringResource(R.string.missing_title_description))
                 ChoiceButton(
-                    options = TitleCheck.entries,
-                    selected = settings.titleCheck,
+                    options = MissingTitle.entries,
+                    selected = settings.missingTitle,
                     label = { it.label.text() },
-                    onChoose = { option -> onUpdate { it.copy(titleCheck = option) } },
-                    buttonTag = TITLE_CHECK_TAG,
-                    optionTag = ::titleCheckOptionTag,
+                    onChoose = { option -> onUpdate { it.copy(missingTitle = option) } },
+                    buttonTag = MISSING_TITLE_TAG,
+                    optionTag = ::missingTitleOptionTag,
                 )
             }
         }

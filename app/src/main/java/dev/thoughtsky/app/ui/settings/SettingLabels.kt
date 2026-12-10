@@ -1,7 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
 import dev.thoughtsky.app.domain.OpenAtStart
-import dev.thoughtsky.app.domain.TitleCheck
+import dev.thoughtsky.app.domain.MissingTitle
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.domain.Adjustment
 import dev.thoughtsky.app.domain.NewNoteStart
@@ -32,12 +32,12 @@ val OpenAtStart.label: Txt
         },
     )
 
-/** Name of each option of "Avisar sobre título" (TITULO-01 AC 4). */
-val TitleCheck.label: Txt
+/** Name of each option of "Nota sem título" (TITULO-01 AC 4). */
+val MissingTitle.label: Txt
     get() = Txt.res(
         when (this) {
-            TitleCheck.ON_LEAVE -> R.string.title_check_on_leave
-            TitleCheck.WHILE_TYPING -> R.string.title_check_while_typing
+            MissingTitle.WARN -> R.string.missing_title_warn
+            MissingTitle.FIRST_LINE -> R.string.missing_title_first_line
         },
     )
 

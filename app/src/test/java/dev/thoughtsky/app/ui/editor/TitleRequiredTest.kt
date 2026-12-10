@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextRange
 import dev.thoughtsky.app.data.SettingsStore
-import dev.thoughtsky.app.domain.TitleCheck
+import dev.thoughtsky.app.domain.MissingTitle
 import dev.thoughtsky.app.ui.Routes
 import dev.thoughtsky.app.ui.TestApp
 import dev.thoughtsky.app.ui.notes.NOTE_LIST_TAG
@@ -50,10 +50,10 @@ class TitleRequiredTest {
     private val field get() = rule.onNodeWithTag(EDITOR_FIELD_TAG)
     private val missing = "Falta o título"
 
-    private fun open(title: String, text: String, check: TitleCheck = TitleCheck.ON_LEAVE) {
-        if (check != TitleCheck.ON_LEAVE) {
+    private fun open(title: String, text: String, check: MissingTitle = MissingTitle.WARN) {
+        if (check != MissingTitle.WARN) {
             val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
-            runBlocking { SettingsStore(app.settingsFile, scope).update { it.copy(titleCheck = check) } }
+            runBlocking { SettingsStore(app.settingsFile, scope).update { it.copy(missingTitle = check) } }
             scope.cancel()
         }
         app.note("$title.md".replace('/', '-'), text)
@@ -70,7 +70,7 @@ class TitleRequiredTest {
 
     private fun warningCount() = rule.onAllNodes(hasTestTag(TITLE_WARNING_TAG)).fetchSemanticsNodes().size
 
-    // TITULO-01 AC 1, 3: "Ao sair da nota": Voltar sem título fica na nota, mostra o aviso e põe o cursor no título;
+    // TITULO-01 AC 1, 3: "Avisar": Voltar sem título fica na nota, mostra o aviso e põe o cursor no título;
     // com o título escrito o aviso some e Voltar sai
     @Test
     fun backWithoutTitleStaysUntilOneIsWritten() {
@@ -93,13 +93,16 @@ class TitleRequiredTest {
         assertEquals("Nova\nguardar", File(app.root, "Nova.md").readText())
     }
 
-    // TITULO-01 AC 5: "Enquanto escrevo" mostra o aviso já ao escrever sem título
+    // TITULO-01 AC 5: "Usar a primeira linha do texto": Voltar sem título sobe a primeira linha de texto e sai
     @Test
-    fun whileTypingShowsTheMissingTitleAtOnce() {
-        open("Ideia", "Ideia\nguardar", TitleCheck.WHILE_TYPING)
-        field.performTextReplacement("\nguardar")
+    fun firstLineOptionMakesTheFirstLineTheTitleAndLeaves() {
+        open("Ideia", "Ideia\nguardar", MissingTitle.FIRST_LINE)
+        field.performTextReplacement("\n\nguardar\nmais")
         rule.waitForIdle()
-        rule.onNodeWithText(missing).assertIsDisplayed()
+        back()
+        assertEquals(Routes.NOTES, app.route)
+        assertEquals("guardar\nmais", File(app.root, "guardar.md").readText())
+        assertFalse(File(app.root, "Ideia.md").exists())
     }
 
     // TITULO-02 AC 1, 2: um caractere proibido mostra o aviso na hora e "Arquivar" não sai da nota
