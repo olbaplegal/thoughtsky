@@ -7,10 +7,11 @@ import java.time.format.DateTimeFormatter
 /** The text a new note starts with and where the cursor goes in it. */
 data class StartText(val text: String, val cursor: Int)
 
-private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+// The date is the title, which names the file: no `/` or `:` (TITULO-02 AC 5).
+private val DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy")
 private val DATE_ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-private val DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-private val DATE_TIME_ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+private val DATE_TIME = DateTimeFormatter.ofPattern("dd-MM-yyyy HH'h'mm")
+private val DATE_TIME_ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd HH'h'mm")
 
 private fun NewNoteStart.dateFormat(): DateTimeFormatter? = when (this) {
     NewNoteStart.DATE -> DATE
@@ -21,10 +22,10 @@ private fun NewNoteStart.dateFormat(): DateTimeFormatter? = when (this) {
 }
 
 private fun NewNoteStart.datePattern(): Regex? = when (this) {
-    NewNoteStart.DATE -> Regex("""\d{2}/\d{2}/\d{4}""")
+    NewNoteStart.DATE -> Regex("""\d{2}-\d{2}-\d{4}""")
     NewNoteStart.DATE_ISO -> Regex("""\d{4}-\d{2}-\d{2}""")
-    NewNoteStart.DATE_TIME -> Regex("""\d{2}/\d{2}/\d{4} \d{2}:\d{2}""")
-    NewNoteStart.DATE_TIME_ISO -> Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""")
+    NewNoteStart.DATE_TIME -> Regex("""\d{2}-\d{2}-\d{4} \d{2}h\d{2}""")
+    NewNoteStart.DATE_TIME_ISO -> Regex("""\d{4}-\d{2}-\d{2} \d{2}h\d{2}""")
     else -> null
 }
 

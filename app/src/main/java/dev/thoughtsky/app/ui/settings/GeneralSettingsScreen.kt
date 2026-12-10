@@ -1,6 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
 import dev.thoughtsky.app.domain.OpenAtStart
+import dev.thoughtsky.app.domain.TitleCheck
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.ui.text
 import androidx.compose.ui.res.stringResource
@@ -51,6 +52,11 @@ const val OPEN_AT_START_TAG = "settings:open_at_start"
 /** Test tag of [option] in the list that "Ao abrir o app" opens. */
 fun openAtStartOptionTag(option: OpenAtStart) = "settings:open_at_start:${option.name}"
 
+const val TITLE_CHECK_TAG = "settings:title_check"
+
+/** Test tag of [option] in the list that "Avisar sobre título" opens. */
+fun titleCheckOptionTag(option: TitleCheck) = "settings:title_check:${option.name}"
+
 @Composable
 fun GeneralSettingsScreen(
     settings: Settings,
@@ -96,6 +102,19 @@ fun GeneralSettingsScreen(
                     onChoose = { start -> onUpdate { it.copy(newNoteStart = start) } },
                     buttonTag = NEW_NOTE_START_TAG,
                     optionTag = ::newNoteStartOptionTag,
+                )
+            }
+            GroupDivider()
+            val checkTitle = stringResource(R.string.title_check)
+            Column(Modifier.findable(checkTitle).padding(bottom = 16.dp)) {
+                Heading(checkTitle, stringResource(R.string.title_check_description))
+                ChoiceButton(
+                    options = TitleCheck.entries,
+                    selected = settings.titleCheck,
+                    label = { it.label.text() },
+                    onChoose = { option -> onUpdate { it.copy(titleCheck = option) } },
+                    buttonTag = TITLE_CHECK_TAG,
+                    optionTag = ::titleCheckOptionTag,
                 )
             }
         }

@@ -40,7 +40,7 @@ class NewNoteOptionsTest {
     private val app by lazy { TestApp(rule, File(tmp.root, "Thoughtsky")) }
     private val zone = ZoneId.of("America/Sao_Paulo")
 
-    /** 20/11/2026 15:21 in [zone]. */
+    /** 20-11-2026 15h21 in [zone]. */
     private val now = ZonedDateTime.of(2026, 11, 20, 15, 21, 30, 0, zone).toInstant().toEpochMilli()
 
     private val field get() = rule.onNodeWithTag(EDITOR_FIELD_TAG)
@@ -80,9 +80,9 @@ class NewNoteOptionsTest {
     @Test
     fun isoDateStartsWithTheDateLine() = assertNewNoteStarts(NewNoteStart.DATE_ISO, "2026-11-20\n", 11)
 
-    // GER-07 AC 3: "Data e hora" começa com "20/11/2026 15:21" e o cursor no início da linha seguinte
+    // GER-07 AC 3: "Data e hora" começa com "20-11-2026 15h21" e o cursor no início da linha seguinte
     @Test
-    fun dateTimeStartsWithTheDateTimeLine() = assertNewNoteStarts(NewNoteStart.DATE_TIME, "20/11/2026 15:21\n", 17)
+    fun dateTimeStartsWithTheDateTimeLine() = assertNewNoteStarts(NewNoteStart.DATE_TIME, "20-11-2026 15h21\n", 17)
 
     // GER-07 AC 3: o que se digita vai para a linha depois da data, e a nota é gravada com as duas
     @Test
@@ -99,7 +99,7 @@ class NewNoteOptionsTest {
     fun leavingANewNoteWithOnlyTheDateLeavesNoFile() {
         launch { it.copy(newNoteStart = NewNoteStart.DATE_TIME_ISO) }
         openNewNote()
-        field.assertTextEquals("2026-11-20 15:21\n")
+        field.assertTextEquals("2026-11-20 15h21\n")
         pressBack()
         assertEquals(Routes.NOTES, app.route)
         assertEquals(emptyList<File>(), mdFiles())
@@ -113,9 +113,9 @@ class NewNoteOptionsTest {
         field.performTextInput("a")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         rule.waitForIdle()
-        assertEquals(listOf("20/11/2026\na"), mdFiles().map { it.readText() })
+        assertEquals(listOf("20-11-2026\na"), mdFiles().map { it.readText() })
         rule.onNodeWithContentDescription("Desfazer").performClick()
-        field.assertTextEquals("20/11/2026\n")
+        field.assertTextEquals("20-11-2026\n")
         pressBack()
         assertEquals(emptyList<File>(), mdFiles())
     }

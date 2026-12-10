@@ -20,6 +20,40 @@ fun isBlankNote(text: String): Boolean {
     return content.isEmpty() || content == "#"
 }
 
+/** What keeps a note's title from naming its file (TITULO-01, TITULO-02). */
+enum class TitleProblem { MISSING, FORBIDDEN_CHARS, DOT, TOO_LONG }
+
+/** The characters a title cannot have (TITULO-02): Android and Windows refuse them, `[ ]` break `[[links]]`. */
+const val TITLE_FORBIDDEN_CHARS = "\\/:*?\"<>|[]"
+
+/**
+ * What is wrong with the title of [text], or null when it is fine. The title is the first line of
+ * the text (not the first non-blank one), without the leading `#` and spaces. A blank note
+ * ([isBlankNote]) is not kept, so it has no problem.
+ */
+fun titleProblem(text: String): TitleProblem? {
+    if (isBlankNote(text)) return null
+    val title = text.substringBefore('\n').trimStart('#', ' ', '\t').trimEnd()
+    return when {
+        title.isEmpty() -> TitleProblem.MISSING
+        title.any { it in TITLE_FORBIDDEN_CHARS } -> TitleProblem.FORBIDDEN_CHARS
+        title.startsWith('.') || title.endsWith('.') -> TitleProblem.DOT
+        title.length > MAX_NAME_LENGTH -> TitleProblem.TOO_LONG
+        else -> null
+    }
+}
+
+/**
+ * The title warning the editor shows under the title, or null (TITULO-01 AC 3, TITULO-02 AC 1):
+ * only for a note [edited] in this opening; a missing title only with [check] "Enquanto escrevo" or
+ * after a blocked exit ([warned]).
+ */
+fun shownTitleProblem(problem: TitleProblem?, edited: Boolean, check: TitleCheck, warned: Boolean): TitleProblem? = when {
+    problem == null || !edited -> null
+    problem == TitleProblem.MISSING && check == TitleCheck.ON_LEAVE && !warned -> null
+    else -> problem
+}
+
 /** File-system-safe name (without extension) for a [title]; [UNTITLED] if nothing is left. */
 fun baseFileName(title: String): String =
     title.replace(FORBIDDEN_CHARS, "-")

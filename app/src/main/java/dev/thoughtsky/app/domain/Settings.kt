@@ -18,6 +18,9 @@ enum class NewNoteStart { DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
 /** What the app shows when opened from scratch (INI-01): the list, the last note opened or a new note. */
 enum class OpenAtStart { LIST, LAST_NOTE, NEW_NOTE }
 
+/** When the editor warns about a missing title (TITULO-01): when leaving the note, or already while writing. */
+enum class TitleCheck { ON_LEAVE, WHILE_TYPING }
+
 /** Order of the notes in every list: last modified, created, or title A–Z (pinned always on top). */
 enum class NoteSort { MODIFIED, CREATED, TITLE }
 
@@ -80,6 +83,8 @@ data class Settings(
     val importAvoidAccidentalTags: Boolean = false,
     /** "Ao abrir o app" (INI-01): the list, as before it. */
     val openAtStart: OpenAtStart = OpenAtStart.LIST,
+    /** "Avisar sobre título" (TITULO-01 AC 4): when leaving the note. */
+    val titleCheck: TitleCheck = TitleCheck.ON_LEAVE,
 ) {
     companion object {
         val FONT_SIZES = 12..24
@@ -115,6 +120,7 @@ object SettingsKeys {
     const val IMPORT_USE_FILE_NAME = "importUseFileName"
     const val IMPORT_AVOID_ACCIDENTAL_TAGS = "importAvoidAccidentalTags"
     const val OPEN_AT_START = "openAtStart"
+    const val TITLE_CHECK = "titleCheck"
 }
 
 /** Stored values: enums as their name, booleans, ints and the line height as a float. */
@@ -141,6 +147,7 @@ fun Settings.toRaw(): Map<String, Any> = mapOf(
     SettingsKeys.IMPORT_USE_FILE_NAME to importUseFileName,
     SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS to importAvoidAccidentalTags,
     SettingsKeys.OPEN_AT_START to openAtStart.name,
+    SettingsKeys.TITLE_CHECK to titleCheck.name,
 )
 
 /** Settings from stored values; a missing, mistyped, unknown or out-of-range value becomes its default. */
@@ -169,6 +176,7 @@ fun settingsFrom(raw: Map<String, Any?>): Settings {
         importUseFileName = raw[SettingsKeys.IMPORT_USE_FILE_NAME] as? Boolean ?: d.importUseFileName,
         importAvoidAccidentalTags = raw[SettingsKeys.IMPORT_AVOID_ACCIDENTAL_TAGS] as? Boolean ?: d.importAvoidAccidentalTags,
         openAtStart = raw.enum(SettingsKeys.OPEN_AT_START) ?: d.openAtStart,
+        titleCheck = raw.enum(SettingsKeys.TITLE_CHECK) ?: d.titleCheck,
     )
 }
 

@@ -34,6 +34,15 @@
     <string name="new_note_date_time">Data e hora</string>
     <string name="new_note_date_time_iso">Data e hora (ISO 8601)</string>
     <string name="new_note_empty">Vazio</string>
+    <string name="title_check">Avisar sobre título</string>
+    <string name="title_check_description">Quando avisar que a nota está sem título.</string>
+    <string name="title_check_on_leave">Ao sair da nota</string>
+    <string name="title_check_while_typing">Enquanto escrevo</string>
+    <string name="title_placeholder">Título</string>
+    <string name="title_missing">A nota precisa de um título na primeira linha</string>
+    <string name="title_forbidden_chars">O título não pode ter nenhum destes caracteres: \\ / : * ? \" &lt; &gt; | [ ]</string>
+    <string name="title_dot">O título não pode começar nem terminar com ponto</string>
+    <string name="title_too_long">O título pode ter no máximo 100 caracteres</string>
     <string name="group_tags">Etiquetas</string>
     <string name="keep_tags">Manter etiquetas na exportação</string>
     <string name="title_icon">Ícone de título</string>

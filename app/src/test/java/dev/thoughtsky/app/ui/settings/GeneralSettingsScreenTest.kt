@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.thoughtsky.app.domain.NewNoteStart
 import dev.thoughtsky.app.domain.OpenAtStart
+import dev.thoughtsky.app.domain.TitleCheck
 import androidx.compose.ui.test.assertTextEquals
 import dev.thoughtsky.app.domain.Settings
 import dev.thoughtsky.app.domain.TitleIconChoice
@@ -81,6 +82,15 @@ class GeneralSettingsScreenTest {
         assertStored(Settings(openAtStart = OpenAtStart.LAST_NOTE))
         rule.onNodeWithTag(openAtStartOptionTag(OpenAtStart.LIST)).assertDoesNotExist()
         rule.onNodeWithTag(OPEN_AT_START_TAG).assertTextEquals("Abrir a última nota")
+    }
+
+    // TITULO-01 AC 4: "Avisar sobre título" abre a lista das opções; escolher uma grava
+    @Test
+    fun titleCheckListSavesTheChoice() {
+        rule.onNodeWithTag(TITLE_CHECK_TAG).performScrollTo().assertTextEquals("Ao sair da nota").performClick()
+        rule.onNodeWithTag(titleCheckOptionTag(TitleCheck.WHILE_TYPING)).performClick()
+        assertStored(Settings(titleCheck = TitleCheck.WHILE_TYPING))
+        rule.onNodeWithTag(TITLE_CHECK_TAG).assertTextEquals("Enquanto escrevo")
     }
 
     // GER-01 AC 1: os 8 estilos, cada um com o desenho do ícone e o nome, na ordem do canvas

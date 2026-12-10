@@ -1,6 +1,7 @@
 package dev.thoughtsky.app.ui.settings
 
 import dev.thoughtsky.app.domain.OpenAtStart
+import dev.thoughtsky.app.domain.TitleCheck
 import dev.thoughtsky.app.R
 import dev.thoughtsky.app.domain.Adjustment
 import dev.thoughtsky.app.domain.NewNoteStart
@@ -28,6 +29,15 @@ val OpenAtStart.label: Txt
             OpenAtStart.LIST -> R.string.open_at_start_list
             OpenAtStart.LAST_NOTE -> R.string.open_at_start_last_note
             OpenAtStart.NEW_NOTE -> R.string.open_at_start_new_note
+        },
+    )
+
+/** Name of each option of "Avisar sobre título" (TITULO-01 AC 4). */
+val TitleCheck.label: Txt
+    get() = Txt.res(
+        when (this) {
+            TitleCheck.ON_LEAVE -> R.string.title_check_on_leave
+            TitleCheck.WHILE_TYPING -> R.string.title_check_while_typing
         },
     )
 

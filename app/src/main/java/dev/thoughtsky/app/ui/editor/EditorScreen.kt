@@ -100,6 +100,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -127,6 +128,9 @@ import dev.thoughtsky.app.platform.ExportResult
 import dev.thoughtsky.app.domain.ExportFormat
 import kotlinx.coroutines.launch
 import dev.thoughtsky.app.domain.isUntouchedNewNote
+import dev.thoughtsky.app.domain.TitleCheck
+import dev.thoughtsky.app.domain.shownTitleProblem
+import dev.thoughtsky.app.domain.titleProblem
 import dev.thoughtsky.app.domain.newNoteText
 import java.time.ZoneId
 import dev.thoughtsky.app.ui.LocalSettings
@@ -251,6 +255,15 @@ fun EditorScreen(
             },
         )
     }
+    // The title (TITULO-01, TITULO-02): checked only in a note edited in this opening (a new one counts as
+    // edited); a missing title shows its warning with "Enquanto escrevo" or after a blocked exit.
+    val openedText = remember { value.text }
+    val openedWithoutFile = remember { viewModel.state.value.fileName == null }
+    var titleWarned by rememberSaveable { mutableStateOf(false) }
+    val edited = openedWithoutFile || value.text != openedText
+    val keptText = if (newNote && isUntouchedNewNote(value.text, newNoteStart)) "" else value.text
+    val titleTrouble = if (edited) titleProblem(keptText) else null
+    val shownTitleTrouble = shownTitleProblem(titleTrouble, edited, settings.titleCheck, titleWarned)
     var focused by remember { mutableStateOf(false) }
     // "Recolher seções" (DOBRA-01): the heading lines folded in this note, kept on the device.
     var folded by remember { mutableStateOf(viewModel.state.value.fileName?.let(foldsOf).orEmpty()) }
@@ -471,6 +484,20 @@ fun EditorScreen(
         scope.launch { NoteOutput.exportMessage(onExport(text, format), texts)?.let(::notify) }
     }
 
+    /**
+     * True when the title keeps the note open (TITULO-01 AC 1, TITULO-02 AC 2): then the warning
+     * shows and the cursor goes to the end of the title's line, with the keyboard.
+     */
+    fun titleBlocksLeaving(): Boolean {
+        if (titleTrouble == null) return false
+        titleWarned = true
+        val titleEnd = value.text.indexOf('\n').let { if (it < 0) value.text.length else it }
+        value = value.copy(selection = TextRange(titleEnd))
+        focusRequester.requestFocus()
+        keyboard?.show()
+        return true
+    }
+
     /** Saves, then runs [action] on the note's file and leaves; a note without a file just leaves. */
     fun saveAndLeaveWith(action: (fileName: String) -> Unit) {
         scope.launch {
@@ -483,7 +510,7 @@ fun EditorScreen(
     /** "Arquivar" leaves for the list (with "Desfazer"); "Desarquivar" keeps the note open. */
     fun toggleArchive() {
         val name = state.fileName
-        if (name != null && meta.isArchived(name)) withSavedNote { onUnarchive(it) } else saveAndLeaveWith(onArchive)
+        if (name != null && meta.isArchived(name)) withSavedNote { onUnarchive(it) } else if (!titleBlocksLeaving()) saveAndLeaveWith(onArchive)
     }
 
     fun show(new: TextFieldValue) {
@@ -533,10 +560,15 @@ fun EditorScreen(
     }
 
     /** Leaving a note locks every locked note again (now or after the chosen time). */
-    fun leave() {
+    fun exit() {
         viewModel.saveNow()
         lockSession.left()
         onBack()
+    }
+
+    /** Back and ←: leaves, unless the title keeps the note open (TITULO-01, TITULO-02). */
+    fun leave() {
+        if (!titleBlocksLeaving()) exit()
     }
     // Text the file got from outside (links rewritten by a rename, LINK-03): shown with the cursor
     // kept in place, and undo starts over so it cannot bring the old links back.
@@ -555,7 +587,7 @@ fun EditorScreen(
     }
     BackHandler(onBack = ::leave)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNow() }
-    LaunchedEffect(Unit) { if (refused) leave() }
+    LaunchedEffect(Unit) { if (refused) exit() }
     // Back from the background (which locked everything): a locked note asks again before showing.
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         // Coming back from the PIN screen of a prompt still open is not a new opening.
@@ -569,7 +601,7 @@ fun EditorScreen(
                 lockSession.unlock(name)
                 hidden = false
             } else {
-                leave()
+                exit()
             }
         }
     }
@@ -812,6 +844,15 @@ fun EditorScreen(
                             }
                             .drawBehind {
                                 val textLayout = layout ?: return@drawBehind
+                                // "Enquanto escrevo" (TITULO-01 AC 5): an empty title line shows "Título" in gray.
+                                if (settings.titleCheck == TitleCheck.WHILE_TYPING && value.text.substringBefore('\n').isEmpty()) {
+                                    val hint = cursorMeasurer.measure(
+                                        texts.get(R.string.title_placeholder),
+                                        TextStyle(fontFamily = settings.font.family(), fontSize = titleLook.fontSize, color = colors.syntax),
+                                    )
+                                    val left = textLayout.getCursorRect(layoutAttachments.mapping.originalToTransformed(0)).left
+                                    drawText(hint, topLeft = Offset(left, textLayout.getLineBaseline(0) - hint.firstBaseline))
+                                }
                                 val shown = textLayout.layoutInput.text.length
                                 val mapping = layoutAttachments.mapping
                                 dividersToDraw(value.text, cursor).map(mapping::originalToTransformed).filter { it <= shown }.forEach { start ->
@@ -895,6 +936,16 @@ fun EditorScreen(
                 if (textLayout != null) {
                     val (titleLine, titleMiddle) = titleBoxes(textLayout)
                     TitleIndicator(titleLine, titleMiddle, settings.titleIcon.style(), onClick = { panel = EditorPanel.BLOCKS })
+                    if (shownTitleTrouble != null && layoutText == value.text) {
+                        val mapping = layoutAttachments.mapping
+                        val titleEnd = value.text.indexOf('\n').let { if (it < 0) value.text.length else it }
+                        val lastTitleLine = textLayout.getLineForOffset(mapping.originalToTransformed(titleEnd))
+                        TitleWarning(
+                            message = stringResource(shownTitleTrouble.message()),
+                            x = textLayout.getCursorRect(mapping.originalToTransformed(0)).left,
+                            y = textLayout.getLineBaseline(lastTitleLine) + titleGapPx / 2,
+                        )
+                    }
                     TableOverlay(
                         layout = textLayout,
                         blocks = layoutAttachments,
