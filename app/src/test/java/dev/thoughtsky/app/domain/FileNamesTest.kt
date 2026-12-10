@@ -172,13 +172,42 @@ class FileNamesTest {
         assertNull(titleProblem("Ideia nova\ncorpo", listOf("Ideia.md")))
     }
 
-    // firstLineAsTitle
+    // titleFromBody, withTitleFromBody (TITULO-01 AC 5)
 
-    // TITULO-01 AC 5: as linhas vazias (ou só com # e espaços) antes do texto saem; a primeira linha de texto vira o título
+    // as primeiras palavras da primeira linha do corpo com texto, no máximo 5
     @Test
-    fun firstLineOfTextBecomesTheTitle() {
-        assertEquals("guardar\nmais", firstLineAsTitle("\n  \n# \nguardar\nmais"))
-        assertEquals("Ideia\ncorpo", firstLineAsTitle("Ideia\ncorpo"))
+    fun titleIsTheFirstFiveWordsOfTheBody() {
+        assertEquals("um dois três quatro cinco", titleFromBody("\n\num  dois três quatro cinco seis sete"))
+    }
+
+    // com pontuação antes delas, só o texto antes da pontuação
+    @Test
+    fun titleStopsAtTheFirstPunctuation() {
+        for (mark in ".,;:!?…") assertEquals("$mark", "Comprei pão", titleFromBody("\nComprei pão$mark depois fui embora"))
+        assertEquals("Ver https", titleFromBody("\nVer https://exemplo.com"))
+    }
+
+    // marcadores de lista, citação, tarefa e cabeçalho e o markdown dentro da linha não entram
+    @Test
+    fun markersAndInlineMarkupAreLeftOut() {
+        assertEquals("Comprar leite", titleFromBody("\n- [ ] Comprar leite"))
+        assertEquals("ideia boa", titleFromBody("\n> **ideia** boa"))
+        assertEquals("Plano", titleFromBody("\n## Plano"))
+        assertEquals("Nota antiga", titleFromBody("\n[[Nota antiga]]"))
+    }
+
+    // sem palavras antes da pontuação, ou sem corpo, não há título
+    @Test
+    fun nothingToTakeGivesNoTitle() {
+        assertEquals("", titleFromBody("\n... e depois"))
+        assertEquals("", titleFromBody("##"))
+        assertNull(withTitleFromBody("\n  \n"))
+    }
+
+    // a linha do título é trocada e o corpo fica igual
+    @Test
+    fun titleLineIsReplacedAndTheBodyKept() {
+        assertEquals("Comprei pão\n\nComprei pão, depois fui", withTitleFromBody("#\n\nComprei pão, depois fui"))
     }
 
     // shownTitleProblem

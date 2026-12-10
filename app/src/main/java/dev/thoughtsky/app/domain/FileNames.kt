@@ -55,14 +55,33 @@ fun shownTitleProblem(problem: TitleProblem?, edited: Boolean, warned: Boolean):
     else -> problem
 }
 
+/** How many words of the body [titleFromBody] takes at most. */
+const val TITLE_FROM_BODY_WORDS = 5
+
+// List, quote, task and heading markers at the start of a line: not words of the title.
+private val LINE_MARKERS = Regex("""^(\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]]\s+)?|\d+[.)]\s+|>\s?))*""")
+// Inline markdown that is dropped from the words: emphasis, code and the brackets of links.
+private val INLINE_MARKUP = Regex("""[*~`\[\]]""")
+// Punctuation (and the rest of the forbidden characters) where the title stops.
+private val TITLE_STOP = Regex("""[.,;:!?…\\/"<>|]""")
+
 /**
- * [text] with its first line of text made the title (TITULO-01 AC 5, "Usar a primeira linha do
- * texto"): the lines before it with nothing but `#` and spaces are dropped.
+ * The title "Usar o começo do texto" makes for [text] (TITULO-01 AC 5): the first line of the body
+ * (below the title's line) that has text, without its list, quote, task or heading marker and
+ * without inline markdown; from it, the words before the first punctuation mark, at most
+ * [TITLE_FROM_BODY_WORDS]. Empty when nothing is left.
  */
-fun firstLineAsTitle(text: String): String {
-    val lines = text.split('\n')
-    val first = lines.indexOfFirst { it.trimStart('#', ' ', '\t').isNotBlank() }
-    return if (first <= 0) text else lines.drop(first).joinToString("\n")
+fun titleFromBody(text: String): String {
+    val line = text.substringAfter('\n', "").lineSequence().firstOrNull { it.isNotBlank() } ?: return ""
+    val plain = line.replace(LINE_MARKERS, "").replace(INLINE_MARKUP, "")
+    val beforeStop = plain.split(TITLE_STOP, limit = 2).first()
+    return beforeStop.split(' ', '\t').filter { it.isNotEmpty() }.take(TITLE_FROM_BODY_WORDS).joinToString(" ")
+}
+
+/** [text] with its title's line replaced by [titleFromBody], the body kept as it is; null when that title is empty. */
+fun withTitleFromBody(text: String): String? {
+    val title = titleFromBody(text).ifEmpty { return null }
+    return if ('\n' in text) title + "\n" + text.substringAfter('\n') else title
 }
 
 /** File-system-safe name (without extension) for a [title]; [UNTITLED] if nothing is left. */

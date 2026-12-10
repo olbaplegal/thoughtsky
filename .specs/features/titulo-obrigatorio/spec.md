@@ -7,7 +7,7 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 | Ponto | Decisão | Motivo |
 | ----- | ------- | ------ |
 | O que é o título | A linha 1 do texto, sem os `#` e espaços do começo (não a primeira linha preenchida) | É a linha que o editor desenha como título (TIT-01); antes, com a linha 1 vazia, o arquivo ganhava o nome da primeira linha do corpo sem o usuário perceber |
-| Nota sem título ao sair | Opção "Nota sem título" (Geral › Editor): "Avisar" (padrão: a nota não sai e o aviso aparece) ou "Usar a primeira linha do texto" (as linhas vazias do começo saem e a primeira linha com texto vira o título, num passo de desfazer; o novo título passa pelas mesmas regras) | Escolha do usuário: avisar como padrão; ajuste de 2026-12-10 trocou "Enquanto escrevo" por usar a primeira linha |
+| Nota sem título ao sair | Opção "Nota sem título" (Geral › Editor): "Avisar" (padrão: a nota não sai e o aviso aparece) ou "Usar o começo do texto": a linha do título recebe as primeiras palavras (até 5) da primeira linha do corpo com texto, ou, se houver pontuação (`. , ; : ! ? …` ou um caractere proibido) antes disso, o texto antes da pontuação. Marcadores de lista, citação, tarefa e cabeçalho e o markdown da linha (`* ~ ` + "`" + ` [ ]`) não entram. O corpo fica igual; é um passo de desfazer; o título novo passa pelas mesmas regras; sem palavras para pegar, age como "Avisar" | Escolha do usuário: avisar como padrão; ajustes de 2026-12-10: "Enquanto escrevo" virou "usar a primeira linha", que virou "usar o começo do texto". As 5 palavras são uma escolha do Claude (o usuário disse "as primeiras palavras") |
 | Como avisa | Caixa vermelha com bico apontando para o título, logo abaixo dele, como a do Obsidian (imagem do usuário). Não pega toques | Escolha do usuário, para os dois avisos |
 | Caracteres proibidos | `\ / : * ? " < > | [ ]` | O Android (SAF) e o Windows (Syncthing) recusam os nove primeiros; `[ ]` quebram os `[[links]]`. `#` e `^` são permitidos (etiquetas no título); decisão do usuário |
 | Outros limites | Sem ponto no começo nem no fim; no máximo 100 caracteres | Um nome com ponto no começo fica oculto; os 100 já eram o corte do nome do arquivo |
@@ -25,8 +25,8 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 1. WHEN o usuário sai de uma nota editada sem título THEN o editor SHALL continuar na nota, mostrar o aviso "Falta o título" e pôr o cursor no fim da linha 1, com o teclado.
 2. The app SHALL considerar sem título a nota não vazia cuja linha 1, sem `#` e espaços, é vazia.
 3. The aviso de falta de título SHALL aparecer só depois de uma saída barrada, e SHALL sumir quando o título for escrito.
-4. The Geral › Editor SHALL ter "Nota sem título" com "Avisar" (padrão) e "Usar a primeira linha do texto".
-5. WHILE a opção é "Usar a primeira linha do texto" WHEN o usuário sai de uma nota editada sem título THEN o editor SHALL tirar as linhas do começo que só têm `#` e espaços, de modo que a primeira linha com texto vire o título, e sair; se o novo título quebrar outra regra (TITULO-02, TITULO-03), SHALL continuar na nota com o aviso.
+4. The Geral › Editor SHALL ter "Nota sem título" com "Avisar" (padrão) e "Usar o começo do texto".
+5. WHILE a opção é "Usar o começo do texto" WHEN o usuário sai de uma nota editada sem título THEN o editor SHALL escrever na linha do título as primeiras palavras (até 5) da primeira linha do corpo com texto, parando na primeira pontuação, sem marcadores nem markdown, e sair; se não houver palavras, ou se o título novo quebrar outra regra (TITULO-02, TITULO-03), SHALL continuar na nota com o aviso.
 6. WHEN uma nota é aberta e fechada sem edição THEN o editor SHALL sair sem aviso, seja qual for o título.
 
 ## Requisito TITULO-02: caracteres do título
@@ -44,6 +44,6 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 
 ## Testes
 
-- `domain/FileNamesTest`: `titleProblem` (cada regra uma vez) e `shownTitleProblem` (quando aparece). `SettingsTest`: padrão e ida e volta da opção. `NewNoteTest`: formatos das datas.
-- Tela (só a fiação): `TitleRequiredTest` (Voltar barrado e liberado, "Usar a primeira linha do texto", caractere proibido barra "Arquivar", nota não mexida sai, nome repetido) e `GeneralSettingsScreenTest` (a opção grava).
-- No celular (UAT): posição e cores da caixa nos 4 temas; "Usar a primeira linha do texto" com uma primeira linha longa (mais de 100 caracteres) barra com o aviso; o teclado abre ao barrar a saída.
+- `domain/FileNamesTest`: `titleProblem` (cada regra uma vez) e `shownTitleProblem` (quando aparece). `titleFromBody`/`withTitleFromBody` (palavras, pontuação, marcadores, nada para pegar). `SettingsTest`: padrão e ida e volta da opção. `NewNoteTest`: formatos das datas.
+- Tela (só a fiação): `TitleRequiredTest` (Voltar barrado e liberado, "Usar o começo do texto", caractere proibido barra "Arquivar", nota não mexida sai, nome repetido) e `GeneralSettingsScreenTest` (a opção grava).
+- No celular (UAT): posição e cores da caixa nos 4 temas; "Usar o começo do texto" com notas reais (listas, links, pontuação); o teclado abre ao barrar a saída.

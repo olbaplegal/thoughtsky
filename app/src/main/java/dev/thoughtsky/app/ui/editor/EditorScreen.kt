@@ -129,7 +129,7 @@ import kotlinx.coroutines.launch
 import dev.thoughtsky.app.domain.isUntouchedNewNote
 import dev.thoughtsky.app.domain.MissingTitle
 import dev.thoughtsky.app.domain.TitleProblem
-import dev.thoughtsky.app.domain.firstLineAsTitle
+import dev.thoughtsky.app.domain.withTitleFromBody
 import dev.thoughtsky.app.domain.shownTitleProblem
 import dev.thoughtsky.app.domain.titleProblem
 import dev.thoughtsky.app.domain.newNoteText
@@ -511,15 +511,18 @@ fun EditorScreen(
     /**
      * True when the title keeps the note open (TITULO-01 AC 1, TITULO-02 AC 2): then the warning
      * shows and the cursor goes to the end of the title's line, with the keyboard.
-     * With "Usar a primeira linha do texto" (TITULO-01 AC 5) a missing title is first filled with the
-     * first line of text, as one undo step, and the new title is checked like a typed one.
+     * With "Usar o começo do texto" (TITULO-01 AC 5) a missing title is first written from the start of
+     * the body, as one undo step, and the new title is checked like a typed one; with no words to take,
+     * the note stays open as with "Avisar".
      */
     fun titleBlocksLeaving(): Boolean {
         if (titleTrouble == null) return false
-        if (titleTrouble == TitleProblem.MISSING && settings.missingTitle == MissingTitle.FIRST_LINE) {
-            val promoted = firstLineAsTitle(value.text)
-            update(TextFieldValue(promoted, TextRange(0)), action = true)
-            if (titleProblem(promoted, notes.map { it.fileName } - setOfNotNull(state.fileName)) == null) return false
+        if (titleTrouble == TitleProblem.MISSING && settings.missingTitle == MissingTitle.FROM_BODY) {
+            val titled = withTitleFromBody(value.text)
+            if (titled != null) {
+                update(TextFieldValue(titled, TextRange(0)), action = true)
+                if (titleProblem(titled, notes.map { it.fileName } - setOfNotNull(state.fileName)) == null) return false
+            }
         }
         titleWarned = true
         val titleEnd = value.text.indexOf('\n').let { if (it < 0) value.text.length else it }

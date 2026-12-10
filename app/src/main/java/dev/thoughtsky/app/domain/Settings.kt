@@ -18,8 +18,8 @@ enum class NewNoteStart { DATE, DATE_ISO, DATE_TIME, DATE_TIME_ISO, EMPTY }
 /** What the app shows when opened from scratch (INI-01): the list, the last note opened or a new note. */
 enum class OpenAtStart { LIST, LAST_NOTE, NEW_NOTE }
 
-/** "Nota sem título" (TITULO-01 AC 4): leaving a note without a title warns, or makes its first line of text the title. */
-enum class MissingTitle { WARN, FIRST_LINE }
+/** "Nota sem título" (TITULO-01 AC 4): leaving a note without a title warns, or makes a title from the start of the body. */
+enum class MissingTitle { WARN, FROM_BODY }
 
 /** Order of the notes in every list: last modified, created, or title A–Z (pinned always on top). */
 enum class NoteSort { MODIFIED, CREATED, TITLE }

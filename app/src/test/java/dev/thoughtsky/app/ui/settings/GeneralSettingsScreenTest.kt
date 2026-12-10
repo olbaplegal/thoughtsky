@@ -88,9 +88,9 @@ class GeneralSettingsScreenTest {
     @Test
     fun missingTitleListSavesTheChoice() {
         rule.onNodeWithTag(MISSING_TITLE_TAG).performScrollTo().assertTextEquals("Avisar").performClick()
-        rule.onNodeWithTag(missingTitleOptionTag(MissingTitle.FIRST_LINE)).performClick()
-        assertStored(Settings(missingTitle = MissingTitle.FIRST_LINE))
-        rule.onNodeWithTag(MISSING_TITLE_TAG).assertTextEquals("Usar a primeira linha do texto")
+        rule.onNodeWithTag(missingTitleOptionTag(MissingTitle.FROM_BODY)).performClick()
+        assertStored(Settings(missingTitle = MissingTitle.FROM_BODY))
+        rule.onNodeWithTag(MISSING_TITLE_TAG).assertTextEquals("Usar o começo do texto")
     }
 
     // GER-01 AC 1: os 8 estilos, cada um com o desenho do ícone e o nome, na ordem do canvas

@@ -93,15 +93,15 @@ class TitleRequiredTest {
         assertEquals("Nova\nguardar", File(app.root, "Nova.md").readText())
     }
 
-    // TITULO-01 AC 5: "Usar a primeira linha do texto": Voltar sem título sobe a primeira linha de texto e sai
+    // TITULO-01 AC 5: "Usar o começo do texto": Voltar sem título escreve o título com o começo do corpo e sai
     @Test
-    fun firstLineOptionMakesTheFirstLineTheTitleAndLeaves() {
-        open("Ideia", "Ideia\nguardar", MissingTitle.FIRST_LINE)
-        field.performTextReplacement("\n\nguardar\nmais")
+    fun fromBodyOptionWritesTheTitleAndLeaves() {
+        open("Ideia", "Ideia\nguardar", MissingTitle.FROM_BODY)
+        field.performTextReplacement("\nComprei pão, depois fui")
         rule.waitForIdle()
         back()
         assertEquals(Routes.NOTES, app.route)
-        assertEquals("guardar\nmais", File(app.root, "guardar.md").readText())
+        assertEquals("Comprei pão\nComprei pão, depois fui", File(app.root, "Comprei pão.md").readText())
         assertFalse(File(app.root, "Ideia.md").exists())
     }
 

@@ -36,7 +36,7 @@
     <string name="missing_title">Note without a title</string>
     <string name="missing_title_description">What to do when leaving a note without a title.</string>
     <string name="missing_title_warn">Warn</string>
-    <string name="missing_title_first_line">Use the first line of text</string>
+    <string name="missing_title_from_body">Use the start of the text</string>
     <string name="title_missing">Title missing</string>
     <string name="title_forbidden_chars">The title cannot contain any of these characters: \\ / : * ? \" &lt; &gt; | [ ]</string>
     <string name="title_dot">The title cannot start or end with a period</string>

@@ -37,7 +37,7 @@
     <string name="missing_title">Nota sem título</string>
     <string name="missing_title_description">O que fazer ao sair de uma nota sem título.</string>
     <string name="missing_title_warn">Avisar</string>
-    <string name="missing_title_first_line">Usar a primeira linha do texto</string>
+    <string name="missing_title_from_body">Usar o começo do texto</string>
     <string name="title_missing">Falta o título</string>
     <string name="title_forbidden_chars">O título não pode ter nenhum destes caracteres: \\ / : * ? \" &lt; &gt; | [ ]</string>
     <string name="title_dot">O título não pode começar nem terminar com ponto</string>

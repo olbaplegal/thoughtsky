@@ -35,7 +35,7 @@ class SettingsTest {
         importUseFileName = true,
         importAvoidAccidentalTags = true,
         openAtStart = OpenAtStart.LAST_NOTE,
-        missingTitle = MissingTitle.FIRST_LINE,
+        missingTitle = MissingTitle.FROM_BODY,
     )
 
     // Spec Assumptions: padrões de cada opção ("Ocultar markdown" ligada desde a LIVE-01 AC 6)

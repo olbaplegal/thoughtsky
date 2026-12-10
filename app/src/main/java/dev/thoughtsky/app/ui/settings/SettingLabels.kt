@@ -37,7 +37,7 @@ val MissingTitle.label: Txt
     get() = Txt.res(
         when (this) {
             MissingTitle.WARN -> R.string.missing_title_warn
-            MissingTitle.FIRST_LINE -> R.string.missing_title_first_line
+            MissingTitle.FROM_BODY -> R.string.missing_title_from_body
         },
     )
 
