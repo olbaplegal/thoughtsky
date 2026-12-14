@@ -16,9 +16,30 @@ android {
         versionName = "0.1.0"
     }
 
+    // The Play upload key lives outside the repo: its path and passwords come from ~/.gradle/gradle.properties.
+    // Without them the release build is left unsigned.
+    val upload = providers.gradleProperty("thoughtsky.upload.storeFile").orNull?.let { path ->
+        signingConfigs.create("upload") {
+            storeFile = file(path)
+            storePassword = providers.gradleProperty("thoughtsky.upload.storePassword").get()
+            keyAlias = providers.gradleProperty("thoughtsky.upload.keyAlias").get()
+            keyPassword = providers.gradleProperty("thoughtsky.upload.keyPassword").get()
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = upload
+        }
+        // The release build (R8 and all) signed with the debug key: installs over the debug app, keeping its
+        // data, to try a release on the phone before sending it to the Play Store.
+        create("releaseCheck") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
 
