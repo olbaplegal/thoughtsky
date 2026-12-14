@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="" width="112">
+  <img src="docs/logo.svg" alt="" width="112">
 </p>
 
 <h1 align="center">Thoughtsky</h1>
