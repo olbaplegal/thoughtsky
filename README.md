@@ -4,7 +4,7 @@
 
 <h1 align="center">Thoughtsky</h1>
 
-<p align="center">Notas em Markdown para Android. Simples e só no seu celular.</p>
+<p align="center">Notas em Markdown para Android. Design voltado para notas rápidas.</p>
 
 As notas são arquivos `.md` comuns numa pasta que você escolhe. Dá para abrir a mesma pasta no Obsidian ou sincronizar com o Syncthing. O app não pede nenhuma permissão, nem internet: nada sai do celular.
 
