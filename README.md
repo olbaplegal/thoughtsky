@@ -1,8 +1,24 @@
-# Thoughtsky
+<p align="center">
+  <img src="docs/logo.svg" alt="" width="88">
+</p>
 
-Notas em Markdown para Android. Simples e só no seu celular.
+<h1 align="center">Thoughtsky</h1>
+
+<p align="center">Notas em Markdown para Android. Simples e só no seu celular.</p>
 
 As notas são arquivos `.md` comuns numa pasta que você escolhe. Dá para abrir a mesma pasta no Obsidian ou sincronizar com o Syncthing. O app não pede nenhuma permissão, nem internet: nada sai do celular.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/lista.webp"><img src="docs/shots/light/lista.webp" alt="Lista de notas" width="240"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/editor.webp"><img src="docs/shots/light/editor.webp" alt="Editor com Markdown formatado" width="240"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/links.webp"><img src="docs/shots/light/links.webp" alt="Links entre notas" width="240"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/anexos.webp"><img src="docs/shots/light/anexos.webp" alt="Nota com imagem anexada" width="240"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/modelos.webp"><img src="docs/shots/light/modelos.webp" alt="Nova nota a partir de modelo" width="240"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/dark/bloqueio.webp"><img src="docs/shots/light/bloqueio.webp" alt="Nota bloqueada na lista" width="240"></picture>
+</p>
 
 ## Recursos
 
