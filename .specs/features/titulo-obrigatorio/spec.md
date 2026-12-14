@@ -16,7 +16,7 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 | Gravação automática | Continua: enquanto não há título, o arquivo usa o nome de sempre (`titleOf`); ir para o fundo grava sem barrar | Não perder texto se o app for fechado |
 | Saídas barradas | Voltar (do sistema e ←) e "Arquivar". Não barram: "Mover para a lixeira", abrir um link (a nota fica por baixo) e a saída forçada de nota bloqueada | A lixeira é descartar; o link volta para a nota |
 | Datas de "Criar novas notas com" | Passam a `10-12-2026`, `10-12-2026 14h30`, `2026-12-10` e `2026-12-10 14h30` | A data é o título e tinha `/` ou `:`; decisão do usuário |
-| Nome repetido | O título não pode dar o nome de arquivo de outra nota da pasta (sem diferenciar maiúsculas): "Já existe um arquivo com o mesmo nome". Enquanto isso, a gravação automática usa `Nome 2.md` | Pedido do usuário (2026-12-10); antes o app ganhava ` 2` sem avisar |
+| Nome repetido | O título não pode dar o nome de arquivo de outra nota da pasta (sem diferenciar maiúsculas): "Já existe um arquivo com o mesmo nome". Enquanto isso, a gravação automática (1 s parado) não grava; ir para o fundo ainda grava, como `Nome 2.md`, para não perder texto | Pedido do usuário (2026-12-10); antes o app ganhava ` 2` sem avisar. Bug de 2026-12-14: o aviso aparecia, mas a nota já estava gravada como `Nome 2.md` |
 | Mensagem da falta de título | "Falta o título" ("Title missing") | Pedido do usuário (2026-12-10), mais simples |
 | Como descartar | Apagar todo o texto (nota vazia não é guardada) ou mandar para a lixeira | Sem botão de descartar no aviso |
 
@@ -41,9 +41,11 @@ Pedido do usuário (2026-12-10): hoje dá para escrever uma nota e sair sem tít
 
 1. WHEN o título de uma nota editada dá o nome de arquivo de outra nota da pasta (sem diferenciar maiúsculas) THEN o aviso "Já existe um arquivo com o mesmo nome" SHALL aparecer na hora.
 2. WHEN o usuário tenta sair (Voltar, ←, Arquivar) com o nome repetido THEN o editor SHALL continuar na nota com o cursor no título, e a outra nota SHALL ficar como estava.
+3. WHILE o título dá o nome de outra nota THEN a gravação automática SHALL esperar (sem criar `Nome 2.md`); ir para o fundo SHALL gravar.
 
 ## Testes
 
+- `EditorViewModelTest`: a gravação automática espera com o nome de outra nota (TITULO-03 AC 3).
 - `domain/FileNamesTest`: `titleProblem` (cada regra uma vez) e `shownTitleProblem` (quando aparece). `titleFromBody`/`withTitleFromBody` (palavras, pontuação, marcadores, nada para pegar). `SettingsTest`: padrão e ida e volta da opção. `NewNoteTest`: formatos das datas.
 - Tela (só a fiação): `TitleRequiredTest` (Voltar barrado e liberado, "Usar o começo do texto", caractere proibido barra "Arquivar", nota não mexida sai, nome repetido) e `GeneralSettingsScreenTest` (a opção grava).
 - No celular (UAT): posição e cores da caixa nos 4 temas; "Usar o começo do texto" com notas reais (listas, links, pontuação); o teclado abre ao barrar a saída.

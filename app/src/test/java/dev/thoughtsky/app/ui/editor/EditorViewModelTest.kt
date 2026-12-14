@@ -120,6 +120,20 @@ class EditorViewModelTest {
         assertEquals("Nota renomeada\nv2", File(root, "Nota renomeada.md").readText())
     }
 
+    // TITULO-03 AC 3: com o nome de outra nota, a gravação automática espera; sair (ou ir para o fundo) grava
+    @Test
+    fun titleOfAnotherNoteIsNotAutoSaved() = runTest {
+        File(root, "anm.md").writeText("anm\nantiga")
+        repository.refresh()
+        val vm = EditorViewModel(repository, fileName = null)
+        vm.onTextChange("anm\nnova")
+        wait(1_000)
+        assertEquals(listOf("anm.md"), mdNames())
+        vm.onTextChange("anm b\nnova")
+        wait(1_000)
+        assertEquals(listOf("anm b.md", "anm.md"), mdNames())
+    }
+
     // NOTA-04 AC 7: nova nota vazia não deixa arquivo
     @Test
     fun emptyNewNoteLeavesNoFile() = runTest {

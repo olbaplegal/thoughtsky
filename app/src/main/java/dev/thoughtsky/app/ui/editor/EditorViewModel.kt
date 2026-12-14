@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dev.thoughtsky.app.data.NoteRepository
 import dev.thoughtsky.app.domain.Note
 import dev.thoughtsky.app.domain.NoteMeta
+import dev.thoughtsky.app.domain.TitleProblem
+import dev.thoughtsky.app.domain.titleProblem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -95,8 +97,16 @@ class EditorViewModel(
         pendingSave?.cancel()
         pendingSave = viewModelScope.launch {
             delay(SAVE_DEBOUNCE_MILLIS)
-            save()
+            // A title that repeats another note's name (TITULO-03) waits for a new one: saving now
+            // would make `Nome 2.md`, a note the user never meant to keep.
+            if (!repeatsAnotherNote()) save()
         }
+    }
+
+    private fun repeatsAnotherNote(): Boolean {
+        val current = _state.value
+        val others = repository.notes.value.map { it.fileName } - setOfNotNull(current.fileName)
+        return titleProblem(current.text, others) == TitleProblem.DUPLICATE
     }
 
     /** Saves right away; runs to the end even if the screen is closed meanwhile. */
